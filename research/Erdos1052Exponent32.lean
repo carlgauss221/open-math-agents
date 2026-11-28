@@ -4553,13 +4553,13 @@ theorem excludes_z37_valuation6 {n a e : ℕ} {P : Finset ℕ}
   exact two_successors h hfive hp (p := 3)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
-/-- Under the H2 residue condition on the 2-exponent, the remaining case z = 37
-forces divisibility of its exponent by 512. -/
-theorem factorization_dvd512_of_h2_z37 {n : ℕ}
+private theorem factorization_dvd512_with_exclusion_for_z37 {n : ℕ}
     (hn : n ≠ 0) (h2 : 2 ∣ n)
     (hUnique : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 37)
     (hProd : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n)
-    (h32 : 32 ∣ n.factorization 37) (ha : n.factorization 2 % 4 = 2) :
+    (h32 : 32 ∣ n.factorization 37)
+    (exclude : ∀ {P : Finset ℕ},
+      PowerBalance 64 n (n.factorization 2) 37 (n.factorization 37) P → False) :
     512 ∣ n.factorization 37 := by
   obtain ⟨P, equation, simple, unique⟩ := sieve_balance_data hn h2 hUnique hProd
   let e := n.factorization 37
@@ -4569,7 +4569,7 @@ theorem factorization_dvd512_of_h2_z37 {n : ℕ}
   · have hmem := mem_remaining_of_balance (balance h64) (by decide) (by decide) (by decide)
     exact ((by decide : 37 ∉ remainingPrimes) hmem).elim
   rcases (mod_two_mul_cases h64).symm with h128 | h128
-  · exact (excludes_z37_valuation6 (balance h128) ha).elim
+  · exact (exclude (balance h128)).elim
   rcases (mod_two_mul_cases h128).symm with h256 | h256
   · have hmem := mem_remaining128_of_balance (balance h256) (by decide) (by decide) (by decide)
     exact ((by decide : 37 ∉ remainingPrimes128) hmem).elim
@@ -4577,5 +4577,294 @@ theorem factorization_dvd512_of_h2_z37 {n : ℕ}
   · have hmem := mem_remainingAfter33850_256 (balance h512) (by decide)
     exact ((by decide : 37 ∉ remainingAfter33850_256) hmem).elim
   exact Nat.dvd_of_mod_eq_zero h512
+
+/-- Under the H2 residue condition on the 2-exponent, the remaining case z = 37
+forces divisibility of its exponent by 512. -/
+theorem factorization_dvd512_of_h2_z37 {n : ℕ}
+    (hn : n ≠ 0) (h2 : 2 ∣ n)
+    (hUnique : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 37)
+    (hProd : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n)
+    (h32 : 32 ∣ n.factorization 37) (ha : n.factorization 2 % 4 = 2) :
+    512 ∣ n.factorization 37 :=
+  factorization_dvd512_with_exclusion_for_z37 hn h2 hUnique hProd h32
+    (fun h => excludes_z37_valuation6 h ha)
+
+/-- The product argument for a prime factor congruent to 2 modulo 3
+is the one used in reduction 33850. -/
+private theorem prod_mod_three_eq_one_of_all (xs : List ℕ)
+    (h : ∀ p ∈ xs, p % 3 = 1) : xs.prod % 3 = 1 := by
+  induction xs with
+  | nil => decide
+  | cons x xs ih =>
+    have hx : x % 3 = 1 := h x (by simp)
+    have hxs : xs.prod % 3 = 1 := ih (fun p hp => h p (by simp [hp]))
+    rw [List.prod_cons, Nat.mul_mod, hx, hxs]
+
+private theorem exists_prime_factor_two_mod_three {m : ℕ} (hm : m % 3 = 2) :
+    ∃ q, q.Prime ∧ q ∣ m ∧ q % 3 = 2 := by
+  by_contra hn
+  have hm0 : m ≠ 0 := by
+    intro hz
+    simp [hz] at hm
+  have hall : ∀ q ∈ m.primeFactorsList, q % 3 = 1 := by
+    intro q hq
+    have hp := Nat.prime_of_mem_primeFactorsList hq
+    have hd := Nat.dvd_of_mem_primeFactorsList hq
+    have hnot2 : q % 3 ≠ 2 := fun h => hn ⟨q, hp, hd, h⟩
+    have hnot0 : q % 3 ≠ 0 := by
+      intro h
+      have hm3 : 3 ∣ m := (Nat.dvd_of_mod_eq_zero h).trans hd
+      exact (by omega : ¬ m % 3 = 0) (Nat.mod_eq_zero_of_dvd hm3)
+    omega
+  have h := prod_mod_three_eq_one_of_all _ hall
+  rw [Nat.prod_primeFactorsList hm0] at h
+  omega
+
+private theorem pow_add_one_mod_twelve {k z : ℕ}
+    (hk : Even k) (hz2 : z % 2 = 1) (hz3 : z % 3 ≠ 0) : (z ^ k + 1) % 12 = 2 := by
+  have hrem : z % 12 = 1 ∨ z % 12 = 5 ∨ z % 12 = 7 ∨ z % 12 = 11 := by omega
+  have hs : z ^ 2 % 12 = 1 := by
+    rw [Nat.pow_mod]
+    rcases hrem with h | h | h | h <;> rw [h]
+  obtain ⟨u, hu⟩ := hk
+  have he : k = 2 * u := by omega
+  have hp : z ^ k % 12 = 1 := by
+    rw [he, pow_mul, Nat.pow_mod, hs, one_pow]
+    decide
+  rw [Nat.add_mod, hp]
+
+/-- An odd prime divisor of the even-power root must be 1 modulo 3.
+A prime 2 modulo 3 would force either a square at the root or two
+simple successors supplying the prime 3. -/
+theorem root_factor_mod_three_eq_one {k n a z e p : ℕ} {P : Finset ℕ}
+    (h : PowerBalance k n a z e P) (hk : Even k) (hk0 : k ≠ 0)
+    (hz : z.Prime) (hz2 : z ≠ 2) (hz3 : z ≠ 3)
+    (hp : p.Prime) (hp2 : p ≠ 2) (hd : p ∣ z ^ k + 1) : p % 3 = 1 := by
+  have hzNotThree : z % 3 ≠ 0 := fun h0 =>
+    hz3 ((Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 3) hz).mp
+      (Nat.dvd_of_mod_eq_zero h0)).symm
+  have hzodd : z % 2 = 1 := Nat.odd_iff.mp (hz.odd_of_ne_two hz2)
+  have hroot12 := pow_add_one_mod_twelve hk hzodd hzNotThree
+  let u := (z ^ k + 1) / 2
+  have hdecomp : z ^ k + 1 = 2 * u := by
+    have heq := Nat.mod_add_div (z ^ k + 1) 2
+    change z ^ k + 1 = 2 * ((z ^ k + 1) / 2)
+    omega
+  have hu6 : u % 6 = 1 := by
+    rw [hdecomp] at hroot12
+    change (2 * u) % (2 * 6) = 2 at hroot12
+    rw [Nat.mul_mod_mul_left] at hroot12
+    omega
+  have hp3ne : p % 3 ≠ 0 := by
+    intro hzero
+    have hthree := (Nat.dvd_of_mod_eq_zero hzero).trans hd
+    have hmod := Nat.mod_eq_zero_of_dvd hthree
+    have hcheck := pow_add_one_mod_twelve hk hzodd hzNotThree
+    omega
+  by_contra hnotOne
+  have hp3 : p % 3 = 2 := by omega
+  have hpu : p ∣ u := by
+    have hpTwo : ¬ p ∣ 2 := fun hd2 =>
+      hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hd2)
+    have hprod : p ∣ 2 * u := by rwa [← hdecomp]
+    exact (hp.dvd_mul.mp hprod).resolve_left hpTwo
+  obtain ⟨v, hv⟩ := hpu
+  have hv3 : v % 3 = 2 := by
+    have hu3 : u % 3 = 1 := by omega
+    rw [hv, Nat.mul_mod, hp3] at hu3
+    omega
+  obtain ⟨q, hq, hqv, hq3⟩ := exists_prime_factor_two_mod_three hv3
+  have hqu : q ∣ u := by
+    rw [hv]
+    exact dvd_mul_of_dvd_right hqv _
+  have hq2 : q ≠ 2 := by
+    intro heq
+    have hzero := Nat.mod_eq_zero_of_dvd (heq ▸ hqu : 2 ∣ u)
+    omega
+  have hqd : q ∣ z ^ k + 1 := by
+    rw [hdecomp]
+    exact dvd_mul_of_dvd_right hqu _
+  have avoid_z (r : ℕ) (hr : r ∣ z ^ k + 1) : r ≠ z := by
+    intro hrz
+    subst r
+    have hone : z ∣ 1 := (Nat.dvd_add_right (dvd_pow_self z hk0)).mp hr
+    exact hz.ne_one (Nat.dvd_one.mp hone)
+  have hpz := avoid_z p hd
+  have hqz := avoid_z q hqd
+  by_cases heq : q = p
+  · subst q
+    have hsquare : p ^ 2 ∣ z ^ k + 1 := by
+      rw [hdecomp, hv, pow_two]
+      exact dvd_mul_of_dvd_right (mul_dvd_mul (dvd_refl p) hqv) _
+    exact root_square h hp hp2 hpz hsquare
+  · have hpP := mem_of_root h hp hp2 hpz hd
+    have hqP := mem_of_root h hq hq2 hqz hqd
+    exact two_successors h hpP hqP (fun he => heq he.symm) (p := 3) (by decide) (by decide) hz3.symm
+      (by omega) (by omega)
+
+theorem excludes_z37_valuation6_all_two_exponents {n a e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 64 n a 37 e P) : False := by
+  have hd : 1212165617153 ∣ 37 ^ 64 + 1 :=
+    modularDvd_iff.mp (by decide : modularDvd 64 37 0 1212165617153)
+  have hmod := root_factor_mod_three_eq_one h (by decide) (by decide)
+    (by decide) (by decide) (by decide) prime_root_for_37 (by decide) hd
+  exact (by decide : 1212165617153 % 3 ≠ 1) hmod
+
+/-- For the repeated prime 37, the product equation forces divisibility of its
+exponent by 512 once the exponent is divisible by 32. -/
+theorem factorization_dvd512_of_z37 {n : ℕ}
+    (hn : n ≠ 0) (h2 : 2 ∣ n)
+    (hUnique : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 37)
+    (hProd : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n)
+    (h32 : 32 ∣ n.factorization 37) : 512 ∣ n.factorization 37 :=
+  factorization_dvd512_with_exclusion_for_z37 hn h2 hUnique hProd h32
+    (fun h => excludes_z37_valuation6_all_two_exponents h)
+
+private def modThreeRootFactors : List ℕ := [2, 3, 5, 11, 13, 19, 127, 223, 269, 673, 971, 1009, 1483, 4283, 795763, 3950363, 6171749]
+
+set_option maxRecDepth 8192 in
+private theorem modThreeRootFactors_sound : ∀ p ∈ modThreeRootFactors, p.Prime := by
+  unfold modThreeRootFactors
+  exact
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    primes_nil
+
+private theorem modThreeRootFactors_coverage {factors : List ℕ}
+    (ok : factors.all (fun q => decide (q ∈ modThreeRootFactors)) = true) :
+    ∀ q ∈ factors, q.Prime :=
+  fun q hq => modThreeRootFactors_sound q (of_decide_eq_true ((List.all_eq_true.mp ok) q hq))
+
+set_option maxRecDepth 8192 in
+private theorem prime_mod_three_root_3259445249 : Nat.Prime 3259445249 := by
+  refine prime_of_lucas_data 3259445249 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 795763]
+    (by decide) (modThreeRootFactors_coverage (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 8192 in
+private theorem prime_mod_three_root_9336856577 : Nat.Prime 9336856577 := by
+  refine prime_of_lucas_data 9336856577 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 19, 223, 269]
+    (by decide) (modThreeRootFactors_coverage (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 8192 in
+private theorem prime_mod_three_root_11796422657 : Nat.Prime 11796422657 := by
+  refine prime_of_lucas_data 11796422657 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 971, 1483]
+    (by decide) (modThreeRootFactors_coverage (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 8192 in
+private theorem prime_mod_three_root_24507805697 : Nat.Prime 24507805697 := by
+  refine prime_of_lucas_data 24507805697 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 127, 4283]
+    (by decide) (modThreeRootFactors_coverage (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 8192 in
+private theorem prime_mod_three_root_117514888193 : Nat.Prime 117514888193 := by
+  refine prime_of_lucas_data 117514888193 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 13, 13, 673, 1009]
+    (by decide) (modThreeRootFactors_coverage (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 8192 in
+private theorem prime_mod_three_root_323613736961 : Nat.Prime 323613736961 := by
+  refine prime_of_lucas_data 323613736961 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 3950363]
+    (by decide) (modThreeRootFactors_coverage (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 8192 in
+private theorem prime_mod_three_root_473990323201 : Nat.Prime 473990323201 := by
+  refine prime_of_lucas_data 473990323201 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 5, 6171749]
+    (by decide) (modThreeRootFactors_coverage (by decide)) (by decide) (by decide)
+
+private def modThreeRootPrimes : List ℕ := [3259445249, 9336856577, 11796422657, 24507805697, 117514888193, 323613736961, 473990323201]
+
+private theorem modThreeRootPrimes_sound : ∀ p ∈ modThreeRootPrimes, p.Prime := by
+  unfold modThreeRootPrimes
+  exact
+    prime_cons prime_mod_three_root_3259445249 <|
+    prime_cons prime_mod_three_root_9336856577 <|
+    prime_cons prime_mod_three_root_11796422657 <|
+    prime_cons prime_mod_three_root_24507805697 <|
+    prime_cons prime_mod_three_root_117514888193 <|
+    prime_cons prime_mod_three_root_323613736961 <|
+    prime_cons prime_mod_three_root_473990323201 <|
+    primes_nil
+
+private def checkRootModThree (k : ℕ) (w : ℕ × ℕ) : Bool :=
+  decide (w.2 ∈ modThreeRootPrimes ∧ w.2 ≠ 2 ∧ w.2 % 3 = 2 ∧ modularDvd k w.1 0 w.2)
+
+private theorem mem_of_root_mod_three_table {n a z e k : ℕ} {P : Finset ℕ}
+    {before remaining : List ℕ} {witnesses : List (ℕ × ℕ)}
+    (h : PowerBalance k n a z e P) (hk : Even k) (hk0 : k ≠ 0)
+    (hp : z.Prime) (hlo : 7 ≤ z) (hz : z ∈ before)
+    (checked : witnesses.all (checkRootModThree k) = true)
+    (covered : before.all
+      (fun q => decide (q ∈ witnesses.map Prod.fst ∨ q ∈ remaining)) = true) : z ∈ remaining := by
+  have hcover := of_decide_eq_true ((List.all_eq_true.mp covered) z hz)
+  rcases hcover with hbad | hremain
+  · obtain ⟨w, hw, hwz⟩ := List.mem_map.mp hbad
+    have hvalid := (List.all_eq_true.mp checked) w hw
+    simp only [checkRootModThree, decide_eq_true_eq] at hvalid
+    have hd : w.2 ∣ z ^ k + 1 := by
+      have hd' : w.2 ∣ w.1 ^ k + 1 := modularDvd_iff.mp hvalid.2.2.2
+      exact hwz ▸ hd'
+    have hmod := root_factor_mod_three_eq_one h hk hk0 hp (by omega) (by omega)
+      (modThreeRootPrimes_sound w.2 hvalid.1) hvalid.2.1 hd
+    have hneq : (1 : ℕ) = 2 := hmod.symm.trans hvalid.2.2.1
+    exact ((by decide : (1 : ℕ) ≠ 2) hneq).elim
+  · exact hremain
+
+private def rootModThreeWitnesses512 : List (ℕ × ℕ) := [(79, 3259445249), (97, 9336856577), (139, 117514888193), (157, 24507805697)]
+
+set_option maxRecDepth 8192 in
+private theorem rootModThreeWitnesses512_checked : rootModThreeWitnesses512.all (checkRootModThree 512) = true := by decide
+
+def remainingAfter33850_512_modThree : List ℕ := [11, 13, 17, 19, 23, 37, 137, 229]
+
+private theorem coverage_mod_three_512 :
+    remainingAfter33850_512.all
+      (fun q => decide (q ∈ rootModThreeWitnesses512.map Prod.fst ∨ q ∈ remainingAfter33850_512_modThree)) = true := by decide
+
+theorem mem_remainingAfter33850_512_modThree {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 512 n a z e P) (hz : z ∈ candidatesAfter33850)
+    (hp : z.Prime) (hlo : 7 ≤ z) : z ∈ remainingAfter33850_512_modThree :=
+  mem_of_root_mod_three_table h (by decide) (by decide) hp hlo
+    (mem_remainingAfter33850_512 h hz) rootModThreeWitnesses512_checked coverage_mod_three_512
+
+private def rootModThreeWitnesses4096 : List (ℕ × ℕ) := [(83, 11796422657), (173, 323613736961)]
+
+set_option maxRecDepth 8192 in
+private theorem rootModThreeWitnesses4096_checked : rootModThreeWitnesses4096.all (checkRootModThree 4096) = true := by decide
+
+def remainingAfter33850_4096_modThree : List ℕ := [11, 19, 37, 53, 61, 79, 97, 137, 139]
+
+private theorem coverage_mod_three_4096 :
+    remainingAfter33850_4096.all
+      (fun q => decide (q ∈ rootModThreeWitnesses4096.map Prod.fst ∨ q ∈ remainingAfter33850_4096_modThree)) = true := by decide
+
+theorem mem_remainingAfter33850_4096_modThree {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 4096 n a z e P) (hz : z ∈ candidatesAfter33850)
+    (hp : z.Prime) (hlo : 7 ≤ z) : z ∈ remainingAfter33850_4096_modThree :=
+  mem_of_root_mod_three_table h (by decide) (by decide) hp hlo
+    (mem_remainingAfter33850_4096 h hz) rootModThreeWitnesses4096_checked coverage_mod_three_4096
+
+theorem excludes_z71_valuation8_in_h2 {n a e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 256 n a 71 e P) (ha : a % 4 = 2) : False := by
+  have hfive := five_mem_of_mod_four_two h ha (by decide)
+  have hroot : 473990323201 ∣ 71 ^ 256 + 1 :=
+    modularDvd_iff.mp (by decide : modularDvd 256 71 0 473990323201)
+  have hp := mem_of_root h prime_mod_three_root_473990323201 (by decide) (by decide) hroot
+  have heleven := mem_of_successor h hp (p := 11) (by decide) (by decide) (by decide) (by decide)
+  exact two_successors h hfive heleven (p := 3)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
 end Erdos1052Exponent32
