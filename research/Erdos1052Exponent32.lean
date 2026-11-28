@@ -3871,4 +3871,711 @@ theorem factorization_dvd262144_of_fifteen_after33850 {n z : ℕ}
     simp [remainingAfter33850_1966080] at ha
   exact Nat.dvd_of_mod_eq_zero h262144
 
+/-! Candidate tables for valuations 19 and 20, and certified exclusions
+using further odd divisors of the exponent for the surviving primes. -/
+
+private def frontierLucasSmallPrimes : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 43, 53, 59, 61, 67, 97, 113, 167, 193, 211, 331, 359, 373, 479, 823, 983, 1069, 1223, 1889, 2087, 3083, 3271, 5167, 6421, 14767, 17683, 18451, 21713, 55511, 285101, 583801, 7067443]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem frontierLucasSmallPrimes_sound : ∀ p ∈ frontierLucasSmallPrimes, p.Prime := by
+  unfold frontierLucasSmallPrimes
+  exact
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    primes_nil
+
+private theorem frontier_lucas_factor_members {factors : List ℕ}
+    (h : factors.all (fun q => decide (q ∈ frontierLucasSmallPrimes)) = true) :
+    ∀ q ∈ factors, q.Prime :=
+  fun q hq => frontierLucasSmallPrimes_sound q (of_decide_eq_true ((List.all_eq_true.mp h) q hq))
+
+private theorem prime_frontier_1012924417 : Nat.Prime 1012924417 := by
+  refine prime_of_lucas_data 1012924417 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 7, 23]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_1085276161 : Nat.Prime 1085276161 := by
+  refine prime_of_lucas_data 1085276161 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 23]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_1127219201 : Nat.Prime 1127219201 := by
+  refine prime_of_lucas_data 1127219201 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 43]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_1205862401 : Nat.Prime 1205862401 := by
+  refine prime_of_lucas_data 1205862401 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 23]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_2212495361 : Nat.Prime 2212495361 := by
+  refine prime_of_lucas_data 2212495361 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 211]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_2451570689 : Nat.Prime 2451570689 := by
+  refine prime_of_lucas_data 2451570689 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 7, 167]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_3255828481 : Nat.Prime 3255828481 := by
+  refine prime_of_lucas_data 3255828481 14 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 23]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_3414163457 : Nat.Prime 3414163457 := by
+  refine prime_of_lucas_data 3414163457 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 37]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_3476029441 : Nat.Prime 3476029441 := by
+  refine prime_of_lucas_data 3476029441 14 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 13, 17]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_3510632449 : Nat.Prime 3510632449 := by
+  refine prime_of_lucas_data 3510632449 41 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 31]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_5505024001 : Nat.Prime 5505024001 := by
+  refine prime_of_lucas_data 5505024001 23 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 5, 5, 7]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_5788139521 : Nat.Prime 5788139521 := by
+  refine prime_of_lucas_data 5788139521 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 23]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_6233484727 : Nat.Prime 6233484727 := by
+  refine prime_of_lucas_data 6233484727 5 [2, 3, 3, 7, 7, 7067443]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_6511656961 : Nat.Prime 6511656961 := by
+  refine prime_of_lucas_data 6511656961 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 23]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_6952058881 : Nat.Prime 6952058881 := by
+  refine prime_of_lucas_data 6952058881 23 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 13, 17]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_8604614657 : Nat.Prime 8604614657 := by
+  refine prime_of_lucas_data 8604614657 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 373]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_11135877121 : Nat.Prime 11135877121 := by
+  refine prime_of_lucas_data 11135877121 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 59]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_11341398017 : Nat.Prime 11341398017 := by
+  refine prime_of_lucas_data 11341398017 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 13, 13]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_21497905153 : Nat.Prime 21497905153 := by
+  refine prime_of_lucas_data 21497905153 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 17, 67]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_24625807361 : Nat.Prime 24625807361 := by
+  refine prime_of_lucas_data 24625807361 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 7, 11, 61]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_26902265857 : Nat.Prime 26902265857 := by
+  refine prime_of_lucas_data 26902265857 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 1069]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_43571478529 : Nat.Prime 43571478529 := by
+  refine prime_of_lucas_data 43571478529 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 19]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_48349839361 : Nat.Prime 48349839361 := by
+  refine prime_of_lucas_data 48349839361 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 29, 53]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_54179921921 : Nat.Prime 54179921921 := by
+  refine prime_of_lucas_data 54179921921 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5167]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_54735667201 : Nat.Prime 54735667201 := by
+  refine prime_of_lucas_data 54735667201 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 5, 29]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_77007421441 : Nat.Prime 77007421441 := by
+  refine prime_of_lucas_data 77007421441 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 17]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_78137786369 : Nat.Prime 78137786369 := by
+  refine prime_of_lucas_data 78137786369 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 19, 37, 53]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_87268786177 : Nat.Prime 87268786177 := by
+  refine prime_of_lucas_data 87268786177 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 11, 13, 97]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_103599308801 : Nat.Prime 103599308801 := by
+  refine prime_of_lucas_data 103599308801 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 13, 19]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_114535956481 : Nat.Prime 114535956481 := by
+  refine prime_of_lucas_data 114535956481 13 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 11, 331]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_140035227649 : Nat.Prime 140035227649 := by
+  refine prime_of_lucas_data 140035227649 13 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 31, 359]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_166595657729 : Nat.Prime 166595657729 := by
+  refine prime_of_lucas_data 166595657729 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 19, 37, 113]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_215426793473 : Nat.Prime 215426793473 := by
+  refine prime_of_lucas_data 215426793473 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 19, 983]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_389231411201 : Nat.Prime 389231411201 := by
+  refine prime_of_lucas_data 389231411201 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 29]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_582343458817 : Nat.Prime 582343458817 := by
+  refine prime_of_lucas_data 582343458817 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 7, 7, 1889]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_607125504001 : Nat.Prime 607125504001 := by
+  refine prime_of_lucas_data 607125504001 58 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 5, 5, 193]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_796870574081 : Nat.Prime 796870574081 := by
+  refine prime_of_lucas_data 796870574081 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 7, 21713]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_989224501249 : Nat.Prime 989224501249 := by
+  refine prime_of_lucas_data 989224501249 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 17, 3083]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_1131128291329 : Nat.Prime 1131128291329 := by
+  refine prime_of_lucas_data 1131128291329 19 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 7, 6421]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_2090383441921 : Nat.Prime 2090383441921 := by
+  refine prime_of_lucas_data 2090383441921 17 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 14767]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_3774952243201 : Nat.Prime 3774952243201 := by
+  refine prime_of_lucas_data 3774952243201 14 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 5, 23, 2087]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_4556524093441 : Nat.Prime 4556524093441 := by
+  refine prime_of_lucas_data 4556524093441 14 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 11, 823]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_4946326978561 : Nat.Prime 4946326978561 := by
+  refine prime_of_lucas_data 4946326978561 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 11, 11, 23, 113]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_7863816683521 : Nat.Prime 7863816683521 := by
+  refine prime_of_lucas_data 7863816683521 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 7, 31]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_13688766188059 : Nat.Prime 13688766188059 := by
+  refine prime_of_lucas_data 13688766188059 2 [2, 3, 13, 17, 17683, 583801]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_17760799162369 : Nat.Prime 17760799162369 := by
+  refine prime_of_lucas_data 17760799162369 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 17, 18451]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_17927910719489 : Nat.Prime 17927910719489 := by
+  refine prime_of_lucas_data 17927910719489 12 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 7, 11, 55511]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_18181858000897 : Nat.Prime 18181858000897 := by
+  refine prime_of_lucas_data 18181858000897 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 19, 31, 3271]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private theorem prime_frontier_101355151687681 : Nat.Prime 101355151687681 := by
+  refine prime_of_lucas_data 101355151687681 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 11, 479, 1223]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem prime_frontier_520173115146241 : Nat.Prime 520173115146241 := by
+  refine prime_of_lucas_data 520173115146241 13 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 29, 285101]
+    (by decide) (frontier_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private def primesForFrontier : List ℕ := [
+  3, 5, 7, 11, 13, 17, 19, 29, 41, 43,
+  47, 59, 89, 101, 107, 113, 137, 139, 149, 181,
+  233, 251, 349, 431, 491, 653, 953, 1109, 1129, 1291,
+  1493, 2053, 12113, 33149, 36899, 92459, 175069, 285533, 700781, 2277941,
+  2871101, 3000859, 4697293, 5126221, 7340033, 12183673, 13631489, 14155777, 23068673, 26214401,
+  28311553, 28559899, 49032911, 69206017, 70254593, 81788929, 104857601, 113246209, 114032641, 117964801,
+  120586241, 132120577, 136314881, 138412033, 141557761, 155189249, 178782209, 199229441, 200977067, 204472321,
+  228065281, 230686721, 306708481, 330301441, 399507457, 569027243, 597688321, 639631361, 715128833, 779185591,
+  786432001, 880803841, 943718401, 957349889, 970643699, 1012924417, 1085276161, 1127219201, 1205862401, 2212495361,
+  2451570689, 3177185281, 3255828481, 3414163457, 3476029441, 3510632449, 5505024001, 5788139521, 6233484727, 6511656961,
+  6952058881, 8604614657, 11135877121, 11341398017, 21497905153, 24625807361, 26902265857, 43571478529, 48349839361, 54179921921,
+  54735667201, 77007421441, 78137786369, 87268786177, 103599308801, 114535956481, 140035227649, 166595657729, 215426793473, 389231411201,
+  582343458817, 607125504001, 796870574081, 989224501249, 1131128291329, 2090383441921, 3774952243201, 4556524093441, 4946326978561, 7863816683521,
+  13688766188059, 17760799162369, 17927910719489, 18181858000897, 101355151687681, 520173115146241
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem primesForFrontier_sound : ∀ p ∈ primesForFrontier, p.Prime := by
+  unfold primesForFrontier
+  exact
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons prime_frontier_1012924417 <|
+    prime_cons prime_frontier_1085276161 <|
+    prime_cons prime_frontier_1127219201 <|
+    prime_cons prime_frontier_1205862401 <|
+    prime_cons prime_frontier_2212495361 <|
+    prime_cons prime_frontier_2451570689 <|
+    prime_cons prime_by_lucas_3177185281 <|
+    prime_cons prime_frontier_3255828481 <|
+    prime_cons prime_frontier_3414163457 <|
+    prime_cons prime_frontier_3476029441 <|
+    prime_cons prime_frontier_3510632449 <|
+    prime_cons prime_frontier_5505024001 <|
+    prime_cons prime_frontier_5788139521 <|
+    prime_cons prime_frontier_6233484727 <|
+    prime_cons prime_frontier_6511656961 <|
+    prime_cons prime_frontier_6952058881 <|
+    prime_cons prime_frontier_8604614657 <|
+    prime_cons prime_frontier_11135877121 <|
+    prime_cons prime_frontier_11341398017 <|
+    prime_cons prime_frontier_21497905153 <|
+    prime_cons prime_frontier_24625807361 <|
+    prime_cons prime_frontier_26902265857 <|
+    prime_cons prime_frontier_43571478529 <|
+    prime_cons prime_frontier_48349839361 <|
+    prime_cons prime_frontier_54179921921 <|
+    prime_cons prime_frontier_54735667201 <|
+    prime_cons prime_frontier_77007421441 <|
+    prime_cons prime_frontier_78137786369 <|
+    prime_cons prime_frontier_87268786177 <|
+    prime_cons prime_frontier_103599308801 <|
+    prime_cons prime_frontier_114535956481 <|
+    prime_cons prime_frontier_140035227649 <|
+    prime_cons prime_frontier_166595657729 <|
+    prime_cons prime_frontier_215426793473 <|
+    prime_cons prime_frontier_389231411201 <|
+    prime_cons prime_frontier_582343458817 <|
+    prime_cons prime_frontier_607125504001 <|
+    prime_cons prime_frontier_796870574081 <|
+    prime_cons prime_frontier_989224501249 <|
+    prime_cons prime_frontier_1131128291329 <|
+    prime_cons prime_frontier_2090383441921 <|
+    prime_cons prime_frontier_3774952243201 <|
+    prime_cons prime_frontier_4556524093441 <|
+    prime_cons prime_frontier_4946326978561 <|
+    prime_cons prime_frontier_7863816683521 <|
+    prime_cons prime_frontier_13688766188059 <|
+    prime_cons prime_frontier_17760799162369 <|
+    prime_cons prime_frontier_17927910719489 <|
+    prime_cons prime_frontier_18181858000897 <|
+    prime_cons prime_frontier_101355151687681 <|
+    prime_cons prime_frontier_520173115146241 <|
+    primes_nil
+
+private def certificates33850_7864320 : List Certificate := [
+  ⟨11, [(70254593, 0)], .square 3 70254593⟩,
+  ⟨17, [(796870574081, 0)], .square 3 796870574081⟩,
+  ⟨19, [(28311553, 0), (14155777, 28311553)], .square 13 14155777⟩,
+  ⟨23, [(957349889, 0)], .square 3 957349889⟩,
+  ⟨37, [(13631489, 0)], .square 3 13631489⟩,
+  ⟨41, [(1085276161, 0), (28559899, 1085276161)], .square 5 28559899⟩,
+  ⟨53, [(141557761, 0), (78137786369, 0), (101, 141557761)], .pair 3 78137786369 101⟩,
+  ⟨61, [(104857601, 0), (1291, 104857601), (17, 1291)], .square 3 17⟩,
+  ⟨71, [(7340033, 0), (13, 7340033), (139, 7340033)], .pair 7 13 139⟩,
+  ⟨79, [(26214401, 0), (137, 26214401)], .pair 3 26214401 137⟩,
+  ⟨83, [(2090383441921, 0), (139, 2090383441921), (1109, 2090383441921)], .pair 5 139 1109⟩,
+  ⟨97, [(204472321, 0), (1493, 204472321)], .square 3 1493⟩,
+  ⟨137, [(1127219201, 0)], .square 3 1127219201⟩,
+  ⟨139, [(87268786177, 0), (6233484727, 87268786177), (779185591, 6233484727), (5126221, 779185591), (89, 5126221)], .square 3 89⟩,
+  ⟨157, [(1205862401, 0), (200977067, 1205862401)], .pair 3 1205862401 200977067⟩,
+  ⟨173, [(399507457, 0), (175069, 399507457)], .pair 7 399507457 175069⟩,
+  ⟨199, [(155189249, 0)], .square 3 155189249⟩,
+  ⟨229, [(113246209, 0), (5, 113246209), (11, 113246209)], .pair 3 5 11⟩,
+  ⟨331, [(81788929, 0), (5, 81788929), (47, 81788929)], .pair 3 5 47⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_7864320_checked :
+    certificates33850_7864320.all (checkCertificate primesForFrontier 7864320) = true := by decide
+
+def remainingAfter33850_7864320 : List ℕ := [13, 257]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_7864320 :
+    candidatesAfter33850.all
+      (fun q => decide (q ∈ certificates33850_7864320.map Certificate.z ∨ q ∈ remainingAfter33850_7864320)) = true := by decide
+
+theorem mem_remainingAfter33850_7864320 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 524288 n a z e P) (hz : z ∈ candidatesAfter33850) (h15 : 15 ∣ e) :
+    z ∈ remainingAfter33850_7864320 := by
+  have he : e % (2 * (15 * 524288)) = 15 * 524288 :=
+    odd_multiple_residue (k := 524288) h.exponent h15 (by decide)
+  have hb : PowerBalance 7864320 n a z e P := ⟨he, h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement primesForFrontier_sound hb hz certificates33850_7864320_checked coverage33850_7864320
+
+private def certificates33850_15728640 : List Certificate := [
+  ⟨11, [(880803841, 0), (233, 880803841)], .square 3 233⟩,
+  ⟨13, [(8604614657, 0), (54179921921, 0)], .pair 3 8604614657 54179921921⟩,
+  ⟨17, [(639631361, 0), (92459, 639631361)], .pair 3 639631361 92459⟩,
+  ⟨19, [(230686721, 0)], .square 3 230686721⟩,
+  ⟨23, [(136314881, 0)], .square 3 136314881⟩,
+  ⟨37, [(582343458817, 0)], .square 11 582343458817⟩,
+  ⟨41, [(989224501249, 0)], .square 5 989224501249⟩,
+  ⟨53, [(786432001, 0)], .square 17 786432001⟩,
+  ⟨61, [(5505024001, 0)], .square 43 5505024001⟩,
+  ⟨71, [(4556524093441, 0), (17, 4556524093441)], .square 3 17⟩,
+  ⟨79, [(23068673, 0)], .square 3 23068673⟩,
+  ⟨97, [(597688321, 0), (1012924417, 0)], .pair 11 597688321 1012924417⟩,
+  ⟨137, [(2212495361, 0)], .square 3 2212495361⟩,
+  ⟨139, [(26902265857, 0), (1129, 26902265857), (5, 1129), (113, 1129)], .pair 3 5 113⟩,
+  ⟨157, [(104857601, 0), (943718401, 0), (11, 943718401)], .pair 3 104857601 11⟩,
+  ⟨173, [(3177185281, 0)], .square 59 3177185281⟩,
+  ⟨199, [(23068673, 0)], .square 3 23068673⟩,
+  ⟨257, [(715128833, 0)], .square 7 715128833⟩,
+  ⟨331, [(639631361, 0), (103599308801, 0)], .pair 3 639631361 103599308801⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_15728640_checked :
+    certificates33850_15728640.all (checkCertificate primesForFrontier 15728640) = true := by decide
+
+def remainingAfter33850_15728640 : List ℕ := [83, 229]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_15728640 :
+    candidatesAfter33850.all
+      (fun q => decide (q ∈ certificates33850_15728640.map Certificate.z ∨ q ∈ remainingAfter33850_15728640)) = true := by decide
+
+theorem mem_remainingAfter33850_15728640 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 1048576 n a z e P) (hz : z ∈ candidatesAfter33850) (h15 : 15 ∣ e) :
+    z ∈ remainingAfter33850_15728640 := by
+  have he : e % (2 * (15 * 1048576)) = 15 * 1048576 :=
+    odd_multiple_residue (k := 1048576) h.exponent h15 (by decide)
+  have hb : PowerBalance 15728640 n a z e P := ⟨he, h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement primesForFrontier_sound hb hz certificates33850_15728640_checked coverage33850_15728640
+
+private structure DivisorCertificate where
+  divisor : ℕ
+  certificate : Certificate
+
+private def DivisorCertificate.pair (c : DivisorCertificate) : ℕ × ℕ :=
+  (c.certificate.z, c.divisor)
+
+private def checkDivisorCertificate (k : ℕ) (c : DivisorCertificate) : Bool :=
+  decide (c.divisor.Coprime k) &&
+    checkCertificate primesForFrontier (c.divisor * k) c.certificate
+
+private theorem not_dvd_of_divisor_certificates {k n a z e d : ℕ} {P : Finset ℕ}
+    {certificates : List DivisorCertificate}
+    (checked : certificates.all (checkDivisorCertificate k) = true)
+    (h : PowerBalance k n a z e P)
+    (hmem : (z, d) ∈ certificates.map DivisorCertificate.pair) : ¬ d ∣ e := by
+  intro hd
+  obtain ⟨c, hcert, hpair⟩ := List.mem_map.mp hmem
+  have hz : c.certificate.z = z := congrArg Prod.fst hpair
+  have hd' : c.divisor = d := congrArg Prod.snd hpair
+  subst z
+  subst d
+  have hc := (List.all_eq_true.mp checked) c hcert
+  simp only [checkDivisorCertificate, Bool.and_eq_true, decide_eq_true_eq] at hc
+  have he := odd_multiple_residue h.exponent hd hc.1
+  have hb : PowerBalance (c.divisor * k) n a c.certificate.z e P :=
+    ⟨he, h.equation, h.simple, h.unique⟩
+  exact false_of_checked_certificate primesForFrontier_sound hb hc.2
+
+private def divisorCertificatesAtValuation18 : List DivisorCertificate := [
+  ⟨45, ⟨229, [(330301441, 0), (251, 330301441)], .square 3 251⟩⟩,
+  ⟨75, ⟨229, [(117964801, 0), (17, 117964801)], .square 3 17⟩⟩,
+  ⟨105, ⟨229, [(880803841, 0), (233, 880803841)], .square 3 233⟩⟩,
+  ⟨165, ⟨229, [(101355151687681, 0), (36899, 101355151687681)], .square 3 36899⟩⟩,
+  ⟨195, ⟨229, [(306708481, 0)], .square 181 306708481⟩⟩,
+  ⟨285, ⟨229, [(215426793473, 0)], .square 3 215426793473⟩⟩,
+  ⟨345, ⟨229, [(120586241, 0), (2871101, 120586241)], .pair 3 120586241 2871101⟩⟩,
+  ⟨435, ⟨229, [(228065281, 0), (114032641, 228065281), (19, 114032641), (3000859, 114032641)], .pair 5 19 3000859⟩⟩,
+  ⟨465, ⟨229, [(178782209, 0)], .square 3 178782209⟩⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 12000000 in
+private theorem divisorCertificatesAtValuation18_checked :
+    divisorCertificatesAtValuation18.all (checkDivisorCertificate 262144) = true := by decide
+
+/-- Pairs of repeated prime and exponent divisor ruled out at valuation 18. -/
+def forbiddenDivisorsAtValuation18 : List (ℕ × ℕ) :=
+  divisorCertificatesAtValuation18.map DivisorCertificate.pair
+
+theorem not_dvd_of_mem_forbiddenDivisorsAtValuation18 {n a z e d : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 262144 n a z e P)
+    (hmem : (z,d) ∈ forbiddenDivisorsAtValuation18) : ¬ d ∣ e :=
+  not_dvd_of_divisor_certificates divisorCertificatesAtValuation18_checked h hmem
+
+private def divisorCertificatesAtValuation19 : List DivisorCertificate := [
+  ⟨45, ⟨13, [(141557761, 0), (101, 141557761), (700781, 141557761)], .pair 3 101 700781⟩⟩,
+  ⟨75, ⟨13, [(26214401, 0), (137, 26214401)], .pair 3 26214401 137⟩⟩,
+  ⟨105, ⟨13, [(330301441, 0), (251, 330301441)], .square 3 251⟩⟩,
+  ⟨165, ⟨13, [(69206017, 0), (17927910719489, 0), (19, 69206017)], .pair 5 17927910719489 19⟩⟩,
+  ⟨195, ⟨13, [(11341398017, 0), (107, 11341398017)], .square 3 107⟩⟩,
+  ⟨255, ⟨13, [(21497905153, 0), (17760799162369, 0)], .pair 11 21497905153 17760799162369⟩⟩,
+  ⟨435, ⟨13, [(389231411201, 0)], .square 3 389231411201⟩⟩,
+  ⟨465, ⟨13, [(18181858000897, 0), (285533, 18181858000897)], .square 3 285533⟩⟩,
+  ⟨75, ⟨257, [(3774952243201, 0)], .square 7 3774952243201⟩⟩,
+  ⟨105, ⟨257, [(24625807361, 0)], .square 3 24625807361⟩⟩,
+  ⟨165, ⟨257, [(114535956481, 0), (970643699, 114535956481)], .square 3 970643699⟩⟩,
+  ⟨195, ⟨257, [(13631489, 0)], .square 3 13631489⟩⟩,
+  ⟨285, ⟨257, [(43571478529, 0), (166595657729, 0)], .pair 5 43571478529 166595657729⟩⟩,
+  ⟨345, ⟨257, [(4946326978561, 0), (431, 4946326978561)], .square 3 431⟩⟩,
+  ⟨435, ⟨257, [(520173115146241, 0), (19, 520173115146241), (13688766188059, 520173115146241)], .pair 5 19 13688766188059⟩⟩,
+  ⟨465, ⟨257, [(3510632449, 0)], .square 5 3510632449⟩⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 12000000 in
+private theorem divisorCertificatesAtValuation19_checked :
+    divisorCertificatesAtValuation19.all (checkDivisorCertificate 524288) = true := by decide
+
+/-- Pairs of repeated prime and exponent divisor ruled out at valuation 19. -/
+def forbiddenDivisorsAtValuation19 : List (ℕ × ℕ) :=
+  divisorCertificatesAtValuation19.map DivisorCertificate.pair
+
+theorem not_dvd_of_mem_forbiddenDivisorsAtValuation19 {n a z e d : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 524288 n a z e P)
+    (hmem : (z,d) ∈ forbiddenDivisorsAtValuation19) : ¬ d ∣ e :=
+  not_dvd_of_divisor_certificates divisorCertificatesAtValuation19_checked h hmem
+
+private def divisorCertificatesAtValuation20 : List DivisorCertificate := [
+  ⟨45, ⟨83, [(132120577, 0), (29, 132120577), (2277941, 132120577)], .pair 3 29 2277941⟩⟩,
+  ⟨75, ⟨83, [(607125504001, 0), (41, 607125504001), (49032911, 607125504001)], .pair 3 41 49032911⟩⟩,
+  ⟨105, ⟨83, [(1131128291329, 0)], .square 2053 1131128291329⟩⟩,
+  ⟨165, ⟨83, [(3414163457, 0), (569027243, 3414163457)], .pair 3 3414163457 569027243⟩⟩,
+  ⟨195, ⟨83, [(136314881, 0)], .square 3 136314881⟩⟩,
+  ⟨255, ⟨83, [(77007421441, 0), (4697293, 77007421441)], .pair 7 77007421441 4697293⟩⟩,
+  ⟨345, ⟨83, [(5788139521, 0), (11, 5788139521), (29, 5788139521)], .pair 3 11 29⟩⟩,
+  ⟨435, ⟨83, [(48349839361, 0), (953, 48349839361)], .square 3 953⟩⟩,
+  ⟨465, ⟨83, [(140035227649, 0)], .square 5 140035227649⟩⟩,
+  ⟨45, ⟨229, [(11135877121, 0), (12183673, 11135877121), (491, 12183673), (653, 12183673)], .pair 3 491 653⟩⟩,
+  ⟨75, ⟨229, [(104857601, 0), (943718401, 0), (11, 943718401)], .pair 3 104857601 11⟩⟩,
+  ⟨105, ⟨229, [(2451570689, 0), (5, 2451570689)], .pair 3 2451570689 5⟩⟩,
+  ⟨165, ⟨229, [(138412033, 0)], .pair 69206017 0 138412033⟩⟩,
+  ⟨195, ⟨229, [(136314881, 0)], .square 3 136314881⟩⟩,
+  ⟨255, ⟨229, [(6952058881, 0), (3476029441, 6952058881), (19, 3476029441), (43, 3476029441), (5, 19), (11, 43)], .pair 3 5 11⟩⟩,
+  ⟨285, ⟨229, [(199229441, 0), (349, 199229441)], .square 5 349⟩⟩,
+  ⟨345, ⟨229, [(6511656961, 0), (3255828481, 6511656961), (33149, 3255828481)], .square 5 33149⟩⟩,
+  ⟨435, ⟨229, [(54735667201, 0), (12113, 54735667201)], .square 3 12113⟩⟩,
+  ⟨465, ⟨229, [(7863816683521, 0), (149, 7863816683521)], .square 5 149⟩⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 12000000 in
+private theorem divisorCertificatesAtValuation20_checked :
+    divisorCertificatesAtValuation20.all (checkDivisorCertificate 1048576) = true := by decide
+
+/-- Pairs of repeated prime and exponent divisor ruled out at valuation 20. -/
+def forbiddenDivisorsAtValuation20 : List (ℕ × ℕ) :=
+  divisorCertificatesAtValuation20.map DivisorCertificate.pair
+
+theorem not_dvd_of_mem_forbiddenDivisorsAtValuation20 {n a z e d : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 1048576 n a z e P)
+    (hmem : (z,d) ∈ forbiddenDivisorsAtValuation20) : ¬ d ∣ e :=
+  not_dvd_of_divisor_certificates divisorCertificatesAtValuation20_checked h hmem
+
+/-- Both survivors at valuation 19 belong to the other branches of reduction 33850.
+Its H2 branch excludes 13 and 257. -/
+theorem no_valuation19_for_h2_candidates {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 524288 n a z e P) (hz : z ∈ candidatesAfter33850)
+    (hz13 : z ≠ 13) (hz257 : z ≠ 257) (h15 : 15 ∣ e) : False := by
+  have hmem := mem_remainingAfter33850_7864320 h hz h15
+  simp [remainingAfter33850_7864320, hz13, hz257] at hmem
+
+/-- The 2-exponent in H2 forces 5 into the set of simple odd primes.
+This is the forced prime also used in pull request 42629. -/
+private theorem five_mem_of_mod_four_two {k n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance k n a z e P) (ha : a % 4 = 2) (h5z : 5 ≠ z) : 5 ∈ P := by
+  have hseed : 5 ∣ 2 ^ a + 1 := by
+    simpa using (root_factor_dvd (k := 2) (z := 2) ha)
+  have hleft : 5 ∣ (2 ^ a + 1) * (z ^ e + 1) * ∏ q ∈ P, (q + 1) :=
+    dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hseed _) _
+  rw [h.equation] at hleft
+  have hpow : 5 ^ 1 ∣ 2 * n := by simpa using hleft
+  exact h.simple 5 (by decide) (by decide) h5z
+    (by simpa using cancel_two (by decide : Nat.Prime 5) (by decide) hpow)
+
+private theorem prime_root_for_37 : Nat.Prime 1212165617153 := by
+  refine prime_of_lucas_data 1212165617153 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 7, 37, 661, 13829]
+    (by decide) ?_ (by decide) (by decide)
+  exact
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) primes_nil
+
+theorem excludes_z37_valuation6 {n a e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 64 n a 37 e P) (ha : a % 4 = 2) : False := by
+  have hfive := five_mem_of_mod_four_two h ha (by decide)
+  have hroot : 1212165617153 ∣ 37 ^ 64 + 1 := by
+    simpa [sourceFactor] using
+      (modularDvd_iff.mp (show modularDvd 64 37 0 1212165617153 from by decide))
+  have hp := mem_of_root h prime_root_for_37 (by decide) (by decide) hroot
+  exact two_successors h hfive hp (p := 3)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+
+/-- Under the H2 residue condition on the 2-exponent, the remaining case z = 37
+forces divisibility of its exponent by 512. -/
+theorem factorization_dvd512_of_h2_z37 {n : ℕ}
+    (hn : n ≠ 0) (h2 : 2 ∣ n)
+    (hUnique : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 37)
+    (hProd : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n)
+    (h32 : 32 ∣ n.factorization 37) (ha : n.factorization 2 % 4 = 2) :
+    512 ∣ n.factorization 37 := by
+  obtain ⟨P, equation, simple, unique⟩ := sieve_balance_data hn h2 hUnique hProd
+  let e := n.factorization 37
+  have balance {k : ℕ} (he : e % (2 * k) = k) : PowerBalance k n (n.factorization 2) 37 e P :=
+    ⟨he, equation, simple, unique⟩
+  rcases (mod_two_mul_cases (Nat.mod_eq_zero_of_dvd h32)).symm with h64 | h64
+  · have hmem := mem_remaining_of_balance (balance h64) (by decide) (by decide) (by decide)
+    exact ((by decide : 37 ∉ remainingPrimes) hmem).elim
+  rcases (mod_two_mul_cases h64).symm with h128 | h128
+  · exact (excludes_z37_valuation6 (balance h128) ha).elim
+  rcases (mod_two_mul_cases h128).symm with h256 | h256
+  · have hmem := mem_remaining128_of_balance (balance h256) (by decide) (by decide) (by decide)
+    exact ((by decide : 37 ∉ remainingPrimes128) hmem).elim
+  rcases (mod_two_mul_cases h256).symm with h512 | h512
+  · have hmem := mem_remainingAfter33850_256 (balance h512) (by decide)
+    exact ((by decide : 37 ∉ remainingAfter33850_256) hmem).elim
+  exact Nat.dvd_of_mod_eq_zero h512
+
 end Erdos1052Exponent32
