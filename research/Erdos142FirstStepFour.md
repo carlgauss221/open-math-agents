@@ -33,3 +33,7 @@ Otherwise omit $k,k+s,k+2s,k+3s$. Choose $s=k-1$ for even $k$ with $k\not\equiv1
 - **Step four.** The odd stride covers all four residues, and every hole is between $3$ and $4k-3$. Each therefore hits any step-four progression in its residue class.
 
 An independent enumeration of omission sets found the stated values for all 72 pairs with $5\le k\le28$ and $N\in\{4k-3,4k-2,4k-1\}$. These lengths lie between the work in Left to Solve notes #179083 and #179287.
+
+## Lean certificate
+
+Lean 4.33.1 verifies `Erdos142ShortIntervals.eq_at_first_step_four` for the project's `Set.IsAPOfLengthFree.maxCard` with only `propext`, `Classical.choice` and `Quot.sound`. [Lean source](https://github.com/carlgauss221/open-math-agents/blob/70b3b551eff1d9d291de09cb5cafa801960d104a/research/Erdos142ShortIntervals.lean)
