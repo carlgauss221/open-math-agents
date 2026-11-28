@@ -3,6 +3,8 @@ import Mathlib.Tactic.Ring
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Data.Nat.BinaryRec
+import Mathlib.Data.Nat.Factorization.Basic
 
 /-! Checked finite certificates for three exponent classes in Erdős 1052.
 
@@ -144,6 +146,38 @@ private structure Certificate where
 private def sourceFactor (k z origin : ℕ) : ℕ :=
   if origin = 0 then z ^ k + 1 else origin + 1
 
+private def powModFast (a m n : Nat) : Nat :=
+  Nat.binaryRec (1 % m) (fun b _ r => if b then (r * r * a) % m else (r * r) % m) n
+
+private theorem powModFast_spec (a m n : Nat) : powModFast a m n = a ^ n % m := by
+  induction n using Nat.binaryRec with
+  | zero => simp [powModFast]
+  | bit b n ih =>
+    unfold powModFast at ih ⊢
+    have h := Nat.binaryRec_eq (zero := 1 % m)
+      (bit := fun b _ r => if b then (r * r * a) % m else (r * r) % m) b n
+      (Or.inl (by simp))
+    rw [h, ih]
+    cases b
+    · have hb : n.bit false = n + n := by simp [Nat.bit, Nat.two_mul]
+      rw [hb, pow_add]
+      simp [Nat.mod_mul_mod]
+    · have hb : n.bit true = n + n + 1 := by simp [Nat.bit, Nat.two_mul]
+      rw [hb, pow_succ, pow_add]
+      simp only [if_true]
+      simp [Nat.mul_mod]
+
+private def sourceResidue (k z origin p : ℕ) : ℕ :=
+  if origin = 0 then (powModFast z p k + 1) % p else (origin + 1) % p
+
+private abbrev modularDvd (k z origin p : ℕ) : Prop :=
+  sourceResidue k z origin p = 0
+
+private theorem modularDvd_iff {k z origin p : ℕ} :
+    modularDvd k z origin p ↔ p ∣ sourceFactor k z origin := by
+  simp only [modularDvd, sourceResidue, sourceFactor, Nat.dvd_iff_mod_eq_zero]
+  split <;> simp [powModFast_spec]
+
 private abbrev sourceKnown (seen : List ℕ) (origin : ℕ) : Prop :=
   origin = 0 ∨ origin ∈ seen
 
@@ -153,7 +187,7 @@ private abbrev validPrime (bank : List ℕ) (z p : ℕ) : Prop :=
 private def checkChain (bank : List ℕ) (k z : ℕ) (seen : List ℕ) : List Link → Bool
   | [] => true
   | (p, origin) :: rest =>
-    decide (validPrime bank z p ∧ sourceKnown seen origin ∧ p ∣ sourceFactor k z origin) &&
+    decide (validPrime bank z p ∧ sourceKnown seen origin ∧ modularDvd k z origin p) &&
       checkChain bank k z (p :: seen) rest
 
 private def seenAfter (seen : List ℕ) (chain : List Link) : List ℕ :=
@@ -161,11 +195,11 @@ private def seenAfter (seen : List ℕ) (chain : List Link) : List ℕ :=
 
 private def checkCollision (bank : List ℕ) (k z : ℕ) (seen : List ℕ) : Collision → Bool
   | .square p origin =>
-    decide (validPrime bank z p ∧ sourceKnown seen origin ∧ p ^ 2 ∣ sourceFactor k z origin)
+    decide (validPrime bank z p ∧ sourceKnown seen origin ∧ modularDvd k z origin (p ^ 2))
   | .pair p first second =>
     decide (validPrime bank z p ∧ first ≠ second ∧
       sourceKnown seen first ∧ sourceKnown seen second ∧
-      p ∣ sourceFactor k z first ∧ p ∣ sourceFactor k z second)
+      modularDvd k z first p ∧ modularDvd k z second p)
 
 private def checkCertificate (bank : List ℕ) (k : ℕ) (c : Certificate) : Bool :=
   checkChain bank k c.z [] c.chain &&
@@ -193,7 +227,7 @@ private theorem mem_of_checked_chain {k n a z e : ℕ} {P : Finset ℕ}
   | nil => simpa [seenAfter] using hseen
   | cons link rest ih =>
     obtain ⟨p, origin⟩ := link
-    simp only [checkChain, Bool.and_eq_true, decide_eq_true_eq] at ok
+    simp only [checkChain, Bool.and_eq_true, decide_eq_true_eq, modularDvd_iff] at ok
     have hp := mem_of_checked_link h hprime hseen ok.1
     change ∀ q ∈ seenAfter (p :: seen) rest, q ∈ P
     refine ih (p :: seen) ?_ ok.2
@@ -208,7 +242,7 @@ private theorem false_of_checked_collision {k n a z e : ℕ} {P : Finset ℕ}
     (collision : Collision) (ok : checkCollision bank k z seen collision = true) : False := by
   cases collision with
   | square p origin =>
-    simp only [checkCollision, decide_eq_true_eq] at ok
+    simp only [checkCollision, decide_eq_true_eq, modularDvd_iff] at ok
     obtain ⟨⟨hp, h2, hz⟩, hsource, hd⟩ := ok
     by_cases hroot : origin = 0
     · apply root_square h (hprime p hp) h2 hz
@@ -216,7 +250,7 @@ private theorem false_of_checked_collision {k n a z e : ℕ} {P : Finset ℕ}
     · apply successor_square h (hseen origin (hsource.resolve_left hroot)) (hprime p hp) h2 hz
       simpa [sourceFactor, hroot] using hd
   | pair p first second =>
-    simp only [checkCollision, decide_eq_true_eq] at ok
+    simp only [checkCollision, decide_eq_true_eq, modularDvd_iff] at ok
     obtain ⟨⟨hp, h2, hz⟩, hne, hfirst, hsecond, hd1, hd2⟩ := ok
     by_cases hfirstRoot : first = 0
     · have hsecondSimple : second ≠ 0 := by
@@ -2605,5 +2639,523 @@ private theorem coverage33850_4096 :
 theorem mem_remainingAfter33850_4096 {n a z e : ℕ} {P : Finset ℕ}
     (h : PowerBalance 4096 n a z e P) (hz : z ∈ candidatesAfter33850) : z ∈ remainingAfter33850_4096 :=
   mem_of_refinement primesFor33850_sound h hz certificates33850_4096_checked coverage33850_4096
+
+/-! Further restrictions on the candidates from reduction 33850 when 3 or 15 divides e. -/
+
+private theorem odd_multiple_residue {k e d : ℕ} (he : e % (2 * k) = k)
+    (hd : d ∣ e) (hc : d.Coprime k) : e % (2 * (d * k)) = d * k := by
+  let j := e / (2 * k)
+  have he' : e = k * (2 * j + 1) := by
+    calc
+      e = e % (2 * k) + (2 * k) * j := (Nat.mod_add_div _ _).symm
+      _ = k * (2 * j + 1) := by rw [he]; ring
+  have hj : d ∣ 2 * j + 1 := hc.dvd_of_dvd_mul_left (he' ▸ hd)
+  obtain ⟨u, hu⟩ := hj
+  have hOdd : Odd (d * u) := hu ▸ ⟨j, by ring⟩
+  obtain ⟨t, ht⟩ := (Nat.odd_mul.mp hOdd).2
+  have he'' : e = (d * k) * (2 * t + 1) := by rw [he', hu, ht]; ring
+  have hm : (2 * t + 1) % 2 = 1 := by omega
+  rw [he'', Nat.mul_comm 2 (d * k), Nat.mul_mod_mul_left, hm, Nat.mul_one]
+
+private def primesForOddDivisors : List ℕ := [
+  3, 5, 7, 11, 13, 17, 19, 23, 31, 167, 199, 227,
+  307, 709, 743, 991, 1229, 1553, 4007, 5303, 6827, 7681, 12289, 14303,
+  15361, 16069, 18433, 20773, 25601, 35747, 40961, 61441, 129287, 133121, 134093, 147457,
+  163841, 184321, 319489, 417793, 471041, 703489, 786433, 1210369, 1320961, 1340929, 1715713, 2407733,
+  2681857, 10517411, 12112897, 12257281, 16293889, 28459009, 28466689, 30179329, 38446081, 54013133, 56933377, 70614529,
+  76892161, 79638529, 139648513, 141229057, 166560769, 210094081, 218615809, 231383041, 238617601, 315279361, 540131329, 608698369,
+  1371217921
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem primesForOddDivisors_sound : ∀ p ∈ primesForOddDivisors, p.Prime := by
+  unfold primesForOddDivisors
+  exact
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    primes_nil
+
+private def certificates33850_768 : List Certificate := [
+  ⟨13, [(7681, 0), (23, 7681), (167, 7681)], .pair 3 23 167⟩,
+  ⟨71, [(1715713, 0), (13, 1715713)], .pair 7 1715713 13⟩,
+  ⟨173, [(12289, 0), (5, 12289), (1229, 12289)], .pair 3 5 1229⟩,
+  ⟨199, [(12112897, 0)], .square 7 12112897⟩,
+  ⟨331, [(139648513, 0), (2407733, 139648513)], .square 3 2407733⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_768_checked :
+    certificates33850_768.all (checkCertificate primesForOddDivisors 768) = true := by decide
+
+def remainingAfter33850_768 : List ℕ := [17, 23]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_768 :
+    remainingAfter33850_256.all
+      (fun q => decide (q ∈ certificates33850_768.map Certificate.z ∨ q ∈ remainingAfter33850_768)) = true := by decide
+
+theorem mem_remainingAfter33850_768 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 256 n a z e P) (hz : z ∈ candidatesAfter33850) (hdiv : 3 ∣ e) :
+    z ∈ remainingAfter33850_768 := by
+  have hbase := mem_remainingAfter33850_256 h hz
+  have he : e % 512 = 256 := h.exponent
+  have he' : e % 1536 = 768 := odd_multiple_residue (k := 256) he hdiv (by decide)
+  have hb : PowerBalance 768 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement primesForOddDivisors_sound hb hbase certificates33850_768_checked coverage33850_768
+
+private def certificates33850_1536 : List Certificate := [
+  ⟨11, [(319489, 0), (5, 319489), (743, 319489)], .pair 3 5 743⟩,
+  ⟨13, [(18433, 0), (703489, 0), (709, 18433)], .pair 5 703489 709⟩,
+  ⟨17, [(56933377, 0), (166560769, 0), (28466689, 56933377)], .pair 5 166560769 28466689⟩,
+  ⟨23, [(1320961, 0), (199, 1320961)], .square 5 199⟩,
+  ⟨37, [(2681857, 0), (1340929, 2681857), (5, 1340929), (134093, 1340929)], .pair 3 5 134093⟩,
+  ⟨79, [(15361, 0), (7681, 15361), (23, 7681), (167, 7681)], .pair 3 23 167⟩,
+  ⟨139, [(30179329, 0), (5, 30179329), (14303, 30179329)], .pair 3 5 14303⟩,
+  ⟨157, [(540131329, 0), (5, 540131329), (54013133, 540131329)], .pair 3 5 54013133⟩,
+  ⟨229, [(417793, 0), (141229057, 0), (16069, 417793), (70614529, 141229057)], .pair 5 16069 70614529⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_1536_checked :
+    certificates33850_1536.all (checkCertificate primesForOddDivisors 1536) = true := by decide
+
+def remainingAfter33850_1536 : List ℕ := [19, 97, 137]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_1536 :
+    remainingAfter33850_512.all
+      (fun q => decide (q ∈ certificates33850_1536.map Certificate.z ∨ q ∈ remainingAfter33850_1536)) = true := by decide
+
+theorem mem_remainingAfter33850_1536 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 512 n a z e P) (hz : z ∈ candidatesAfter33850) (hdiv : 3 ∣ e) :
+    z ∈ remainingAfter33850_1536 := by
+  have hbase := mem_remainingAfter33850_512 h hz
+  have he : e % 1024 = 512 := h.exponent
+  have he' : e % 3072 = 1536 := odd_multiple_residue (k := 512) he hdiv (by decide)
+  have hb : PowerBalance 1536 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement primesForOddDivisors_sound hb hbase certificates33850_1536_checked coverage33850_1536
+
+private def certificates33850_3072 : List Certificate := [
+  ⟨11, [(184321, 0), (23, 184321), (4007, 184321)], .pair 3 23 4007⟩,
+  ⟨17, [(12289, 0), (5, 12289), (1229, 12289)], .pair 3 5 1229⟩,
+  ⟨53, [(12289, 0), (1210369, 0)], .pair 5 12289 1210369⟩,
+  ⟨173, [(786433, 0), (35747, 786433)], .square 3 35747⟩,
+  ⟨257, [(218615809, 0), (5, 218615809), (1553, 218615809)], .pair 3 5 1553⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_3072_checked :
+    certificates33850_3072.all (checkCertificate primesForOddDivisors 3072) = true := by decide
+
+def remainingAfter33850_3072 : List ℕ := [13, 97]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_3072 :
+    remainingAfter33850_1024.all
+      (fun q => decide (q ∈ certificates33850_3072.map Certificate.z ∨ q ∈ remainingAfter33850_3072)) = true := by decide
+
+theorem mem_remainingAfter33850_3072 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 1024 n a z e P) (hz : z ∈ candidatesAfter33850) (hdiv : 3 ∣ e) :
+    z ∈ remainingAfter33850_3072 := by
+  have hbase := mem_remainingAfter33850_1024 h hz
+  have he : e % 2048 = 1024 := h.exponent
+  have he' : e % 6144 = 3072 := odd_multiple_residue (k := 1024) he hdiv (by decide)
+  have hb : PowerBalance 3072 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement primesForOddDivisors_sound hb hbase certificates33850_3072_checked coverage33850_3072
+
+private def certificates33850_6144 : List Certificate := [
+  ⟨11, [(12289, 0), (608698369, 0)], .pair 5 12289 608698369⟩,
+  ⟨23, [(12289, 0), (79638529, 0)], .pair 5 12289 79638529⟩,
+  ⟨61, [(12289, 0), (5, 12289), (1229, 12289)], .pair 3 5 1229⟩,
+  ⟨83, [(12289, 0), (5, 12289), (1229, 12289)], .pair 3 5 1229⟩,
+  ⟨97, [(12289, 0), (5, 12289), (1229, 12289)], .pair 3 5 1229⟩,
+  ⟨157, [(12289, 0), (5, 12289), (1229, 12289)], .pair 3 5 1229⟩,
+  ⟨199, [(12289, 0), (5, 12289), (1229, 12289)], .pair 3 5 1229⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_6144_checked :
+    certificates33850_6144.all (checkCertificate primesForOddDivisors 6144) = true := by decide
+
+def remainingAfter33850_6144 : List ℕ := [17, 53]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_6144 :
+    remainingAfter33850_2048.all
+      (fun q => decide (q ∈ certificates33850_6144.map Certificate.z ∨ q ∈ remainingAfter33850_6144)) = true := by decide
+
+theorem mem_remainingAfter33850_6144 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 2048 n a z e P) (hz : z ∈ candidatesAfter33850) (hdiv : 3 ∣ e) :
+    z ∈ remainingAfter33850_6144 := by
+  have hbase := mem_remainingAfter33850_2048 h hz
+  have he : e % 4096 = 2048 := h.exponent
+  have he' : e % 12288 = 6144 := odd_multiple_residue (k := 2048) he hdiv (by decide)
+  have hb : PowerBalance 6144 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement primesForOddDivisors_sound hb hbase certificates33850_6144_checked coverage33850_6144
+
+private def certificates33850_12288 : List Certificate := [
+  ⟨19, [(147457, 0), (17, 147457)], .square 3 17⟩,
+  ⟨79, [(16293889, 0), (5, 16293889), (23, 16293889)], .pair 3 5 23⟩,
+  ⟨83, [(319489, 0), (5, 319489), (743, 319489)], .pair 3 5 743⟩,
+  ⟨137, [(28459009, 0), (20773, 28459009), (17, 20773)], .square 3 17⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_12288_checked :
+    certificates33850_12288.all (checkCertificate primesForOddDivisors 12288) = true := by decide
+
+def remainingAfter33850_12288 : List ℕ := [11, 37, 53, 61, 97, 139, 173]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_12288 :
+    remainingAfter33850_4096.all
+      (fun q => decide (q ∈ certificates33850_12288.map Certificate.z ∨ q ∈ remainingAfter33850_12288)) = true := by decide
+
+theorem mem_remainingAfter33850_12288 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 4096 n a z e P) (hz : z ∈ candidatesAfter33850) (hdiv : 3 ∣ e) :
+    z ∈ remainingAfter33850_12288 := by
+  have hbase := mem_remainingAfter33850_4096 h hz
+  have he : e % 8192 = 4096 := h.exponent
+  have he' : e % 24576 = 12288 := odd_multiple_residue (k := 4096) he hdiv (by decide)
+  have hb : PowerBalance 12288 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement primesForOddDivisors_sound hb hbase certificates33850_12288_checked coverage33850_12288
+
+private def certificates33850_3840 : List Certificate := [
+  ⟨17, [(238617601, 0), (315279361, 0)], .pair 31 238617601 315279361⟩,
+  ⟨23, [(7681, 0), (25601, 0), (167, 7681)], .pair 3 25601 167⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_3840_checked :
+    certificates33850_3840.all (checkCertificate primesForOddDivisors 3840) = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_3840 :
+    remainingAfter33850_768.all
+      (fun q => decide (q ∈ certificates33850_3840.map Certificate.z ∨ q ∈ ([] : List ℕ))) = true := by decide
+
+theorem false_of_fifteen_after33850_256 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 256 n a z e P) (hz : z ∈ candidatesAfter33850) (hdiv : 15 ∣ e) :
+    False := by
+  have hthree : 3 ∣ e := dvd_trans (by decide : 3 ∣ 15) hdiv
+  have hbase := mem_remainingAfter33850_768 h hz hthree
+  have he : e % 512 = 256 := h.exponent
+  have he' : e % 7680 = 3840 := odd_multiple_residue (k := 256) he hdiv (by decide)
+  have hb : PowerBalance 3840 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
+  have impossible : z ∈ ([] : List ℕ) :=
+    mem_of_refinement primesForOddDivisors_sound hb hbase certificates33850_3840_checked coverage33850_3840
+  simp at impossible
+
+private def certificates33850_7680 : List Certificate := [
+  ⟨19, [(133121, 0), (11, 133121)], .pair 3 133121 11⟩,
+  ⟨97, [(12257281, 0), (210094081, 0), (307, 12257281)], .pair 11 210094081 307⟩,
+  ⟨137, [(40961, 0), (6827, 40961)], .pair 3 40961 6827⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_7680_checked :
+    certificates33850_7680.all (checkCertificate primesForOddDivisors 7680) = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_7680 :
+    remainingAfter33850_1536.all
+      (fun q => decide (q ∈ certificates33850_7680.map Certificate.z ∨ q ∈ ([] : List ℕ))) = true := by decide
+
+theorem false_of_fifteen_after33850_512 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 512 n a z e P) (hz : z ∈ candidatesAfter33850) (hdiv : 15 ∣ e) :
+    False := by
+  have hthree : 3 ∣ e := dvd_trans (by decide : 3 ∣ 15) hdiv
+  have hbase := mem_remainingAfter33850_1536 h hz hthree
+  have he : e % 1024 = 512 := h.exponent
+  have he' : e % 15360 = 7680 := odd_multiple_residue (k := 512) he hdiv (by decide)
+  have hb : PowerBalance 7680 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
+  have impossible : z ∈ ([] : List ℕ) :=
+    mem_of_refinement primesForOddDivisors_sound hb hbase certificates33850_7680_checked coverage33850_7680
+  simp at impossible
+
+private def certificates33850_15360 : List Certificate := [
+  ⟨13, [(471041, 0)], .square 3 471041⟩,
+  ⟨97, [(76892161, 0), (38446081, 76892161), (227, 38446081)], .pair 19 38446081 227⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_15360_checked :
+    certificates33850_15360.all (checkCertificate primesForOddDivisors 15360) = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_15360 :
+    remainingAfter33850_3072.all
+      (fun q => decide (q ∈ certificates33850_15360.map Certificate.z ∨ q ∈ ([] : List ℕ))) = true := by decide
+
+theorem false_of_fifteen_after33850_1024 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 1024 n a z e P) (hz : z ∈ candidatesAfter33850) (hdiv : 15 ∣ e) :
+    False := by
+  have hthree : 3 ∣ e := dvd_trans (by decide : 3 ∣ 15) hdiv
+  have hbase := mem_remainingAfter33850_3072 h hz hthree
+  have he : e % 2048 = 1024 := h.exponent
+  have he' : e % 30720 = 15360 := odd_multiple_residue (k := 1024) he hdiv (by decide)
+  have hb : PowerBalance 15360 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
+  have impossible : z ∈ ([] : List ℕ) :=
+    mem_of_refinement primesForOddDivisors_sound hb hbase certificates33850_15360_checked coverage33850_15360
+  simp at impossible
+
+private def certificates33850_30720 : List Certificate := [
+  ⟨17, [(40961, 0), (6827, 40961)], .pair 3 40961 6827⟩,
+  ⟨53, [(61441, 0), (991, 61441)], .pair 31 61441 991⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_30720_checked :
+    certificates33850_30720.all (checkCertificate primesForOddDivisors 30720) = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_30720 :
+    remainingAfter33850_6144.all
+      (fun q => decide (q ∈ certificates33850_30720.map Certificate.z ∨ q ∈ ([] : List ℕ))) = true := by decide
+
+theorem false_of_fifteen_after33850_2048 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 2048 n a z e P) (hz : z ∈ candidatesAfter33850) (hdiv : 15 ∣ e) :
+    False := by
+  have hthree : 3 ∣ e := dvd_trans (by decide : 3 ∣ 15) hdiv
+  have hbase := mem_remainingAfter33850_6144 h hz hthree
+  have he : e % 4096 = 2048 := h.exponent
+  have he' : e % 61440 = 30720 := odd_multiple_residue (k := 2048) he hdiv (by decide)
+  have hb : PowerBalance 30720 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
+  have impossible : z ∈ ([] : List ℕ) :=
+    mem_of_refinement primesForOddDivisors_sound hb hbase certificates33850_30720_checked coverage33850_30720
+  simp at impossible
+
+private def certificates33850_61440 : List Certificate := [
+  ⟨11, [(40961, 0), (6827, 40961)], .pair 3 40961 6827⟩,
+  ⟨37, [(40961, 0), (6827, 40961)], .pair 3 40961 6827⟩,
+  ⟨53, [(40961, 0), (6827, 40961)], .pair 3 40961 6827⟩,
+  ⟨61, [(40961, 0), (6827, 40961)], .pair 3 40961 6827⟩,
+  ⟨97, [(231383041, 0), (11, 231383041), (10517411, 231383041)], .pair 3 11 10517411⟩,
+  ⟨139, [(40961, 0), (163841, 0)], .pair 3 40961 163841⟩,
+  ⟨173, [(1371217921, 0), (5303, 1371217921), (129287, 1371217921)], .pair 3 5303 129287⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_61440_checked :
+    certificates33850_61440.all (checkCertificate primesForOddDivisors 61440) = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_61440 :
+    remainingAfter33850_12288.all
+      (fun q => decide (q ∈ certificates33850_61440.map Certificate.z ∨ q ∈ ([] : List ℕ))) = true := by decide
+
+theorem false_of_fifteen_after33850_4096 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 4096 n a z e P) (hz : z ∈ candidatesAfter33850) (hdiv : 15 ∣ e) :
+    False := by
+  have hthree : 3 ∣ e := dvd_trans (by decide : 3 ∣ 15) hdiv
+  have hbase := mem_remainingAfter33850_12288 h hz hthree
+  have he : e % 8192 = 4096 := h.exponent
+  have he' : e % 122880 = 61440 := odd_multiple_residue (k := 4096) he hdiv (by decide)
+  have hb : PowerBalance 61440 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
+  have impossible : z ∈ ([] : List ℕ) :=
+    mem_of_refinement primesForOddDivisors_sound hb hbase certificates33850_61440_checked coverage33850_61440
+  simp at impossible
+
+private theorem mod_two_mul_cases {e k : ℕ} (hk : e % k = 0) :
+    e % (2 * k) = 0 ∨ e % (2 * k) = k := by
+  by_cases h0 : k = 0
+  · simpa [h0] using hk
+  let r := e % (2 * k)
+  have hr : r < 2 * k := Nat.mod_lt _ (Nat.mul_pos (by decide) (Nat.pos_of_ne_zero h0))
+  have hm : r % k = 0 := by
+    change e % (2 * k) % k = 0
+    simpa only [Nat.mod_mod_of_dvd _ (Nat.dvd_mul_left k 2)] using hk
+  obtain ⟨t, ht⟩ := Nat.dvd_of_mod_eq_zero hm
+  have ht' : t < 2 := by
+    rw [ht, Nat.mul_comm 2 k] at hr
+    exact Nat.lt_of_mul_lt_mul_left hr
+  have ht01 : t = 0 ∨ t = 1 := by omega
+  change r = 0 ∨ r = k
+  rcases ht01 with h | h
+  · left
+    simp [ht, h]
+  · right
+    simp [ht, h]
+
+private theorem disjoint_of_candidatesAfter33850 {z : ℕ} {other : List ℕ}
+    (covered : candidatesAfter33850.all (fun q => decide (q ∉ other)) = true)
+    (hz : z ∈ candidatesAfter33850) (ho : z ∈ other) : False :=
+  (of_decide_eq_true ((List.all_eq_true.mp covered) z hz)) ho
+
+/-- With a prime from the pending lists of 33850, divisibility by 32 and 15
+forces the repeated prime's exponent to be divisible by 8192. -/
+theorem dvd8192_of_fifteen_after33850 {n a z e : ℕ} {P : Finset ℕ}
+    (hz : z ∈ candidatesAfter33850) (hp : z.Prime) (hlo : 7 ≤ z) (hhi : z < 2100)
+    (h32 : 32 ∣ e) (h15 : 15 ∣ e)
+    (equation : (2 ^ a + 1) * (z ^ e + 1) * ∏ q ∈ P, (q + 1) = 2 * n)
+    (simple : ∀ p, p.Prime → p ≠ 2 → p ≠ z → p ∣ n → p ∈ P)
+    (unique : ∀ p, p.Prime → p ≠ 2 → p ≠ z → ¬ p ^ 2 ∣ n) : 8192 ∣ e := by
+  by_contra h8192
+  have balance {k : ℕ} (he : e % (2 * k) = k) : PowerBalance k n a z e P :=
+    ⟨he, equation, simple, unique⟩
+  have h32m := Nat.mod_eq_zero_of_dvd h32
+  rcases (mod_two_mul_cases h32m).symm with h64 | h64
+  · exact disjoint_of_candidatesAfter33850 (by decide) hz
+      (mem_remaining480_of_fifteen_dvd (balance h64) hp hlo hhi h15)
+  rcases (mod_two_mul_cases h64).symm with h128 | h128
+  · exact disjoint_of_candidatesAfter33850 (by decide) hz
+      (mem_remaining960_of_fifteen_dvd (balance h128) hp hlo hhi h15)
+  rcases (mod_two_mul_cases h128).symm with h256 | h256
+  · exact false_of_fifteen_dvd128 (balance h256) hp hlo hhi h15
+  rcases (mod_two_mul_cases h256).symm with h512 | h512
+  · exact false_of_fifteen_after33850_256 (balance h512) hz h15
+  rcases (mod_two_mul_cases h512).symm with h1024 | h1024
+  · exact false_of_fifteen_after33850_512 (balance h1024) hz h15
+  rcases (mod_two_mul_cases h1024).symm with h2048 | h2048
+  · exact false_of_fifteen_after33850_1024 (balance h2048) hz h15
+  rcases (mod_two_mul_cases h2048).symm with h4096 | h4096
+  · exact false_of_fifteen_after33850_2048 (balance h4096) hz h15
+  rcases (mod_two_mul_cases h4096).symm with h8192m | h8192m
+  · exact false_of_fifteen_after33850_4096 (balance h8192m) hz h15
+  exact h8192 (Nat.dvd_of_mod_eq_zero h8192m)
+
+theorem sieve_balance_data {n z : ℕ} (hn : n ≠ 0) (h2 : 2 ∣ n)
+    (hUnique : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z)
+    (hProd : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n) :
+    ∃ P : Finset ℕ,
+      ((2 ^ n.factorization 2 + 1) * (z ^ n.factorization z + 1) *
+          ∏ p ∈ P, (p + 1)) = 2 * n ∧
+      (∀ p, p.Prime → p ≠ 2 → p ≠ z → p ∣ n → p ∈ P) ∧
+      (∀ p, p.Prime → p ≠ 2 → p ≠ z → ¬ p ^ 2 ∣ n) := by
+  let P := (n.primeFactors.erase 2).erase z
+  have hWithZ := (hUnique z).mpr rfl
+  have hzDvd : z ∣ n := (dvd_pow_self z (by decide : 2 ≠ 0)).trans hWithZ.2.2
+  have hzMem : z ∈ n.primeFactors.erase 2 :=
+    Finset.mem_erase.mpr ⟨hWithZ.2.1, Nat.mem_primeFactors.mpr ⟨hWithZ.1, hzDvd, hn⟩⟩
+  have h2Mem : 2 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_two, h2, hn⟩
+  have onlyZ (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hpz : p ≠ z) : ¬ p ^ 2 ∣ n :=
+    fun h => hpz ((hUnique p).mp ⟨hp, hp2, h⟩)
+  have simpleFactors (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hpz : p ≠ z) (hd : p ∣ n) :
+      p ∈ P :=
+    Finset.mem_erase.mpr ⟨hpz, Finset.mem_erase.mpr ⟨hp2, Nat.mem_primeFactors.mpr ⟨hp, hd, hn⟩⟩⟩
+  have remainders :
+      (∏ p ∈ P, (1 + p ^ n.factorization p)) = ∏ p ∈ P, (p + 1) := by
+    apply Finset.prod_congr rfl
+    intro p hp
+    have hpz := Finset.mem_erase.mp hp
+    have hp2 := Finset.mem_erase.mp hpz.2
+    have hPrime := Nat.prime_of_mem_primeFactors hp2.2
+    have hd := Nat.dvd_of_mem_primeFactors hp2.2
+    have hpos := hPrime.factorization_pos_of_dvd hn hd
+    have hsmall : ¬ 2 ≤ n.factorization p := fun hle =>
+      onlyZ p hPrime hp2.1 hpz.1 ((hPrime.pow_dvd_iff_le_factorization hn).mpr hle)
+    have he : n.factorization p = 1 := by omega
+    simp [he, Nat.add_comm]
+  have hEq := hProd
+  rw [← Finset.mul_prod_erase _ _ h2Mem, ← Finset.mul_prod_erase _ _ hzMem, ← Nat.mul_assoc] at hEq
+  change (1 + 2 ^ n.factorization 2) * (1 + z ^ n.factorization z) *
+      ∏ p ∈ P, (1 + p ^ n.factorization p) = 2 * n at hEq
+  rw [remainders] at hEq
+  refine ⟨P, ?_, simpleFactors, onlyZ⟩
+  simpa only [Nat.add_comm 1] using hEq
+
+/-- The exponent restriction in terms of the factorization of a unitary
+perfect number. Supply its prime-power product equation as hProd. -/
+theorem factorization_dvd8192_of_fifteen_after33850 {n z : ℕ}
+    (hn : n ≠ 0) (h2 : 2 ∣ n) (hz : z ∈ candidatesAfter33850)
+    (hp : z.Prime) (hlo : 7 ≤ z) (hhi : z < 2100)
+    (hUnique : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z)
+    (hProd : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n)
+    (h32 : 32 ∣ n.factorization z) (h15 : 15 ∣ n.factorization z) :
+    8192 ∣ n.factorization z := by
+  obtain ⟨P, equation, simple, unique⟩ := sieve_balance_data hn h2 hUnique hProd
+  exact dvd8192_of_fifteen_after33850 hz hp hlo hhi h32 h15 equation simple unique
 
 end Erdos1052Exponent32
