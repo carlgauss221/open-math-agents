@@ -1346,3 +1346,97 @@ theorem row_two_exponent_lower_bound {m e : ℕ} {P : Finset ℕ} {i : Fin 11}
   fin_cases i <;> norm_num [minimumTwoExponent, valuationSum] at hsum ⊢ <;> omega
 
 end Erdos1052.H2Z97SaturatedCases
+
+namespace Erdos1052.H2Z97SaturatedCases
+
+open scoped BigOperators
+open Erdos1052.H2Z97Sources (saturated)
+
+/-- A prime outside the known set of a saturated row is strictly greater
+than this cutoff. -/
+def additionalPrimeCutoff (i : Fin 11) : ℕ :=
+  match i.val with
+  | 0 => 644692
+  | 1 => 1590581
+  | 2 => 317896
+  | 3 => 12727146
+  | 4 => 12291058
+  | 5 => 12020977
+  | 6 => 2513766
+  | 7 => 1094405
+  | 8 => 535499
+  | 9 => 264916
+  | _ => 158938
+
+private theorem checked_cutoff (i : Fin 11) :
+    (2 : ℚ) ≤ (1 + 1 / (additionalPrimeCutoff i : ℚ)) *
+      ∏ p ∈ known i, (1 + 1 / (p : ℚ)) := by
+  fin_cases i
+  · change (2 : ℚ) ≤ (1 + 1 / (additionalPrimeCutoff (0 : Fin 11) : ℚ)) *
+      ∏ p ∈ known (0 : Fin 11), (1 + 1 / (p : ℚ))
+    have hk : known (0 : Fin 11) = ({3, 5, 7, 13, 103, 193, 1543, 49663, 210943} : Finset ℕ) := by decide
+    rw [hk]
+    norm_num [additionalPrimeCutoff, Finset.prod_insert, Finset.prod_singleton]
+  · change (2 : ℚ) ≤ (1 + 1 / (additionalPrimeCutoff (1 : Fin 11) : ℚ)) *
+      ∏ p ∈ known (1 : Fin 11), (1 + 1 / (p : ℚ))
+    have hk : known (1 : Fin 11) = ({3, 5, 7, 13, 103, 193, 1543, 49663, 317857, 397303} : Finset ℕ) := by decide
+    rw [hk]
+    norm_num [additionalPrimeCutoff, Finset.prod_insert, Finset.prod_singleton]
+  · change (2 : ℚ) ≤ (1 + 1 / (additionalPrimeCutoff (2 : Fin 11) : ℚ)) *
+      ∏ p ∈ known (2 : Fin 11), (1 + 1 / (p : ℚ))
+    have hk : known (2 : Fin 11) = ({3, 5, 7, 13, 103, 193, 1543, 49663, 317857} : Finset ℕ) := by decide
+    rw [hk]
+    norm_num [additionalPrimeCutoff, Finset.prod_insert, Finset.prod_singleton]
+  · change (2 : ℚ) ≤ (1 + 1 / (additionalPrimeCutoff (3 : Fin 11) : ℚ)) *
+      ∏ p ∈ known (3 : Fin 11), (1 + 1 / (p : ℚ))
+    have hk : known (3 : Fin 11) = ({3, 5, 7, 13, 103, 193, 1543, 49663, 397303, 524287, 1048573, 1197367} : Finset ℕ) := by decide
+    rw [hk]
+    norm_num [additionalPrimeCutoff, Finset.prod_insert, Finset.prod_singleton]
+  · change (2 : ℚ) ≤ (1 + 1 / (additionalPrimeCutoff (4 : Fin 11) : ℚ)) *
+      ∏ p ∈ known (4 : Fin 11), (1 + 1 / (p : ℚ))
+    have hk : known (4 : Fin 11) = ({3, 5, 7, 13, 103, 193, 1543, 49663, 397303, 524287, 1048573, 1938253, 3160063} : Finset ℕ) := by decide
+    rw [hk]
+    norm_num [additionalPrimeCutoff, Finset.prod_insert, Finset.prod_singleton]
+  · change (2 : ℚ) ≤ (1 + 1 / (additionalPrimeCutoff (5 : Fin 11) : ℚ)) *
+      ∏ p ∈ known (5 : Fin 11), (1 + 1 / (p : ℚ))
+    have hk : known (5 : Fin 11) = ({3, 5, 7, 13, 103, 193, 1543, 49663, 397303, 524287, 1048573, 1938253, 3178423} : Finset ℕ) := by decide
+    rw [hk]
+    norm_num [additionalPrimeCutoff, Finset.prod_insert, Finset.prod_singleton]
+  · change (2 : ℚ) ≤ (1 + 1 / (additionalPrimeCutoff (6 : Fin 11) : ℚ)) *
+      ∏ p ∈ known (6 : Fin 11), (1 + 1 / (p : ℚ))
+    have hk : known (6 : Fin 11) = ({3, 5, 7, 13, 103, 193, 1543, 49663, 397303, 524287, 1048573, 1938253} : Finset ℕ) := by decide
+    rw [hk]
+    norm_num [additionalPrimeCutoff, Finset.prod_insert, Finset.prod_singleton]
+  · change (2 : ℚ) ≤ (1 + 1 / (additionalPrimeCutoff (7 : Fin 11) : ℚ)) *
+      ∏ p ∈ known (7 : Fin 11), (1 + 1 / (p : ℚ))
+    have hk : known (7 : Fin 11) = ({3, 5, 7, 13, 103, 193, 1543, 49663, 397303, 524287, 1048573} : Finset ℕ) := by decide
+    rw [hk]
+    norm_num [additionalPrimeCutoff, Finset.prod_insert, Finset.prod_singleton]
+  · change (2 : ℚ) ≤ (1 + 1 / (additionalPrimeCutoff (8 : Fin 11) : ℚ)) *
+      ∏ p ∈ known (8 : Fin 11), (1 + 1 / (p : ℚ))
+    have hk : known (8 : Fin 11) = ({3, 5, 7, 13, 103, 193, 1543, 49663, 397303, 524287} : Finset ℕ) := by decide
+    rw [hk]
+    norm_num [additionalPrimeCutoff, Finset.prod_insert, Finset.prod_singleton]
+  · change (2 : ℚ) ≤ (1 + 1 / (additionalPrimeCutoff (9 : Fin 11) : ℚ)) *
+      ∏ p ∈ known (9 : Fin 11), (1 + 1 / (p : ℚ))
+    have hk : known (9 : Fin 11) = ({3, 5, 7, 13, 103, 193, 1543, 49663, 397303} : Finset ℕ) := by decide
+    rw [hk]
+    norm_num [additionalPrimeCutoff, Finset.prod_insert, Finset.prod_singleton]
+  · change (2 : ℚ) ≤ (1 + 1 / (additionalPrimeCutoff (10 : Fin 11) : ℚ)) *
+      ∏ p ∈ known (10 : Fin 11), (1 + 1 / (p : ℚ))
+    have hk : known (10 : Fin 11) = ({3, 5, 7, 13, 103, 193, 1543, 49663} : Finset ℕ) := by decide
+    rw [hk]
+    norm_num [additionalPrimeCutoff, Finset.prod_insert, Finset.prod_singleton]
+
+/-- The known primes in every row give an exact cutoff for further
+simple primes by the lower abundance product. -/
+theorem additional_prime_gt_cutoff {m e p : ℕ} {P : Finset ℕ} {i : Fin 11}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 97 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 97 ^ e * ∏ q ∈ P, q)
+    (hs : saturated ⊆ P) (hi : holds P i) (hp : p ∈ P) (hn : p ∉ known i) :
+    additionalPrimeCutoff i < p :=
+  OMA.Erdos1052Z83.lower_prod_cutoff hP (by norm_num : Nat.Prime 97) E
+    (known_subset hs hi) (checked_cutoff i) p hp hn
+
+end Erdos1052.H2Z97SaturatedCases
