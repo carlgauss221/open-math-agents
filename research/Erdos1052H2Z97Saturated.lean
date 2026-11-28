@@ -1277,3 +1277,72 @@ theorem holds_remaining_row {m e : ℕ} {P : Finset ℕ}
   exact six_impossible hP E hs hi hm he
 
 end Erdos1052.H2Z97SaturatedCases
+
+namespace Erdos1052.H2Z97SaturatedCases
+
+open scoped BigOperators
+open Erdos1052.H2Z97Sources (saturated known_two_adic_sum_le)
+
+private def sourceValuation (p : ℕ) : ℕ :=
+  if p = 3 then 2 else if p = 49663 then 9 else if p = 524287 then 19 else
+  if p ∈ ({210943, 3160063} : Finset ℕ) then 11 else
+  if p ∈ ({7, 103, 1543, 397303, 1197367, 3178423} : Finset ℕ) then 3 else 1
+
+private def sourcePrimes : Finset ℕ :=
+  {3, 5, 7, 13, 103, 193, 1543, 49663, 210943, 317857, 397303, 524287, 1048573,
+    1197367, 1938253, 3160063, 3178423}
+
+private theorem known_primes (i : Fin 11) : known i ⊆ sourcePrimes := by
+  fin_cases i <;> decide
+
+private theorem source_valuations (p : ℕ) (hp : p ∈ sourcePrimes) :
+    2 ^ sourceValuation p ∣ p + 1 := by
+  fin_cases hp <;> decide
+
+private def valuationSum (i : Fin 11) : ℕ :=
+  match i.val with
+  | 0 => 34
+  | 1 => 27
+  | 2 => 24
+  | 3 => 49
+  | 4 => 58
+  | 5 => 50
+  | 6 => 47
+  | 7 => 46
+  | 8 => 45
+  | 9 => 26
+  | _ => 23
+
+private theorem valuation_sum (i : Fin 11) : ∑ p ∈ known i, sourceValuation p = valuationSum i := by
+  fin_cases i <;> decide
+
+/-- Lower bounds for the 2-exponent in the eleven saturated rows. -/
+def minimumTwoExponent (i : Fin 11) : ℕ :=
+  match i.val with
+  | 0 => 34
+  | 1 => 30
+  | 2 => 26
+  | 3 => 50
+  | 4 => 58
+  | 5 => 50
+  | 6 => 50
+  | 7 => 46
+  | 8 => 46
+  | 9 => 26
+  | _ => 26
+
+/-- For each row, the factors in the known prime set already force its
+listed lower bound on the exponent of 2. -/
+theorem row_two_exponent_lower_bound {m e : ℕ} {P : Finset ℕ} {i : Fin 11}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 97 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 97 ^ e * ∏ p ∈ P, p)
+    (hs : saturated ⊆ P) (hi : holds P i) (hm : m % 4 = 2) :
+    minimumTwoExponent i ≤ m := by
+  have hsum := known_two_adic_sum_le hP E (known_subset hs hi) sourceValuation
+    (fun p hp => source_valuations p (known_primes i hp))
+  rw [valuation_sum] at hsum
+  clear * - hm hsum
+  fin_cases i <;> norm_num [minimumTwoExponent, valuationSum] at hsum ⊢ <;> omega
+
+end Erdos1052.H2Z97SaturatedCases
