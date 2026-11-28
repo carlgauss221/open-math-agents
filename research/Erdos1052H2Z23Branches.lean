@@ -3,8 +3,8 @@ import Erdos1052H2Z23Suppliers
 /-!
 # The next forced primes in the H2 case z = 23
 
-Each branch with exactly one of 8191 and 8461 requires the smallest
-simple supplier of that prime.
+Each branch with exactly one of 8191 and 8461 requires its smallest
+simple supplier and the additional prime 16927.
 -/
 
 namespace OMA.Erdos1052Z23Branches
@@ -21,29 +21,34 @@ open OMA.Erdos1052Z23Suppliers (lower_bounds_for_simple_suppliers)
 open OMA.Erdos1052Z23Requires4231 (largeCasePrimes additional_prime_bounds)
 
 private def b733 : ℚ := (734 / 733) * (775514 / 775512)
-private def b16927 : ℚ := (16928 / 16927) * (135416 / 135414)
+private def b16927 (near : Bool) : ℚ := if near then 1 else (16928 / 16927) * (135416 / 135414)
 private def b823 : ℚ := (824 / 823) * (1685504 / 1685502)
 private def b103 : ℚ := (104 / 103) * b823
 private def b13 : ℚ := (14 / 13) * b103
 private def b7 : ℚ := (8 / 7) * b13
 private def b367 : ℚ := (368 / 367) * b733
 private def b1471 : ℚ := 1
-private def b8191 (b : Bool) : ℚ := if b then (8192 / 8191) * (262112 / 262110) else 1
-private def b8461 (b : Bool) : ℚ := if b then 1 else (8462 / 8461) * (1083008 / 1083006)
-private def b4231 (b : Bool) : ℚ := (4232 / 4231) * (if b then 135392 / 135390 else b8461 b)
+private def b16381 : ℚ := (16382 / 16381) * (131048 / 131046)
+private def b16921 : ℚ := (16922 / 16921) * (135368 / 135366)
+private def b8191 (b near : Bool) : ℚ :=
+  if b then (8192 / 8191) * (if near then b16381 else 262112 / 262110) else 1
+private def b8461 (b near : Bool) : ℚ := if b then 1 else (8462 / 8461) * (if near then b16921 else 1083008 / 1083006)
+private def b4231 (b near : Bool) : ℚ := (4232 / 4231) * (if b then 135392 / 135390 else b8461 b near)
 
-private def weight (b : Bool) (p : ℕ) : ℚ :=
+private def weight (b near : Bool) (p : ℕ) : ℚ :=
   if p = 3 then 8 / 5 else if p = 5 then 6 / 5 else if p = 7 then b7 else
     if p = 13 then b13 else if p = 103 then b103 else if p = 31 ∨ p = 127 then 1 else
     if p = 367 then b367 else if p = 733 then b733 else if p = 1471 then b1471 else
-    if p = 4231 then b4231 b else if p = 823 then b823 else
-    if p = 16927 then b16927 else if p = 8191 then b8191 b else if p = 8461 then b8461 b else
+    if p = 4231 then b4231 b near else if p = 823 then b823 else
+    if p = 16927 then b16927 near else if p = 8191 then b8191 b near else if p = 8461 then b8461 b near else
+    if p = 16381 then b16381 else if p = 16921 then b16921 else
     ((p : ℚ) + 1) / ((p : ℚ) - 1)
 
-private theorem weight_bounds (b : Bool) {p : ℕ} (hp : 2 ≤ p) (h31 : p ≠ 31)
+private theorem weight_bounds (b near : Bool) {p : ℕ} (hp : 2 ≤ p) (h31 : p ≠ 31)
     (h127 : p ≠ 127) (h1471 : p ≠ 1471)
+    (hn16927 : near = true → p ≠ 16927)
     (h8191 : b = false → p ≠ 8191) (h8461 : b = true → p ≠ 8461) :
-    1 + 1 / (p : ℚ) ≤ weight b p ∧ weight b p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
+    1 + 1 / (p : ℚ) ≤ weight b near p ∧ weight b near p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
   by_cases h3 : p = 3
   · subst p
     norm_num [weight]
@@ -67,26 +72,34 @@ private theorem weight_bounds (b : Bool) {p : ℕ} (hp : 2 ≤ p) (h31 : p ≠ 3
     norm_num [weight, b733]
   by_cases h4231 : p = 4231
   · subst p
-    cases b <;> norm_num [weight, b4231, b8461]
+    cases b <;> cases near <;> norm_num [weight, b4231, b8461, b16921]
   by_cases h823 : p = 823
   · subst p
     norm_num [weight, b823]
   by_cases h16927 : p = 16927
   · subst p
-    norm_num [weight, b16927]
+    cases near
+    · norm_num [weight, b16927]
+    · exact (hn16927 rfl rfl).elim
+  by_cases h16381 : p = 16381
+  · subst p
+    norm_num [weight, b16381]
+  by_cases h16921 : p = 16921
+  · subst p
+    norm_num [weight, b16921]
   by_cases heq8191 : p = 8191
   · subst p
     cases b
     · exact (h8191 rfl rfl).elim
-    · norm_num [weight, b8191]
+    · cases near <;> norm_num [weight, b8191, b16381]
   by_cases heq8461 : p = 8461
   · subst p
     cases b
-    · norm_num [weight, b8461]
+    · cases near <;> norm_num [weight, b8461, b16921]
     · exact (h8461 rfl rfl).elim
   simp only [weight, if_neg h3, if_neg h5, if_neg h7, if_neg h13, if_neg h103,
     h31, h127, or_self, if_false, if_neg h367, if_neg h733, if_neg h1471,
-    if_neg h4231, if_neg h823, if_neg h16927, if_neg heq8191, if_neg heq8461]
+    if_neg h4231, if_neg h823, if_neg h16927, if_neg heq8191, if_neg heq8461, if_neg h16381, if_neg h16921]
   exact ⟨one_add_le_B hp, le_rfl⟩
 
 private def tail : ℚ :=
@@ -160,16 +173,16 @@ private theorem tail_bound {R : Finset ℕ}
   norm_num [tail] at h ⊢
   exact h
 
-private def initialLeafWeight (b : Bool) : ℚ :=
-  b367 * (b1471 * ((94208 / 94206) * (b4231 b * (b16927 * (194672 / 194670)))))
+private def initialLeafWeight (b near : Bool) : ℚ :=
+  b367 * (b1471 * ((94208 / 94206) * (b4231 b near * (b16927 near * (194672 / 194670)))))
 
-private def leafBound (b : Bool) : ℚ := initialLeafWeight b * tail
+private def leafBound (b near : Bool) : ℚ := initialLeafWeight b near * tail
 
-private theorem leaves23 (b : Bool) {L : Finset ℕ}
+private theorem leaves23 (b near : Bool) {L : Finset ℕ}
     (hLp : ∀ x ∈ L, x.Prime ∧ x ≠ 2)
     (hleaf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 23)
-    (hβ : ∀ x ∈ L, 1 ≤ weight b x ∧ weight b x ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1)) :
-    ∏ x ∈ L.filter (fun x => 23 ∣ x + 1), weight b x ≤ leafBound b := by
+    (hβ : ∀ x ∈ L, 1 ≤ weight b near x ∧ weight b near x ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1)) :
+    ∏ x ∈ L.filter (fun x => 23 ∣ x + 1), weight b near x ≤ leafBound b near := by
   classical
   let Q := L.filter (fun x => 23 ∣ x + 1)
   let R := Q.filter (fun x => x ∉ exceptions)
@@ -202,24 +215,24 @@ private theorem leaves23 (b : Bool) {L : Finset ℕ}
     · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hx, hm⟩)
   have hdis : Disjoint exceptions R := Finset.disjoint_left.mpr (fun x hx hxR =>
     (Finset.mem_filter.mp hxR).2 hx)
-  have hK : ∏ x ∈ exceptions, weight b x = initialLeafWeight b := by
+  have hK : ∏ x ∈ exceptions, weight b near x = initialLeafWeight b near := by
     unfold exceptions
     rw [Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
       Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_singleton]
-    cases b <;> norm_num [initialLeafWeight, weight, b4231, b8461, b8191]
-  have hleft : ∏ x ∈ Q, weight b x ≤ initialLeafWeight b * ∏ x ∈ R, weight b x := by
-    have h := Finset.prod_le_prod_of_subset_of_one_le (f := weight b) hsub
+    cases b <;> cases near <;> norm_num [initialLeafWeight, weight, b4231, b8461, b8191, b16921]
+  have hleft : ∏ x ∈ Q, weight b near x ≤ initialLeafWeight b near * ∏ x ∈ R, weight b near x := by
+    have h := Finset.prod_le_prod_of_subset_of_one_le (f := weight b near) hsub
       (fun x hx => zero_le_one.trans (hβ x (Finset.mem_filter.mp hx).1).1)
       (fun x hx _ => by
         rcases Finset.mem_union.mp hx with hxE | hxR
         · simp only [exceptions, Finset.mem_insert, Finset.mem_singleton] at hxE
-          rcases hxE with rfl | rfl | rfl | rfl | rfl | rfl <;> cases b <;> norm_num [weight, b367, b1471, b733, b4231, b8461, b8191, b16927]
+          rcases hxE with rfl | rfl | rfl | rfl | rfl | rfl <;> cases b <;> cases near <;> norm_num [weight, b367, b1471, b733, b4231, b8461, b8191, b16927, b16381, b16921]
         · exact (hβ x (hRsub hxR)).1)
     rwa [Finset.prod_union hdis, hK] at h
-  have hright : ∏ x ∈ R, weight b x ≤ ∏ x ∈ R, (((x : ℚ) + 1) / ((x : ℚ) - 1)) :=
+  have hright : ∏ x ∈ R, weight b near x ≤ ∏ x ∈ R, (((x : ℚ) + 1) / ((x : ℚ) - 1)) :=
     Finset.prod_le_prod (fun x hx => zero_le_one.trans (hβ x (hRsub hx)).1)
       (fun x hx => (hβ x (hRsub hx)).2)
-  exact hleft.trans (mul_le_mul_of_nonneg_left (hright.trans htail) (by cases b <;> norm_num [initialLeafWeight, b367, b1471, b733, b4231, b8461, b8191, b16927]))
+  exact hleft.trans (mul_le_mul_of_nonneg_left (hright.trans htail) (by cases b <;> cases near <;> norm_num [initialLeafWeight, b367, b1471, b733, b4231, b8461, b8191, b16927, b16381, b16921]))
 
 private theorem supplier_16927_bound {p : ℕ}
     (hpp : p.Prime) (hp2 : p ≠ 2) (h3src : 3 ∣ p + 1 → p = 5) (hd : 16927 ∣ p + 1) :
@@ -250,45 +263,89 @@ private theorem supplier_16927_bound {p : ℕ}
   · have hp := h3src (hk.symm ▸ (by decide : 3 ∣ 16927 * 6))
     exact (by decide : ¬ 5 + 1 = 16927 * 6) (hp ▸ hk)
 
-private def mersenneCap (b : Bool) : ℚ :=
-  (weight b 3 * weight b 7 * weight b 31 * weight b 127) *
-    (32768 / 32767) * weight b 8191
+private def mersenneCap (b near : Bool) : ℚ :=
+  (weight b near 3 * weight b near 7 * weight b near 31 * weight b near 127) *
+    (32768 / 32767) * weight b near 8191
 
-private theorem mersenne_product (b : Bool) {T : Finset ℕ} (hTp : ∀ p ∈ T, p.Prime)
+private theorem mersenne_product (b near : Bool) {T : Finset ℕ} (hTp : ∀ p ∈ T, p.Prime)
     (hM : ∀ p ∈ T, ∃ k, p + 1 = 2 ^ k)
-    (hβ : ∀ p ∈ T, 1 ≤ weight b p ∧ weight b p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1)) :
-    ∏ p ∈ T, weight b p ≤ mersenneCap b := by
-  let C := (weight b 3 * weight b 7 * weight b 31 * weight b 127) * (32768 / 32767)
-  have hC : 0 ≤ C := by cases b <;> norm_num [C, weight, b7, b13, b103, b823]
-  have h8191 : 1 ≤ weight b 8191 := by cases b <;> norm_num [weight, b8191]
+    (hβ : ∀ p ∈ T, 1 ≤ weight b near p ∧ weight b near p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1)) :
+    ∏ p ∈ T, weight b near p ≤ mersenneCap b near := by
+  let C := (weight b near 3 * weight b near 7 * weight b near 31 * weight b near 127) * (32768 / 32767)
+  have hC : 0 ≤ C := by cases b <;> cases near <;> norm_num [C, weight, b7, b13, b103, b823]
+  have h8191 : 1 ≤ weight b near 8191 := by cases b <;> cases near <;> norm_num [weight, b8191, b16381]
   have hn : 8191 ∉ T.erase 8191 := Finset.notMem_erase _ _
-  have hc : ∏ p ∈ T.erase 8191, weight b p ≤ C := by
+  have hc : ∏ p ∈ T.erase 8191, weight b near p ≤ C := by
     refine mersenne_bound_without_8191 _ _ (fun p h => hTp p (Finset.mem_of_mem_erase h))
       (fun p h => hM p (Finset.mem_of_mem_erase h)) ?_ hn ?_
     · intro p hp
       obtain ⟨h1, h2⟩ := hβ p (Finset.mem_of_mem_erase hp)
       exact ⟨zero_lt_one.trans_le h1, h2⟩
-    · cases b <;> norm_num [weight, b7, b13, b103, b823]
-  change (∏ p ∈ T, weight b p) ≤ C * weight b 8191
+    · cases b <;> cases near <;> norm_num [weight, b7, b13, b103, b823]
+  change (∏ p ∈ T, weight b near p) ≤ C * weight b near 8191
   by_cases he : 8191 ∈ T
   · rw [← Finset.mul_prod_erase T _ he, mul_comm]
     exact mul_le_mul_of_nonneg_right hc (zero_le_one.trans h8191)
   rw [Finset.erase_eq_of_notMem he] at hc
   exact hc.trans (le_mul_of_one_le_right hC h8191)
 
-private theorem cap_certificate (b : Bool) : (1 + 1 / (2 : ℚ) ^ 22) * (((1 + 23 ^ 5 : ℕ) : ℚ) / ((23 ^ 5 : ℕ) : ℚ)) *
-    (mersenneCap b * leafBound b) < 2 := by
-  cases b <;> norm_num [mersenneCap, weight, b8191, b8461, b7, b13, b103, b823, leafBound,
+private theorem composite_small_suppliers {q k : ℕ}
+    (hq : q = 16381 ∨ q = 16921) (hk : k = 2 ∨ k = 4 ∨ k = 6) :
+    ¬ (q * k - 1).Prime := by
+  have hdiv : ∃ r, 1 < r ∧ r < q * k - 1 ∧ r ∣ q * k - 1 := by
+    rcases hq with rfl | rfl <;> rcases hk with rfl | rfl | rfl
+    · exact ⟨181, by decide, by decide, by decide⟩
+    · exact ⟨3, by decide, by decide, by decide⟩
+    · exact ⟨5, by decide, by decide, by decide⟩
+    · exact ⟨43, by decide, by decide, by decide⟩
+    · exact ⟨3, by decide, by decide, by decide⟩
+    · exact ⟨5, by decide, by decide, by decide⟩
+  obtain ⟨r, hlo, hhi, hd⟩ := hdiv
+  intro hp
+  rcases (Nat.dvd_prime hp).mp hd with h | h
+  · exact (ne_of_gt hlo) h
+  · exact (ne_of_lt hhi) h
+
+theorem next_supplier_minimum {q p : ℕ} (hq : q = 16381 ∨ q = 16921) (hpp : p.Prime)
+    (hp2 : p ≠ 2) (hd : q ∣ p + 1) : q * 8 - 1 ≤ p := by
+  by_contra! h
+  obtain ⟨k, hk⟩ := hd
+  have hqpos : 0 < q := by rcases hq with rfl | rfl <;> decide
+  have hodd := hpp.eq_two_or_odd.resolve_left hp2
+  have hP2 : 2 ∣ p + 1 := by
+    clear * - hodd
+    omega
+  have hq2 : ¬ 2 ∣ q := by rcases hq with rfl | rfl <;> decide
+  have hkEven := (Nat.prime_two.dvd_mul.mp (hk ▸ hP2)).resolve_left hq2
+  have hkpos : 0 < k := by
+    by_contra! h0
+    have hzero := Nat.eq_zero_of_le_zero h0
+    simp [hzero] at hk
+  have hmul : q * k < q * 8 := by
+    rw [← hk]
+    have hb : 1 ≤ q * 8 := Nat.mul_pos hqpos (by decide)
+    simpa only [Nat.succ_eq_add_one, Nat.sub_add_cancel hb] using Nat.succ_lt_succ h
+  have hklt := Nat.lt_of_mul_lt_mul_left hmul
+  have hkcases : k = 2 ∨ k = 4 ∨ k = 6 := by
+    clear * - hkEven hkpos hklt
+    omega
+  have hpe : q * k - 1 = p := by rw [← hk]; omega
+  exact composite_small_suppliers hq hkcases (hpe.symm ▸ hpp)
+
+private theorem cap_certificate (b near : Bool) : (1 + 1 / (2 : ℚ) ^ 22) * (((1 + 23 ^ 5 : ℕ) : ℚ) / ((23 ^ 5 : ℕ) : ℚ)) *
+    (mersenneCap b near * leafBound b near) < 2 := by
+  cases b <;> cases near <;> norm_num [mersenneCap, weight, b8191, b8461, b16381, b16921, b7, b13, b103, b823, leafBound,
     initialLeafWeight, tail, b367, b1471, b733, b4231, b16927]
 
 set_option maxHeartbeats 800000 in
-private theorem excludes_missing_small_supplier (b : Bool) {m e : ℕ} {P : Finset ℕ}
+private theorem excludes_missing_small_supplier (b near : Bool) {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
     (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 5 ≤ e)
     (hS : largeCasePrimes ⊆ P)
-    (hno : if b then 8461 ∉ P ∧ 16381 ∉ P else 8191 ∉ P ∧ 16921 ∉ P) : False := by
+    (hno : if b then 8461 ∉ P else 8191 ∉ P)
+    (hmissing : if near then 16927 ∉ P else if b then 16381 ∉ P else 16921 ∉ P) : False := by
   classical
   have hz : Nat.Prime 23 := by norm_num
   obtain ⟨_, _, h5no, h3src⟩ := setup5 hP hz (by decide) E hm4
@@ -301,20 +358,20 @@ private theorem excludes_missing_small_supplier (b : Bool) {m e : ℕ} {P : Fins
   have hn31 : 31 ∉ P := hsmall (by decide) (by decide)
   have hn127 : 127 ∉ P := hsmall (by decide) (by decide)
   have hn1471 : 1471 ∉ P := hsmall (by decide) (by decide)
-  have hn8191 (hf : b = false) : 8191 ∉ P :=
-    (show 8191 ∉ P ∧ 16921 ∉ P by simpa [hf] using hno).1
-  have hn8461 (ht : b = true) : 8461 ∉ P :=
-    (show 8461 ∉ P ∧ 16381 ∉ P by simpa [ht] using hno).1
-  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ weight b p ∧
-      weight b p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) :=
-    fun p hp => weight_bounds b (hP p hp).1.two_le
+  have hn8191 (hf : b = false) : 8191 ∉ P := by simpa [hf] using hno
+  have hn8461 (ht : b = true) : 8461 ∉ P := by simpa [ht] using hno
+  have hn16927 (ht : near = true) : 16927 ∉ P := by simpa [ht] using hmissing
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ weight b near p ∧
+      weight b near p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) :=
+    fun p hp => weight_bounds b near (hP p hp).1.two_le
       (fun heq => hn31 (heq ▸ hp)) (fun heq => hn127 (heq ▸ hp))
-      (fun heq => hn1471 (heq ▸ hp)) (fun hf heq => hn8191 hf (heq ▸ hp))
+      (fun heq => hn1471 (heq ▸ hp)) (fun ht heq => hn16927 ht (heq ▸ hp))
+      (fun hf heq => hn8191 hf (heq ▸ hp))
       (fun ht heq => hn8461 ht (heq ▸ hp))
   have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
       (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({23} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
-      weight b c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) →
-      (1 + 1 / (c : ℚ)) * weight b p ≤ weight b c := by
+      weight b near c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) →
+      (1 + 1 / (c : ℚ)) * weight b near p ≤ weight b near c := by
     intro p hp c hc hd _ hne
     have hwp := (hBd p hp).2
     by_cases h3 : c = 3
@@ -350,8 +407,18 @@ private theorem excludes_missing_small_supplier (b : Bool) {m e : ℕ} {P : Fins
       exact far_step (c := 823) (N := 1685503) (by decide) hfar hwp (by norm_num [weight, b823])
     by_cases h16927 : c = 16927
     · subst c
-      have hfar := supplier_16927_bound (hP p hp).1 (hP p hp).2 (h3src p hp) hd
-      exact far_step (c := 16927) (N := 135415) (by decide) hfar hwp (by norm_num [weight, b16927])
+      cases near
+      · have hfar := supplier_16927_bound (hP p hp).1 (hP p hp).2 (h3src p hp) hd
+        exact far_step (c := 16927) (N := 135415) (by decide) hfar hwp (by norm_num [weight, b16927])
+      · exact (hn16927 rfl hc).elim
+    by_cases h16381 : c = 16381
+    · subst c
+      have hfar := next_supplier_minimum (Or.inl rfl) (hP p hp).1 (hP p hp).2 hd
+      exact far_step (c := 16381) (N := 131047) (by decide) hfar hwp (by norm_num [weight, b16381])
+    by_cases h16921 : c = 16921
+    · subst c
+      have hfar := next_supplier_minimum (Or.inr rfl) (hP p hp).1 (hP p hp).2 hd
+      exact far_step (c := 16921) (N := 135367) (by decide) hfar hwp (by norm_num [weight, b16921])
     by_cases h4231 : c = 4231
     · subst c
       rcases (lower_bounds_for_simple_suppliers hP E hm4 hS hp (by decide) hd).2.2.1 rfl with rfl | hfar
@@ -359,38 +426,48 @@ private theorem excludes_missing_small_supplier (b : Bool) {m e : ℕ} {P : Fins
         · norm_num [weight, b4231]
         · exact (hn8461 rfl hp).elim
       · exact far_step (c := 4231) (N := 135391) (by decide) hfar hwp
-          (by cases b <;> norm_num [weight, b4231, b8461])
+          (by cases b <;> cases near <;> norm_num [weight, b4231, b8461, b16921])
     by_cases h8191 : c = 8191
     · subst c
       cases b
       · exact (hn8191 rfl hc).elim
-      · have hne : 16381 ∉ P := (show 8461 ∉ P ∧ 16381 ∉ P by simpa using hno).2
-        have hfar := ((lower_bounds_for_simple_suppliers hP E hm4 hS hp (by decide) hd).2.2.2.1 rfl).resolve_left
-          (fun heq => hne (heq ▸ hp))
-        exact far_step (c := 8191) (N := 262111) (by decide) hfar hwp (by norm_num [weight, b8191])
+      · have hcases := (lower_bounds_for_simple_suppliers hP E hm4 hS hp (by decide) hd).2.2.2.1 rfl
+        cases near
+        · have hn : 16381 ∉ P := by simpa using hmissing
+          have hfar := hcases.resolve_left (fun heq => hn (heq ▸ hp))
+          exact far_step (c := 8191) (N := 262111) (by decide) hfar hwp (by norm_num [weight, b8191])
+        · rcases hcases with rfl | hfar
+          · norm_num [weight, b8191]
+          · exact far_step (c := 8191) (N := 262111) (by decide) hfar hwp
+              (by norm_num [weight, b8191, b16381])
     by_cases h8461 : c = 8461
     · subst c
       cases b
-      · have hne : 16921 ∉ P := (show 8191 ∉ P ∧ 16921 ∉ P by simpa using hno).2
-        have hfar := ((lower_bounds_for_simple_suppliers hP E hm4 hS hp (by decide) hd).2.2.2.2 rfl).resolve_left
-          (fun heq => hne (heq ▸ hp))
-        exact far_step (c := 8461) (N := 1083007) (by decide) hfar hwp (by norm_num [weight, b8461])
+      · have hcases := (lower_bounds_for_simple_suppliers hP E hm4 hS hp (by decide) hd).2.2.2.2 rfl
+        cases near
+        · have hn : 16921 ∉ P := by simpa using hmissing
+          have hfar := hcases.resolve_left (fun heq => hn (heq ▸ hp))
+          exact far_step (c := 8461) (N := 1083007) (by decide) hfar hwp (by norm_num [weight, b8461])
+        · rcases hcases with rfl | hfar
+          · norm_num [weight, b8461]
+          · exact far_step (c := 8461) (N := 1083007) (by decide) hfar hwp
+              (by norm_num [weight, b8461, b16921])
       · exact (hn8461 rfl hc).elim
     have h1471 : c ≠ 1471 := fun h => hn1471 (h ▸ hc)
     have h31 : c ≠ 31 := fun h => hn31 (h ▸ hc)
     have h127 : c ≠ 127 := fun h => hn127 (h ▸ hc)
     exact (hne (by simp [weight, h3, h5, h7, h13, h103, h31, h127, h367, h733, h1471, h4231,
-      h823, h16927, h8191, h8461])).elim
-  obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E (weight b) hBd h4
+      h823, h16927, h8191, h8461, h16381, h16921])).elim
+  obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E (weight b near) hBd h4
   have hL := fun x hx => hP x (hLP hx)
   have hf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 23 :=
     fun x hx c hc h2 hd => Finset.mem_singleton.mp (hLleaf x hx c hc h2 hd)
-  have hβ : ∀ x ∈ L, 1 ≤ weight b x ∧ weight b x ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := by
+  have hβ : ∀ x ∈ L, 1 ≤ weight b near x ∧ weight b near x ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := by
     intro x hx
     obtain ⟨h1,h2⟩ := hBd x (hLP hx)
     have hpos : (0 : ℚ) ≤ 1 / (x : ℚ) := by positivity
     exact ⟨(le_add_of_nonneg_right hpos).trans h1, h2⟩
-  have hM : ∏ x ∈ L.filter (fun x => ¬ 23 ∣ x + 1), weight b x ≤ mersenneCap b := by
+  have hM : ∏ x ∈ L.filter (fun x => ¬ 23 ∣ x + 1), weight b near x ≤ mersenneCap b near := by
     apply mersenne_product
     · intro x hx
       exact (hL x (Finset.mem_filter.mp hx).1).1
@@ -399,17 +476,17 @@ private theorem excludes_missing_small_supplier (b : Bool) {m e : ℕ} {P : Fins
       exact two_pow_of_no_odd_prime (fun c hc h2 hd => hnx (hf x hLx c hc h2 hd ▸ hd))
     · intro x hx
       exact hβ x (Finset.mem_filter.mp hx).1
-  have hZ : ∏ x ∈ L.filter (fun x => 23 ∣ x + 1), weight b x ≤ leafBound b :=
-    leaves23 b hL hf hβ
-  have hM0 : 0 ≤ mersenneCap b := by cases b <;> norm_num [mersenneCap, weight, b8191, b7, b13, b103, b823]
-  have hZ0 : 0 ≤ leafBound b := by
-    cases b <;> norm_num [leafBound, initialLeafWeight, tail, b367, b1471, b733, b4231, b16927, b8461]
-  have hX : ∏ x ∈ L, weight b x ≤ mersenneCap b * leafBound b := by
+  have hZ : ∏ x ∈ L.filter (fun x => 23 ∣ x + 1), weight b near x ≤ leafBound b near :=
+    leaves23 b near hL hf hβ
+  have hM0 : 0 ≤ mersenneCap b near := by cases b <;> cases near <;> norm_num [mersenneCap, weight, b8191, b16381, b7, b13, b103, b823]
+  have hZ0 : 0 ≤ leafBound b near := by
+    cases b <;> cases near <;> norm_num [leafBound, initialLeafWeight, tail, b367, b1471, b733, b4231, b16927, b8461, b16921]
+  have hX : ∏ x ∈ L, weight b near x ≤ mersenneCap b near * leafBound b near := by
     rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => 23 ∣ x + 1), mul_comm]
     exact mul_le_mul hM hZ (Finset.prod_nonneg fun x hx =>
       zero_le_one.trans (hβ x (Finset.mem_filter.mp hx).1).1) hM0
-  have hnum := cap_certificate b
-  exact table_close (C := mersenneCap b) (Z := leafBound b) hm
+  have hnum := cap_certificate b near
+  exact table_close (C := mersenneCap b near) (Z := leafBound b near) hm
     (hmain.trans (mul_le_mul_of_nonneg_left hX (by positivity))) (by positivity)
     (kk_le (by decide : 1 ≤ (23 : ℕ)) (le_refl 23) he) hM0 hZ0 (le_refl _) hnum
 
@@ -421,7 +498,7 @@ theorem needs_16381_without_8461 {m e : ℕ} {P : Finset ℕ}
     (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 5 ≤ e)
     (hS : largeCasePrimes ⊆ P) (hn : 8461 ∉ P) : 16381 ∈ P := by
   by_contra hn16381
-  exact excludes_missing_small_supplier true hP E hm4 hm he hS ⟨hn, hn16381⟩
+  exact excludes_missing_small_supplier true false hP E hm4 hm he hS hn hn16381
 
 /-- In the branch without 8191, the least simple supplier of 8461 is forced. -/
 theorem needs_16921_without_8191 {m e : ℕ} {P : Finset ℕ}
@@ -431,17 +508,29 @@ theorem needs_16921_without_8191 {m e : ℕ} {P : Finset ℕ}
     (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 5 ≤ e)
     (hS : largeCasePrimes ⊆ P) (hn : 8191 ∉ P) : 16921 ∈ P := by
   by_contra hn16921
-  exact excludes_missing_small_supplier false hP E hm4 hm he hS ⟨hn, hn16921⟩
+  exact excludes_missing_small_supplier false false hP E hm4 hm he hS hn hn16921
 
+
+/-- The prime 16927 occurs in either branch with one of 8191 and 8461 absent. -/
+theorem needs_16927_if_one_extension_absent {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 5 ≤ e)
+    (hS : largeCasePrimes ⊆ P) (hn : 8191 ∉ P ∨ 8461 ∉ P) : 16927 ∈ P := by
+  by_contra hn16927
+  rcases hn with h8191 | h8461
+  · exact excludes_missing_small_supplier false true hP E hm4 hm he hS h8191 hn16927
+  · exact excludes_missing_small_supplier true true hP E hm4 hm he hS h8461 hn16927
 
 /-- The large H2 case for 23 has three possible patterns of simple divisors. -/
-theorem three_divisor_branches {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+theorem three_divisor_branches_with_16927 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 23)
     (he : n.factorization 23 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
     (ha : 21 < padicValNat 2 n) :
     (8191 ∣ n ∧ 8461 ∣ n) ∨
-      (8191 ∣ n ∧ ¬ 8461 ∣ n ∧ 16381 ∣ n) ∨
-      (8461 ∣ n ∧ ¬ 8191 ∣ n ∧ 16921 ∣ n) := by
+      (8191 ∣ n ∧ ¬ 8461 ∣ n ∧ 16381 ∣ n ∧ 16927 ∣ n) ∨
+      (8461 ∣ n ∧ ¬ 8191 ∣ n ∧ 16921 ∣ n ∧ 16927 ∣ n) := by
   have hz : Nat.Prime 23 := by norm_num
   obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
   have hzpf := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
@@ -487,10 +576,27 @@ theorem three_divisor_branches {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   by_cases h8191 : 8191 ∣ n
   · by_cases h8461 : 8461 ∣ n
     · exact Or.inl ⟨h8191, h8461⟩
-    have hp := needs_16381_without_8461 hP E h4 hm22 he5 hCore (fun hp => h8461 (dvd_of_mem 8461 hp))
-    exact Or.inr (Or.inl ⟨h8191, h8461, dvd_of_mem 16381 hp⟩)
+    have hn8461 : 8461 ∉ P := fun hp => h8461 (dvd_of_mem 8461 hp)
+    have hp := needs_16381_without_8461 hP E h4 hm22 he5 hCore hn8461
+    have hp16927 := needs_16927_if_one_extension_absent hP E h4 hm22 he5 hCore (Or.inr hn8461)
+    exact Or.inr (Or.inl ⟨h8191, h8461, dvd_of_mem 16381 hp, dvd_of_mem 16927 hp16927⟩)
   have h8461 := (OMA.Erdos1052Z23Next.alternatives_of_large_h2 h hS he h4 ha).resolve_left h8191
-  have hp := needs_16921_without_8191 hP E h4 hm22 he5 hCore (fun hp => h8191 (dvd_of_mem 8191 hp))
-  exact Or.inr (Or.inr ⟨h8461, h8191, dvd_of_mem 16921 hp⟩)
+  have hn8191 : 8191 ∉ P := fun hp => h8191 (dvd_of_mem 8191 hp)
+  have hp := needs_16921_without_8191 hP E h4 hm22 he5 hCore hn8191
+  have hp16927 := needs_16927_if_one_extension_absent hP E h4 hm22 he5 hCore (Or.inl hn8191)
+  exact Or.inr (Or.inr ⟨h8461, h8191, dvd_of_mem 16921 hp, dvd_of_mem 16927 hp16927⟩)
+
+/-- The three divisor branches stated using the first required suppliers. -/
+theorem three_divisor_branches {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 23)
+    (he : n.factorization 23 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) :
+    (8191 ∣ n ∧ 8461 ∣ n) ∨
+      (8191 ∣ n ∧ ¬ 8461 ∣ n ∧ 16381 ∣ n) ∨
+      (8461 ∣ n ∧ ¬ 8191 ∣ n ∧ 16921 ∣ n) := by
+  rcases three_divisor_branches_with_16927 h hS he h4 ha with hb | ⟨hp,hq,hr,_⟩ | ⟨hp,hq,hr,_⟩
+  · exact Or.inl hb
+  · exact Or.inr (Or.inl ⟨hp,hq,hr⟩)
+  · exact Or.inr (Or.inr ⟨hp,hq,hr⟩)
 
 end OMA.Erdos1052Z23Branches
