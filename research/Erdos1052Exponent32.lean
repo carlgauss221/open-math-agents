@@ -1871,16 +1871,17 @@ private theorem refinedBank_sound : ∀ p ∈ refinedBank, p.Prime := by
   · exact primeBank_sound p he
 
 private theorem mem_of_refinement {k n a z e : ℕ} {P : Finset ℕ}
-    {baseCandidates remaining : List ℕ} {certs : List Certificate}
+    {bank baseCandidates remaining : List ℕ} {certs : List Certificate}
+    (sound : ∀ p ∈ bank, p.Prime)
     (h : PowerBalance k n a z e P) (hz : z ∈ baseCandidates)
-    (checked : certs.all (checkCertificate refinedBank k) = true)
+    (checked : certs.all (checkCertificate bank k) = true)
     (covered : baseCandidates.all
       (fun q => decide (q ∈ certs.map Certificate.z ∨ q ∈ remaining)) = true) :
     z ∈ remaining := by
   have hz' := of_decide_eq_true ((List.all_eq_true.mp covered) z hz)
   rcases hz' with hexcluded | hremaining
   · obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hexcluded
-    exact (false_of_checked_certificate refinedBank_sound h ((List.all_eq_true.mp checked) c hc)).elim
+    exact (false_of_checked_certificate sound h ((List.all_eq_true.mp checked) c hc)).elim
   · exact hremaining
 
 private def certificates96 : List Certificate := [
@@ -1971,7 +1972,7 @@ theorem mem_remaining96_of_three_dvd {n a z e : ℕ} {P : Finset ℕ}
     obtain ⟨m, hm⟩ := h3
     omega
   have hb : PowerBalance 96 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
-  exact mem_of_refinement hb hbase certificates96_checked coverage96_refined
+  exact mem_of_refinement refinedBank_sound hb hbase certificates96_checked coverage96_refined
 
 private def certificates192 : List Certificate := [
   ⟨11, [(4999681, 0), (107, 4999681)], .square 3 107⟩,
@@ -2059,7 +2060,7 @@ theorem mem_remaining192_of_three_dvd {n a z e : ℕ} {P : Finset ℕ}
     obtain ⟨m, hm⟩ := h3
     omega
   have hb : PowerBalance 192 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
-  exact mem_of_refinement hb hbase certificates192_checked coverage192_refined
+  exact mem_of_refinement refinedBank_sound hb hbase certificates192_checked coverage192_refined
 
 private def certificates384 : List Certificate := [
   ⟨23, [(769, 0), (5, 769), (11, 769)], .pair 3 5 11⟩,
@@ -2138,6 +2139,191 @@ theorem mem_remaining384_of_three_dvd {n a z e : ℕ} {P : Finset ℕ}
     obtain ⟨m, hm⟩ := h3
     omega
   have hb : PowerBalance 384 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
-  exact mem_of_refinement hb hbase certificates384_checked coverage384_refined
+  exact mem_of_refinement refinedBank_sound hb hbase certificates384_checked coverage384_refined
+
+/-!
+If 15 divides e, the same argument applies to z^(15*k) + 1.
+This excludes the entire e = 128 modulo 256 subcase when 15 divides e.
+-/
+
+private def fifteenExtraPrimes : List ℕ := [
+  907, 1033, 2267, 3023, 3307, 5441, 52817, 160001, 284161, 436481,
+  448321, 2707841, 3638917, 7162241, 9872641, 11936641, 16302721, 17436161, 34299521, 66309121,
+  94611841, 107034241, 244124161, 457774721, 699598721
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7000000 in
+private theorem fifteenExtraPrimes_sound : ∀ p ∈ fifteenExtraPrimes, p.Prime := by
+  unfold fifteenExtraPrimes
+  exact
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    primes_nil
+
+private def fifteenBank : List ℕ := fifteenExtraPrimes ++ refinedBank
+
+private theorem fifteenBank_sound : ∀ p ∈ fifteenBank, p.Prime := by
+  intro p hp
+  rcases List.mem_append.mp hp with he | he
+  · exact fifteenExtraPrimes_sound p he
+  · exact refinedBank_sound p he
+
+private def certificates480 : List Certificate := [
+  ⟨59, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨179, [(448321, 0), (66309121, 0), (1033, 448321)], .pair 11 66309121 1033⟩,
+  ⟨229, [(1601, 0)], .square 3 1601⟩,
+  ⟨467, [(641, 0), (7162241, 0)], .pair 3 641 7162241⟩,
+  ⟨607, [(13441, 0), (2707841, 0), (11, 13441)], .pair 3 2707841 11⟩,
+  ⟨641, [(7681, 0), (23, 7681), (167, 7681)], .pair 3 23 167⟩,
+  ⟨839, [(5441, 0), (907, 5441), (227, 907)], .pair 3 5441 227⟩,
+  ⟨1021, [(4801, 0)], .square 7 4801⟩,
+  ⟨1181, [(11936641, 0), (113, 11936641), (52817, 11936641)], .pair 3 113 52817⟩,
+  ⟨1213, [(29761, 0), (647, 29761)], .square 3 647⟩,
+  ⟨1367, [(94611841, 0), (3638917, 94611841), (17, 3638917)], .square 3 17⟩,
+  ⟨1489, [(1601, 0)], .square 3 1601⟩,
+  ⟨1721, [(21121, 0), (179, 21121)], .square 3 179⟩,
+  ⟨1801, [(19841, 0), (3307, 19841), (827, 3307)], .square 3 827⟩,
+  ⟨1871, [(34299521, 0)], .square 3 34299521⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates480_checked :
+    certificates480.all (checkCertificate fifteenBank 480) = true := by decide
+
+/-- The candidates when e = 32 modulo 64 and 15 divides e. -/
+def remainingPrimes480 : List ℕ := [317, 2039]
+
+theorem remainingPrimes480_count : remainingPrimes480.length = 2 := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage480_refined :
+    remainingPrimes96.all
+      (fun q => decide (q ∈ certificates480.map Certificate.z ∨ q ∈ remainingPrimes480)) = true := by decide
+
+theorem mem_remaining480_of_fifteen_dvd {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 32 n a z e P) (hp : z.Prime) (hlo : 7 ≤ z) (hhi : z < 2100)
+    (h15 : 15 ∣ e) : z ∈ remainingPrimes480 := by
+  have h3 : 3 ∣ e := dvd_trans (by decide : 3 ∣ 15) h15
+  have hbase := mem_remaining96_of_three_dvd h hp hlo hhi h3
+  have he : e % 64 = 32 := h.exponent
+  have he' : e % 960 = 480 := by
+    obtain ⟨m, hm⟩ := h15
+    omega
+  have hb : PowerBalance 480 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement fifteenBank_sound hb hbase certificates480_checked coverage480_refined
+
+private def certificates960 : List Certificate := [
+  ⟨643, [(107034241, 0), (53, 107034241)], .square 3 53⟩,
+  ⟨661, [(9872641, 0)], .square 13 9872641⟩,
+  ⟨727, [(641, 0), (699598721, 0)], .pair 3 641 699598721⟩,
+  ⟨811, [(641, 0), (19841, 0)], .pair 3 641 19841⟩,
+  ⟨911, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨1289, [(457774721, 0)], .square 3 457774721⟩,
+  ⟨1367, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨1549, [(16302721, 0)], .square 23 16302721⟩,
+  ⟨1669, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨1831, [(436481, 0)], .square 3 436481⟩,
+  ⟨1889, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨1949, [(21121, 0), (179, 21121)], .square 3 179⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates960_checked :
+    certificates960.all (checkCertificate fifteenBank 960) = true := by decide
+
+/-- The candidates when e = 64 modulo 128 and 15 divides e. -/
+def remainingPrimes960 : List ℕ := [827, 1667]
+
+theorem remainingPrimes960_count : remainingPrimes960.length = 2 := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage960_refined :
+    remainingPrimes192.all
+      (fun q => decide (q ∈ certificates960.map Certificate.z ∨ q ∈ remainingPrimes960)) = true := by decide
+
+theorem mem_remaining960_of_fifteen_dvd {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 64 n a z e P) (hp : z.Prime) (hlo : 7 ≤ z) (hhi : z < 2100)
+    (h15 : 15 ∣ e) : z ∈ remainingPrimes960 := by
+  have h3 : 3 ∣ e := dvd_trans (by decide : 3 ∣ 15) h15
+  have hbase := mem_remaining192_of_three_dvd h hp hlo hhi h3
+  have he : e % 128 = 64 := h.exponent
+  have he' : e % 1920 = 960 := by
+    obtain ⟨m, hm⟩ := h15
+    omega
+  have hb : PowerBalance 960 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement fifteenBank_sound hb hbase certificates960_checked coverage960_refined
+
+private def certificates1920 : List Certificate := [
+  ⟨211, [(76801, 0), (3491, 76801)], .square 3 3491⟩,
+  ⟨787, [(244124161, 0), (2267, 244124161)], .square 3 2267⟩,
+  ⟨997, [(264961, 0), (17, 264961)], .square 3 17⟩,
+  ⟨1109, [(160001, 0)], .square 3 160001⟩,
+  ⟨1201, [(7681, 0), (17436161, 0)], .pair 23 7681 17436161⟩,
+  ⟨1249, [(14081, 0), (2347, 14081), (587, 2347)], .pair 3 14081 587⟩,
+  ⟨1307, [(284161, 0), (3023, 284161)], .square 3 3023⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates1920_checked :
+    certificates1920.all (checkCertificate fifteenBank 1920) = true := by decide
+
+/-- The candidates when e = 128 modulo 256 and 15 divides e. -/
+def remainingPrimes1920 : List ℕ := []
+
+theorem remainingPrimes1920_count : remainingPrimes1920.length = 0 := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage1920_refined :
+    remainingPrimes384.all
+      (fun q => decide (q ∈ certificates1920.map Certificate.z ∨ q ∈ remainingPrimes1920)) = true := by decide
+
+theorem mem_remaining1920_of_fifteen_dvd {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 128 n a z e P) (hp : z.Prime) (hlo : 7 ≤ z) (hhi : z < 2100)
+    (h15 : 15 ∣ e) : z ∈ remainingPrimes1920 := by
+  have h3 : 3 ∣ e := dvd_trans (by decide : 3 ∣ 15) h15
+  have hbase := mem_remaining384_of_three_dvd h hp hlo hhi h3
+  have he : e % 256 = 128 := h.exponent
+  have he' : e % 3840 = 1920 := by
+    obtain ⟨m, hm⟩ := h15
+    omega
+  have hb : PowerBalance 1920 n a z e P := ⟨he', h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement fifteenBank_sound hb hbase certificates1920_checked coverage1920_refined
+
+/-- No prime candidate survives when e = 128 modulo 256 and 15 divides e. -/
+theorem false_of_fifteen_dvd128 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 128 n a z e P) (hp : z.Prime) (hlo : 7 ≤ z) (hhi : z < 2100)
+    (h15 : 15 ∣ e) : False := by
+  have hz := mem_remaining1920_of_fifteen_dvd h hp hlo hhi h15
+  simp [remainingPrimes1920] at hz
 
 end Erdos1052Exponent32
