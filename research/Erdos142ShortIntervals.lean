@@ -11,6 +11,10 @@ two omissions suffice exactly for residues `1, 4, 5` of `k` modulo six.
 At `N = 3*k - 1`, they suffice exactly for residues `1, 5`. The remaining
 boundary cases and `N = 3*k` require three omissions.
 
+For `k ≥ 5` and `4*k - 3 ≤ N ≤ 4*k - 1`, the value is `N - 3` for residues
+`1, 5` modulo six and `N - 4` for the other residues. The intervening band
+`3*k ≤ N ≤ 4*k - 4` is treated separately in Left to Solve note #179083.
+
 The positive-step characterization follows the approach of @mucoucah in reduction R3.
 -/
 
@@ -332,7 +336,7 @@ private theorem two_hole_pattern {k N : ℕ} {S : Finset ℕ} (hk : 1 < k)
   refine ⟨x, y, heq, hxlo, hxhi, hylo, hyhi, hgap, ?_⟩
   omega
 
-private theorem step_le_three {k N a d : ℕ} (hk : 4 < k) (hN : N ≤ 3 * k)
+private theorem step_le_three {k N a d : ℕ} (hk : 1 < k) (hN : N ≤ 4 * k - 4)
     (ha : 1 ≤ a) (hlast : a + (k - 1) * d ≤ N) : d ≤ 3 := by
   by_contra! h
   have hspan : (k - 1) * 4 ≤ (k - 1) * d := Nat.mul_le_mul_left _ (by omega)
@@ -351,7 +355,7 @@ private theorem lower_two_holes {k N : ℕ} (hk : 4 < k) (hN : N ≤ 3 * k - 1)
   have hky : k ≠ y := by omega
   apply r_lower_of_holes (by omega) ({k, y} : Finset ℕ) (by simp [hky])
   intro a d ha hd hlast
-  have hdle := step_le_three hk (by omega) ha hlast
+  have hdle := step_le_three (by omega) (by omega) ha hlast
   have hkmem : k ∈ ({k, y} : Finset ℕ) := by simp
   have hymem : y ∈ ({k, y} : Finset ℕ) := by simp
   rcases (show d = 1 ∨ d = 2 ∨ d = 3 by omega) with rfl | rfl | rfl
@@ -382,6 +386,19 @@ private theorem choose_stride {k : ℕ} (hk : 4 < k) :
     · exact ⟨k - 2, by omega, by omega, by omega, by omega⟩
     · exact ⟨k, by omega, by omega, by omega, h⟩
 
+private theorem three_residue_cover {a x y z s : ℕ} (hy : y = x + s) (hz : z = y + s)
+    (hs : s % 3 ≠ 0) : x % 3 = a % 3 ∨ y % 3 = a % 3 ∨ z % 3 = a % 3 := by
+  by_cases hax : x % 3 = a % 3
+  · exact Or.inl hax
+  by_cases hay : y % 3 = a % 3
+  · exact Or.inr (Or.inl hay)
+  refine Or.inr (Or.inr ?_)
+  have hyMod : y % 3 = (x % 3 + s % 3) % 3 := by rw [hy, Nat.add_mod x s 3]
+  have hzMod : z % 3 = (y % 3 + s % 3) % 3 := by rw [hz, Nat.add_mod y s 3]
+  rcases (show s % 3 = 1 ∨ s % 3 = 2 by omega) with hs' | hs' <;>
+    rcases (show x % 3 = 0 ∨ x % 3 = 1 ∨ x % 3 = 2 by omega) with hx | hx | hx <;>
+    rw [hs', hx] at hyMod <;> rw [hs', hyMod] at hzMod <;> omega
+
 /-- Three equally spaced omissions meet every possible common difference up to `3*k`. -/
 private theorem lower_three_holes {k N : ℕ} (hk : 4 < k) (hN : N ≤ 3 * k) :
     N - 3 ≤ r k N := by
@@ -402,7 +419,7 @@ private theorem lower_three_holes {k N : ℕ} (hk : 4 < k) (hN : N ≤ 3 * k) :
   have hyz : y ≠ z := by omega
   apply r_lower_of_holes (by omega) ({x, y, z} : Finset ℕ) (by simp [hxy, hxz, hyz])
   intro a d ha hd hlast
-  have hdle := step_le_three hk hN ha hlast
+  have hdle := step_le_three (by omega) (by omega) ha hlast
   have hxm : x ∈ ({x, y, z} : Finset ℕ) := by simp
   have hym : y ∈ ({x, y, z} : Finset ℕ) := by simp
   have hzm : z ∈ ({x, y, z} : Finset ℕ) := by simp
@@ -417,17 +434,10 @@ private theorem lower_three_holes {k N : ℕ} (hk : 4 < k) (hN : N ≤ 3 * k) :
     · by_cases hax : a ≤ x
       · exact ⟨x, hxm, hax, by omega, by omega⟩
       · exact ⟨z, hzm, by omega, by omega, by omega⟩
-  · by_cases hax : x % 3 = a % 3
-    · exact ⟨x, hxm, by omega, by omega, hax⟩
-    · by_cases hay : y % 3 = a % 3
-      · exact ⟨y, hym, by omega, by omega, hay⟩
-      · have hyMod : y % 3 = (x % 3 + s % 3) % 3 := by rw [hy, Nat.add_mod x s 3]
-        have hzMod : z % 3 = (y % 3 + s % 3) % 3 := by rw [hz, Nat.add_mod y s 3]
-        have hmod : z % 3 = a % 3 := by
-          rcases (show s % 3 = 1 ∨ s % 3 = 2 by omega) with hs | hs <;>
-            rcases (show x % 3 = 0 ∨ x % 3 = 1 ∨ x % 3 = 2 by omega) with hx0 | hx0 | hx0 <;>
-            rw [hs, hx0] at hyMod <;> rw [hs, hyMod] at hzMod <;> omega
-        exact ⟨z, hzm, by omega, by omega, hmod⟩
+  · rcases three_residue_cover (a := a) hy hz hscoprime with hmod | hmod | hmod
+    · exact ⟨x, hxm, by omega, by omega, hmod⟩
+    · exact ⟨y, hym, by omega, by omega, hmod⟩
+    · exact ⟨z, hzm, by omega, by omega, hmod⟩
 
 private theorem r_le_sub_three_at_boundary {k N : ℕ} (hk : 4 < k)
     (hlo : 3 * k - 2 ≤ N)
@@ -474,5 +484,280 @@ theorem eq_three_mul_sub_one {k : ℕ} (hk : 4 < k) :
 
 theorem eq_three_mul {k : ℕ} (hk : 4 < k) : r k (3 * k) = 3 * k - 3 :=
   le_antisymm (r_le_sub_three_at_boundary hk (by omega) (by omega)) (lower_three_holes hk le_rfl)
+
+private theorem three_hole_pattern {k N : ℕ} {S : Finset ℕ} (hk : 1 < k)
+    (hN : 3 * k ≤ N) (hfree : (S : Set ℕ).IsAPOfLengthFree k)
+    (hcard : (Finset.Icc 1 N \ S).card ≤ 3) :
+    ∃ x y z : ℕ, Finset.Icc 1 N \ S = {x, y, z} ∧
+      x ≤ k ∧ y ≤ x + k ∧ z ≤ y + k ∧ N - k + 1 ≤ z := by
+  obtain ⟨x, hx, z, hz, hxlo, hxhi, hzlo, hzhi⟩ :=
+    endpoint_holes (N := N) hk (by omega) hfree
+  obtain ⟨y, hy, hylo, hyhi, -⟩ := progression_hole (N := N) (a := k + 1) (d := 1)
+    hk hfree (by omega) (by decide) (by omega)
+  have hxy : x ≠ y := by omega
+  have hxz : x ≠ z := by omega
+  have hyz : y ≠ z := by omega
+  have hsub : ({x, y, z} : Finset ℕ) ⊆ Finset.Icc 1 N \ S := by
+    simp [Finset.insert_subset_iff, hx, hy, hz]
+  have heq : Finset.Icc 1 N \ S = {x, y, z} :=
+    (Finset.eq_of_subset_of_card_le hsub (by simpa [hxy, hxz, hyz] using hcard)).symm
+  have hit (a : ℕ) (ha : 1 ≤ a) (hlast : a + (k - 1) * 1 ≤ N) :
+      (a ≤ x ∧ x ≤ a + k - 1) ∨ (a ≤ y ∧ y ≤ a + k - 1) ∨ (a ≤ z ∧ z ≤ a + k - 1) := by
+    obtain ⟨u, hu, hual, huah, -⟩ := progression_hole hk hfree ha (by decide) hlast
+    rw [heq] at hu
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hu
+    rcases hu with rfl | rfl | rfl <;> omega
+  have hgap1 : y ≤ x + k := by
+    by_contra! h
+    have hh := hit (x + 1) (by omega) (by omega)
+    omega
+  have hgap2 : z ≤ y + k := by
+    by_contra! h
+    have hh := hit (y + 1) (by omega) (by omega)
+    omega
+  exact ⟨x, y, z, heq, hxhi, hgap1, hgap2, hzlo⟩
+
+private theorem one_of_three_holes {k N x y z a d : ℕ} {S : Finset ℕ} (hk : 1 < k)
+    (hf : (S : Set ℕ).IsAPOfLengthFree k) (heq : Finset.Icc 1 N \ S = {x, y, z})
+    (ha : 1 ≤ a) (hd : 0 < d) (hlast : a + (k - 1) * d ≤ N) :
+    (a ≤ x ∧ x ≤ a + (k - 1) * d ∧ x % d = a % d) ∨
+      (a ≤ y ∧ y ≤ a + (k - 1) * d ∧ y % d = a % d) ∨
+      (a ≤ z ∧ z ≤ a + (k - 1) * d ∧ z % d = a % d) := by
+  obtain ⟨u, hu, hlu, huh, hum⟩ := progression_hole hk hf ha hd hlast
+  rw [heq] at hu
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hu
+  rcases hu with rfl | rfl | rfl
+  · exact Or.inl ⟨hlu, huh, hum⟩
+  · exact Or.inr (Or.inl ⟨hlu, huh, hum⟩)
+  · exact Or.inr (Or.inr ⟨hlu, huh, hum⟩)
+
+private theorem alternating_parities {k N x y z : ℕ} {S : Finset ℕ} (hk : 1 < k)
+    (hN : 3 * k ≤ N) (hfree : (S : Set ℕ).IsAPOfLengthFree k)
+    (heq : Finset.Icc 1 N \ S = {x, y, z}) (hx : x ≤ k) (hz : N - k + 1 ≤ z) :
+    x % 2 ≠ y % 2 ∧ y % 2 ≠ z % 2 := by
+  constructor
+  · have firstHits (a : ℕ) (ha : 1 ≤ a) (hal : a ≤ 2) :
+        x % 2 = a % 2 ∨ y % 2 = a % 2 := by
+      have h := one_of_three_holes (d := 2) hk hfree heq ha (by decide) (by omega)
+      rcases h with h | h | h <;> omega
+    have h1 := firstHits 1 (by decide) (by decide)
+    have h2 := firstHits 2 (by decide) (by decide)
+    omega
+  · have lastHits (a : ℕ) (ha : N - 2 * k + 1 ≤ a) (hal : a ≤ N - 2 * k + 2) :
+        y % 2 = a % 2 ∨ z % 2 = a % 2 := by
+      have h := one_of_three_holes (a := a) (d := 2) hk hfree heq
+        (by omega) (by decide) (by omega)
+      rcases h with h | h | h <;> omega
+    have h1 := lastHits (N - 2 * k + 1) (by omega) (by omega)
+    have h2 := lastHits (N - 2 * k + 2) (by omega) (by omega)
+    have hop : (N - 2 * k + 1) % 2 ≠ (N - 2 * k + 2) % 2 := by omega
+    omega
+
+private theorem different_residues_mod_three {k N x y z : ℕ} {S : Finset ℕ} (hk : 1 < k)
+    (hN : 3 * k ≤ N) (hfree : (S : Set ℕ).IsAPOfLengthFree k)
+    (heq : Finset.Icc 1 N \ S = {x, y, z}) :
+    x % 3 ≠ y % 3 ∧ y % 3 ≠ z % 3 := by
+  have hits (a : ℕ) (ha : 1 ≤ a) (hal : a ≤ 3) :
+      x % 3 = a % 3 ∨ y % 3 = a % 3 ∨ z % 3 = a % 3 := by
+    have h := one_of_three_holes (d := 3) hk hfree heq ha (by decide) (by omega)
+    rcases h with h | h | h <;> omega
+  have h0 := hits 3 (by decide) (by decide)
+  have h1 := hits 1 (by decide) (by decide)
+  have h2 := hits 2 (by decide) (by decide)
+  constructor
+  · intro h
+    rw [h] at h0 h1 h2
+    omega
+  · intro h
+    rw [h] at h0 h1 h2
+    omega
+
+private theorem gap_even {k a b : ℕ} (hk : k % 2 = 0)
+    (hb : b ≤ a + k) (hpar : a % 2 ≠ b % 2) : b + 1 ≤ a + k := by
+  by_contra! h
+  have he : b = a + k := by omega
+  apply hpar
+  rw [he, Nat.add_mod a k 2, hk, Nat.add_zero, Nat.mod_mod]
+
+private theorem gap_odd_multiple_three {k a b : ℕ} (hk : k % 2 = 1) (hk3 : k % 3 = 0)
+    (hb : b ≤ a + k) (hpar : a % 2 ≠ b % 2) (hmod : a % 3 ≠ b % 3) :
+    b + 2 ≤ a + k := by
+  by_contra! h
+  rcases (show b = a + k ∨ b = a + (k - 1) by omega) with he | he
+  · apply hmod
+    rw [he, Nat.add_mod a k 3, hk3, Nat.add_zero, Nat.mod_mod]
+  · have hk' : (k - 1) % 2 = 0 := by omega
+    apply hpar
+    rw [he, Nat.add_mod a (k - 1) 2, hk', Nat.add_zero, Nat.mod_mod]
+
+private theorem even_holes_avoid_first_step_four {k x : ℕ} (hk : k % 2 = 0)
+    (hk' : 4 < k) (hm : x ∈ ({k, 2 * k - 1, 3 * k - 2} : Finset ℕ)) :
+    x % 4 ≠ 1 := by
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hm
+  have hmod : k % 4 = 0 ∨ k % 4 = 2 := by omega
+  rcases hm with rfl | rfl | rfl <;> rcases hmod with hr | hr <;> omega
+
+private theorem odd_gaps_do_not_fit {k N x y z : ℕ} (hN : 4 * k - 3 ≤ N)
+    (hx : x ≤ k) (hxy : y + 2 ≤ x + k) (hyz : z + 2 ≤ y + k)
+    (hz : N - k + 1 ≤ z) : False := by omega
+
+private theorem r_le_sub_four_at_step_four {k N : ℕ} (hk : 4 < k)
+    (hN : 4 * k - 3 ≤ N) (hbad : ¬ (k % 2 = 1 ∧ k % 3 ≠ 0)) :
+    r k N ≤ N - 4 := by
+  have hthree : 3 * k ≤ N := by omega
+  apply r_upper_of_holes (by omega)
+  intro S hfree
+  by_contra! hcard
+  obtain ⟨x, y, z, heq, hx, hxy, hyz, hz⟩ :=
+    three_hole_pattern (by omega) hthree hfree (by omega)
+  obtain ⟨hparXY, hparYZ⟩ := alternating_parities (by omega) hthree hfree heq hx hz
+  by_cases he : k % 2 = 0
+  · have hxy' := gap_even he hxy hparXY
+    have hyz' := gap_even he hyz hparYZ
+    have hxk : x = k := by omega
+    have hyk : y = 2 * k - 1 := by omega
+    have hzk : z = 3 * k - 2 := by omega
+    obtain ⟨w, hw, -, -, hmod⟩ := progression_hole (N := N) (a := 1) (d := 4) (by omega) hfree
+      (by decide) (by decide) (by omega)
+    rw [heq, hxk, hyk, hzk] at hw
+    exact even_holes_avoid_first_step_four he hk hw hmod
+  · have ho : k % 2 = 1 := by omega
+    have hzero : k % 3 = 0 := by
+      by_contra hn
+      exact hbad ⟨ho, hn⟩
+    obtain ⟨hmodXY, hmodYZ⟩ := different_residues_mod_three (by omega) hthree hfree heq
+    have hxy' := gap_odd_multiple_three ho hzero hxy hparXY hmodXY
+    have hyz' := gap_odd_multiple_three ho hzero hyz hparYZ hmodYZ
+    exact odd_gaps_do_not_fit hN hx hxy' hyz' hz
+
+private theorem step_le_four {k N a d : ℕ} (hk : 4 < k) (hN : N ≤ 4 * k - 1)
+    (ha : 1 ≤ a) (hlast : a + (k - 1) * d ≤ N) : d ≤ 4 := by
+  by_contra! h
+  have hspan : (k - 1) * 5 ≤ (k - 1) * d := Nat.mul_le_mul_left _ (by omega)
+  omega
+
+private theorem step_three_gap {a b : ℕ} (hle : a < b) (hmod : a % 3 = b % 3) :
+    a + 3 ≤ b := by
+  obtain ⟨i, hi⟩ := (Nat.modEq_iff_dvd' hle.le).mp (show a ≡ b [MOD 3] from hmod)
+  omega
+
+private theorem lower_three_holes_at_step_four {k N : ℕ} (hk : 4 < k)
+    (hN : N ≤ 4 * k - 1) (hodd : k % 2 = 1) (hmod3 : k % 3 ≠ 0) :
+    N - 3 ≤ r k N := by
+  apply r_lower_of_holes (by omega) ({k, 2 * k, 3 * k} : Finset ℕ) Finset.card_le_three
+  intro a d ha hd hlast
+  have hdle := step_le_four hk hN ha hlast
+  rcases (show d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 4 by omega) with rfl | rfl | rfl | rfl
+  · by_cases h : a ≤ k
+    · exact ⟨k, by simp, h, by omega, by omega⟩
+    · by_cases h' : a ≤ 2 * k
+      · exact ⟨2 * k, by simp, h', by omega, by omega⟩
+      · exact ⟨3 * k, by simp, by omega, by omega, by omega⟩
+  · by_cases h : a % 2 = 0
+    · exact ⟨2 * k, by simp, by omega, by omega, by omega⟩
+    · by_cases h' : a ≤ k
+      · exact ⟨k, by simp, h', by omega, by omega⟩
+      · exact ⟨3 * k, by simp, by omega, by omega, by omega⟩
+  · have hy : 2 * k = k + k := by omega
+    have hz : 3 * k = 2 * k + k := by omega
+    rcases three_residue_cover (a := a) hy hz hmod3 with hm | hm | hm
+    · refine ⟨k, by simp, ?_, by omega, hm⟩
+      by_contra! h
+      have hl := step_three_gap h hm
+      omega
+    · exact ⟨2 * k, by simp, by omega, by omega, hm⟩
+    · exact ⟨3 * k, by simp, by omega, by omega, hm⟩
+  · by_cases h : a = 2
+    · exact ⟨2 * k, by simp, by omega, by omega, by omega⟩
+    · by_cases hm : k % 4 = a % 4
+      · exact ⟨k, by simp, by omega, by omega, hm⟩
+      · refine ⟨3 * k, by simp, by omega, by omega, ?_⟩
+        rcases (show k % 4 = 1 ∨ k % 4 = 3 by omega) with h₁ | h₃ <;> omega
+
+private theorem four_residues_finite :
+    ∀ a x s : Fin 4, s.val % 2 = 1 →
+      x.val = a.val ∨ (x.val + s.val) % 4 = a.val ∨
+      ((x.val + s.val) % 4 + s.val) % 4 = a.val ∨
+      (((x.val + s.val) % 4 + s.val) % 4 + s.val) % 4 = a.val := by decide
+
+private theorem four_residue_cover {a x y z w s : ℕ}
+    (hy : y = x + s) (hz : z = y + s) (hw : w = z + s) (hs : s % 2 = 1) :
+    x % 4 = a % 4 ∨ y % 4 = a % 4 ∨ z % 4 = a % 4 ∨ w % 4 = a % 4 := by
+  have hyMod : y % 4 = (x % 4 + s % 4) % 4 := by rw [hy, Nat.add_mod x s 4]
+  have hzMod : z % 4 = (y % 4 + s % 4) % 4 := by rw [hz, Nat.add_mod y s 4]
+  have hwMod : w % 4 = (z % 4 + s % 4) % 4 := by rw [hw, Nat.add_mod z s 4]
+  have hs' : (s % 4) % 2 = 1 := by rw [Nat.mod_mod_of_dvd s (by decide : 2 ∣ 4), hs]
+  have h := four_residues_finite
+    ⟨a % 4, Nat.mod_lt _ (by decide)⟩ ⟨x % 4, Nat.mod_lt _ (by decide)⟩
+    ⟨s % 4, Nat.mod_lt _ (by decide)⟩ hs'
+  change x % 4 = a % 4 ∨ (x % 4 + s % 4) % 4 = a % 4 ∨
+    ((x % 4 + s % 4) % 4 + s % 4) % 4 = a % 4 ∨
+    (((x % 4 + s % 4) % 4 + s % 4) % 4 + s % 4) % 4 = a % 4 at h
+  rwa [← hyMod, ← hzMod, ← hwMod] at h
+
+private theorem lower_four_holes_at_step_four {k N s : ℕ} (hk : 4 < k) (hN : N ≤ 4 * k - 1)
+    (hs : s < k) (hs2 : k + 1 ≤ 2 * s) (hs3 : 2 * k ≤ 3 * s)
+    (hsodd : s % 2 = 1) (hsmod3 : s % 3 ≠ 0) :
+    N - 4 ≤ r k N := by
+  let y := k + s
+  let z := k + 2 * s
+  let w := k + 3 * s
+  have hys : y = k + s := rfl
+  have hzs : z = k + 2 * s := rfl
+  have hws : w = k + 3 * s := rfl
+  have hz : z = y + s := by omega
+  have hw : w = z + s := by omega
+  apply r_lower_of_holes (by omega) ({k, y, z, w} : Finset ℕ) Finset.card_le_four
+  intro a d ha hd hlast
+  have hdle := step_le_four hk hN ha hlast
+  have hkm : k ∈ ({k, y, z, w} : Finset ℕ) := by simp
+  have hym : y ∈ ({k, y, z, w} : Finset ℕ) := by simp
+  have hzm : z ∈ ({k, y, z, w} : Finset ℕ) := by simp
+  have hwm : w ∈ ({k, y, z, w} : Finset ℕ) := by simp
+  rcases (show d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 4 by omega) with rfl | rfl | rfl | rfl
+  · by_cases h : a ≤ k
+    · exact ⟨k, hkm, h, by omega, by omega⟩
+    · by_cases hya : a ≤ y
+      · exact ⟨y, hym, hya, by omega, by omega⟩
+      · by_cases hza : a ≤ z
+        · exact ⟨z, hzm, hza, by omega, by omega⟩
+        · exact ⟨w, hwm, by omega, by omega, by omega⟩
+  · by_cases h : a % 2 = k % 2
+    · by_cases hka : a ≤ k
+      · exact ⟨k, hkm, hka, by omega, h.symm⟩
+      · exact ⟨z, hzm, by omega, by omega, by omega⟩
+    · by_cases hya : a ≤ y
+      · exact ⟨y, hym, hya, by omega, by omega⟩
+      · exact ⟨w, hwm, by omega, by omega, by omega⟩
+  · rcases three_residue_cover (a := a) hys hz hsmod3 with hm | hm | hm
+    · by_cases hka : a ≤ k
+      · exact ⟨k, hkm, hka, by omega, hm⟩
+      · have hgap := step_three_gap (by omega : k < a) hm
+        have hwm3 : w % 3 = k % 3 := by
+          rw [hws, Nat.add_mod k (3 * s) 3]
+          simp
+        exact ⟨w, hwm, by omega, by omega, hwm3.trans hm⟩
+    · exact ⟨y, hym, by omega, by omega, hm⟩
+    · exact ⟨z, hzm, by omega, by omega, hm⟩
+  · rcases four_residue_cover (a := a) hys hz hw hsodd with hm | hm | hm | hm
+    · exact ⟨k, hkm, by omega, by omega, hm⟩
+    · exact ⟨y, hym, by omega, by omega, hm⟩
+    · exact ⟨z, hzm, by omega, by omega, hm⟩
+    · exact ⟨w, hwm, by omega, by omega, hm⟩
+
+theorem eq_at_first_step_four {k N : ℕ} (hk : 4 < k) (hlo : 4 * k - 3 ≤ N)
+    (hhi : N ≤ 4 * k - 1) :
+    r k N = N - (if k % 6 = 1 ∨ k % 6 = 5 then 3 else 4) := by
+  split
+  · rename_i h
+    exact le_antisymm (r_le_sub_three_at_boundary hk (by omega) (by omega))
+      (lower_three_holes_at_step_four hk hhi (by omega) (by omega))
+  · rename_i h
+    refine le_antisymm (r_le_sub_four_at_step_four hk hlo (by omega)) ?_
+    by_cases he : k % 2 = 0
+    · by_cases h3 : k % 3 = 1
+      · apply lower_four_holes_at_step_four (s := k - 3) hk hhi <;> omega
+      · apply lower_four_holes_at_step_four (s := k - 1) hk hhi <;> omega
+    · apply lower_four_holes_at_step_four (s := k - 2) hk hhi <;> omega
 
 end Erdos142ShortIntervals
