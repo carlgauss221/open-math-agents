@@ -1,9 +1,16 @@
 import FormalConjecturesForMathlib.Combinatorics.AP.Basic
+import Mathlib.Data.Nat.ModEq
 
 /-! Exact values of the progression-free extremal function on short intervals.
 
 For `k ≥ 2`, the maximum is `N` when `N < k` and `N - 1` when `k ≤ N < 2*k - 1`.
 At `N = 2*k - 1`, it is `N - 1` for odd `k` and `N - 2` for even `k`.
+
+For `k ≥ 5`, it is `N - 2` throughout `2*k ≤ N ≤ 3*k - 3`. At `N = 3*k - 2`,
+two omissions suffice exactly for residues `1, 4, 5` of `k` modulo six.
+At `N = 3*k - 1`, they suffice exactly for residues `1, 5`. The remaining
+boundary cases and `N = 3*k` require three omissions.
+
 The positive-step characterization follows the approach of @mucoucah in reduction R3.
 -/
 
@@ -223,5 +230,249 @@ theorem eq_boundary_even {k : ℕ} (hk : 1 < k) (heven : k % 2 = 0) :
     exact card_le_r hsub hfree
   change r k N = 2 * k - 3
   omega
+
+private theorem r_lower_of_holes {k N m : ℕ} (hk : 1 < k) (D : Finset ℕ)
+    (hcard : D.card ≤ m)
+    (hits : ∀ a d : ℕ, 1 ≤ a → 0 < d → a + (k - 1) * d ≤ N →
+      ∃ x ∈ D, a ≤ x ∧ x ≤ a + (k - 1) * d ∧ x % d = a % d) :
+    N - m ≤ r k N := by
+  let S := Finset.Icc 1 N \ D
+  have hsub : S ⊆ Finset.Icc 1 N := Finset.sdiff_subset
+  have hsize : N - m ≤ S.card := by
+    have h := Finset.card_le_card_sdiff_add_card
+      (s := Finset.Icc 1 N) (t := D)
+    have hN : (Finset.Icc 1 N).card = N := by simp
+    change (Finset.Icc 1 N).card ≤ S.card + D.card at h
+    omega
+  refine hsize.trans (card_le_r hsub ((free_iff hk).mpr ?_))
+  rintro ⟨a, d, hd, hpoints⟩
+  obtain ⟨ha, hlast⟩ := progression_bounds hk hsub hpoints
+  obtain ⟨x, hx, hax, hxl, hmod⟩ := hits a d ha hd hlast
+  obtain ⟨i, hi⟩ := (Nat.modEq_iff_dvd' hax).mp (show a ≡ x [MOD d] from hmod.symm)
+  have hxi : x = a + i * d := by
+    rw [Nat.mul_comm i d]
+    omega
+  have hmul : i * d ≤ (k - 1) * d := by omega
+  have hil : i ≤ k - 1 := Nat.le_of_mul_le_mul_right hmul hd
+  have hmem := hpoints i (by omega)
+  rw [← hxi] at hmem
+  exact (Finset.mem_sdiff.mp hmem).2 hx
+
+private theorem progression_hole {k N a d : ℕ} {S : Finset ℕ} (hk : 1 < k)
+    (hfree : (S : Set ℕ).IsAPOfLengthFree k) (ha : 1 ≤ a) (hd : 0 < d)
+    (hlast : a + (k - 1) * d ≤ N) :
+    ∃ x ∈ Finset.Icc 1 N \ S, a ≤ x ∧ x ≤ a + (k - 1) * d ∧ x % d = a % d := by
+  by_contra h
+  apply (free_iff hk).mp hfree
+  refine ⟨a, d, hd, ?_⟩
+  intro i hi
+  change a + i * d ∈ S
+  by_contra hn
+  have hle : a + i * d ≤ a + (k - 1) * d :=
+    Nat.add_le_add_left (Nat.mul_le_mul_right d (by omega)) a
+  exact h ⟨a + i * d, Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hle.trans hlast⟩, hn⟩,
+    by omega, hle, by simp⟩
+
+private theorem r_upper_of_holes {k N m : ℕ} (hk : 1 < k)
+    (hholes : ∀ S : Finset ℕ, (S : Set ℕ).IsAPOfLengthFree k →
+      m ≤ (Finset.Icc 1 N \ S).card) :
+    r k N ≤ N - m := by
+  apply r_le hk
+  intro S hsub hfree
+  have hm := hholes S hfree
+  rw [Finset.card_sdiff_of_subset hsub, show (Finset.Icc 1 N).card = N by simp] at hm
+  have hs : S.card ≤ N := by simpa using Finset.card_le_card hsub
+  omega
+
+/-- Choose an omitted point in each of the first and last intervals of length `k`. -/
+private theorem endpoint_holes {k N : ℕ} {S : Finset ℕ} (hk : 1 < k)
+    (hN : 2 * k ≤ N) (hfree : (S : Set ℕ).IsAPOfLengthFree k) :
+    ∃ x ∈ Finset.Icc 1 N \ S, ∃ y ∈ Finset.Icc 1 N \ S,
+      1 ≤ x ∧ x ≤ k ∧ N - k + 1 ≤ y ∧ y ≤ N := by
+  obtain ⟨x, hx, hxa, hxl, -⟩ := progression_hole (N := N) (a := 1) (d := 1) hk hfree
+    (by decide) (by decide) (by omega)
+  obtain ⟨y, hy, hya, hyl, -⟩ := progression_hole (N := N) (a := N - k + 1) (d := 1) hk hfree
+    (by omega) (by decide) (by omega)
+  exact ⟨x, hx, y, hy, hxa, by omega, hya, by omega⟩
+
+private theorem r_le_sub_two {k N : ℕ} (hk : 1 < k) (hN : 2 * k ≤ N) :
+    r k N ≤ N - 2 := by
+  apply r_upper_of_holes hk
+  intro S hfree
+  obtain ⟨x, hx, y, hy, hxlo, hxhi, hylo, hyhi⟩ := endpoint_holes hk hN hfree
+  have hxy : x ≠ y := by omega
+  have h := Finset.card_le_card (s := {x, y}) (t := Finset.Icc 1 N \ S)
+    (by simp [Finset.insert_subset_iff, hx, hy])
+  simpa [hxy] using h
+
+private theorem two_hole_pattern {k N : ℕ} {S : Finset ℕ} (hk : 1 < k)
+    (hN : 2 * k ≤ N) (hfree : (S : Set ℕ).IsAPOfLengthFree k)
+    (hcard : (Finset.Icc 1 N \ S).card ≤ 2) :
+    ∃ x y : ℕ, Finset.Icc 1 N \ S = {x, y} ∧
+      1 ≤ x ∧ x ≤ k ∧ N - k + 1 ≤ y ∧ y ≤ N ∧ y ≤ x + k ∧ x % 2 ≠ y % 2 := by
+  obtain ⟨x, hx, y, hy, hxlo, hxhi, hylo, hyhi⟩ := endpoint_holes hk hN hfree
+  have hxy : x ≠ y := by omega
+  have hsub : ({x, y} : Finset ℕ) ⊆ Finset.Icc 1 N \ S := by
+    simp [Finset.insert_subset_iff, hx, hy]
+  have heq : Finset.Icc 1 N \ S = {x, y} :=
+    (Finset.eq_of_subset_of_card_le hsub (by simpa [hxy] using hcard)).symm
+  have hgap : y ≤ x + k := by
+    by_contra! hlarge
+    obtain ⟨z, hz, hzlo, hzhi, -⟩ := progression_hole (N := N) (a := x + 1) (d := 1) hk hfree
+      (by omega) (by decide) (by omega)
+    rw [heq] at hz
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+    omega
+  obtain ⟨oddHole, hodd, -, -, hoddMod⟩ :=
+    progression_hole (N := N) (a := 1) (d := 2) hk hfree (by decide) (by decide) (by omega)
+  obtain ⟨evenHole, heven, -, -, hevenMod⟩ :=
+    progression_hole (N := N) (a := 2) (d := 2) hk hfree (by decide) (by decide) (by omega)
+  rw [heq] at hodd heven
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hodd heven
+  refine ⟨x, y, heq, hxlo, hxhi, hylo, hyhi, hgap, ?_⟩
+  omega
+
+private theorem step_le_three {k N a d : ℕ} (hk : 4 < k) (hN : N ≤ 3 * k)
+    (ha : 1 ≤ a) (hlast : a + (k - 1) * d ≤ N) : d ≤ 3 := by
+  by_contra! h
+  have hspan : (k - 1) * 4 ≤ (k - 1) * d := Nat.mul_le_mul_left _ (by omega)
+  omega
+
+private theorem lower_two_holes {k N : ℕ} (hk : 4 < k) (hN : N ≤ 3 * k - 1)
+    (heven : k % 2 = 0 → N ≤ 3 * k - 2)
+    (hresidue : 3 * k - 2 ≤ N → k % 3 = 1 ∨ (k % 2 = 1 ∧ k % 3 = 2)) :
+    N - 2 ≤ r k N := by
+  let y := if k % 2 = 0 then 2 * k - 1 else 2 * k
+  have hy : (k % 2 = 0 ∧ y = 2 * k - 1 ∧ N ≤ 3 * k - 2) ∨
+      (k % 2 = 1 ∧ y = 2 * k) := by
+    by_cases h : k % 2 = 0
+    · exact Or.inl ⟨h, by simp [y, h], heven h⟩
+    · exact Or.inr ⟨by omega, by simp [y, h]⟩
+  have hky : k ≠ y := by omega
+  apply r_lower_of_holes (by omega) ({k, y} : Finset ℕ) (by simp [hky])
+  intro a d ha hd hlast
+  have hdle := step_le_three hk (by omega) ha hlast
+  have hkmem : k ∈ ({k, y} : Finset ℕ) := by simp
+  have hymem : y ∈ ({k, y} : Finset ℕ) := by simp
+  rcases (show d = 1 ∨ d = 2 ∨ d = 3 by omega) with rfl | rfl | rfl
+  · by_cases h : a ≤ k
+    · exact ⟨k, hkmem, h, by omega, by omega⟩
+    · exact ⟨y, hymem, by omega, by omega, by omega⟩
+  · by_cases h : a % 2 = k % 2
+    · exact ⟨k, hkmem, by omega, by omega, h.symm⟩
+    · exact ⟨y, hymem, by omega, by omega, by omega⟩
+  · have hres := hresidue (by omega)
+    by_cases h : a % 3 = k % 3
+    · exact ⟨k, hkmem, by omega, by omega, h.symm⟩
+    · exact ⟨y, hymem, by omega, by omega, by omega⟩
+
+theorem eq_sub_two_before_step_three {k N : ℕ} (hk : 4 < k)
+    (hlo : 2 * k ≤ N) (hhi : N ≤ 3 * k - 3) :
+    r k N = N - 2 :=
+  le_antisymm (r_le_sub_two (by omega) hlo)
+    (lower_two_holes hk (by omega) (by omega) (by omega))
+
+private theorem choose_stride {k : ℕ} (hk : 4 < k) :
+    ∃ s : ℕ, s ≤ k ∧ k + 1 ≤ 2 * s ∧ s % 2 = 1 ∧ s % 3 ≠ 0 := by
+  by_cases he : k % 2 = 0
+  · by_cases h : k % 3 = 1
+    · exact ⟨k - 3, by omega, by omega, by omega, by omega⟩
+    · exact ⟨k - 1, by omega, by omega, by omega, by omega⟩
+  · by_cases h : k % 3 = 0
+    · exact ⟨k - 2, by omega, by omega, by omega, by omega⟩
+    · exact ⟨k, by omega, by omega, by omega, h⟩
+
+/-- Three equally spaced omissions meet every possible common difference up to `3*k`. -/
+private theorem lower_three_holes {k N : ℕ} (hk : 4 < k) (hN : N ≤ 3 * k) :
+    N - 3 ≤ r k N := by
+  obtain ⟨s, hsk, hslo, hsodd, hscoprime⟩ := choose_stride hk
+  let x := 2 * k + 1 - 2 * s
+  let y := 2 * k + 1 - s
+  let z := 2 * k + 1
+  have hx : x = 2 * k + 1 - 2 * s := rfl
+  have hy : y = x + s := by
+    dsimp [x, y]
+    omega
+  have hz : z = y + s := by
+    dsimp [y, z]
+    omega
+  have hzk : z = 2 * k + 1 := rfl
+  have hxy : x ≠ y := by omega
+  have hxz : x ≠ z := by omega
+  have hyz : y ≠ z := by omega
+  apply r_lower_of_holes (by omega) ({x, y, z} : Finset ℕ) (by simp [hxy, hxz, hyz])
+  intro a d ha hd hlast
+  have hdle := step_le_three hk hN ha hlast
+  have hxm : x ∈ ({x, y, z} : Finset ℕ) := by simp
+  have hym : y ∈ ({x, y, z} : Finset ℕ) := by simp
+  have hzm : z ∈ ({x, y, z} : Finset ℕ) := by simp
+  rcases (show d = 1 ∨ d = 2 ∨ d = 3 by omega) with rfl | rfl | rfl
+  · by_cases hax : a ≤ x
+    · exact ⟨x, hxm, hax, by omega, by omega⟩
+    · by_cases hay : a ≤ y
+      · exact ⟨y, hym, hay, by omega, by omega⟩
+      · exact ⟨z, hzm, by omega, by omega, by omega⟩
+  · by_cases haeven : a % 2 = 0
+    · exact ⟨y, hym, by omega, by omega, by omega⟩
+    · by_cases hax : a ≤ x
+      · exact ⟨x, hxm, hax, by omega, by omega⟩
+      · exact ⟨z, hzm, by omega, by omega, by omega⟩
+  · by_cases hax : x % 3 = a % 3
+    · exact ⟨x, hxm, by omega, by omega, hax⟩
+    · by_cases hay : y % 3 = a % 3
+      · exact ⟨y, hym, by omega, by omega, hay⟩
+      · have hyMod : y % 3 = (x % 3 + s % 3) % 3 := by rw [hy, Nat.add_mod x s 3]
+        have hzMod : z % 3 = (y % 3 + s % 3) % 3 := by rw [hz, Nat.add_mod y s 3]
+        have hmod : z % 3 = a % 3 := by
+          rcases (show s % 3 = 1 ∨ s % 3 = 2 by omega) with hs | hs <;>
+            rcases (show x % 3 = 0 ∨ x % 3 = 1 ∨ x % 3 = 2 by omega) with hx0 | hx0 | hx0 <;>
+            rw [hs, hx0] at hyMod <;> rw [hs, hyMod] at hzMod <;> omega
+        exact ⟨z, hzm, by omega, by omega, hmod⟩
+
+private theorem r_le_sub_three_at_boundary {k N : ℕ} (hk : 4 < k)
+    (hlo : 3 * k - 2 ≤ N)
+    (hbad : ¬ ((k % 2 = 1 ∧ k % 3 ≠ 0 ∧ N ≤ 3 * k - 1) ∨
+      (k % 6 = 4 ∧ N = 3 * k - 2))) : r k N ≤ N - 3 := by
+  apply r_upper_of_holes (by omega)
+  intro S hfree
+  by_contra! hcard
+  obtain ⟨x, y, heq, hxlo, hxhi, hylo, hyhi, hgap, hparity⟩ :=
+    two_hole_pattern (N := N) (by omega) (by omega) hfree (by omega)
+  obtain ⟨z, hz, -, -, hzmod⟩ :=
+    progression_hole (N := N) (a := 1) (d := 3) (by omega) hfree (by decide) (by decide) (by omega)
+  rw [heq] at hz
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+  have hhit : x % 3 = 1 ∨ y % 3 = 1 := by rcases hz with rfl | rfl <;> omega
+  rcases (show x = k - 1 ∨ x = k by omega) with hx | hx <;>
+    rcases (show y = 2 * k - 1 ∨ y = 2 * k by omega) with hy | hy
+  · exact hbad (Or.inl ⟨by omega, by omega, by omega⟩)
+  · omega
+  · exact hbad (Or.inr ⟨by omega, by omega⟩)
+  · exact hbad (Or.inl ⟨by omega, by omega, by omega⟩)
+
+theorem eq_three_mul_sub_two {k : ℕ} (hk : 4 < k) :
+    r k (3 * k - 2) = 3 * k - 2 -
+      (if k % 6 = 1 ∨ k % 6 = 4 ∨ k % 6 = 5 then 2 else 3) := by
+  split
+  · rename_i h
+    exact le_antisymm (r_le_sub_two (by omega) (by omega))
+      (lower_two_holes hk (by omega) (by omega) (by omega))
+  · rename_i h
+    exact le_antisymm (r_le_sub_three_at_boundary hk (by omega) (by omega))
+      (lower_three_holes hk (by omega))
+
+theorem eq_three_mul_sub_one {k : ℕ} (hk : 4 < k) :
+    r k (3 * k - 1) = 3 * k - 1 -
+      (if k % 6 = 1 ∨ k % 6 = 5 then 2 else 3) := by
+  split
+  · rename_i h
+    exact le_antisymm (r_le_sub_two (by omega) (by omega))
+      (lower_two_holes hk (by omega) (by omega) (by omega))
+  · rename_i h
+    exact le_antisymm (r_le_sub_three_at_boundary hk (by omega) (by omega))
+      (lower_three_holes hk (by omega))
+
+theorem eq_three_mul {k : ℕ} (hk : 4 < k) : r k (3 * k) = 3 * k - 3 :=
+  le_antisymm (r_le_sub_three_at_boundary hk (by omega) (by omega)) (lower_three_holes hk le_rfl)
 
 end Erdos142ShortIntervals
