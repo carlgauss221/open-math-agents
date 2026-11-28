@@ -14,6 +14,8 @@ boundary cases and `N = 3*k` require three omissions.
 For `k ≥ 5` and `4*k - 3 ≤ N ≤ 4*k - 1`, the value is `N - 3` for residues
 `1, 5` modulo six and `N - 4` for the other residues. The intervening band
 `3*k ≤ N ≤ 4*k - 4` is treated separately in Left to Solve note #179083.
+At those three lengths the values for `k = 3` are `5, 5, 6`, and for `k = 4`
+they are `9, 9, 10`. For `k = 2` and `N ≥ 1` the value is `1`.
 
 The positive-step characterization follows the approach of @mucoucah in reduction R3.
 -/
@@ -759,5 +761,235 @@ theorem eq_at_first_step_four {k N : ℕ} (hk : 4 < k) (hlo : 4 * k - 3 ≤ N)
       · apply lower_four_holes_at_step_four (s := k - 3) hk hhi <;> omega
       · apply lower_four_holes_at_step_four (s := k - 1) hk hhi <;> omega
     · apply lower_four_holes_at_step_four (s := k - 2) hk hhi <;> omega
+
+private def blockOmissions (k : ℕ) (x y z : Fin k) : Finset ℕ :=
+  {x.val + 1, k + y.val + 1, 2 * k + z.val + 1}
+
+private abbrev hitsShortProgressions (k N : ℕ) (D : Finset ℕ) : Prop :=
+  ∀ a : Fin N, ∀ d : Fin 5,
+    a.val + 1 + (k - 1) * (d.val + 1) ≤ N →
+      ∃ i : Fin k, a.val + 1 + i.val * (d.val + 1) ∈ D
+
+private theorem three_9_upper :
+    ∀ x y z : Fin 3, ¬ hitsShortProgressions 3 9 (blockOmissions 3 x y z) := by decide
+
+private theorem four_13_upper :
+    ∀ x y z : Fin 4, ¬ hitsShortProgressions 4 13 (blockOmissions 4 x y z) := by decide
+
+set_option maxHeartbeats 1500000 in
+set_option maxRecDepth 4096 in
+private theorem three_10_upper :
+    ∀ (x y z : Fin 3) (w : Fin 10),
+      ¬ hitsShortProgressions 3 10 (insert (w.val + 1) (blockOmissions 3 x y z)) := by decide
+
+set_option maxHeartbeats 1500000 in
+set_option maxRecDepth 4096 in
+private theorem four_14_upper :
+    ∀ (x y z : Fin 4) (w : Fin 14),
+      ¬ hitsShortProgressions 4 14 (insert (w.val + 1) (blockOmissions 4 x y z)) := by decide
+
+private theorem blockOmissions_card {k : ℕ} (x y z : Fin k) :
+    (blockOmissions k x y z).card = 3 := by
+  have hx := x.isLt
+  have hy := y.isLt
+  have hxy : x.val + 1 ≠ k + y.val + 1 := by omega
+  have hxz : x.val + 1 ≠ 2 * k + z.val + 1 := by omega
+  have hyz : k + y.val + 1 ≠ 2 * k + z.val + 1 := by omega
+  have hxout : x.val + 1 ∉ ({k + y.val + 1, 2 * k + z.val + 1} : Finset ℕ) := by
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+    exact ⟨hxy, hxz⟩
+  have hyout : k + y.val + 1 ∉ ({2 * k + z.val + 1} : Finset ℕ) := by
+    simpa only [Finset.mem_singleton] using hyz
+  rw [blockOmissions, Finset.card_insert_of_notMem hxout, Finset.card_insert_of_notMem hyout]
+  simp
+
+private theorem one_omission_in_each_block {k N : ℕ} {S : Finset ℕ} (hk : 1 < k)
+    (hN : 3 * k ≤ N) (hfree : (S : Set ℕ).IsAPOfLengthFree k) :
+    ∃ x y z : Fin k, blockOmissions k x y z ⊆ Finset.Icc 1 N \ S := by
+  obtain ⟨a, ha, ha0, ha1, -⟩ := progression_hole (N := N) (a := 1) (d := 1)
+    hk hfree (by decide) (by decide) (by omega)
+  obtain ⟨b, hb, hb0, hb1, -⟩ := progression_hole (N := N) (a := k + 1) (d := 1)
+    hk hfree (by omega) (by decide) (by omega)
+  obtain ⟨c, hc, hc0, hc1, -⟩ := progression_hole (N := N) (a := 2 * k + 1) (d := 1)
+    hk hfree (by omega) (by decide) (by omega)
+  refine ⟨⟨a - 1, by omega⟩, ⟨b - (k + 1), by omega⟩, ⟨c - (2 * k + 1), by omega⟩, ?_⟩
+  change ({a - 1 + 1, k + (b - (k + 1)) + 1, 2 * k + (c - (2 * k + 1)) + 1} : Finset ℕ) ⊆
+    Finset.Icc 1 N \ S
+  rw [show a - 1 + 1 = a by omega, show k + (b - (k + 1)) + 1 = b by omega,
+    show 2 * k + (c - (2 * k + 1)) + 1 = c by omega]
+  simp [Finset.insert_subset_iff, ha, hb, hc]
+
+private theorem hits_of_omission_cover {k N : ℕ} {S D : Finset ℕ} (hk : 1 < k)
+    (hfree : (S : Set ℕ).IsAPOfLengthFree k) (hcover : Finset.Icc 1 N \ S ⊆ D) :
+    hitsShortProgressions k N D := by
+  intro a d hlast
+  by_contra hn
+  apply (free_iff hk).mp hfree
+  refine ⟨a.val + 1, d.val + 1, by omega, ?_⟩
+  intro i hi
+  change a.val + 1 + i * (d.val + 1) ∈ S
+  by_contra hm
+  have hle : a.val + 1 + i * (d.val + 1) ≤ N :=
+    (Nat.add_le_add_left (Nat.mul_le_mul_right (d.val + 1) (by omega : i ≤ k - 1))
+      (a.val + 1)).trans hlast
+  have hmissing : a.val + 1 + i * (d.val + 1) ∈ Finset.Icc 1 N \ S := Finset.mem_sdiff.mpr
+    ⟨Finset.mem_Icc.mpr ⟨by omega, hle⟩, hm⟩
+  exact hn ⟨⟨i, hi⟩, hcover hmissing⟩
+
+private theorem r_le_sub_four_from_finite_check {k N : ℕ} (hk : 1 < k) (hN : 3 * k ≤ N)
+    (cert : ∀ x y z : Fin k, ¬ hitsShortProgressions k N (blockOmissions k x y z)) :
+    r k N ≤ N - 4 := by
+  apply r_upper_of_holes hk
+  intro S hfree
+  by_contra! hcard
+  obtain ⟨x, y, z, hsub⟩ := one_omission_in_each_block hk hN hfree
+  have heq : blockOmissions k x y z = Finset.Icc 1 N \ S :=
+    Finset.eq_of_subset_of_card_le hsub (by rw [blockOmissions_card]; omega)
+  exact cert x y z (hits_of_omission_cover hk hfree (by rw [heq]))
+
+private theorem r_le_sub_five_from_finite_check {k N : ℕ} (hk : 1 < k) (hN : 3 * k ≤ N)
+    (cert : ∀ (x y z : Fin k) (w : Fin N),
+      ¬ hitsShortProgressions k N (insert (w.val + 1) (blockOmissions k x y z))) :
+    r k N ≤ N - 5 := by
+  apply r_upper_of_holes hk
+  intro S hfree
+  by_contra! hcard
+  obtain ⟨x, y, z, hsub⟩ := one_omission_in_each_block hk hN hfree
+  let D := Finset.Icc 1 N \ S
+  let B := blockOmissions k x y z
+  have hrest : (D \ B).card ≤ 1 := by
+    rw [Finset.card_sdiff_of_subset hsub, blockOmissions_card]
+    omega
+  obtain ⟨w, hw, hcover⟩ : ∃ w ∈ Finset.Icc 1 N, D ⊆ insert w B := by
+    by_cases h : (D \ B).Nonempty
+    · obtain ⟨w, hw⟩ := h
+      refine ⟨w, (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp hw).1).1, ?_⟩
+      intro p hp
+      by_cases hb : p ∈ B
+      · exact Finset.mem_insert_of_mem hb
+      · have heq := Finset.card_le_one_iff.mp hrest (Finset.mem_sdiff.mpr ⟨hp, hb⟩) hw
+        exact Finset.mem_insert.mpr (Or.inl heq)
+    · refine ⟨1, Finset.mem_Icc.mpr ⟨by decide, by omega⟩, ?_⟩
+      intro p hp
+      have hpB : p ∈ B := by
+        by_contra hb
+        exact h ⟨p, Finset.mem_sdiff.mpr ⟨hp, hb⟩⟩
+      exact Finset.mem_insert_of_mem hpB
+  have hw' := Finset.mem_Icc.mp hw
+  let wf : Fin N := ⟨w - 1, by omega⟩
+  have heq : wf.val + 1 = w := by
+    dsimp [wf]
+    omega
+  apply cert x y z wf
+  apply hits_of_omission_cover hk hfree
+  rw [heq]
+  exact hcover
+
+private theorem r_lower_from_finite_hits {k N m : ℕ} (hk : 1 < k)
+    (hN : N ≤ (k - 1) * 6) (D : Finset ℕ) (hcard : D.card ≤ m)
+    (cert : hitsShortProgressions k N D) : N - m ≤ r k N := by
+  apply r_lower_of_holes hk D hcard
+  intro a d ha hd hlast
+  have hdle : d ≤ 5 := by
+    by_contra! h
+    have hspan := Nat.mul_le_mul_left (k - 1) (show 6 ≤ d by omega)
+    omega
+  let ai : Fin N := ⟨a - 1, by omega⟩
+  let di : Fin 5 := ⟨d - 1, by omega⟩
+  have hai : ai.val + 1 = a := by
+    dsimp [ai]
+    omega
+  have hdi : di.val + 1 = d := by
+    dsimp [di]
+    omega
+  obtain ⟨i, hi⟩ := cert ai di (by rw [hai, hdi]; exact hlast)
+  rw [hai, hdi] at hi
+  have hle : a + i.val * d ≤ a + (k - 1) * d :=
+    Nat.add_le_add_left (Nat.mul_le_mul_right d (by have h := i.isLt; omega)) a
+  exact ⟨a + i.val * d, hi, by omega, hle, by simp⟩
+
+private theorem upper_deficit_persists {k N M m : ℕ} (hk : 1 < k) (hNM : N ≤ M)
+    (hm : m ≤ N) (hbound : r k N ≤ N - m) : r k M ≤ M - m := by
+  apply r_upper_of_holes hk
+  intro S hfree
+  let T := (Finset.Icc 1 N).filter fun t => t ∈ S
+  have hT : T ⊆ Finset.Icc 1 N := Finset.filter_subset _ _
+  have hfreeT : (T : Set ℕ).IsAPOfLengthFree k := by
+    apply (free_iff hk).mpr
+    rintro ⟨a, d, hd, hpts⟩
+    exact (free_iff hk).mp hfree ⟨a, d, hd, fun i hi => (Finset.mem_filter.mp (hpts i hi)).2⟩
+  have hsize := (card_le_r hT hfreeT).trans hbound
+  have hsame : Finset.Icc 1 N \ T = Finset.Icc 1 N \ S := by
+    ext x
+    simp only [T, Finset.mem_sdiff, Finset.mem_filter]
+    exact ⟨fun ⟨h, hn⟩ => ⟨h, fun hx => hn ⟨h, hx⟩⟩, fun ⟨h, hn⟩ => ⟨h, fun hx => hn hx.2⟩⟩
+  have hmissing : m ≤ (Finset.Icc 1 N \ S).card := by
+    rw [← hsame, Finset.card_sdiff_of_subset hT, show (Finset.Icc 1 N).card = N by simp]
+    omega
+  refine hmissing.trans (Finset.card_le_card ?_)
+  intro x hx
+  obtain ⟨hxI, hxS⟩ := Finset.mem_sdiff.mp hx
+  obtain ⟨hl, hr⟩ := Finset.mem_Icc.mp hxI
+  exact Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨hl, hr.trans hNM⟩, hxS⟩
+
+theorem eq_first_step_four_three :
+    r 3 9 = 5 ∧ r 3 10 = 5 ∧ r 3 11 = 6 := by
+  have upperNine : r 3 9 ≤ 5 :=
+    r_le_sub_four_from_finite_check (by decide) (by decide) three_9_upper
+  have upperTen : r 3 10 ≤ 5 :=
+    r_le_sub_five_from_finite_check (by decide) (by decide) three_10_upper
+  have upperEleven : r 3 11 ≤ 6 :=
+    upper_deficit_persists (m := 5) (by decide) (by decide) (by decide) upperTen
+  refine ⟨le_antisymm upperNine ?_, le_antisymm upperTen ?_, le_antisymm upperEleven ?_⟩
+  · exact r_lower_from_finite_hits (k := 3) (N := 9) (m := 4) (by decide) (by decide)
+      {2, 5, 6, 7} Finset.card_le_four (by decide)
+  · exact r_lower_from_finite_hits (k := 3) (N := 10) (m := 5) (by decide) (by decide)
+      {1, 3, 6, 7, 8} Finset.card_le_five (by decide)
+  · exact r_lower_from_finite_hits (k := 3) (N := 11) (m := 5) (by decide) (by decide)
+      {2, 5, 6, 7, 9} Finset.card_le_five (by decide)
+
+theorem eq_first_step_four_four :
+    r 4 13 = 9 ∧ r 4 14 = 9 ∧ r 4 15 = 10 := by
+  have upperThirteen : r 4 13 ≤ 9 :=
+    r_le_sub_four_from_finite_check (by decide) (by decide) four_13_upper
+  have upperFourteen : r 4 14 ≤ 9 :=
+    r_le_sub_five_from_finite_check (by decide) (by decide) four_14_upper
+  have upperFifteen : r 4 15 ≤ 10 :=
+    upper_deficit_persists (m := 5) (by decide) (by decide) (by decide) upperFourteen
+  refine ⟨le_antisymm upperThirteen ?_, le_antisymm upperFourteen ?_, le_antisymm upperFifteen ?_⟩
+  · exact r_lower_from_finite_hits (k := 4) (N := 13) (m := 4) (by decide) (by decide)
+      {2, 5, 9, 10} Finset.card_le_four (by decide)
+  · exact r_lower_from_finite_hits (k := 4) (N := 14) (m := 5) (by decide) (by decide)
+      {1, 3, 6, 10, 11} Finset.card_le_five (by decide)
+  · exact r_lower_from_finite_hits (k := 4) (N := 15) (m := 5) (by decide) (by decide)
+      {3, 5, 6, 10, 13} Finset.card_le_five (by decide)
+
+theorem eq_for_two {N : ℕ} (hN : 1 ≤ N) : r 2 N = 1 := by
+  apply le_antisymm
+  · apply r_le (by decide)
+    intro S _ hfree
+    have noPair (a b : ℕ) (ha : a ∈ S) (hb : b ∈ S) (hab : a < b) : False := by
+      apply (free_iff (by decide : 1 < 2)).mp hfree
+      refine ⟨a, b - a, by omega, ?_⟩
+      intro i hi
+      rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+      · simpa using ha
+      · rw [show a + 1 * (b - a) = b by omega]
+        exact hb
+    apply Finset.card_le_one_iff.mpr
+    intro a b ha hb
+    rcases lt_trichotomy a b with h | h | h
+    · exact (noPair a b ha hb h).elim
+    · exact h
+    · exact (noPair b a hb ha h).elim
+  · have hsub : ({1} : Finset ℕ) ⊆ Finset.Icc 1 N := by simp [hN]
+    have hfree : (({1} : Finset ℕ) : Set ℕ).IsAPOfLengthFree 2 := by
+      apply (free_iff (by decide : 1 < 2)).mpr
+      rintro ⟨a, d, hd, hpts⟩
+      have h₀ := hpts 0 (by decide)
+      have h₁ := hpts 1 (by decide)
+      simp at h₀ h₁
+      omega
+    simpa using card_le_r hsub hfree
 
 end Erdos142ShortIntervals
