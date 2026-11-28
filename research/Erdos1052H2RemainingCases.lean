@@ -6749,3 +6749,344 @@ theorem divisor_127_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   · exact ht
 
 end OMA.Erdos1052Z53
+
+namespace OMA.Erdos1052Z23No733
+
+open scoped BigOperators
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
+  (facts master_gen two_pow_of_no_odd_prime one_add_le_B kernel_balance_one
+    two_pow_mul_pow_of_odd_primes_eq zleaf_bound fiber_bound B_nonneg)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1
+  (setup5 lower_kill kill_7_13_31 kill_7_13_103_127 nx7 nx13 far_step
+    kept_parent_form table_close kk_le)
+open OMA.Erdos1052H2Bounds (mersenne_bound_sharp)
+
+private def b823 : ℚ := (824 / 823) * (105344 / 105342)
+private def b103 : ℚ := (104 / 103) * b823
+private def b13 : ℚ := (14 / 13) * b103
+private def b7 : ℚ := (8 / 7) * b13
+private def b367 : ℚ := (368 / 367) * (11744 / 11742)
+private def b1471 : ℚ := (1472 / 1471) * (1506304 / 1506302)
+
+private def weight (p : ℕ) : ℚ :=
+  if p = 3 then 8 / 5 else if p = 5 then 6 / 5 else if p = 7 then b7 else
+    if p = 13 then b13 else if p = 103 then b103 else if p = 31 ∨ p = 127 then 1 else
+    if p = 367 then b367 else if p = 823 then b823 else if p = 1471 then b1471 else
+    ((p : ℚ) + 1) / ((p : ℚ) - 1)
+
+private theorem weight_bounds {p : ℕ} (hp : 2 ≤ p) (h31 : p ≠ 31) (h127 : p ≠ 127) :
+    1 + 1 / (p : ℚ) ≤ weight p ∧ weight p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
+  by_cases h3 : p = 3
+  · subst p; norm_num [weight]
+  by_cases h5 : p = 5
+  · subst p; norm_num [weight]
+  by_cases h7 : p = 7
+  · subst p; norm_num [weight, b7, b13, b103, b823]
+  by_cases h13 : p = 13
+  · subst p; norm_num [weight, b13, b103, b823]
+  by_cases h103 : p = 103
+  · subst p; norm_num [weight, b103, b823]
+  by_cases h367 : p = 367
+  · subst p; norm_num [weight, b367]
+  by_cases h823 : p = 823
+  · subst p; norm_num [weight, b823]
+  by_cases h1471 : p = 1471
+  · subst p; norm_num [weight, b1471]
+  simp only [weight, if_neg h3, if_neg h5, if_neg h7, if_neg h13, if_neg h103,
+    h31, h127, or_self, if_false, if_neg h367, if_neg h823, if_neg h1471]
+  exact ⟨one_add_le_B hp, le_rfl⟩
+
+open OMA.Erdos1052Z23 (kept_parent_cases parent_forms forms367 tail exceptions tail_bound)
+
+private def initialLeafWeight : ℚ :=
+  b367 * (b1471 * ((94208 / 94206) * ((4232 / 4230) * ((16928 / 16926) * (194672 / 194670)))))
+
+private def leafBound : ℚ := initialLeafWeight * tail
+
+private theorem leaves23 {L : Finset ℕ}
+    (hLp : ∀ x ∈ L, x.Prime ∧ x ≠ 2)
+    (hleaf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 23)
+    (hβ : ∀ x ∈ L, 1 ≤ weight x ∧ weight x ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1)) :
+    ∏ x ∈ L.filter (fun x => 23 ∣ x + 1), weight x ≤ leafBound := by
+  classical
+  let Q := L.filter (fun x => 23 ∣ x + 1)
+  let R := Q.filter (fun x => x ∉ exceptions)
+  have hRsub : R ⊆ L := fun x hx => (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1
+  have htail := tail_bound (fun x hx => (hLp x (hRsub hx)).1)
+    (fun x hx => (Finset.mem_filter.mp hx).2)
+    (fun x hx => by
+      have hxL := hRsub hx
+      have hz := (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).2
+      obtain ⟨k, j, he⟩ := two_pow_mul_pow_of_odd_primes_eq (M := x + 1) (z := 23)
+        (by omega) (hleaf x hxL)
+      refine ⟨k, j, ?_, ?_, he⟩
+      · by_contra! hk
+        have hk0 : k = 0 := by omega
+        rw [hk0, pow_zero, one_mul] at he
+        have ho := (hLp x hxL).1.eq_two_or_odd.resolve_left (hLp x hxL).2
+        have hzo : (23 ^ j : ℕ) % 2 = 1 := by rw [Nat.pow_mod]; norm_num
+        omega
+      · by_contra! hj
+        have hj0 : j = 0 := by omega
+        rw [hj0, pow_zero, mul_one] at he
+        rw [he] at hz
+        have hprim : Nat.Prime 23 := by norm_num
+        have hh := (Nat.prime_dvd_prime_iff_eq hprim Nat.prime_two).mp (hprim.dvd_of_dvd_pow hz)
+        omega)
+  have hsub : Q ⊆ exceptions ∪ R := by
+    intro x hx
+    by_cases hm : x ∈ exceptions
+    · exact Finset.mem_union_left _ hm
+    · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hx, hm⟩)
+  have hdis : Disjoint exceptions R := Finset.disjoint_left.mpr (fun x hx hxR =>
+    (Finset.mem_filter.mp hxR).2 hx)
+  have hK : ∏ x ∈ exceptions, weight x = initialLeafWeight := by
+    unfold exceptions
+    rw [Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
+      Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_singleton]
+    norm_num [initialLeafWeight, weight]
+  have hleft : ∏ x ∈ Q, weight x ≤ initialLeafWeight * ∏ x ∈ R, weight x := by
+    have h := Finset.prod_le_prod_of_subset_of_one_le (f := weight) hsub
+      (fun x hx => zero_le_one.trans (hβ x (Finset.mem_filter.mp hx).1).1)
+      (fun x hx _ => by
+        rcases Finset.mem_union.mp hx with hxE | hxR
+        · simp only [exceptions, Finset.mem_insert, Finset.mem_singleton] at hxE
+          rcases hxE with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num [weight, b367, b1471]
+        · exact (hβ x (hRsub hxR)).1)
+    rwa [Finset.prod_union hdis, hK] at h
+  have hright : ∏ x ∈ R, weight x ≤ ∏ x ∈ R, (((x : ℚ) + 1) / ((x : ℚ) - 1)) :=
+    Finset.prod_le_prod (fun x hx => zero_le_one.trans (hβ x (hRsub hx)).1)
+      (fun x hx => (hβ x (hRsub hx)).2)
+  exact hleft.trans (mul_le_mul_of_nonneg_left (hright.trans htail) (by norm_num [initialLeafWeight, b367, b1471]))
+
+private theorem forms103 : ∀ i j : ℕ, (103 * (2 ^ i * 23 ^ j) - 1).Prime →
+    103 * (2 ^ i * 23 ^ j) - 1 ∈ ({823} : Finset ℕ) ∨
+      13183 ≤ 103 * (2 ^ i * 23 ^ j) - 1 := by
+  apply parent_forms (i0 := 7) (i1 := 3) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · intro i hi hp
+    interval_cases i <;> first | decide | norm_num at hp
+  · intro i hi hp
+    interval_cases i <;> norm_num at hp
+
+private theorem forms823 : ∀ i j : ℕ, (823 * (2 ^ i * 23 ^ j) - 1).Prime →
+    823 * (2 ^ i * 23 ^ j) - 1 ∈ (∅ : Finset ℕ) ∨ 105343 ≤ 823 * (2 ^ i * 23 ^ j) - 1 := by
+  apply parent_forms (i0 := 7) (i1 := 3) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · intro i hi hp
+    interval_cases i <;> norm_num at hp
+  · intro i hi hp
+    interval_cases i <;> norm_num at hp
+
+private theorem forms1471 : ∀ i j : ℕ, (1471 * (2 ^ i * 23 ^ j) - 1).Prime →
+    1471 * (2 ^ i * 23 ^ j) - 1 ∈ (∅ : Finset ℕ) ∨ 1506303 ≤ 1471 * (2 ^ i * 23 ^ j) - 1 := by
+  apply parent_forms (i0 := 10) (i1 := 6) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · intro i hi hp
+    interval_cases i <;> norm_num at hp
+  · intro i hi hp
+    interval_cases i <;> norm_num at hp
+
+/-- For the repeated prime 23, a simple divisor 103 and absence of 733 force the 2-exponent below 22. -/
+theorem excludes_large_balance_without_733 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 23 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 3 ≤ e) (h103P : 103 ∈ P) (hn733 : 733 ∉ P) : False := by
+  classical
+  have hz : Nat.Prime 23 := by norm_num
+  obtain ⟨h3P, h5P, h5no, h3src⟩ := setup5 hP hz (by decide) E hm4
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 23 ^ e → c ∈ ({23} : Finset ℕ) := fun c hc hd =>
+    Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨F1, -, -, -, -, F6, -, -⟩ := facts hP hK E
+  have hcz : ∀ c ∈ P, c ∉ ({23} : Finset ℕ) := fun c hc hcz =>
+    hzP (Finset.mem_singleton.mp hcz ▸ hc)
+  have h13P : 13 ∈ P := F1 13 (by decide) (by decide) (by decide) 103 h103P (by decide)
+  have h7P : 7 ∈ P := F1 7 (by decide) (by decide) (by decide) 13 h13P (by decide)
+  have hn31 : 31 ∉ P := fun h31 => kill_7_13_31 hP hz E h3P h5P h7P h13P h31
+  have hn127 : 127 ∉ P := fun h127 => kill_7_13_103_127 hP hz E h3P h5P h7P h13P h103P h127
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ weight p ∧
+      weight p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) :=
+    fun p hp => weight_bounds (hP p hp).1.two_le
+      (fun heq => hn31 (heq ▸ hp)) (fun heq => hn127 (heq ▸ hp))
+  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
+      (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({23} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
+      weight c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) →
+      (1 + 1 / (c : ℚ)) * weight p ≤ weight c := by
+    intro p hp c hc hd hl hne
+    have hpp := (hP p hp).1
+    have hodd := hpp.eq_two_or_odd.resolve_left (hP p hp).2
+    have hwp := (hBd p hp).2
+    by_cases h3 : c = 3
+    · subst c
+      rw [h3src p hp hd]
+      norm_num [weight]
+    by_cases h5 : c = 5
+    · subst c
+      exact (h5no p hp hd).elim
+    by_cases h7 : c = 7
+    · subst c
+      rcases nx7 (z := 23) (by decide) hpp hd
+        (F6 7 (by decide) (by decide) (hcz 7 hc) p hp) hl with rfl | hfar
+      · norm_num [weight, b7]
+      · exact far_step (c := 7) (N := 181) (by decide) hfar hwp
+          (by norm_num [weight, b7, b13, b103, b823])
+    by_cases h13 : c = 13
+    · subst c
+      rcases nx13 (z := 23) (by decide) hpp hd
+        (F6 13 (by decide) (by decide) (hcz 13 hc) p hp) hl with rfl | hfar
+      · norm_num [weight, b13]
+      · exact far_step (c := 13) (N := 883) (by decide) hfar hwp
+          (by norm_num [weight, b13, b103, b823])
+    by_cases h103 : c = 103
+    · subst c
+      rcases kept_parent_cases hpp hodd (by norm_num) (by decide) hd
+          (F6 103 (by norm_num) (by decide) (hcz 103 hc) p hp) hl (by decide)
+          forms103 with hnear | hfar
+      · have h : p = 823 := Finset.mem_singleton.mp hnear
+        subst p
+        norm_num [weight, b103]
+      · exact far_step (c := 103) (N := 13183) (by decide) hfar hwp
+          (by norm_num [weight, b103, b823])
+    by_cases h367 : c = 367
+    · subst c
+      rcases kept_parent_cases hpp hodd (by norm_num) (by decide) hd
+          (F6 367 (by norm_num) (by decide) (hcz 367 hc) p hp) hl (by decide)
+          forms367 with hnear | hfar
+      · have h : p = 733 := Finset.mem_singleton.mp hnear
+        subst p
+        exact (hn733 hp).elim
+      · exact far_step (c := 367) (N := 11743) (by decide) hfar hwp (by norm_num [weight, b367])
+    by_cases h823 : c = 823
+    · subst c
+      rcases kept_parent_cases hpp hodd (by norm_num) (by decide) hd
+          (F6 823 (by norm_num) (by decide) (hcz 823 hc) p hp) hl (by decide)
+          forms823 with hnear | hfar
+      · simp at hnear
+      · exact far_step (c := 823) (N := 105343) (by decide) hfar hwp (by norm_num [weight, b823])
+    by_cases h1471 : c = 1471
+    · subst c
+      rcases kept_parent_cases hpp hodd (by norm_num) (by decide) hd
+          (F6 1471 (by norm_num) (by decide) (hcz 1471 hc) p hp) hl (by decide)
+          forms1471 with hnear | hfar
+      · simp at hnear
+      · exact far_step (c := 1471) (N := 1506303) (by decide) hfar hwp (by norm_num [weight, b1471])
+    have h31 : c ≠ 31 := fun heq => hn31 (heq ▸ hc)
+    have h127 : c ≠ 127 := fun heq => hn127 (heq ▸ hc)
+    exact (hne (by simp [weight, h3, h5, h7, h13, h103, h31, h127, h367, h823, h1471])).elim
+  obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E weight hBd h4
+  have hL := fun x hx => hP x (hLP hx)
+  have hf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 23 :=
+    fun x hx c hc h2 hd => Finset.mem_singleton.mp (hLleaf x hx c hc h2 hd)
+  have hβ : ∀ x ∈ L, 1 ≤ weight x ∧
+      weight x ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := by
+    intro x hx
+    obtain ⟨h1,h2⟩ := hBd x (hLP hx)
+    refine ⟨?_, h2⟩
+    have hp : (0 : ℚ) ≤ 1 / (x : ℚ) := by positivity
+    linarith
+  let C := (weight 3 * weight 7 * weight 31 * weight 127) * ((8192 / 8190) * (32768 / 32767))
+  have hM : ∏ x ∈ L.filter (fun x => ¬ 23 ∣ x + 1), weight x ≤ C := by
+    apply mersenne_bound_sharp
+    · intro x hx
+      exact (hL x (Finset.mem_filter.mp hx).1).1
+    · intro x hx
+      obtain ⟨hLx, hnx⟩ := Finset.mem_filter.mp hx
+      exact two_pow_of_no_odd_prime (fun c hc h2 hd => hnx (hf x hLx c hc h2 hd ▸ hd))
+    · intro x hx
+      obtain ⟨h1,h2⟩ := hβ x (Finset.mem_filter.mp hx).1
+      exact ⟨zero_lt_one.trans_le h1, h2⟩
+    · norm_num [weight, b7, b13, b103, b823]
+  have hZ : ∏ x ∈ L.filter (fun x => 23 ∣ x + 1), weight x ≤ leafBound := leaves23 hL hf hβ
+  have hC0 : 0 ≤ C := by norm_num [C, weight, b7, b13, b103, b823]
+  have hX : ∏ x ∈ L, weight x ≤ C * leafBound := by
+    rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => 23 ∣ x + 1), mul_comm]
+    exact mul_le_mul hM hZ (Finset.prod_nonneg fun x hx =>
+      zero_le_one.trans (hβ x (Finset.mem_filter.mp hx).1).1) hC0
+  have hnum : (1 + 1 / (2 : ℚ) ^ 22) * (((1 + 23 ^ 3 : ℕ) : ℚ) / ((23 ^ 3 : ℕ) : ℚ)) *
+      (C * leafBound) < 2 := by norm_num [C, weight, b7, b13, b103, b823, leafBound,
+        initialLeafWeight, tail, b367, b1471]
+  apply table_close hm ?_ (by positivity) (kk_le (by decide : 1 ≤ (23 : ℕ)) (le_refl 23) he)
+    hC0 (by norm_num [leafBound, initialLeafWeight, tail, b367, b1471]) (le_refl leafBound) hnum
+  exact hmain.trans (mul_le_mul_of_nonneg_left hX (by positivity))
+
+/-- If the repeated odd prime is 23 and H2 has 2-exponent greater than 21,
+then both 733 and 367 must divide the number. -/
+theorem divisors_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 23)
+    (he : n.factorization 23 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) : 733 ∣ n ∧ 367 ∣ n := by
+  have hz : Nat.Prime 23 := by norm_num
+  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
+  have hzpf := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
+  obtain ⟨hP, E⟩ := kernel_balance_one h hzpf (by decide) hs
+  rw [Nat.factorization_def n Nat.prime_two] at E
+  let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({23} : Finset ℕ))
+  have hzP : 23 ∉ P := fun hm => (Finset.mem_filter.mp hm).2 (Finset.mem_singleton_self 23)
+  have memP (p : ℕ) (hp : p.Prime) (h2 : p ≠ 2) (hp23 : p ≠ 23) (hd : p ∣ n) : p ∈ P :=
+    Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨h2, Nat.mem_primeFactors.mpr ⟨hp, hd, h.2.ne'⟩⟩,
+      fun ht => hp23 (Finset.mem_singleton.mp ht)⟩
+  have dvd_of_mem (p : ℕ) (hp : p ∈ P) : p ∣ n :=
+    (Nat.mem_primeFactors.mp (Finset.mem_of_mem_erase (Finset.mem_filter.mp hp).1)).2.1
+  have h103 := (OMA.Erdos1052Z23.h2_z23_large_requires_103 h hS he h4 ha).1
+  have h103P := memP 103 (by norm_num) (by decide) (by decide) h103
+  have he2 : 2 ≤ n.factorization 23 :=
+    (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS 23).mpr rfl).2.2
+  have h733 : 733 ∈ P := by
+    by_contra hn733
+    exact excludes_large_balance_without_733 hP hzP E h4 (by omega) (by omega) h103P hn733
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 23 ^ n.factorization 23 → c ∈ ({23} : Finset ℕ) :=
+    fun c hc hd => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨F1, -, -, -, -, -, -, -⟩ := facts hP hK E
+  exact ⟨dvd_of_mem 733 h733, dvd_of_mem 367 (F1 367 (by norm_num) (by decide) (by decide) 733 h733 (by decide))⟩
+
+end OMA.Erdos1052Z23No733
+
+namespace OMA.Erdos1052Z23No733
+
+open scoped BigOperators
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5)
+open OMA.Erdos1052Z83 (lower_prod_cutoff)
+
+/-- Known simple divisors in the remaining z = 23 case of H2. -/
+def requiredSimplePrimes : Finset ℕ := {3, 5, 7, 13, 103, 367, 733}
+
+/-- Quantitative cutoffs for any extra simple prime in the remaining z = 23 cases. -/
+theorem additional_simple_prime_bounds {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hm : m % 4 = 2) (h103 : 103 ∈ P) (h733 : 733 ∈ P) :
+    (∀ p ∈ P, p ∉ requiredSimplePrimes → 569 ≤ p) ∧
+    (823 ∈ P → ∀ p ∈ P, p ∉ insert 823 requiredSimplePrimes → 1840 ≤ p) ∧
+    (1471 ∈ P → ∀ p ∈ P, p ∉ insert 1471 requiredSimplePrimes → 927 ≤ p) := by
+  have hz : Nat.Prime 23 := by norm_num
+  obtain ⟨h3, h5, _, _⟩ := setup5 hP hz (by decide) E hm
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 23 ^ e → c ∈ ({23} : Finset ℕ) :=
+    fun c hc hd => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨F1, -, -, -, -, -, -, -⟩ := facts hP hK E
+  have h13 := F1 13 (by decide) (by decide) (by decide) 103 h103 (by decide)
+  have h7 := F1 7 (by decide) (by decide) (by decide) 13 h13 (by decide)
+  have h367 := F1 367 (by norm_num) (by decide) (by decide) 733 h733 (by decide)
+  have hS : requiredSimplePrimes ⊆ P := by
+    intro p hp
+    simp only [requiredSimplePrimes, Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
+  refine ⟨?_, ?_, ?_⟩
+  · have hc : (2 : ℚ) ≤ (1 + 1 / (568 : ℚ)) *
+        ∏ p ∈ requiredSimplePrimes, (1 + 1 / (p : ℚ)) := by
+      norm_num [requiredSimplePrimes, Finset.prod_insert, Finset.prod_singleton]
+    exact fun p hp hn => Nat.succ_le_of_lt (lower_prod_cutoff hP hz E hS hc p hp hn)
+  · intro h823
+    have hc : (2 : ℚ) ≤ (1 + 1 / (1839 : ℚ)) *
+        ∏ p ∈ insert 823 requiredSimplePrimes, (1 + 1 / (p : ℚ)) := by
+      norm_num [requiredSimplePrimes, Finset.prod_insert, Finset.prod_singleton]
+    exact fun p hp hn => Nat.succ_le_of_lt
+      (lower_prod_cutoff hP hz E (Finset.insert_subset h823 hS) hc p hp hn)
+  · intro h1471
+    have hc : (2 : ℚ) ≤ (1 + 1 / (926 : ℚ)) *
+        ∏ p ∈ insert 1471 requiredSimplePrimes, (1 + 1 / (p : ℚ)) := by
+      norm_num [requiredSimplePrimes, Finset.prod_insert, Finset.prod_singleton]
+    exact fun p hp hn => Nat.succ_le_of_lt
+      (lower_prod_cutoff hP hz E (Finset.insert_subset h1471 hS) hc p hp hn)
+
+end OMA.Erdos1052Z23No733
