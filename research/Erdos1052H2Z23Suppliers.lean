@@ -653,4 +653,47 @@ theorem has_large_supplier_of_16927 {m e : ℕ} {P : Finset ℕ}
   refine ⟨p, hp, hd, ?_⟩
   simpa using next_supplier_lower_bounds hP E hm hS hp (Or.inr rfl) hd
 
+/-- Any simple supplier of 94207 is at least 1507311. -/
+theorem supplier_94207_lower {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P) (hd : 94207 ∣ p + 1) :
+    1507311 ≤ p := by
+  by_contra! hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkpos : 0 < k := by
+    by_contra! h0
+    simp [Nat.eq_zero_of_le_zero h0] at hk
+  have hpp := (hP p hp).1
+  have hpodd := hpp.eq_two_or_odd.resolve_left (hP p hp).2
+  have hp2 : 2 ∣ p + 1 := by
+    clear * - hpodd
+    omega
+  have hkEven := (Nat.prime_two.dvd_mul.mp (hk ▸ hp2)).resolve_left (by decide)
+  have hpLarge : 823 < p := by
+    have h := Nat.mul_le_mul_left 94207 (Nat.le_of_dvd hkpos hkEven)
+    rw [← hk] at h
+    exact Nat.lt_of_succ_lt_succ (lt_of_lt_of_le (by decide : 824 < 94207 * 2) h)
+  have hmul : 94207 * k < 94207 * 16 := by
+    rw [← hk]
+    exact Nat.succ_lt_succ hlt
+  have hklt := Nat.lt_of_mul_lt_mul_left hmul
+  have hpp' : (94207 * k - 1).Prime := by simpa [← hk] using hpp
+  have hmem : k ∈ ({2, 4, 8} : Finset ℕ) := by
+    rcases short_multiplier hP E hm hS hp hpLarge hk hkpos hkEven
+      (lt_trans hklt (by decide : 16 < 4232)) with hform | hspecial
+    · exact multiplier_data (I := 4) (J := 1) hpp' hklt (by decide) (by decide) (by
+        intro i j hi hi' hj' _ _
+        interval_cases j
+        interval_cases i <;> decide) hform
+    · simp only [Finset.mem_insert, Finset.mem_singleton] at hspecial
+      clear * - hspecial hklt
+      omega
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with rfl | rfl | rfl
+  · exact not_prime_of_proper_divisor (d := 29) (by decide) (by decide) (by decide) hpp'
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp'
+  · exact not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp'
+
 end OMA.Erdos1052Z23Suppliers
