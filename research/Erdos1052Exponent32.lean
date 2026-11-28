@@ -4799,14 +4799,15 @@ private theorem modThreeRootPrimes_sound : ∀ p ∈ modThreeRootPrimes, p.Prime
     prime_cons prime_mod_three_root_473990323201 <|
     primes_nil
 
-private def checkRootModThree (k : ℕ) (w : ℕ × ℕ) : Bool :=
-  decide (w.2 ∈ modThreeRootPrimes ∧ w.2 ≠ 2 ∧ w.2 % 3 = 2 ∧ modularDvd k w.1 0 w.2)
+private def checkRootModThree (bank : List ℕ) (k : ℕ) (w : ℕ × ℕ) : Bool :=
+  decide (w.2 ∈ bank ∧ w.2 ≠ 2 ∧ w.2 % 3 = 2 ∧ modularDvd k w.1 0 w.2)
 
 private theorem mem_of_root_mod_three_table {n a z e k : ℕ} {P : Finset ℕ}
-    {before remaining : List ℕ} {witnesses : List (ℕ × ℕ)}
+    {bank before remaining : List ℕ} {witnesses : List (ℕ × ℕ)}
+    (sound : ∀ p ∈ bank, p.Prime)
     (h : PowerBalance k n a z e P) (hk : Even k) (hk0 : k ≠ 0)
     (hp : z.Prime) (hlo : 7 ≤ z) (hz : z ∈ before)
-    (checked : witnesses.all (checkRootModThree k) = true)
+    (checked : witnesses.all (checkRootModThree bank k) = true)
     (covered : before.all
       (fun q => decide (q ∈ witnesses.map Prod.fst ∨ q ∈ remaining)) = true) : z ∈ remaining := by
   have hcover := of_decide_eq_true ((List.all_eq_true.mp covered) z hz)
@@ -4818,7 +4819,7 @@ private theorem mem_of_root_mod_three_table {n a z e k : ℕ} {P : Finset ℕ}
       have hd' : w.2 ∣ w.1 ^ k + 1 := modularDvd_iff.mp hvalid.2.2.2
       exact hwz ▸ hd'
     have hmod := root_factor_mod_three_eq_one h hk hk0 hp (by omega) (by omega)
-      (modThreeRootPrimes_sound w.2 hvalid.1) hvalid.2.1 hd
+      (sound w.2 hvalid.1) hvalid.2.1 hd
     have hneq : (1 : ℕ) = 2 := hmod.symm.trans hvalid.2.2.1
     exact ((by decide : (1 : ℕ) ≠ 2) hneq).elim
   · exact hremain
@@ -4826,7 +4827,7 @@ private theorem mem_of_root_mod_three_table {n a z e k : ℕ} {P : Finset ℕ}
 private def rootModThreeWitnesses512 : List (ℕ × ℕ) := [(79, 3259445249), (97, 9336856577), (139, 117514888193), (157, 24507805697)]
 
 set_option maxRecDepth 8192 in
-private theorem rootModThreeWitnesses512_checked : rootModThreeWitnesses512.all (checkRootModThree 512) = true := by decide
+private theorem rootModThreeWitnesses512_checked : rootModThreeWitnesses512.all (checkRootModThree modThreeRootPrimes 512) = true := by decide
 
 def remainingAfter33850_512_modThree : List ℕ := [11, 13, 17, 19, 23, 37, 137, 229]
 
@@ -4837,13 +4838,13 @@ private theorem coverage_mod_three_512 :
 theorem mem_remainingAfter33850_512_modThree {n a z e : ℕ} {P : Finset ℕ}
     (h : PowerBalance 512 n a z e P) (hz : z ∈ candidatesAfter33850)
     (hp : z.Prime) (hlo : 7 ≤ z) : z ∈ remainingAfter33850_512_modThree :=
-  mem_of_root_mod_three_table h (by decide) (by decide) hp hlo
+  mem_of_root_mod_three_table modThreeRootPrimes_sound h (by decide) (by decide) hp hlo
     (mem_remainingAfter33850_512 h hz) rootModThreeWitnesses512_checked coverage_mod_three_512
 
 private def rootModThreeWitnesses4096 : List (ℕ × ℕ) := [(83, 11796422657), (173, 323613736961)]
 
 set_option maxRecDepth 8192 in
-private theorem rootModThreeWitnesses4096_checked : rootModThreeWitnesses4096.all (checkRootModThree 4096) = true := by decide
+private theorem rootModThreeWitnesses4096_checked : rootModThreeWitnesses4096.all (checkRootModThree modThreeRootPrimes 4096) = true := by decide
 
 def remainingAfter33850_4096_modThree : List ℕ := [11, 19, 37, 53, 61, 79, 97, 137, 139]
 
@@ -4854,7 +4855,7 @@ private theorem coverage_mod_three_4096 :
 theorem mem_remainingAfter33850_4096_modThree {n a z e : ℕ} {P : Finset ℕ}
     (h : PowerBalance 4096 n a z e P) (hz : z ∈ candidatesAfter33850)
     (hp : z.Prime) (hlo : 7 ≤ z) : z ∈ remainingAfter33850_4096_modThree :=
-  mem_of_root_mod_three_table h (by decide) (by decide) hp hlo
+  mem_of_root_mod_three_table modThreeRootPrimes_sound h (by decide) (by decide) hp hlo
     (mem_remainingAfter33850_4096 h hz) rootModThreeWitnesses4096_checked coverage_mod_three_4096
 
 theorem excludes_z71_valuation8_in_h2 {n a e : ℕ} {P : Finset ℕ}
@@ -4866,5 +4867,891 @@ theorem excludes_z71_valuation8_in_h2 {n a e : ℕ} {P : Finset ℕ}
   have heleven := mem_of_successor h hp (p := 11) (by decide) (by decide) (by decide) (by decide)
   exact two_successors h hfive heleven (p := 3)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+
+/-! Refinements for valuations 13 through 20 using factors of the even
+powers plus one. The hypotheses impose the valuation through PowerBalance. -/
+
+private def pureHighLucasSmallPrimes : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 43, 47, 53, 67, 83, 97, 127, 139, 151, 157, 163, 173, 199, 281, 293, 439, 569, 587, 659, 863, 1013, 1033, 1087, 1223, 2789, 3023, 8009, 9341, 23003, 56489, 84407, 166723, 701969, 840269]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem pureHighLucasSmallPrimes_sound : ∀ p ∈ pureHighLucasSmallPrimes, p.Prime := by
+  unfold pureHighLucasSmallPrimes
+  exact
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    primes_nil
+
+private theorem pure_high_lucas_factor_members {factors : List ℕ}
+    (h : factors.all (fun q => decide (q ∈ pureHighLucasSmallPrimes)) = true) :
+    ∀ q ∈ factors, q.Prime :=
+  fun q hq => pureHighLucasSmallPrimes_sound q (of_decide_eq_true ((List.all_eq_true.mp h) q hq))
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_1012133 : Nat.Prime 1012133 := by
+  refine prime_of_lucas_data 1012133 2 [2, 2, 11, 23003]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_1032193 : Nat.Prime 1032193 := by
+  refine prime_of_lucas_data 1032193 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 7]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_1179649 : Nat.Prime 1179649 := by
+  refine prime_of_lucas_data 1179649 19 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_1376257 : Nat.Prime 1376257 := by
+  refine prime_of_lucas_data 1376257 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 7]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_1678979 : Nat.Prime 1678979 := by
+  refine prime_of_lucas_data 1678979 2 [2, 7, 43, 2789]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_2572289 : Nat.Prime 2572289 := by
+  refine prime_of_lucas_data 2572289 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 157]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_2654209 : Nat.Prime 2654209 := by
+  refine prime_of_lucas_data 2654209 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_2752513 : Nat.Prime 2752513 := by
+  refine prime_of_lucas_data 2752513 20 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 7]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_2843429 : Nat.Prime 2843429 := by
+  refine prime_of_lucas_data 2843429 2 [2, 2, 7, 173, 587]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_5126221 : Nat.Prime 5126221 := by
+  refine prime_of_lucas_data 5126221 6 [2, 2, 3, 3, 3, 5, 11, 863]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_5767169 : Nat.Prime 5767169 := by
+  refine prime_of_lucas_data 5767169 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_7340033 : Nat.Prime 7340033 := by
+  refine prime_of_lucas_data 7340033 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 7]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_11272193 : Nat.Prime 11272193 := by
+  refine prime_of_lucas_data 11272193 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 43]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_13631489 : Nat.Prime 13631489 := by
+  refine prime_of_lucas_data 13631489 15 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 13]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_22806529 : Nat.Prime 22806529 := by
+  refine prime_of_lucas_data 22806529 13 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 29]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_23068673 : Nat.Prime 23068673 := by
+  refine prime_of_lucas_data 23068673 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_26214401 : Nat.Prime 26214401 := by
+  refine prime_of_lucas_data 26214401 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_28559899 : Nat.Prime 28559899 := by
+  refine prime_of_lucas_data 28559899 2 [2, 3, 3, 3, 17, 53, 587]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_52166657 : Nat.Prime 52166657 := by
+  refine prime_of_lucas_data 52166657 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 199]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_70254593 : Nat.Prime 70254593 := by
+  refine prime_of_lucas_data 70254593 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 67]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_81788929 : Nat.Prime 81788929 := by
+  refine prime_of_lucas_data 81788929 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 13]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_96010241 : Nat.Prime 96010241 := by
+  refine prime_of_lucas_data 96010241 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 293]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_101711873 : Nat.Prime 101711873 := by
+  refine prime_of_lucas_data 101711873 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 97]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_115081217 : Nat.Prime 115081217 := by
+  refine prime_of_lucas_data 115081217 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 439]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_124665857 : Nat.Prime 124665857 := by
+  refine prime_of_lucas_data 124665857 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 7, 1087]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_147849217 : Nat.Prime 147849217 := by
+  refine prime_of_lucas_data 147849217 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 47]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_155189249 : Nat.Prime 155189249 := by
+  refine prime_of_lucas_data 155189249 6 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 37]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_163577857 : Nat.Prime 163577857 := by
+  refine prime_of_lucas_data 163577857 23 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 13]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_254279681 : Nat.Prime 254279681 := by
+  refine prime_of_lucas_data 254279681 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 97]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_330301441 : Nat.Prime 330301441 := by
+  refine prime_of_lucas_data 330301441 22 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 7]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_391643137 : Nat.Prime 391643137 := by
+  refine prime_of_lucas_data 391643137 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 83]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_399507457 : Nat.Prime 399507457 := by
+  refine prime_of_lucas_data 399507457 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 127]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_409993217 : Nat.Prime 409993217 := by
+  refine prime_of_lucas_data 409993217 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 17, 23]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_497221633 : Nat.Prime 497221633 := by
+  refine prime_of_lucas_data 497221633 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 281]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_715128833 : Nat.Prime 715128833 := by
+  refine prime_of_lucas_data 715128833 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 31]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_779185591 : Nat.Prime 779185591 := by
+  refine prime_of_lucas_data 779185591 3 [2, 3, 5, 37, 701969]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_880803841 : Nat.Prime 880803841 := by
+  refine prime_of_lucas_data 880803841 26 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 7]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_949616641 : Nat.Prime 949616641 := by
+  refine prime_of_lucas_data 949616641 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 7, 23]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_957349889 : Nat.Prime 957349889 := by
+  refine prime_of_lucas_data 957349889 6 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 83]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_983826433 : Nat.Prime 983826433 := by
+  refine prime_of_lucas_data 983826433 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 139]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_1363673089 : Nat.Prime 1363673089 := by
+  refine prime_of_lucas_data 1363673089 23 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 17, 17]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_1835008001 : Nat.Prime 1835008001 := by
+  refine prime_of_lucas_data 1835008001 6 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 7]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_1901592577 : Nat.Prime 1901592577 := by
+  refine prime_of_lucas_data 1901592577 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 13, 31]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_3195928577 : Nat.Prime 3195928577 := by
+  refine prime_of_lucas_data 3195928577 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 37, 659]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_6452150273 : Nat.Prime 6452150273 := by
+  refine prime_of_lucas_data 6452150273 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 151, 163]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_7346061313 : Nat.Prime 7346061313 := by
+  refine prime_of_lucas_data 7346061313 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 9341]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_10926358529 : Nat.Prime 10926358529 := by
+  refine prime_of_lucas_data 10926358529 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 166723]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_12185763841 : Nat.Prime 12185763841 := by
+  refine prime_of_lucas_data 12185763841 35 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 1033]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_14264303617 : Nat.Prime 14264303617 := by
+  refine prime_of_lucas_data 14264303617 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3023]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_17787322369 : Nat.Prime 17787322369 := by
+  refine prime_of_lucas_data 17787322369 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 53, 569]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_24371527681 : Nat.Prime 24371527681 := by
+  refine prime_of_lucas_data 24371527681 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 1033]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_28394127361 : Nat.Prime 28394127361 := by
+  refine prime_of_lucas_data 28394127361 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 29, 83]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_29616504833 : Nat.Prime 29616504833 := by
+  refine prime_of_lucas_data 29616504833 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 56489]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_29918035969 : Nat.Prime 29918035969 := by
+  refine prime_of_lucas_data 29918035969 14 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 19, 8009]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_77443760129 : Nat.Prime 77443760129 := by
+  refine prime_of_lucas_data 77443760129 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 7, 84407]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_110135738369 : Nat.Prime 110135738369 := by
+  refine prime_of_lucas_data 110135738369 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 840269]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_550167838721 : Nat.Prime 550167838721 := by
+  refine prime_of_lucas_data 550167838721 6 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 1678979]
+    (by decide) ?_ (by decide) (by decide)
+  exact
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons prime_pure_high_1678979 <|
+    primes_nil
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_815611772929 : Nat.Prime 815611772929 := by
+  refine prime_of_lucas_data 815611772929 13 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 53, 1223]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem prime_pure_high_929431552001 : Nat.Prime 929431552001 := by
+  refine prime_of_lucas_data 929431552001 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 7, 1013]
+    (by decide) (pure_high_lucas_factor_members (by decide)) (by decide) (by decide)
+
+private def pureHighPrimeBank : List ℕ := [
+  3, 5, 7, 11, 13, 17, 23, 29, 37, 47,
+  67, 89, 131, 173, 191, 233, 293, 761, 1181, 1231,
+  1301, 3169, 35747, 65537, 147457, 163841, 175069, 278807, 557057, 786433,
+  1012133, 1032193, 1179649, 1376257, 2572289, 2654209, 2752513, 2843429, 5126221, 5767169,
+  7340033, 11272193, 13631489, 22806529, 23068673, 26214401, 28559899, 52166657, 70254593, 81788929,
+  96010241, 101711873, 115081217, 124665857, 147849217, 155189249, 163577857, 254279681, 330301441, 391643137,
+  399507457, 409993217, 497221633, 715128833, 779185591, 880803841, 949616641, 957349889, 983826433, 1085276161,
+  1209139201, 1363673089, 1835008001, 1901592577, 2212495361, 3195928577, 4340580353, 5023203329, 6233484727, 6452150273,
+  7346061313, 8604614657, 10926358529, 12185763841, 14264303617, 17787322369, 21342453761, 24371527681, 28394127361, 29616504833,
+  29918035969, 30668259329, 37385666561, 77443760129, 78137786369, 87268786177, 110135738369, 149300051969, 243398606849, 550167838721,
+  796870574081, 815611772929, 929431552001
+]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem pureHighPrimeBank_sound : ∀ p ∈ pureHighPrimeBank, p.Prime := by
+  unfold pureHighPrimeBank
+  exact
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons prime_pure_high_1012133 <|
+    prime_cons prime_pure_high_1032193 <|
+    prime_cons prime_pure_high_1179649 <|
+    prime_cons prime_pure_high_1376257 <|
+    prime_cons prime_pure_high_2572289 <|
+    prime_cons prime_pure_high_2654209 <|
+    prime_cons prime_pure_high_2752513 <|
+    prime_cons prime_pure_high_2843429 <|
+    prime_cons prime_pure_high_5126221 <|
+    prime_cons prime_pure_high_5767169 <|
+    prime_cons prime_pure_high_7340033 <|
+    prime_cons prime_pure_high_11272193 <|
+    prime_cons prime_pure_high_13631489 <|
+    prime_cons prime_pure_high_22806529 <|
+    prime_cons prime_pure_high_23068673 <|
+    prime_cons prime_pure_high_26214401 <|
+    prime_cons prime_pure_high_28559899 <|
+    prime_cons prime_pure_high_52166657 <|
+    prime_cons prime_pure_high_70254593 <|
+    prime_cons prime_pure_high_81788929 <|
+    prime_cons prime_pure_high_96010241 <|
+    prime_cons prime_pure_high_101711873 <|
+    prime_cons prime_pure_high_115081217 <|
+    prime_cons prime_pure_high_124665857 <|
+    prime_cons prime_pure_high_147849217 <|
+    prime_cons prime_pure_high_155189249 <|
+    prime_cons prime_pure_high_163577857 <|
+    prime_cons prime_pure_high_254279681 <|
+    prime_cons prime_pure_high_330301441 <|
+    prime_cons prime_pure_high_391643137 <|
+    prime_cons prime_pure_high_399507457 <|
+    prime_cons prime_pure_high_409993217 <|
+    prime_cons prime_pure_high_497221633 <|
+    prime_cons prime_pure_high_715128833 <|
+    prime_cons prime_pure_high_779185591 <|
+    prime_cons prime_pure_high_880803841 <|
+    prime_cons prime_pure_high_949616641 <|
+    prime_cons prime_pure_high_957349889 <|
+    prime_cons prime_pure_high_983826433 <|
+    prime_cons prime_frontier_1085276161 <|
+    prime_cons prime_by_lucas_1209139201 <|
+    prime_cons prime_pure_high_1363673089 <|
+    prime_cons prime_pure_high_1835008001 <|
+    prime_cons prime_pure_high_1901592577 <|
+    prime_cons prime_frontier_2212495361 <|
+    prime_cons prime_pure_high_3195928577 <|
+    prime_cons prime_by_lucas_4340580353 <|
+    prime_cons prime_by_lucas_5023203329 <|
+    prime_cons prime_frontier_6233484727 <|
+    prime_cons prime_pure_high_6452150273 <|
+    prime_cons prime_pure_high_7346061313 <|
+    prime_cons prime_frontier_8604614657 <|
+    prime_cons prime_pure_high_10926358529 <|
+    prime_cons prime_pure_high_12185763841 <|
+    prime_cons prime_pure_high_14264303617 <|
+    prime_cons prime_pure_high_17787322369 <|
+    prime_cons prime_by_lucas_21342453761 <|
+    prime_cons prime_pure_high_24371527681 <|
+    prime_cons prime_pure_high_28394127361 <|
+    prime_cons prime_pure_high_29616504833 <|
+    prime_cons prime_pure_high_29918035969 <|
+    prime_cons prime_by_lucas_30668259329 <|
+    prime_cons prime_by_lucas_37385666561 <|
+    prime_cons prime_pure_high_77443760129 <|
+    prime_cons prime_frontier_78137786369 <|
+    prime_cons prime_frontier_87268786177 <|
+    prime_cons prime_pure_high_110135738369 <|
+    prime_cons prime_by_lucas_149300051969 <|
+    prime_cons prime_by_lucas_243398606849 <|
+    prime_cons prime_pure_high_550167838721 <|
+    prime_cons prime_frontier_796870574081 <|
+    prime_cons prime_pure_high_815611772929 <|
+    prime_cons prime_pure_high_929431552001 <|
+    primes_nil
+
+private def pureHighCerts8192 : List Certificate := [
+  ⟨13, [(2654209, 0), (17, 2654209)], .square 3 17⟩,
+  ⟨53, [(497221633, 0), (13, 497221633)], .pair 7 497221633 13⟩,
+  ⟨97, [(147457, 0), (17, 147457)], .square 3 17⟩,
+  ⟨157, [(147457, 0), (17, 147457)], .square 3 17⟩,
+  ⟨229, [(1032193, 0), (23, 1032193), (1181, 1032193)], .pair 3 23 1181⟩
+]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighCerts8192_checked :
+    pureHighCerts8192.all (checkCertificate pureHighPrimeBank 8192) = true := by decide
+
+private def pureHighIntermediate8192 : List ℕ := [11, 17, 19, 23, 37, 41, 61, 71, 79, 83, 137, 139, 173, 199, 257, 331]
+
+private theorem pureHighCoverageSimple8192 :
+    candidatesAfter33850.all (fun q =>
+      decide (q ∈ pureHighCerts8192.map Certificate.z ∨ q ∈ pureHighIntermediate8192)) = true := by decide
+
+private def pureHighModThree8192 : List (ℕ × ℕ) := [(17, 65537), (41, 30668259329), (71, 65537), (79, 65537), (137, 2572289), (257, 124665857)]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighModThree8192_checked :
+    pureHighModThree8192.all (checkRootModThree pureHighPrimeBank 8192) = true := by decide
+
+def remainingAfter33850_8192 : List ℕ := [11, 19, 23, 37, 61, 83, 139, 173, 199, 331]
+
+private theorem pureHighCoverageModThree8192 :
+    pureHighIntermediate8192.all (fun q =>
+      decide (q ∈ pureHighModThree8192.map Prod.fst ∨ q ∈ remainingAfter33850_8192)) = true := by decide
+
+theorem mem_remainingAfter33850_8192 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 8192 n a z e P) (hz : z ∈ candidatesAfter33850)
+    (hp : z.Prime) (hlo : 7 ≤ z) : z ∈ remainingAfter33850_8192 :=
+  mem_of_root_mod_three_table pureHighPrimeBank_sound h (by decide) (by decide) hp hlo
+    (mem_of_refinement pureHighPrimeBank_sound h hz pureHighCerts8192_checked pureHighCoverageSimple8192)
+    pureHighModThree8192_checked pureHighCoverageModThree8192
+
+private def pureHighCerts16384 : List Certificate := [
+  ⟨17, [(17787322369, 0), (29918035969, 0)], .pair 5 17787322369 29918035969⟩
+]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighCerts16384_checked :
+    pureHighCerts16384.all (checkCertificate pureHighPrimeBank 16384) = true := by decide
+
+private def pureHighIntermediate16384 : List ℕ := [11, 13, 19, 23, 37, 41, 53, 61, 71, 79, 83, 97, 137, 139, 157, 173, 199, 229, 257, 331]
+
+private theorem pureHighCoverageSimple16384 :
+    candidatesAfter33850.all (fun q =>
+      decide (q ∈ pureHighCerts16384.map Certificate.z ∨ q ∈ pureHighIntermediate16384)) = true := by decide
+
+private def pureHighModThree16384 : List (ℕ × ℕ) := [(11, 163841), (13, 163841), (19, 65537), (37, 65537), (41, 110135738369), (53, 65537), (79, 163841), (83, 163841), (97, 65537), (139, 101711873), (157, 96010241), (173, 557057), (199, 65537), (229, 65537), (257, 163841), (331, 557057)]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighModThree16384_checked :
+    pureHighModThree16384.all (checkRootModThree pureHighPrimeBank 16384) = true := by decide
+
+def remainingAfter33850_16384 : List ℕ := [23, 61, 71, 137]
+
+private theorem pureHighCoverageModThree16384 :
+    pureHighIntermediate16384.all (fun q =>
+      decide (q ∈ pureHighModThree16384.map Prod.fst ∨ q ∈ remainingAfter33850_16384)) = true := by decide
+
+theorem mem_remainingAfter33850_16384 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 16384 n a z e P) (hz : z ∈ candidatesAfter33850)
+    (hp : z.Prime) (hlo : 7 ≤ z) : z ∈ remainingAfter33850_16384 :=
+  mem_of_root_mod_three_table pureHighPrimeBank_sound h (by decide) (by decide) hp hlo
+    (mem_of_refinement pureHighPrimeBank_sound h hz pureHighCerts16384_checked pureHighCoverageSimple16384)
+    pureHighModThree16384_checked pureHighCoverageModThree16384
+
+private def pureHighCerts32768 : List Certificate := [
+  ⟨19, [(1209139201, 0), (47, 1209139201), (761, 1209139201)], .pair 3 47 761⟩,
+  ⟨53, [(2752513, 0), (1376257, 2752513), (13, 1376257), (1231, 1376257)], .pair 7 13 1231⟩,
+  ⟨157, [(1179649, 0)], .square 5 1179649⟩
+]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighCerts32768_checked :
+    pureHighCerts32768.all (checkCertificate pureHighPrimeBank 32768) = true := by decide
+
+private def pureHighIntermediate32768 : List ℕ := [11, 13, 17, 23, 37, 41, 61, 71, 79, 83, 97, 137, 139, 173, 199, 229, 257, 331]
+
+private theorem pureHighCoverageSimple32768 :
+    candidatesAfter33850.all (fun q =>
+      decide (q ∈ pureHighCerts32768.map Certificate.z ∨ q ∈ pureHighIntermediate32768)) = true := by decide
+
+private def pureHighModThree32768 : List (ℕ × ℕ) := [(11, 65537), (13, 10926358529), (23, 65537), (41, 65537), (61, 65537), (71, 550167838721), (83, 65537), (137, 65537), (139, 65537), (173, 65537), (257, 11272193), (331, 65537)]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighModThree32768_checked :
+    pureHighModThree32768.all (checkRootModThree pureHighPrimeBank 32768) = true := by decide
+
+def remainingAfter33850_32768 : List ℕ := [17, 37, 79, 97, 199, 229]
+
+private theorem pureHighCoverageModThree32768 :
+    pureHighIntermediate32768.all (fun q =>
+      decide (q ∈ pureHighModThree32768.map Prod.fst ∨ q ∈ remainingAfter33850_32768)) = true := by decide
+
+theorem mem_remainingAfter33850_32768 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 32768 n a z e P) (hz : z ∈ candidatesAfter33850)
+    (hp : z.Prime) (hlo : 7 ≤ z) : z ∈ remainingAfter33850_32768 :=
+  mem_of_root_mod_three_table pureHighPrimeBank_sound h (by decide) (by decide) hp hlo
+    (mem_of_refinement pureHighPrimeBank_sound h hz pureHighCerts32768_checked pureHighCoverageSimple32768)
+    pureHighModThree32768_checked pureHighCoverageModThree32768
+
+private def pureHighCerts65536 : List Certificate := [
+  ⟨37, [(24371527681, 0), (12185763841, 24371527681)], .square 7 12185763841⟩,
+  ⟨53, [(983826433, 0), (173, 983826433), (2843429, 983826433)], .pair 3 173 2843429⟩,
+  ⟨83, [(2752513, 0), (1376257, 2752513), (13, 1376257), (1231, 1376257)], .pair 7 13 1231⟩,
+  ⟨137, [(949616641, 0), (131, 949616641), (278807, 949616641)], .pair 3 131 278807⟩,
+  ⟨139, [(28394127361, 0), (17, 28394127361)], .square 3 17⟩,
+  ⟨257, [(786433, 0), (35747, 786433)], .square 3 35747⟩
+]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighCerts65536_checked :
+    pureHighCerts65536.all (checkCertificate pureHighPrimeBank 65536) = true := by decide
+
+private def pureHighIntermediate65536 : List ℕ := [11, 13, 17, 19, 23, 41, 61, 71, 79, 97, 157, 173, 199, 229, 331]
+
+private theorem pureHighCoverageSimple65536 :
+    candidatesAfter33850.all (fun q =>
+      decide (q ∈ pureHighCerts65536.map Certificate.z ∨ q ∈ pureHighIntermediate65536)) = true := by decide
+
+private def pureHighModThree65536 : List (ℕ × ℕ) := [(11, 149300051969), (13, 13631489), (19, 29616504833), (23, 77443760129), (61, 5023203329), (157, 26214401), (199, 3195928577), (331, 243398606849)]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighModThree65536_checked :
+    pureHighModThree65536.all (checkRootModThree pureHighPrimeBank 65536) = true := by decide
+
+def remainingAfter33850_65536 : List ℕ := [17, 41, 71, 79, 97, 173, 229]
+
+private theorem pureHighCoverageModThree65536 :
+    pureHighIntermediate65536.all (fun q =>
+      decide (q ∈ pureHighModThree65536.map Prod.fst ∨ q ∈ remainingAfter33850_65536)) = true := by decide
+
+theorem mem_remainingAfter33850_65536 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 65536 n a z e P) (hz : z ∈ candidatesAfter33850)
+    (hp : z.Prime) (hlo : 7 ≤ z) : z ∈ remainingAfter33850_65536 :=
+  mem_of_root_mod_three_table pureHighPrimeBank_sound h (by decide) (by decide) hp hlo
+    (mem_of_refinement pureHighPrimeBank_sound h hz pureHighCerts65536_checked pureHighCoverageSimple65536)
+    pureHighModThree65536_checked pureHighCoverageModThree65536
+
+private def pureHighCerts131072 : List Certificate := [
+  ⟨17, [(330301441, 0), (1901592577, 0)], .pair 37 330301441 1901592577⟩,
+  ⟨23, [(22806529, 0), (5, 22806529), (1301, 22806529)], .pair 3 5 1301⟩,
+  ⟨37, [(7346061313, 0), (191, 7346061313), (1012133, 7346061313)], .pair 3 191 1012133⟩,
+  ⟨53, [(786433, 0), (147849217, 0)], .pair 11 786433 147849217⟩,
+  ⟨229, [(391643137, 0)], .square 293 391643137⟩
+]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighCerts131072_checked :
+    pureHighCerts131072.all (checkCertificate pureHighPrimeBank 131072) = true := by decide
+
+private def pureHighIntermediate131072 : List ℕ := [11, 13, 19, 41, 61, 71, 79, 83, 97, 137, 139, 157, 173, 199, 257, 331]
+
+private theorem pureHighCoverageSimple131072 :
+    candidatesAfter33850.all (fun q =>
+      decide (q ∈ pureHighCerts131072.map Certificate.z ∨ q ∈ pureHighIntermediate131072)) = true := by decide
+
+private def pureHighModThree131072 : List (ℕ × ℕ) := [(19, 52166657), (41, 21342453761), (61, 254279681), (79, 7340033), (97, 37385666561), (137, 6452150273), (157, 115081217), (257, 409993217)]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighModThree131072_checked :
+    pureHighModThree131072.all (checkRootModThree pureHighPrimeBank 131072) = true := by decide
+
+def remainingAfter33850_131072 : List ℕ := [11, 13, 71, 83, 139, 173, 199, 331]
+
+private theorem pureHighCoverageModThree131072 :
+    pureHighIntermediate131072.all (fun q =>
+      decide (q ∈ pureHighModThree131072.map Prod.fst ∨ q ∈ remainingAfter33850_131072)) = true := by decide
+
+theorem mem_remainingAfter33850_131072 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 131072 n a z e P) (hz : z ∈ candidatesAfter33850)
+    (hp : z.Prime) (hlo : 7 ≤ z) : z ∈ remainingAfter33850_131072 :=
+  mem_of_root_mod_three_table pureHighPrimeBank_sound h (by decide) (by decide) hp hlo
+    (mem_of_refinement pureHighPrimeBank_sound h hz pureHighCerts131072_checked pureHighCoverageSimple131072)
+    pureHighModThree131072_checked pureHighCoverageModThree131072
+
+private def pureHighCerts262144 : List Certificate := [
+  ⟨71, [(14264303617, 0), (67, 14264303617), (17, 67)], .square 3 17⟩,
+  ⟨137, [(1363673089, 0)], .square 29 1363673089⟩
+]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighCerts262144_checked :
+    pureHighCerts262144.all (checkCertificate pureHighPrimeBank 262144) = true := by decide
+
+private def pureHighIntermediate262144 : List ℕ := [11, 13, 17, 19, 23, 37, 41, 53, 61, 79, 83, 97, 139, 157, 173, 199, 229, 257, 331]
+
+private theorem pureHighCoverageSimple262144 :
+    candidatesAfter33850.all (fun q =>
+      decide (q ∈ pureHighCerts262144.map Certificate.z ∨ q ∈ pureHighIntermediate262144)) = true := by decide
+
+private def pureHighModThree262144 : List (ℕ × ℕ) := [(23, 4340580353), (41, 7340033), (139, 5767169), (199, 101711873), (257, 26214401), (331, 1835008001)]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighModThree262144_checked :
+    pureHighModThree262144.all (checkRootModThree pureHighPrimeBank 262144) = true := by decide
+
+def remainingAfter33850_262144 : List ℕ := [11, 13, 17, 19, 37, 53, 61, 79, 83, 97, 157, 173, 229]
+
+private theorem pureHighCoverageModThree262144 :
+    pureHighIntermediate262144.all (fun q =>
+      decide (q ∈ pureHighModThree262144.map Prod.fst ∨ q ∈ remainingAfter33850_262144)) = true := by decide
+
+theorem mem_remainingAfter33850_262144 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 262144 n a z e P) (hz : z ∈ candidatesAfter33850)
+    (hp : z.Prime) (hlo : 7 ≤ z) : z ∈ remainingAfter33850_262144 :=
+  mem_of_root_mod_three_table pureHighPrimeBank_sound h (by decide) (by decide) hp hlo
+    (mem_of_refinement pureHighPrimeBank_sound h hz pureHighCerts262144_checked pureHighCoverageSimple262144)
+    pureHighModThree262144_checked pureHighCoverageModThree262144
+
+private def pureHighCerts524288 : List Certificate := [
+  ⟨41, [(1085276161, 0), (28559899, 1085276161)], .square 5 28559899⟩,
+  ⟨97, [(163577857, 0), (81788929, 163577857), (5, 81788929), (47, 81788929)], .pair 3 5 47⟩,
+  ⟨139, [(87268786177, 0), (6233484727, 87268786177), (779185591, 6233484727), (5126221, 779185591), (89, 5126221)], .square 3 89⟩,
+  ⟨173, [(399507457, 0), (175069, 399507457)], .pair 7 399507457 175069⟩
+]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighCerts524288_checked :
+    pureHighCerts524288.all (checkCertificate pureHighPrimeBank 524288) = true := by decide
+
+private def pureHighIntermediate524288 : List ℕ := [11, 13, 17, 19, 23, 37, 53, 61, 71, 79, 83, 137, 157, 199, 229, 257, 331]
+
+private theorem pureHighCoverageSimple524288 :
+    candidatesAfter33850.all (fun q =>
+      decide (q ∈ pureHighCerts524288.map Certificate.z ∨ q ∈ pureHighIntermediate524288)) = true := by decide
+
+private def pureHighModThree524288 : List (ℕ × ℕ) := [(11, 70254593), (17, 796870574081), (23, 957349889), (37, 13631489), (53, 78137786369), (71, 7340033), (137, 929431552001), (199, 155189249)]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighModThree524288_checked :
+    pureHighModThree524288.all (checkRootModThree pureHighPrimeBank 524288) = true := by decide
+
+def remainingAfter33850_524288 : List ℕ := [13, 19, 61, 79, 83, 157, 229, 257, 331]
+
+private theorem pureHighCoverageModThree524288 :
+    pureHighIntermediate524288.all (fun q =>
+      decide (q ∈ pureHighModThree524288.map Prod.fst ∨ q ∈ remainingAfter33850_524288)) = true := by decide
+
+theorem mem_remainingAfter33850_524288 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 524288 n a z e P) (hz : z ∈ candidatesAfter33850)
+    (hp : z.Prime) (hlo : 7 ≤ z) : z ∈ remainingAfter33850_524288 :=
+  mem_of_root_mod_three_table pureHighPrimeBank_sound h (by decide) (by decide) hp hlo
+    (mem_of_refinement pureHighPrimeBank_sound h hz pureHighCerts524288_checked pureHighCoverageSimple524288)
+    pureHighModThree524288_checked pureHighCoverageModThree524288
+
+private def pureHighCerts1048576 : List Certificate := [
+  ⟨23, [(880803841, 0), (233, 880803841)], .square 3 233⟩,
+  ⟨53, [(815611772929, 0), (3169, 815611772929)], .pair 5 815611772929 3169⟩
+]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighCerts1048576_checked :
+    pureHighCerts1048576.all (checkCertificate pureHighPrimeBank 1048576) = true := by decide
+
+private def pureHighIntermediate1048576 : List ℕ := [11, 13, 17, 19, 37, 41, 61, 71, 79, 83, 97, 137, 139, 157, 173, 199, 229, 257, 331]
+
+private theorem pureHighCoverageSimple1048576 :
+    candidatesAfter33850.all (fun q =>
+      decide (q ∈ pureHighCerts1048576.map Certificate.z ∨ q ∈ pureHighIntermediate1048576)) = true := by decide
+
+private def pureHighModThree1048576 : List (ℕ × ℕ) := [(13, 8604614657), (79, 23068673), (137, 2212495361), (199, 23068673), (257, 715128833)]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 12000000 in
+private theorem pureHighModThree1048576_checked :
+    pureHighModThree1048576.all (checkRootModThree pureHighPrimeBank 1048576) = true := by decide
+
+def remainingAfter33850_1048576 : List ℕ := [11, 17, 19, 37, 41, 61, 71, 83, 97, 139, 157, 173, 229, 331]
+
+private theorem pureHighCoverageModThree1048576 :
+    pureHighIntermediate1048576.all (fun q =>
+      decide (q ∈ pureHighModThree1048576.map Prod.fst ∨ q ∈ remainingAfter33850_1048576)) = true := by decide
+
+theorem mem_remainingAfter33850_1048576 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 1048576 n a z e P) (hz : z ∈ candidatesAfter33850)
+    (hp : z.Prime) (hlo : 7 ≤ z) : z ∈ remainingAfter33850_1048576 :=
+  mem_of_root_mod_three_table pureHighPrimeBank_sound h (by decide) (by decide) hp hlo
+    (mem_of_refinement pureHighPrimeBank_sound h hz pureHighCerts1048576_checked pureHighCoverageSimple1048576)
+    pureHighModThree1048576_checked pureHighCoverageModThree1048576
+
+theorem excludes_z71_valuation8 {n a e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 256 n a 71 e P) : False := by
+  have hroot : 473990323201 ∣ 71 ^ 256 + 1 :=
+    modularDvd_iff.mp (by decide : modularDvd 256 71 0 473990323201)
+  have hp := mem_of_root h prime_mod_three_root_473990323201 (by decide) (by decide) hroot
+  have h11 := mem_of_successor h hp (p := 11) (by decide) (by decide) (by decide) (by decide)
+  have h131 := mem_of_successor h hp (p := 131) (by decide) (by decide) (by decide) (by decide)
+  exact two_successors h h11 h131 (p := 3)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+
+def remainingAfter33850_256_refined : List ℕ := [13, 17, 23, 173, 199, 331]
+
+private theorem coverage_z71_valuation8 :
+    remainingAfter33850_256.all
+      (fun z => decide (z = 71 ∨ z ∈ remainingAfter33850_256_refined)) = true := by decide
+
+theorem mem_remainingAfter33850_256_refined {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 256 n a z e P) (hz : z ∈ candidatesAfter33850) :
+    z ∈ remainingAfter33850_256_refined := by
+  have hm := mem_remainingAfter33850_256 h hz
+  rcases of_decide_eq_true ((List.all_eq_true.mp coverage_z71_valuation8) z hm) with h71 | hremain
+  · subst z
+    exact (excludes_z71_valuation8 h).elim
+  · exact hremain
 
 end Erdos1052Exponent32
