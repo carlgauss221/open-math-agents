@@ -1,36 +1,45 @@
 import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Ring
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Nat.Prime.Basic
 
-/-! The certificate rules for the exponent class e = 32 modulo 64 in Erdős 1052.
+/-! Checked finite certificates for two exponent classes in Erdős 1052.
 
 The balance equation and uniqueness condition come from H2 of the reduction in
 pull request 15903. A certificate propagates odd prime divisors through the
 simple factors and finds an odd square outside the unique repeated prime.
 
-The initial Python scan found 229 exclusions. The complete certificate table
-below adds 11 more and proves that any surviving z is on a list of 74 primes.
-The reduction already excludes the z = 7 case in this exponent class.
+For e = 32 modulo 64 the checked table excludes 240 primes and leaves 74.
+For e = 64 modulo 128 it excludes 245 primes and leaves 69. The reduction
+already excludes z = 7 in the first class.
 -/
 
 namespace Erdos1052Exponent32
 
 open scoped BigOperators
 
-structure Balance (n a z e : ℕ) (P : Finset ℕ) : Prop where
-  exponent : e % 64 = 32
+structure PowerBalance (k n a z e : ℕ) (P : Finset ℕ) : Prop where
+  exponent : e % (2 * k) = k
   equation : (2 ^ a + 1) * (z ^ e + 1) * ∏ q ∈ P, (q + 1) = 2 * n
   simple : ∀ p, p.Prime → p ≠ 2 → p ≠ z → p ∣ n → p ∈ P
   unique : ∀ p, p.Prime → p ≠ 2 → p ≠ z → ¬ p ^ 2 ∣ n
 
-private theorem root_factor_dvd {z e : ℕ} (he : e % 64 = 32) : z ^ 32 + 1 ∣ z ^ e + 1 := by
-  let j := 2 * (e / 64) + 1
-  have hj : Odd j := ⟨e / 64, rfl⟩
-  have he' : e = 32 * j := by
-    dsimp [j]
-    omega
-  have hd := hj.nat_add_dvd_pow_add_pow (z ^ 32) 1
+/-- The original exponent-32 balance condition. -/
+abbrev Balance := PowerBalance 32
+
+private theorem root_factor_dvd {k z e : ℕ} (he : e % (2 * k) = k) :
+    z ^ k + 1 ∣ z ^ e + 1 := by
+  let j := 2 * (e / (2 * k)) + 1
+  have hj : Odd j := ⟨e / (2 * k), rfl⟩
+  have he' : e = k * j := by
+    calc
+      e = e % (2 * k) + (2 * k) * (e / (2 * k)) := (Nat.mod_add_div _ _).symm
+      _ = k * j := by
+        rw [he]
+        dsimp [j]
+        ring
+  have hd := hj.nat_add_dvd_pow_add_pow (z ^ k) 1
   rwa [one_pow, ← pow_mul, ← he'] at hd
 
 private theorem cancel_two {p k n : ℕ} (hp : p.Prime) (h2 : p ≠ 2)
@@ -46,8 +55,8 @@ private theorem dvd_prod_of_dvd_term {d q : ℕ} {P : Finset ℕ}
   rw [← Finset.mul_prod_erase P (fun x => x + 1) hq]
   exact dvd_mul_of_dvd_left hd _
 
-theorem mem_of_root {n a z e p : ℕ} {P : Finset ℕ} (h : Balance n a z e P)
-    (hp : p.Prime) (h2 : p ≠ 2) (hz : p ≠ z) (hd : p ∣ z ^ 32 + 1) : p ∈ P := by
+theorem mem_of_root {k n a z e p : ℕ} {P : Finset ℕ} (h : PowerBalance k n a z e P)
+    (hp : p.Prime) (h2 : p ≠ 2) (hz : p ≠ z) (hd : p ∣ z ^ k + 1) : p ∈ P := by
   have hd' := hd.trans (root_factor_dvd h.exponent)
   have hleft : p ∣ (2 ^ a + 1) * (z ^ e + 1) * ∏ q ∈ P, (q + 1) :=
     dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hd' _) _
@@ -55,8 +64,8 @@ theorem mem_of_root {n a z e p : ℕ} {P : Finset ℕ} (h : Balance n a z e P)
   have hn : p ^ 1 ∣ 2 * n := by simpa using hleft
   exact h.simple p hp h2 hz (by simpa using cancel_two hp h2 hn)
 
-theorem mem_of_successor {n a z e p q : ℕ} {P : Finset ℕ}
-    (h : Balance n a z e P) (hq : q ∈ P) (hp : p.Prime) (h2 : p ≠ 2) (hz : p ≠ z)
+theorem mem_of_successor {k n a z e p q : ℕ} {P : Finset ℕ}
+    (h : PowerBalance k n a z e P) (hq : q ∈ P) (hp : p.Prime) (h2 : p ≠ 2) (hz : p ≠ z)
     (hd : p ∣ q + 1) : p ∈ P := by
   have hleft : p ∣ (2 ^ a + 1) * (z ^ e + 1) * ∏ x ∈ P, (x + 1) :=
     dvd_mul_of_dvd_right (dvd_prod_of_dvd_term hq hd) _
@@ -64,34 +73,34 @@ theorem mem_of_successor {n a z e p q : ℕ} {P : Finset ℕ}
   have hn : p ^ 1 ∣ 2 * n := by simpa using hleft
   exact h.simple p hp h2 hz (by simpa using cancel_two hp h2 hn)
 
-private theorem contradiction_of_square {n a z e p : ℕ} {P : Finset ℕ}
-    (h : Balance n a z e P) (hp : p.Prime) (h2 : p ≠ 2) (hz : p ≠ z)
+private theorem contradiction_of_square {k n a z e p : ℕ} {P : Finset ℕ}
+    (h : PowerBalance k n a z e P) (hp : p.Prime) (h2 : p ≠ 2) (hz : p ≠ z)
     (hd : p ^ 2 ∣ (2 ^ a + 1) * (z ^ e + 1) * ∏ q ∈ P, (q + 1)) : False := by
   rw [h.equation] at hd
   exact h.unique p hp h2 hz (cancel_two hp h2 hd)
 
-theorem root_square {n a z e p : ℕ} {P : Finset ℕ}
-    (h : Balance n a z e P) (hp : p.Prime) (h2 : p ≠ 2) (hz : p ≠ z)
-    (hsq : p ^ 2 ∣ z ^ 32 + 1) : False :=
+theorem root_square {k n a z e p : ℕ} {P : Finset ℕ}
+    (h : PowerBalance k n a z e P) (hp : p.Prime) (h2 : p ≠ 2) (hz : p ≠ z)
+    (hsq : p ^ 2 ∣ z ^ k + 1) : False :=
   contradiction_of_square h hp h2 hz
     (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (hsq.trans (root_factor_dvd h.exponent)) _) _)
 
-theorem successor_square {n a z e p q : ℕ} {P : Finset ℕ}
-    (h : Balance n a z e P) (hq : q ∈ P) (hp : p.Prime) (h2 : p ≠ 2) (hz : p ≠ z)
+theorem successor_square {k n a z e p q : ℕ} {P : Finset ℕ}
+    (h : PowerBalance k n a z e P) (hq : q ∈ P) (hp : p.Prime) (h2 : p ≠ 2) (hz : p ≠ z)
     (hsq : p ^ 2 ∣ q + 1) : False :=
   contradiction_of_square h hp h2 hz (dvd_mul_of_dvd_right (dvd_prod_of_dvd_term hq hsq) _)
 
-theorem root_and_successor {n a z e p q : ℕ} {P : Finset ℕ}
-    (h : Balance n a z e P) (hq : q ∈ P) (hp : p.Prime) (h2 : p ≠ 2) (hz : p ≠ z)
-    (hr : p ∣ z ^ 32 + 1) (hs : p ∣ q + 1) : False := by
+theorem root_and_successor {k n a z e p q : ℕ} {P : Finset ℕ}
+    (h : PowerBalance k n a z e P) (hq : q ∈ P) (hp : p.Prime) (h2 : p ≠ 2) (hz : p ≠ z)
+    (hr : p ∣ z ^ k + 1) (hs : p ∣ q + 1) : False := by
   have hx : p ∣ (2 ^ a + 1) * (z ^ e + 1) :=
     dvd_mul_of_dvd_right (hr.trans (root_factor_dvd h.exponent)) _
   have hy := dvd_prod_of_dvd_term hq hs
   apply contradiction_of_square h hp h2 hz
   simpa only [pow_two] using mul_dvd_mul hx hy
 
-theorem two_successors {n a z e p q r : ℕ} {P : Finset ℕ}
-    (h : Balance n a z e P) (hq : q ∈ P) (hr : r ∈ P) (hqr : q ≠ r)
+theorem two_successors {k n a z e p q r : ℕ} {P : Finset ℕ}
+    (h : PowerBalance k n a z e P) (hq : q ∈ P) (hr : r ∈ P) (hqr : q ≠ r)
     (hp : p.Prime) (h2 : p ≠ 2) (hz : p ≠ z) (hdq : p ∣ q + 1) (hdr : p ∣ r + 1) : False := by
   have hremain : r ∈ P.erase q := Finset.mem_erase.mpr ⟨hqr.symm, hr⟩
   have hsq : p ^ 2 ∣ ∏ x ∈ P, (x + 1) := by
@@ -117,7 +126,7 @@ end Erdos1052Exponent32
 namespace Erdos1052Exponent32
 
 /-! A certificate checker for the numerical exclusions from the companion scan.
-An origin of zero denotes the factor z^32 + 1. A nonzero origin q denotes q + 1.
+An origin of zero denotes the factor z^k + 1. A nonzero origin q denotes q + 1.
 The checker only uses origins already forced by earlier steps. -/
 
 private abbrev Link := ℕ × ℕ
@@ -131,8 +140,8 @@ private structure Certificate where
   chain : List Link
   collision : Collision
 
-private def sourceFactor (z origin : ℕ) : ℕ :=
-  if origin = 0 then z ^ 32 + 1 else origin + 1
+private def sourceFactor (k z origin : ℕ) : ℕ :=
+  if origin = 0 then z ^ k + 1 else origin + 1
 
 private abbrev sourceKnown (seen : List ℕ) (origin : ℕ) : Prop :=
   origin = 0 ∨ origin ∈ seen
@@ -140,32 +149,32 @@ private abbrev sourceKnown (seen : List ℕ) (origin : ℕ) : Prop :=
 private abbrev validPrime (bank : List ℕ) (z p : ℕ) : Prop :=
   p ∈ bank ∧ p ≠ 2 ∧ p ≠ z
 
-private def checkChain (bank : List ℕ) (z : ℕ) (seen : List ℕ) : List Link → Bool
+private def checkChain (bank : List ℕ) (k z : ℕ) (seen : List ℕ) : List Link → Bool
   | [] => true
   | (p, origin) :: rest =>
-    decide (validPrime bank z p ∧ sourceKnown seen origin ∧ p ∣ sourceFactor z origin) &&
-      checkChain bank z (p :: seen) rest
+    decide (validPrime bank z p ∧ sourceKnown seen origin ∧ p ∣ sourceFactor k z origin) &&
+      checkChain bank k z (p :: seen) rest
 
 private def seenAfter (seen : List ℕ) (chain : List Link) : List ℕ :=
   chain.foldl (fun acc link => link.1 :: acc) seen
 
-private def checkCollision (bank : List ℕ) (z : ℕ) (seen : List ℕ) : Collision → Bool
+private def checkCollision (bank : List ℕ) (k z : ℕ) (seen : List ℕ) : Collision → Bool
   | .square p origin =>
-    decide (validPrime bank z p ∧ sourceKnown seen origin ∧ p ^ 2 ∣ sourceFactor z origin)
+    decide (validPrime bank z p ∧ sourceKnown seen origin ∧ p ^ 2 ∣ sourceFactor k z origin)
   | .pair p first second =>
     decide (validPrime bank z p ∧ first ≠ second ∧
       sourceKnown seen first ∧ sourceKnown seen second ∧
-      p ∣ sourceFactor z first ∧ p ∣ sourceFactor z second)
+      p ∣ sourceFactor k z first ∧ p ∣ sourceFactor k z second)
 
-private def checkCertificate (bank : List ℕ) (c : Certificate) : Bool :=
-  checkChain bank c.z [] c.chain &&
-    checkCollision bank c.z (seenAfter [] c.chain) c.collision
+private def checkCertificate (bank : List ℕ) (k : ℕ) (c : Certificate) : Bool :=
+  checkChain bank k c.z [] c.chain &&
+    checkCollision bank k c.z (seenAfter [] c.chain) c.collision
 
-private theorem mem_of_checked_link {n a z e : ℕ} {P : Finset ℕ}
-    (h : Balance n a z e P) {bank seen : List ℕ}
+private theorem mem_of_checked_link {k n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance k n a z e P) {bank seen : List ℕ}
     (hprime : ∀ p ∈ bank, p.Prime) (hseen : ∀ p ∈ seen, p ∈ P)
     {p origin : ℕ}
-    (ok : validPrime bank z p ∧ sourceKnown seen origin ∧ p ∣ sourceFactor z origin) :
+    (ok : validPrime bank z p ∧ sourceKnown seen origin ∧ p ∣ sourceFactor k z origin) :
     p ∈ P := by
   obtain ⟨⟨hp, h2, hz⟩, hsource, hd⟩ := ok
   by_cases hroot : origin = 0
@@ -174,10 +183,10 @@ private theorem mem_of_checked_link {n a z e : ℕ} {P : Finset ℕ}
   · apply mem_of_successor h (hseen origin (hsource.resolve_left hroot)) (hprime p hp) h2 hz
     simpa [sourceFactor, hroot] using hd
 
-private theorem mem_of_checked_chain {n a z e : ℕ} {P : Finset ℕ}
-    (h : Balance n a z e P) {bank : List ℕ} (hprime : ∀ p ∈ bank, p.Prime)
+private theorem mem_of_checked_chain {k n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance k n a z e P) {bank : List ℕ} (hprime : ∀ p ∈ bank, p.Prime)
     (chain : List Link) (seen : List ℕ) (hseen : ∀ p ∈ seen, p ∈ P)
-    (ok : checkChain bank z seen chain = true) :
+    (ok : checkChain bank k z seen chain = true) :
     ∀ p ∈ seenAfter seen chain, p ∈ P := by
   induction chain generalizing seen with
   | nil => simpa [seenAfter] using hseen
@@ -192,10 +201,10 @@ private theorem mem_of_checked_chain {n a z e : ℕ} {P : Finset ℕ}
     · exact hp
     · exact hseen q hq
 
-private theorem false_of_checked_collision {n a z e : ℕ} {P : Finset ℕ}
-    (h : Balance n a z e P) {bank seen : List ℕ}
+private theorem false_of_checked_collision {k n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance k n a z e P) {bank seen : List ℕ}
     (hprime : ∀ p ∈ bank, p.Prime) (hseen : ∀ p ∈ seen, p ∈ P)
-    (collision : Collision) (ok : checkCollision bank z seen collision = true) : False := by
+    (collision : Collision) (ok : checkCollision bank k z seen collision = true) : False := by
   cases collision with
   | square p origin =>
     simp only [checkCollision, decide_eq_true_eq] at ok
@@ -226,9 +235,9 @@ private theorem false_of_checked_collision {n a z e : ℕ} {P : Finset ℕ}
         · simpa [sourceFactor, hfirstRoot] using hd1
         · simpa [sourceFactor, hsecondRoot] using hd2
 
-private theorem false_of_checked_certificate {n a e : ℕ} {P : Finset ℕ}
+private theorem false_of_checked_certificate {k n a e : ℕ} {P : Finset ℕ}
     {bank : List ℕ} (hprime : ∀ p ∈ bank, p.Prime)
-    {c : Certificate} (h : Balance n a c.z e P) (ok : checkCertificate bank c = true) : False := by
+    {c : Certificate} (h : PowerBalance k n a c.z e P) (ok : checkCertificate bank k c = true) : False := by
   simp only [checkCertificate, Bool.and_eq_true] at ok
   exact false_of_checked_collision h hprime
     (mem_of_checked_chain h hprime c.chain [] (by simp) ok.1) c.collision ok.2
@@ -243,28 +252,43 @@ private theorem prime_cons {p : ℕ} {ps : List ℕ}
 private theorem primes_nil : ∀ q ∈ ([] : List ℕ), q.Prime := by simp
 
 
--- Data from the companion modular-arithmetic scan.
+-- Numerical certificates found by the modular-arithmetic scans.
 private def primeBank : List ℕ := [
   3, 5, 7, 11, 13, 17, 19, 23, 29, 37, 41, 43,
-  47, 53, 59, 67, 73, 79, 97, 103, 107, 109, 149, 157,
-  173, 191, 193, 229, 257, 269, 307, 313, 349, 449, 491, 557,
-  577, 641, 647, 653, 727, 761, 769, 967, 983, 1153, 1217, 1409,
-  1601, 1741, 1901, 2213, 2689, 2753, 3137, 3329, 3457, 3877, 3931, 4289,
-  4481, 4801, 5099, 5569, 5953, 6529, 7489, 7559, 7937, 8641, 9281, 9497,
-  9601, 9857, 10177, 10433, 11777, 11969, 13249, 13537, 13697, 14657, 15937, 16001,
-  16361, 19009, 20353, 20627, 20929, 21569, 22721, 25601, 25793, 26497, 27073, 28289,
-  29761, 30593, 30977, 34369, 37889, 41729, 45697, 49921, 51137, 53441, 57089, 62401,
-  65537, 82507, 86263, 100129, 100801, 114113, 128257, 128321, 137537, 140417, 151681, 164449,
-  165569, 186113, 200257, 203393, 205633, 214849, 238657, 292993, 328897, 335681, 340801, 346433,
-  351041, 386689, 388481, 419201, 440507, 444929, 475649, 486379, 495041, 511843, 520193, 522881,
-  603457, 632897, 635969, 661889, 665857, 762241, 816961, 924929, 1066049, 1093249, 1207681, 1269953,
-  1458817, 1460033, 1565441, 1633057, 2036257, 2364619, 2372737, 2918273, 2940097, 3215197, 3266113, 3290561,
-  3400193, 3427777, 3853313, 4072513, 4094743, 4669697, 6166913, 7699649, 9194881, 12953921, 14187713, 17110337,
-  17189569, 19554881, 30835489, 31310849, 61670977, 135038273, 273066049, 389303617, 843517057
+  47, 53, 59, 67, 71, 73, 79, 83, 89, 97, 103, 107,
+  109, 113, 139, 149, 157, 167, 173, 191, 193, 199, 229, 257,
+  269, 281, 293, 307, 313, 347, 349, 397, 449, 491, 557, 563,
+  577, 587, 641, 647, 653, 727, 739, 761, 769, 929, 967, 983,
+  1103, 1153, 1217, 1259, 1409, 1601, 1741, 1901, 2213, 2347, 2423, 2531,
+  2689, 2753, 3137, 3299, 3329, 3457, 3877, 3931, 4159, 4289, 4339, 4481,
+  4801, 5099, 5569, 5953, 6029, 6529, 6827, 7297, 7489, 7559, 7681, 7937,
+  8093, 8641, 8677, 9281, 9497, 9601, 9857, 10177, 10433, 11393, 11777, 11969,
+  13249, 13313, 13441, 13537, 13697, 14081, 14593, 14657, 15101, 15361, 15937, 16001,
+  16361, 17921, 18049, 19009, 19073, 19841, 20353, 20627, 20929, 21569, 22721, 23041,
+  23297, 25013, 25601, 25793, 26497, 27073, 28289, 29761, 30593, 30977, 31489, 32371,
+  34369, 35969, 36097, 36353, 37889, 38149, 38273, 40577, 40961, 41729, 43649, 45697,
+  45953, 49921, 51137, 51713, 52609, 53441, 53633, 55681, 57089, 57601, 60289, 62401,
+  65537, 68993, 70529, 72577, 81707, 82507, 85889, 86263, 100129, 100801, 102913, 103681,
+  105601, 107777, 108161, 114113, 117889, 119297, 120577, 128257, 128321, 134401, 137537, 138497,
+  140417, 143873, 151681, 164449, 165569, 166657, 186113, 200257, 203393, 205441, 205633, 211073,
+  214849, 225601, 238657, 255617, 258967, 259841, 276949, 292993, 299137, 328897, 335681, 340801,
+  346433, 351041, 381697, 383489, 386689, 388481, 419201, 440507, 444929, 449153, 451201, 475649,
+  486379, 490241, 492673, 495041, 511843, 520193, 522113, 522881, 524801, 603457, 616321, 632897,
+  634241, 635969, 661889, 665857, 742913, 762241, 816961, 902401, 924929, 964097, 991873, 1012481,
+  1066049, 1093249, 1109249, 1120001, 1207681, 1269953, 1286657, 1450753, 1458817, 1460033, 1565441, 1633057,
+  1634603, 1804801, 1828609, 1868033, 2030683, 2036257, 2079617, 2364619, 2372737, 2484353, 2576641, 2607403,
+  2918273, 2940097, 3072001, 3215197, 3230593, 3232769, 3266113, 3290561, 3400193, 3427777, 3657217, 3853313,
+  4072513, 4094743, 4326401, 4375937, 4376833, 4452737, 4669697, 4906229, 5927681, 6166913, 6894337, 7576321,
+  7699649, 8129921, 8498177, 9194881, 9807617, 10079567, 10702721, 11070593, 12127873, 12587009, 12653057, 12866561,
+  12953921, 14187713, 15644417, 16244609, 17110337, 17189569, 19554881, 23247233, 27362497, 29669377, 29820289, 30409217,
+  30835489, 31310849, 33787777, 34594561, 41131009, 47622401, 49497089, 52360193, 53347201, 54724993, 58627969, 61017259,
+  61670977, 67861249, 77165953, 86847361, 89358209, 102126593, 112047233, 117255937, 135038273, 163531649, 171149057, 178061441,
+  181518977, 212311553, 234511873, 264378113, 273066049, 278987521, 284561281, 312741761, 366103553, 389303617, 421127297, 424178561,
+  658302209, 676931201, 777584257, 843517057, 885456769, 947479297
 ]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
 private theorem primeBank_sound : ∀ p ∈ primeBank, p.Prime := by
   unfold primeBank
   exact
@@ -457,9 +481,207 @@ private theorem primeBank_sound : ∀ p ∈ primeBank, p.Prime := by
     prime_cons (by norm_num) <|
     prime_cons (by norm_num) <|
     prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
     primes_nil
 
-private def certificates : List Certificate := [
+private def smallDivisors : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43]
+
+private def candidateCovered (excluded remaining : List ℕ) (z : ℕ) : Bool :=
+  smallDivisors.any (fun d => decide (1 < d ∧ d < z ∧ d ∣ z)) ||
+    decide (z ∈ excluded ∨ z ∈ remaining)
+
+private theorem mem_of_coverage {z : ℕ} {excluded remaining : List ℕ}
+    (checked : (List.range' 7 2093).all (candidateCovered excluded remaining) = true)
+    (hp : z.Prime) (hlo : 7 ≤ z) (hhi : z < 2100) (hn : z ∉ excluded) :
+    z ∈ remaining := by
+  have hmem : z ∈ List.range' 7 2093 := List.mem_range'_1.mpr ⟨hlo, hhi⟩
+  have hc := List.all_eq_true.mp checked z hmem
+  simp only [candidateCovered, Bool.or_eq_true, decide_eq_true_eq] at hc
+  rcases hc with hd | hz | hz
+  · obtain ⟨d, _, hcheck⟩ := List.any_eq_true.mp hd
+    obtain ⟨h1, hdz, hdiv⟩ := of_decide_eq_true hcheck
+    rcases (Nat.dvd_prime hp).mp hdiv with he | he <;> omega
+  · exact (hn hz).elim
+  · exact hz
+
+
+private def certificates32 : List Certificate := [
   ⟨7, [(7699649, 0)], .square 5 7699649⟩,
   ⟨11, [(193, 0), (97, 193)], .square 7 97⟩,
   ⟨13, [(1601, 0)], .square 3 1601⟩,
@@ -702,12 +924,13 @@ private def certificates : List Certificate := [
   ⟨2099, [(49921, 0), (109, 49921), (229, 49921)], .pair 5 109 229⟩
 ]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
-private theorem certificates_checked : certificates.all (checkCertificate primeBank) = true := by decide
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates32_checked :
+    certificates32.all (checkCertificate primeBank 32) = true := by decide
 
-/-- The values of the unique repeated prime excluded by the finite certificates. -/
-def excludedPrimes : List ℕ := certificates.map Certificate.z
+/-- Excluded values of the repeated prime for e = 32 modulo 64. -/
+def excludedPrimes : List ℕ := certificates32.map Certificate.z
 
 set_option maxRecDepth 8192 in
 theorem excludedPrimes_count : excludedPrimes.length = 240 := by decide
@@ -719,9 +942,10 @@ theorem excludedPrimes_nodup : excludedPrimes.Nodup := by decide
 theorem excludes_of_mem {n a z e : ℕ} {P : Finset ℕ}
     (h : Balance n a z e P) (hz : z ∈ excludedPrimes) : False := by
   obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hz
-  exact false_of_checked_certificate primeBank_sound h ((List.all_eq_true.mp certificates_checked) c hc)
+  exact false_of_checked_certificate primeBank_sound h
+    ((List.all_eq_true.mp certificates32_checked) c hc)
 
-/-- The primes in [7, 2100) left after all 240 checked exclusions. -/
+/-- Remaining primes in [7, 2100) for e = 32 modulo 64. -/
 def remainingPrimes : List ℕ := [
   41, 53, 59, 101, 149, 157, 163, 179, 181, 191, 199, 227,
   229, 251, 293, 317, 337, 367, 401, 409, 467, 509, 541, 571,
@@ -735,28 +959,307 @@ def remainingPrimes : List ℕ := [
 set_option maxRecDepth 8192 in
 theorem remainingPrimes_count : remainingPrimes.length = 74 := by decide
 
-private def smallDivisors : List ℕ :=
-  [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43]
-
-private def candidateCovered (z : ℕ) : Bool :=
-  smallDivisors.any (fun d => decide (1 < d ∧ d < z ∧ d ∣ z)) ||
-    decide (z ∈ excludedPrimes ∨ z ∈ remainingPrimes)
-
 set_option maxRecDepth 16384 in
-set_option maxHeartbeats 7000000 in
-private theorem coverage_checked : (List.range' 7 2093).all candidateCovered = true := by decide
+set_option maxHeartbeats 7500000 in
+private theorem coverage32_checked :
+    (List.range' 7 2093).all (candidateCovered excludedPrimes remainingPrimes) = true := by decide
 
 theorem mem_remaining_of_balance {n a z e : ℕ} {P : Finset ℕ}
     (h : Balance n a z e P) (hp : z.Prime) (hlo : 7 ≤ z) (hhi : z < 2100) :
-    z ∈ remainingPrimes := by
-  have hmem : z ∈ List.range' 7 2093 := List.mem_range'_1.mpr ⟨hlo, hhi⟩
-  have hc := List.all_eq_true.mp coverage_checked z hmem
-  simp only [candidateCovered, Bool.or_eq_true, decide_eq_true_eq] at hc
-  rcases hc with hd | hz | hz
-  · obtain ⟨d, _, hcheck⟩ := List.any_eq_true.mp hd
-    obtain ⟨h1, hdz, hdiv⟩ := of_decide_eq_true hcheck
-    rcases (Nat.dvd_prime hp).mp hdiv with he | he <;> omega
-  · exact (excludes_of_mem h hz).elim
-  · exact hz
+    z ∈ remainingPrimes :=
+  mem_of_coverage coverage32_checked hp hlo hhi (fun hz => excludes_of_mem h hz)
+
+
+private def certificates64 : List Certificate := [
+  ⟨7, [(35969, 0), (5, 35969)], .pair 3 35969 5⟩,
+  ⟨13, [(3230593, 0), (1259, 3230593)], .square 3 1259⟩,
+  ⟨17, [(769, 0), (138497, 0), (5, 769)], .pair 3 138497 5⟩,
+  ⟨19, [(36097, 0), (18049, 36097)], .square 5 18049⟩,
+  ⟨29, [(257, 0), (641, 0)], .pair 3 257 641⟩,
+  ⟨31, [(257, 0), (641, 0)], .pair 3 257 641⟩,
+  ⟨41, [(120577, 0), (60289, 120577), (6029, 60289)], .square 3 6029⟩,
+  ⟨43, [(178061441, 0)], .square 13 178061441⟩,
+  ⟨47, [(634241, 0), (15101, 634241)], .square 3 15101⟩,
+  ⟨53, [(72577, 0), (11, 72577), (3299, 72577)], .pair 3 11 3299⟩,
+  ⟨59, [(257, 0), (1409, 0)], .pair 3 257 1409⟩,
+  ⟨61, [(257, 0), (641, 0)], .pair 3 257 641⟩,
+  ⟨67, [(30977, 0)], .square 3 30977⟩,
+  ⟨71, [(1153, 0), (577, 1153)], .square 17 577⟩,
+  ⟨73, [(20353, 0), (10177, 20353), (727, 10177)], .pair 7 10177 727⟩,
+  ⟨79, [(257, 0), (19841, 0)], .pair 3 257 19841⟩,
+  ⟨83, [(4481, 0)], .square 3 4481⟩,
+  ⟨89, [(257, 0), (211073, 0)], .pair 3 257 211073⟩,
+  ⟨97, [(205441, 0), (139, 205441), (739, 205441)], .pair 5 139 739⟩,
+  ⟨101, [(77165953, 0), (2030683, 77165953), (17, 2030683)], .square 3 17⟩,
+  ⟨103, [(1409, 0), (5, 1409)], .pair 3 1409 5⟩,
+  ⟨107, [(37889, 0)], .square 3 37889⟩,
+  ⟨109, [(4375937, 0), (2423, 4375937)], .pair 3 4375937 2423⟩,
+  ⟨113, [(257, 0), (181518977, 0)], .pair 3 257 181518977⟩,
+  ⟨131, [(7297, 0), (89, 7297)], .square 3 89⟩,
+  ⟨137, [(89358209, 0)], .square 3 89358209⟩,
+  ⟨139, [(257, 0), (2576641, 0), (293, 2576641)], .pair 3 257 293⟩,
+  ⟨149, [(284561281, 0), (29, 284561281), (4906229, 284561281)], .pair 3 29 4906229⟩,
+  ⟨151, [(105601, 0), (397, 105601), (199, 397)], .square 5 199⟩,
+  ⟨157, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨163, [(1153, 0), (577, 1153)], .square 17 577⟩,
+  ⟨167, [(1409, 0), (107777, 0)], .pair 3 1409 107777⟩,
+  ⟨173, [(257, 0), (1120001, 0)], .pair 3 257 1120001⟩,
+  ⟨179, [(51713, 0)], .square 3 51713⟩,
+  ⟨181, [(769, 0), (5, 769), (11, 769)], .pair 3 5 11⟩,
+  ⟨191, [(9807617, 0), (1634603, 9807617)], .pair 3 9807617 1634603⟩,
+  ⟨193, [(11070593, 0)], .square 3 11070593⟩,
+  ⟨197, [(299137, 0), (23, 299137), (929, 299137)], .pair 3 23 929⟩,
+  ⟨199, [(257, 0), (641, 0)], .pair 3 257 641⟩,
+  ⟨223, [(40961, 0), (6827, 40961)], .pair 3 40961 6827⟩,
+  ⟨227, [(16244609, 0), (5, 16244609)], .pair 3 16244609 5⟩,
+  ⟨229, [(676931201, 0)], .square 3 676931201⟩,
+  ⟨233, [(13441, 0), (11, 13441), (47, 13441)], .pair 3 11 47⟩,
+  ⟨239, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨241, [(18049, 0)], .square 5 18049⟩,
+  ⟨257, [(769, 0), (5, 769), (11, 769)], .pair 3 5 11⟩,
+  ⟨271, [(991873, 0), (38149, 991873)], .square 5 38149⟩,
+  ⟨277, [(49497089, 0), (5, 49497089)], .pair 3 49497089 5⟩,
+  ⟨281, [(13441, 0), (11, 13441), (47, 13441)], .pair 3 11 47⟩,
+  ⟨283, [(257, 0), (40577, 0)], .pair 3 257 40577⟩,
+  ⟨293, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨307, [(492673, 0), (13, 492673)], .pair 7 492673 13⟩,
+  ⟨311, [(12866561, 0)], .square 3 12866561⟩,
+  ⟨313, [(11393, 0)], .square 3 11393⟩,
+  ⟨317, [(2689, 0), (269, 2689)], .square 3 269⟩,
+  ⟨331, [(3329, 0)], .square 3 3329⟩,
+  ⟨337, [(1153, 0), (577, 1153)], .square 17 577⟩,
+  ⟨347, [(769, 0), (2689, 0)], .pair 5 769 2689⟩,
+  ⟨349, [(1868033, 0), (563, 1868033)], .pair 3 1868033 563⟩,
+  ⟨359, [(1153, 0), (577, 1153)], .square 17 577⟩,
+  ⟨367, [(490241, 0), (81707, 490241)], .pair 3 490241 81707⟩,
+  ⟨373, [(257, 0), (641, 0)], .pair 3 257 641⟩,
+  ⟨379, [(257, 0), (1409, 0)], .pair 3 257 1409⟩,
+  ⟨383, [(143873, 0)], .square 3 143873⟩,
+  ⟨397, [(641, 0), (12587009, 0)], .pair 3 641 12587009⟩,
+  ⟨401, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨409, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨431, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨433, [(1409, 0), (5, 1409)], .pair 3 1409 5⟩,
+  ⟨439, [(34594561, 0)], .square 4159 34594561⟩,
+  ⟨449, [(264378113, 0)], .square 3 264378113⟩,
+  ⟨457, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨461, [(3329, 0)], .square 3 3329⟩,
+  ⟨467, [(212311553, 0), (13, 212311553)], .pair 7 212311553 13⟩,
+  ⟨479, [(6894337, 0)], .square 11 6894337⟩,
+  ⟨491, [(1153, 0), (577, 1153)], .square 17 577⟩,
+  ⟨503, [(4481, 0)], .square 3 4481⟩,
+  ⟨509, [(143873, 0)], .square 3 143873⟩,
+  ⟨523, [(257, 0), (1409, 0)], .pair 3 257 1409⟩,
+  ⟨541, [(23041, 0), (41, 23041), (281, 23041)], .pair 3 41 281⟩,
+  ⟨557, [(641, 0), (10702721, 0)], .pair 3 641 10702721⟩,
+  ⟨563, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨569, [(769, 0), (5, 769), (11, 769)], .pair 3 5 11⟩,
+  ⟨571, [(7576321, 0), (17, 7576321)], .square 3 17⟩,
+  ⟨577, [(47622401, 0)], .square 3 47622401⟩,
+  ⟨593, [(257, 0), (41131009, 0), (5, 41131009)], .pair 3 257 5⟩,
+  ⟨599, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨601, [(55681, 0), (11, 55681), (2531, 55681)], .pair 3 11 2531⟩,
+  ⟨607, [(53347201, 0), (258967, 53347201), (32371, 258967), (8093, 32371), (71, 8093)], .square 3 71⟩,
+  ⟨613, [(1153, 0), (577, 1153)], .square 17 577⟩,
+  ⟨617, [(28289, 0), (5, 28289)], .pair 3 28289 5⟩,
+  ⟨619, [(23041, 0), (86847361, 0), (41, 23041)], .pair 7 86847361 41⟩,
+  ⟨631, [(14593, 0), (7297, 14593), (89, 7297)], .square 3 89⟩,
+  ⟨647, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨653, [(33787777, 0), (276949, 33787777)], .square 5 276949⟩,
+  ⟨673, [(769, 0), (102913, 0)], .pair 7 769 102913⟩,
+  ⟨683, [(641, 0), (53633, 0)], .pair 3 641 53633⟩,
+  ⟨691, [(1409, 0), (5, 1409)], .pair 3 1409 5⟩,
+  ⟨701, [(2689, 0), (269, 2689)], .square 3 269⟩,
+  ⟨709, [(769, 0), (31489, 0)], .pair 5 769 31489⟩,
+  ⟨719, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨739, [(12653057, 0), (112047233, 0)], .pair 3 12653057 112047233⟩,
+  ⟨743, [(119297, 0), (59, 119297)], .pair 3 119297 59⟩,
+  ⟨751, [(769, 0), (5, 769), (11, 769)], .pair 3 5 11⟩,
+  ⟨757, [(641, 0), (52360193, 0)], .pair 3 641 52360193⟩,
+  ⟨761, [(7937, 0)], .square 3 7937⟩,
+  ⟨769, [(45953, 0)], .square 3 45953⟩,
+  ⟨787, [(769, 0), (5, 769), (11, 769)], .pair 3 5 11⟩,
+  ⟨797, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨809, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨821, [(1153, 0), (577, 1153)], .square 17 577⟩,
+  ⟨823, [(383489, 0)], .square 3 383489⟩,
+  ⟨829, [(257, 0), (769, 0), (43, 257)], .pair 11 769 43⟩,
+  ⟨839, [(259841, 0), (11, 259841)], .pair 3 259841 11⟩,
+  ⟨853, [(366103553, 0), (61017259, 366103553), (5, 61017259)], .pair 3 366103553 5⟩,
+  ⟨859, [(13697, 0)], .square 3 13697⟩,
+  ⟨877, [(1409, 0), (4452737, 0)], .pair 3 1409 4452737⟩,
+  ⟨881, [(67861249, 0)], .square 5 67861249⟩,
+  ⟨887, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨929, [(37889, 0)], .square 3 37889⟩,
+  ⟨937, [(8498177, 0)], .square 3 8498177⟩,
+  ⟨941, [(3457, 0), (13, 3457)], .pair 7 3457 13⟩,
+  ⟨947, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨967, [(257, 0), (5927681, 0)], .pair 3 257 5927681⟩,
+  ⟨971, [(30409217, 0)], .square 3 30409217⟩,
+  ⟨977, [(1109249, 0)], .square 3 1109249⟩,
+  ⟨983, [(43649, 0)], .square 3 43649⟩,
+  ⟨991, [(2689, 0), (269, 2689)], .square 3 269⟩,
+  ⟨997, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1009, [(1012481, 0)], .square 3 1012481⟩,
+  ⟨1013, [(171149057, 0)], .square 3 171149057⟩,
+  ⟨1019, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1031, [(9601, 0), (4801, 9601)], .square 7 4801⟩,
+  ⟨1039, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨1049, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1051, [(522113, 0), (173, 522113)], .pair 3 522113 173⟩,
+  ⟨1061, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨1087, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1091, [(12127873, 0), (777584257, 0)], .pair 11 12127873 777584257⟩,
+  ⟨1093, [(1409, 0), (5, 1409)], .pair 3 1409 5⟩,
+  ⟨1097, [(13697, 0)], .square 3 13697⟩,
+  ⟨1103, [(4376833, 0), (102126593, 0), (11, 4376833)], .pair 3 102126593 11⟩,
+  ⟨1109, [(278987521, 0)], .square 11 278987521⟩,
+  ⟨1117, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1123, [(7937, 0)], .square 3 7937⟩,
+  ⟨1129, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨1151, [(166657, 0), (8129921, 0), (23, 166657)], .pair 3 8129921 23⟩,
+  ⟨1153, [(54724993, 0), (27362497, 54724993), (41, 27362497), (113, 27362497)], .pair 3 41 113⟩,
+  ⟨1163, [(16001, 0)], .square 3 16001⟩,
+  ⟨1171, [(257, 0), (36353, 0)], .pair 3 257 36353⟩,
+  ⟨1181, [(257, 0), (2484353, 0)], .pair 3 257 2484353⟩,
+  ⟨1187, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1193, [(57601, 0), (83, 57601), (347, 57601)], .pair 3 83 347⟩,
+  ⟨1201, [(257, 0), (1409, 0)], .pair 3 257 1409⟩,
+  ⟨1213, [(11393, 0)], .square 3 11393⟩,
+  ⟨1223, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1229, [(13313, 0), (17921, 0)], .pair 3 13313 17921⟩,
+  ⟨1231, [(1409, 0), (424178561, 0)], .pair 3 1409 424178561⟩,
+  ⟨1249, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1259, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1277, [(449153, 0)], .square 3 449153⟩,
+  ⟨1279, [(7937, 0)], .square 3 7937⟩,
+  ⟨1283, [(108161, 0)], .square 3 108161⟩,
+  ⟨1297, [(2689, 0), (269, 2689)], .square 3 269⟩,
+  ⟨1301, [(36097, 0), (18049, 36097)], .square 5 18049⟩,
+  ⟨1303, [(257, 0), (641, 0)], .pair 3 257 641⟩,
+  ⟨1307, [(421127297, 0)], .square 3 421127297⟩,
+  ⟨1321, [(658302209, 0)], .square 3 658302209⟩,
+  ⟨1327, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1373, [(4481, 0)], .square 3 4481⟩,
+  ⟨1381, [(6529, 0), (5, 6529), (653, 6529)], .pair 3 5 653⟩,
+  ⟨1399, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1409, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1427, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨1429, [(257, 0), (524801, 0)], .pair 3 257 524801⟩,
+  ⟨1451, [(3232769, 0), (5, 3232769)], .pair 3 3232769 5⟩,
+  ⟨1453, [(616321, 0)], .square 7 616321⟩,
+  ⟨1459, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨1481, [(257, 0), (641, 0)], .pair 3 257 641⟩,
+  ⟨1483, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1489, [(769, 0), (29820289, 0)], .pair 5 769 29820289⟩,
+  ⟨1493, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1511, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1523, [(23247233, 0)], .square 3 23247233⟩,
+  ⟨1531, [(13697, 0)], .square 3 13697⟩,
+  ⟨1543, [(769, 0), (52609, 0)], .pair 5 769 52609⟩,
+  ⟨1559, [(1153, 0), (577, 1153)], .square 17 577⟩,
+  ⟨1567, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1571, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1579, [(3072001, 0), (17, 3072001)], .square 3 17⟩,
+  ⟨1583, [(1286657, 0)], .square 3 1286657⟩,
+  ⟨1597, [(2689, 0), (269, 2689)], .square 3 269⟩,
+  ⟨1601, [(1153, 0), (577, 1153)], .square 17 577⟩,
+  ⟨1607, [(1153, 0), (577, 1153)], .square 17 577⟩,
+  ⟨1609, [(18049, 0)], .square 5 18049⟩,
+  ⟨1613, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨1619, [(1153, 0), (577, 1153)], .square 17 577⟩,
+  ⟨1621, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1627, [(769, 0), (70529, 0)], .pair 5 769 70529⟩,
+  ⟨1637, [(255617, 0)], .square 3 255617⟩,
+  ⟨1663, [(769, 0), (23297, 0)], .pair 11 769 23297⟩,
+  ⟨1693, [(1153, 0), (577, 1153)], .square 17 577⟩,
+  ⟨1697, [(1153, 0), (577, 1153)], .square 17 577⟩,
+  ⟨1699, [(257, 0), (17921, 0)], .pair 3 257 17921⟩,
+  ⟨1709, [(1450753, 0), (29, 1450753), (25013, 1450753)], .pair 3 29 25013⟩,
+  ⟨1723, [(381697, 0), (29669377, 0)], .pair 29 381697 29669377⟩,
+  ⟨1733, [(15361, 0), (7681, 15361), (23, 7681), (167, 7681)], .pair 3 23 167⟩,
+  ⟨1741, [(257, 0), (2079617, 0)], .pair 3 257 2079617⟩,
+  ⟨1747, [(257, 0), (9857, 0)], .pair 3 257 9857⟩,
+  ⟨1753, [(769, 0), (5, 769), (11, 769)], .pair 3 5 11⟩,
+  ⟨1777, [(19073, 0)], .square 17 19073⟩,
+  ⟨1787, [(163531649, 0)], .square 5 163531649⟩,
+  ⟨1789, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨1801, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨1811, [(769, 0), (5, 769), (11, 769)], .pair 3 5 11⟩,
+  ⟨1823, [(769, 0), (4326401, 0), (5, 769)], .pair 3 4326401 5⟩,
+  ⟨1847, [(3657217, 0), (1828609, 3657217), (5, 1828609), (173, 1828609)], .pair 3 5 173⟩,
+  ⟨1861, [(257, 0), (641, 0)], .pair 3 257 641⟩,
+  ⟨1867, [(20353, 0), (10177, 20353), (727, 10177)], .pair 7 10177 727⟩,
+  ⟨1871, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1873, [(234511873, 0), (117255937, 234511873), (58627969, 117255937), (5, 58627969), (173, 58627969)], .pair 3 5 173⟩,
+  ⟨1877, [(742913, 0)], .square 3 742913⟩,
+  ⟨1879, [(19073, 0)], .square 17 19073⟩,
+  ⟨1901, [(103681, 0), (47, 103681), (1103, 103681)], .pair 3 47 1103⟩,
+  ⟨1907, [(947479297, 0), (10079567, 947479297)], .square 3 10079567⟩,
+  ⟨1913, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨1933, [(134401, 0), (17, 134401)], .square 3 17⟩,
+  ⟨1973, [(9857, 0), (38273, 0)], .pair 3 9857 38273⟩,
+  ⟨1987, [(769, 0), (2689, 0)], .pair 5 769 2689⟩,
+  ⟨1993, [(1804801, 0), (902401, 1804801), (451201, 902401), (225601, 451201), (13, 225601), (8677, 225601), (4339, 8677)], .pair 7 13 4339⟩,
+  ⟨1997, [(257, 0), (769, 0), (43, 257)], .pair 11 769 43⟩,
+  ⟨1999, [(257, 0), (1409, 0)], .pair 3 257 1409⟩,
+  ⟨2003, [(964097, 0)], .square 3 964097⟩,
+  ⟨2011, [(68993, 0)], .square 3 68993⟩,
+  ⟨2017, [(15644417, 0), (2607403, 15644417), (71, 2607403)], .square 3 71⟩,
+  ⟨2027, [(257, 0), (43, 257), (11, 43)], .pair 3 257 11⟩,
+  ⟨2039, [(641, 0), (107, 641)], .square 3 107⟩,
+  ⟨2053, [(14081, 0), (2347, 14081), (587, 2347)], .pair 3 14081 587⟩,
+  ⟨2063, [(35969, 0), (117889, 0)], .pair 5 35969 117889⟩,
+  ⟨2069, [(257, 0), (41729, 0)], .pair 3 257 41729⟩,
+  ⟨2081, [(257, 0), (885456769, 0), (43, 257)], .pair 11 885456769 43⟩,
+  ⟨2083, [(312741761, 0), (149, 312741761)], .pair 3 312741761 149⟩,
+  ⟨2087, [(257, 0), (85889, 0)], .pair 3 257 85889⟩,
+  ⟨2089, [(4481, 0)], .square 3 4481⟩,
+  ⟨2099, [(3457, 0), (13, 3457)], .pair 7 3457 13⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates64_checked :
+    certificates64.all (checkCertificate primeBank 64) = true := by decide
+
+/-- Excluded values of the repeated prime for e = 64 modulo 128. -/
+def excludedPrimes64 : List ℕ := certificates64.map Certificate.z
+
+set_option maxRecDepth 8192 in
+theorem excludedPrimes64_count : excludedPrimes64.length = 245 := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1500000 in
+theorem excludedPrimes64_nodup : excludedPrimes64.Nodup := by decide
+
+theorem excludes64_of_mem {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 64 n a z e P) (hz : z ∈ excludedPrimes64) : False := by
+  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hz
+  exact false_of_checked_certificate primeBank_sound h
+    ((List.all_eq_true.mp certificates64_checked) c hc)
+
+/-- Remaining primes in [7, 2100) for e = 64 modulo 128. -/
+def remainingPrimes64 : List ℕ := [
+  11, 23, 37, 127, 211, 251, 263, 269, 353, 389, 419, 421,
+  443, 463, 487, 499, 521, 547, 587, 641, 643, 659, 661, 677,
+  727, 733, 773, 811, 827, 857, 863, 883, 907, 911, 919, 953,
+  1021, 1033, 1063, 1069, 1217, 1237, 1289, 1291, 1319, 1361, 1367, 1423,
+  1433, 1439, 1447, 1471, 1487, 1499, 1549, 1553, 1657, 1667, 1669, 1721,
+  1759, 1783, 1831, 1889, 1931, 1949, 1951, 1979, 2029
+]
+
+set_option maxRecDepth 8192 in
+theorem remainingPrimes64_count : remainingPrimes64.length = 69 := by decide
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 7500000 in
+private theorem coverage64_checked :
+    (List.range' 7 2093).all (candidateCovered excludedPrimes64 remainingPrimes64) = true := by decide
+
+theorem mem_remaining64_of_balance {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 64 n a z e P) (hp : z.Prime) (hlo : 7 ≤ z) (hhi : z < 2100) :
+    z ∈ remainingPrimes64 :=
+  mem_of_coverage coverage64_checked hp hlo hhi (fun hz => excludes64_of_mem h hz)
 
 end Erdos1052Exponent32
