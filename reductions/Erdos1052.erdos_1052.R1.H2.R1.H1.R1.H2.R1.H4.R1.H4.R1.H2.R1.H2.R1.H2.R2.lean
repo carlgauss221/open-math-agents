@@ -789,6 +789,69 @@ def H2 : Prop :=
     padicValNat 2 n % 4 = 2 →
     d ∣ padicValNat 2 n / 2 → padicValNat 2 n ≤ A
 
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 5000000 in
+/-- For a 2-exponent above 6, the odd half with its possible factor of 3
+removed has least prime factor at least 283. -/
+theorem least_prime_at_least_283 {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hz : z.Prime) (hl : z ∈ ({23, 37, 41, 53} : Finset ℕ) ∨ (61 ≤ z ∧ z < 823 ∧
+      z ∉ ({67, 73, 89, 101, 103, 107, 109, 113, 127, 131, 149, 151, 163, 167, 179, 181, 191, 193, 197,
+      211, 223, 227, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313,
+      317, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433,
+      439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557,
+      563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659,
+      661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787,
+      797, 809, 811, 821} : Finset ℕ)))
+    (hS : ∀ q, q.Prime ∧ q ≠ 2 ∧ q ^ 2 ∣ n ↔ q = z)
+    (h20 : padicValNat 2 n % 20 ≠ 10) (h28 : padicValNat 2 n % 28 ≠ 14)
+    (hm : padicValNat 2 n % 4 = 2) (ha : 6 < padicValNat 2 n) :
+    283 ≤ (if 3 ∣ padicValNat 2 n / 2 then padicValNat 2 n / 2 / 3
+      else padicValNat 2 n / 2).minFac := by
+  classical
+  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
+  obtain ⟨hP, E⟩ := kernel_balance_one h
+    (Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩) ((hS z).mpr rfl).2.1 hs
+  rw [Nat.factorization_def n Nat.prime_two] at E
+  have h9 := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H2_R1.odd_index_sieve hP hz hl E hm (d := 9) (by decide)
+  let t := padicValNat 2 n / 2
+  let u := if 3 ∣ t then t / 3 else t
+  have hut : u ∣ t := by
+    dsimp [u]
+    split
+    · exact Nat.div_dvd_of_dvd ‹3 ∣ t›
+    · exact dvd_refl _
+  have hu : u ≠ 1 ∧ ¬ 2 ∣ u ∧ ¬ 3 ∣ u := by
+    dsimp [u, t]
+    split <;> omega
+  let p := u.minFac
+  have hp : p.Prime := Nat.minFac_prime hu.1
+  have hpu : p ∣ u := Nat.minFac_dvd _
+  have hpd : p ∣ padicValNat 2 n / 2 := hpu.trans hut
+  have hp3 : 3 < p := by
+    have := hp.two_le
+    by_contra hn
+    have : p = 2 ∨ p = 3 := by omega
+    rcases this with h2 | h3
+    · exact hu.2.1 (h2 ▸ hpu)
+    · exact hu.2.2 (h3 ▸ hpu)
+  have hp127 : 127 < p := by
+    by_contra hn
+    by_cases h5 : p = 5
+    · rw [h5] at hpd
+      omega
+    by_cases h7 : p = 7
+    · rw [h7] at hpd
+      omega
+    refine OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H2_R1.odd_index_sieve hP hz hl E hm ?_ hpd
+    have hle : p ≤ 127 := by omega
+    interval_cases p <;> first | decide | (norm_num at hp; done) | omega
+  change 283 ≤ p
+  by_contra! hsmall
+  rcases finite_indices_of_prime hp hp127 (by omega) with hcert | hrem
+  · exact excludes_index hP hz (cores_of_range hz hl) E hm hcert hpd
+  · simp only [Finset.mem_insert, Finset.mem_singleton] at hrem
+    omega
+
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H2_R1.H2 := by
   intro h1 h2 d hdprime h127
   by_cases hlarge : 1499 < d
