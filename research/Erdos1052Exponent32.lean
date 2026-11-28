@@ -4,6 +4,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Nat.BinaryRec
+import Mathlib.NumberTheory.LucasPrimality
 import Mathlib.Data.Nat.Factorization.Basic
 
 /-! Checked finite certificates for three exponent classes in Erdős 1052.
@@ -3157,5 +3158,717 @@ theorem factorization_dvd8192_of_fifteen_after33850 {n z : ℕ}
     8192 ∣ n.factorization z := by
   obtain ⟨P, equation, simple, unique⟩ := sieve_balance_data hn h2 hUnique hProd
   exact dvd8192_of_fifteen_after33850 hz hp hlo hhi h32 h15 equation simple unique
+
+/-! The next six valuations when 15 divides e. Primality of the large
+divisors is checked with Lucas witnesses using the same modular powers. -/
+
+private theorem power_eq_one_iff {p a e : ℕ} :
+    (a : ZMod p) ^ e = 1 ↔ powModFast a p e = 1 % p := by
+  rw [powModFast_spec]
+  simpa only [Nat.cast_pow, Nat.cast_one] using ZMod.natCast_eq_natCast_iff' (a ^ e) 1 p
+
+private theorem prime_of_lucas_data (p g : ℕ) (factors : List ℕ)
+    (hv : factors.prod = p - 1) (hprime : ∀ r ∈ factors, r.Prime)
+    (hpow : powModFast g p (p - 1) = 1 % p)
+    (hcheck : factors.all (fun q => decide (powModFast g p ((p - 1) / q) ≠ 1 % p)) = true) :
+    p.Prime := by
+  refine lucas_primality p (g : ZMod p) (power_eq_one_iff.mpr hpow) ?_
+  intro q hq hd he
+  have hd' : q ∣ factors.prod := by rwa [hv]
+  obtain ⟨r, hr, hqr⟩ := (Prime.dvd_prod_iff hq.prime).mp hd'
+  have hrq := (Nat.prime_dvd_prime_iff_eq hq (hprime r hr)).mp hqr
+  subst r
+  have hne := of_decide_eq_true ((List.all_eq_true.mp hcheck) q hr)
+  exact hne (power_eq_one_iff.mp he)
+
+private def lucasFactorPrimes : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 29, 31, 37, 41, 43, 47, 53, 67, 101, 179, 227, 431, 443, 487, 643, 733, 769, 857, 1759, 2017, 2593, 3001, 3089, 3373, 5003, 6581, 9397, 9803, 13693, 32797, 37021, 59951, 85991, 89591, 93523, 536051, 1226209, 1272113, 1259408903]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 6000000 in
+private theorem lucasFactorPrimes_sound : ∀ p ∈ lucasFactorPrimes, p.Prime := by
+  unfold lucasFactorPrimes
+  exact
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    primes_nil
+
+private theorem primes_of_lucas_factor_coverage {factors : List ℕ}
+    (checked : factors.all (fun q => decide (q ∈ lucasFactorPrimes)) = true) :
+    ∀ q ∈ factors, q.Prime :=
+  fun q h => lucasFactorPrimes_sound q (of_decide_eq_true ((List.all_eq_true.mp checked) q h))
+
+private theorem prime_by_lucas_1209139201 : Nat.Prime 1209139201 := by
+  refine prime_of_lucas_data 1209139201 31 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 5, 41]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_1475051521 : Nat.Prime 1475051521 := by
+  refine prime_of_lucas_data 1475051521 14 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 3001]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_1634467841 : Nat.Prime 1634467841 := by
+  refine prime_of_lucas_data 1634467841 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 29, 43]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_1694760961 : Nat.Prime 1694760961 := by
+  refine prime_of_lucas_data 1694760961 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 431]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_1741946881 : Nat.Prime 1741946881 := by
+  refine prime_of_lucas_data 1741946881 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 443]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_2095054849 : Nat.Prime 2095054849 := by
+  refine prime_of_lucas_data 2095054849 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 37]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_2210529281 : Nat.Prime 2210529281 := by
+  refine prime_of_lucas_data 2210529281 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 3373]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_2530508801 : Nat.Prime 2530508801 := by
+  refine prime_of_lucas_data 2530508801 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 3089]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_2766667777 : Nat.Prime 2766667777 := by
+  refine prime_of_lucas_data 2766667777 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 1759]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_3177185281 : Nat.Prime 3177185281 := by
+  refine prime_of_lucas_data 3177185281 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 101]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_3389521921 : Nat.Prime 3389521921 := by
+  refine prime_of_lucas_data 3389521921 13 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 431]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_3730440193 : Nat.Prime 3730440193 := by
+  refine prime_of_lucas_data 3730440193 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 53, 179]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_3854696449 : Nat.Prime 3854696449 := by
+  refine prime_of_lucas_data 3854696449 13 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 9803]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_3928227841 : Nat.Prime 3928227841 := by
+  refine prime_of_lucas_data 3928227841 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 5, 37]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_4157767681 : Nat.Prime 4157767681 := by
+  refine prime_of_lucas_data 4157767681 13 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 11, 769]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_4340580353 : Nat.Prime 4340580353 := by
+  refine prime_of_lucas_data 4340580353 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 17, 487]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_5023203329 : Nat.Prime 5023203329 := by
+  refine prime_of_lucas_data 5023203329 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 13, 67]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_7856455681 : Nat.Prime 7856455681 := by
+  refine prime_of_lucas_data 7856455681 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 5, 37]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_17614307329 : Nat.Prime 17614307329 := by
+  refine prime_of_lucas_data 17614307329 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 89591]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_21342453761 : Nat.Prime 21342453761 := by
+  refine prime_of_lucas_data 21342453761 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 19, 857]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_27535605761 : Nat.Prime 27535605761 := by
+  refine prime_of_lucas_data 27535605761 6 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 13, 101]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_30668259329 : Nat.Prime 30668259329 := by
+  refine prime_of_lucas_data 30668259329 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 7, 19, 31, 227]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_37385666561 : Nat.Prime 37385666561 := by
+  refine prime_of_lucas_data 37385666561 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 11, 2593]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_39345192961 : Nat.Prime 39345192961 := by
+  refine prime_of_lucas_data 39345192961 19 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 5003]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_43913297921 : Nat.Prime 43913297921 := by
+  refine prime_of_lucas_data 43913297921 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 536051]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_63554191361 : Nat.Prime 63554191361 := by
+  refine prime_of_lucas_data 63554191361 6 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 11, 19, 29]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_90677441017 : Nat.Prime 90677441017 := by
+  refine prime_of_lucas_data 90677441017 5 [2, 2, 2, 3, 3, 1259408903]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_112710123521 : Nat.Prime 112710123521 := by
+  refine prime_of_lucas_data 112710123521 6 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 85991]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_149300051969 : Nat.Prime 149300051969 := by
+  refine prime_of_lucas_data 149300051969 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 19, 59951]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_171313201153 : Nat.Prime 171313201153 := by
+  refine prime_of_lucas_data 171313201153 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 2017]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_243398606849 : Nat.Prime 243398606849 := by
+  refine prime_of_lucas_data 243398606849 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 19, 19, 643]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_257926103041 : Nat.Prime 257926103041 := by
+  refine prime_of_lucas_data 257926103041 14 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 32797]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_273433755649 : Nat.Prime 273433755649 := by
+  refine prime_of_lucas_data 273433755649 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 37, 9397]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_319156387841 : Nat.Prime 319156387841 := by
+  refine prime_of_lucas_data 319156387841 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 37, 6581]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_321443332097 : Nat.Prime 321443332097 := by
+  refine prime_of_lucas_data 321443332097 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1226209]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_524060983297 : Nat.Prime 524060983297 := by
+  refine prime_of_lucas_data 524060983297 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 37021]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_625268981761 : Nat.Prime 625268981761 := by
+  refine prime_of_lucas_data 625268981761 13 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 1272113]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_722489835521 : Nat.Prime 722489835521 := by
+  refine prime_of_lucas_data 722489835521 6 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 47, 733]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_1399919738881 : Nat.Prime 1399919738881 := by
+  refine prime_of_lucas_data 1399919738881 14 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 13, 13693]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private theorem prime_by_lucas_13238906388481 : Nat.Prime 13238906388481 := by
+  refine prime_of_lucas_data 13238906388481 13 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 93523]
+    (by decide) (primes_of_lucas_factor_coverage (by decide)) (by decide) (by decide)
+
+private def primesForLargeValuations : List ℕ := [
+  3, 5, 7, 11, 13, 17, 19, 23, 29, 41,
+  47, 53, 59, 79, 89, 97, 101, 137, 139, 173,
+  181, 199, 293, 349, 619, 761, 1181, 1231, 1493, 5081,
+  6737, 6961, 8369, 13537, 13921, 18119, 35747, 65537, 136879, 139121,
+  147457, 163841, 557057, 700781, 786433, 1032193, 1179649, 1376257, 1608611, 1613149,
+  2572289, 2654209, 2843429, 3604481, 5767169, 7340033, 8650753, 9502721, 10715137, 11272193,
+  12217783, 13631489, 14155777, 14942209, 21626881, 24772609, 25341637, 26214401, 27962027, 35389441,
+  36175873, 37306369, 38535169, 58163201, 65613199, 96010241, 101711873, 104857601, 111575041, 115081217,
+  124665857, 130744321, 141557761, 147849217, 151388161, 161136641, 167772161, 171048961, 203735041, 238878721,
+  239861761, 302776321, 306708481, 391643137, 456032257, 497221633, 501350401, 597688321, 658882561, 753664001,
+  786432001, 802160641, 983826433, 1209139201, 1475051521, 1634467841, 1694760961, 1741946881, 2095054849, 2210529281,
+  2530508801, 2766667777, 3177185281, 3389521921, 3730440193, 3854696449, 3928227841, 4157767681, 4340580353, 5023203329,
+  7856455681, 17614307329, 21342453761, 27535605761, 30668259329, 37385666561, 39345192961, 43913297921, 63554191361, 90677441017,
+  112710123521, 149300051969, 171313201153, 243398606849, 257926103041, 273433755649, 319156387841, 321443332097, 524060983297, 625268981761,
+  722489835521, 1399919738881, 13238906388481
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem primesForLargeValuations_sound : ∀ p ∈ primesForLargeValuations, p.Prime := by
+  unfold primesForLargeValuations
+  exact
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons prime_by_lucas_1209139201 <|
+    prime_cons prime_by_lucas_1475051521 <|
+    prime_cons prime_by_lucas_1634467841 <|
+    prime_cons prime_by_lucas_1694760961 <|
+    prime_cons prime_by_lucas_1741946881 <|
+    prime_cons prime_by_lucas_2095054849 <|
+    prime_cons prime_by_lucas_2210529281 <|
+    prime_cons prime_by_lucas_2530508801 <|
+    prime_cons prime_by_lucas_2766667777 <|
+    prime_cons prime_by_lucas_3177185281 <|
+    prime_cons prime_by_lucas_3389521921 <|
+    prime_cons prime_by_lucas_3730440193 <|
+    prime_cons prime_by_lucas_3854696449 <|
+    prime_cons prime_by_lucas_3928227841 <|
+    prime_cons prime_by_lucas_4157767681 <|
+    prime_cons prime_by_lucas_4340580353 <|
+    prime_cons prime_by_lucas_5023203329 <|
+    prime_cons prime_by_lucas_7856455681 <|
+    prime_cons prime_by_lucas_17614307329 <|
+    prime_cons prime_by_lucas_21342453761 <|
+    prime_cons prime_by_lucas_27535605761 <|
+    prime_cons prime_by_lucas_30668259329 <|
+    prime_cons prime_by_lucas_37385666561 <|
+    prime_cons prime_by_lucas_39345192961 <|
+    prime_cons prime_by_lucas_43913297921 <|
+    prime_cons prime_by_lucas_63554191361 <|
+    prime_cons prime_by_lucas_90677441017 <|
+    prime_cons prime_by_lucas_112710123521 <|
+    prime_cons prime_by_lucas_149300051969 <|
+    prime_cons prime_by_lucas_171313201153 <|
+    prime_cons prime_by_lucas_243398606849 <|
+    prime_cons prime_by_lucas_257926103041 <|
+    prime_cons prime_by_lucas_273433755649 <|
+    prime_cons prime_by_lucas_319156387841 <|
+    prime_cons prime_by_lucas_321443332097 <|
+    prime_cons prime_by_lucas_524060983297 <|
+    prime_cons prime_by_lucas_625268981761 <|
+    prime_cons prime_by_lucas_722489835521 <|
+    prime_cons prime_by_lucas_1399919738881 <|
+    prime_cons prime_by_lucas_13238906388481 <|
+    primes_nil
+
+private def certificates33850_122880 : List Certificate := [
+  ⟨11, [(1399919738881, 0), (1613149, 1399919738881)], .square 5 1613149⟩,
+  ⟨13, [(147457, 0), (2654209, 0)], .pair 17 147457 2654209⟩,
+  ⟨17, [(65537, 0)], .square 3 65537⟩,
+  ⟨19, [(163841, 0), (1475051521, 0)], .pair 7 163841 1475051521⟩,
+  ⟨23, [(163841, 0), (10715137, 0)], .pair 7 163841 10715137⟩,
+  ⟨37, [(161136641, 0), (17, 161136641)], .square 3 17⟩,
+  ⟨41, [(30668259329, 0)], .square 3 30668259329⟩,
+  ⟨53, [(497221633, 0), (13, 497221633)], .pair 7 497221633 13⟩,
+  ⟨61, [(203735041, 0)], .square 7 203735041⟩,
+  ⟨71, [(65537, 0)], .square 3 65537⟩,
+  ⟨79, [(65537, 0)], .square 3 65537⟩,
+  ⟨83, [(625268981761, 0), (13921, 625268981761), (6961, 13921)], .square 59 6961⟩,
+  ⟨97, [(147457, 0), (17, 147457)], .square 3 17⟩,
+  ⟨137, [(2572289, 0)], .square 3 2572289⟩,
+  ⟨139, [(43913297921, 0), (8369, 43913297921)], .square 3 8369⟩,
+  ⟨157, [(147457, 0), (17, 147457)], .square 3 17⟩,
+  ⟨173, [(17614307329, 0), (619, 17614307329)], .pair 5 17614307329 619⟩,
+  ⟨199, [(37306369, 0), (5, 37306369), (101, 37306369)], .pair 3 5 101⟩,
+  ⟨229, [(1032193, 0), (23, 1032193), (1181, 1032193)], .pair 3 23 1181⟩,
+  ⟨257, [(124665857, 0)], .square 3 124665857⟩,
+  ⟨331, [(658882561, 0), (13, 658882561), (25341637, 658882561)], .pair 7 13 25341637⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_122880_checked :
+    certificates33850_122880.all (checkCertificate primesForLargeValuations 122880) = true := by decide
+
+def remainingAfter33850_122880 : List ℕ := []
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_122880 :
+    candidatesAfter33850.all
+      (fun q => decide (q ∈ certificates33850_122880.map Certificate.z ∨ q ∈ remainingAfter33850_122880)) = true := by decide
+
+theorem mem_remainingAfter33850_122880 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 8192 n a z e P) (hz : z ∈ candidatesAfter33850) (h15 : 15 ∣ e) :
+    z ∈ remainingAfter33850_122880 := by
+  have he : e % (2 * (15 * 8192)) = 15 * 8192 :=
+    odd_multiple_residue (k := 8192) h.exponent h15 (by decide)
+  have hb : PowerBalance 122880 n a z e P := ⟨he, h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement primesForLargeValuations_sound hb hz certificates33850_122880_checked coverage33850_122880
+
+private def certificates33850_245760 : List Certificate := [
+  ⟨11, [(1179649, 0)], .square 5 1179649⟩,
+  ⟨13, [(58163201, 0)], .square 3 58163201⟩,
+  ⟨17, [(163841, 0), (47, 163841)], .pair 3 163841 47⟩,
+  ⟨19, [(65537, 0)], .square 3 65537⟩,
+  ⟨23, [(1376257, 0), (13, 1376257), (1231, 1376257)], .pair 7 13 1231⟩,
+  ⟨37, [(65537, 0)], .square 3 65537⟩,
+  ⟨41, [(111575041, 0), (139121, 111575041)], .square 3 139121⟩,
+  ⟨53, [(65537, 0)], .square 3 65537⟩,
+  ⟨61, [(35389441, 0), (11, 35389441), (1608611, 35389441)], .pair 3 11 1608611⟩,
+  ⟨71, [(4157767681, 0)], .square 19 4157767681⟩,
+  ⟨79, [(163841, 0), (238878721, 0)], .pair 47 163841 238878721⟩,
+  ⟨83, [(163841, 0), (456032257, 0)], .pair 47 163841 456032257⟩,
+  ⟨97, [(65537, 0)], .square 3 65537⟩,
+  ⟨137, [(3854696449, 0)], .square 5 3854696449⟩,
+  ⟨139, [(101711873, 0)], .square 11 101711873⟩,
+  ⟨157, [(96010241, 0)], .square 29 96010241⟩,
+  ⟨173, [(557057, 0), (2530508801, 0)], .pair 3 557057 2530508801⟩,
+  ⟨199, [(65537, 0)], .square 3 65537⟩,
+  ⟨229, [(65537, 0)], .square 3 65537⟩,
+  ⟨257, [(163841, 0), (47, 163841)], .pair 3 163841 47⟩,
+  ⟨331, [(163841, 0), (557057, 0)], .pair 3 163841 557057⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_245760_checked :
+    certificates33850_245760.all (checkCertificate primesForLargeValuations 245760) = true := by decide
+
+def remainingAfter33850_245760 : List ℕ := []
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_245760 :
+    candidatesAfter33850.all
+      (fun q => decide (q ∈ certificates33850_245760.map Certificate.z ∨ q ∈ remainingAfter33850_245760)) = true := by decide
+
+theorem mem_remainingAfter33850_245760 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 16384 n a z e P) (hz : z ∈ candidatesAfter33850) (h15 : 15 ∣ e) :
+    z ∈ remainingAfter33850_245760 := by
+  have he : e % (2 * (15 * 16384)) = 15 * 16384 :=
+    odd_multiple_residue (k := 16384) h.exponent h15 (by decide)
+  have hb : PowerBalance 245760 n a z e P := ⟨he, h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement primesForLargeValuations_sound hb hz certificates33850_245760_checked coverage33850_245760
+
+private def certificates33850_491520 : List Certificate := [
+  ⟨11, [(65537, 0)], .square 3 65537⟩,
+  ⟨13, [(130744321, 0), (53, 130744321)], .square 3 53⟩,
+  ⟨17, [(786433, 0), (35747, 786433)], .square 3 35747⟩,
+  ⟨19, [(1209139201, 0), (47, 1209139201), (761, 1209139201)], .pair 3 47 761⟩,
+  ⟨23, [(65537, 0)], .square 3 65537⟩,
+  ⟨37, [(3604481, 0)], .square 3 3604481⟩,
+  ⟨41, [(65537, 0)], .square 3 65537⟩,
+  ⟨53, [(1634467841, 0)], .square 3 1634467841⟩,
+  ⟨61, [(65537, 0)], .square 3 65537⟩,
+  ⟨71, [(786433, 0), (35747, 786433)], .square 3 35747⟩,
+  ⟨79, [(9502721, 0)], .square 3 9502721⟩,
+  ⟨83, [(65537, 0)], .square 3 65537⟩,
+  ⟨97, [(786433, 0), (35747, 786433)], .square 3 35747⟩,
+  ⟨137, [(65537, 0)], .square 3 65537⟩,
+  ⟨139, [(65537, 0)], .square 3 65537⟩,
+  ⟨157, [(1179649, 0)], .square 5 1179649⟩,
+  ⟨173, [(65537, 0)], .square 3 65537⟩,
+  ⟨199, [(171048961, 0), (12217783, 171048961)], .square 23 12217783⟩,
+  ⟨229, [(13238906388481, 0), (90677441017, 13238906388481), (65613199, 90677441017)], .square 5 65613199⟩,
+  ⟨257, [(11272193, 0)], .square 3 11272193⟩,
+  ⟨331, [(65537, 0)], .square 3 65537⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_491520_checked :
+    certificates33850_491520.all (checkCertificate primesForLargeValuations 491520) = true := by decide
+
+def remainingAfter33850_491520 : List ℕ := []
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_491520 :
+    candidatesAfter33850.all
+      (fun q => decide (q ∈ certificates33850_491520.map Certificate.z ∨ q ∈ remainingAfter33850_491520)) = true := by decide
+
+theorem mem_remainingAfter33850_491520 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 32768 n a z e P) (hz : z ∈ candidatesAfter33850) (h15 : 15 ∣ e) :
+    z ∈ remainingAfter33850_491520 := by
+  have he : e % (2 * (15 * 32768)) = 15 * 32768 :=
+    odd_multiple_residue (k := 32768) h.exponent h15 (by decide)
+  have hb : PowerBalance 491520 n a z e P := ⟨he, h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement primesForLargeValuations_sound hb hz certificates33850_491520_checked coverage33850_491520
+
+private def certificates33850_983040 : List Certificate := [
+  ⟨11, [(149300051969, 0), (5, 149300051969)], .pair 3 149300051969 5⟩,
+  ⟨13, [(13631489, 0)], .square 3 13631489⟩,
+  ⟨17, [(14155777, 0)], .square 13 14155777⟩,
+  ⟨19, [(27535605761, 0)], .square 7 27535605761⟩,
+  ⟨23, [(63554191361, 0)], .square 3 63554191361⟩,
+  ⟨37, [(2210529281, 0), (59, 2210529281)], .pair 3 2210529281 59⟩,
+  ⟨41, [(1179649, 0)], .square 5 1179649⟩,
+  ⟨53, [(983826433, 0), (173, 983826433), (2843429, 983826433)], .pair 3 173 2843429⟩,
+  ⟨61, [(5023203329, 0), (321443332097, 0)], .pair 3 5023203329 321443332097⟩,
+  ⟨71, [(171313201153, 0), (5081, 171313201153)], .square 11 5081⟩,
+  ⟨79, [(3730440193, 0), (722489835521, 0)], .pair 13 3730440193 722489835521⟩,
+  ⟨83, [(8650753, 0)], .square 7 8650753⟩,
+  ⟨97, [(21626881, 0), (79, 21626881), (136879, 21626881)], .pair 5 79 136879⟩,
+  ⟨137, [(24772609, 0), (5, 24772609), (23, 24772609)], .pair 3 5 23⟩,
+  ⟨139, [(1179649, 0)], .square 5 1179649⟩,
+  ⟨157, [(786432001, 0)], .square 17 786432001⟩,
+  ⟨173, [(319156387841, 0), (6737, 319156387841)], .pair 3 319156387841 6737⟩,
+  ⟨199, [(36175873, 0), (501350401, 0)], .pair 7 36175873 501350401⟩,
+  ⟨229, [(1741946881, 0)], .square 13 1741946881⟩,
+  ⟨257, [(1179649, 0)], .square 5 1179649⟩,
+  ⟨331, [(243398606849, 0)], .square 3 243398606849⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_983040_checked :
+    certificates33850_983040.all (checkCertificate primesForLargeValuations 983040) = true := by decide
+
+def remainingAfter33850_983040 : List ℕ := []
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_983040 :
+    candidatesAfter33850.all
+      (fun q => decide (q ∈ certificates33850_983040.map Certificate.z ∨ q ∈ remainingAfter33850_983040)) = true := by decide
+
+theorem mem_remainingAfter33850_983040 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 65536 n a z e P) (hz : z ∈ candidatesAfter33850) (h15 : 15 ∣ e) :
+    z ∈ remainingAfter33850_983040 := by
+  have he : e % (2 * (15 * 65536)) = 15 * 65536 :=
+    odd_multiple_residue (k := 65536) h.exponent h15 (by decide)
+  have hb : PowerBalance 983040 n a z e P := ⟨he, h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement primesForLargeValuations_sound hb hz certificates33850_983040_checked coverage33850_983040
+
+private def certificates33850_1966080 : List Certificate := [
+  ⟨11, [(753664001, 0)], .square 7 753664001⟩,
+  ⟨13, [(786433, 0), (147849217, 0)], .pair 11 786433 147849217⟩,
+  ⟨17, [(8650753, 0)], .square 7 8650753⟩,
+  ⟨19, [(8650753, 0)], .square 7 8650753⟩,
+  ⟨23, [(273433755649, 0)], .square 5 273433755649⟩,
+  ⟨37, [(786433, 0), (35747, 786433)], .square 3 35747⟩,
+  ⟨41, [(786433, 0), (21342453761, 0), (11, 786433)], .pair 3 21342453761 11⟩,
+  ⟨53, [(786433, 0), (147849217, 0)], .pair 11 786433 147849217⟩,
+  ⟨61, [(14155777, 0)], .square 13 14155777⟩,
+  ⟨71, [(112710123521, 0)], .square 3 112710123521⟩,
+  ⟨79, [(7340033, 0), (13, 7340033), (139, 7340033)], .pair 7 13 139⟩,
+  ⟨83, [(786433, 0), (35747, 786433)], .square 3 35747⟩,
+  ⟨97, [(37385666561, 0), (1493, 37385666561)], .square 3 1493⟩,
+  ⟨137, [(239861761, 0)], .square 7 239861761⟩,
+  ⟨139, [(786433, 0), (35747, 786433)], .square 3 35747⟩,
+  ⟨157, [(115081217, 0)], .square 3 115081217⟩,
+  ⟨173, [(14942209, 0), (38535169, 0)], .pair 5 14942209 38535169⟩,
+  ⟨199, [(141557761, 0), (101, 141557761), (700781, 141557761)], .pair 3 101 700781⟩,
+  ⟨229, [(391643137, 0)], .square 293 391643137⟩,
+  ⟨257, [(239861761, 0)], .square 7 239861761⟩,
+  ⟨331, [(302776321, 0), (151388161, 302776321)], .square 23 151388161⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_1966080_checked :
+    certificates33850_1966080.all (checkCertificate primesForLargeValuations 1966080) = true := by decide
+
+def remainingAfter33850_1966080 : List ℕ := []
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_1966080 :
+    candidatesAfter33850.all
+      (fun q => decide (q ∈ certificates33850_1966080.map Certificate.z ∨ q ∈ remainingAfter33850_1966080)) = true := by decide
+
+theorem mem_remainingAfter33850_1966080 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 131072 n a z e P) (hz : z ∈ candidatesAfter33850) (h15 : 15 ∣ e) :
+    z ∈ remainingAfter33850_1966080 := by
+  have he : e % (2 * (15 * 131072)) = 15 * 131072 :=
+    odd_multiple_residue (k := 131072) h.exponent h15 (by decide)
+  have hb : PowerBalance 1966080 n a z e P := ⟨he, h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement primesForLargeValuations_sound hb hz certificates33850_1966080_checked coverage33850_1966080
+
+private def certificates33850_3932160 : List Certificate := [
+  ⟨11, [(257926103041, 0), (41, 257926103041), (18119, 257926103041)], .pair 3 41 18119⟩,
+  ⟨13, [(2095054849, 0)], .square 5 2095054849⟩,
+  ⟨17, [(39345192961, 0), (97, 39345192961)], .square 7 97⟩,
+  ⟨19, [(26214401, 0), (137, 26214401)], .pair 3 26214401 137⟩,
+  ⟨23, [(4340580353, 0)], .square 3 4340580353⟩,
+  ⟨37, [(524060983297, 0), (349, 524060983297)], .square 5 349⟩,
+  ⟨41, [(14155777, 0)], .square 13 14155777⟩,
+  ⟨53, [(104857601, 0), (7856455681, 0), (13537, 104857601), (3928227841, 7856455681)], .pair 7 13537 3928227841⟩,
+  ⟨61, [(802160641, 0), (199, 802160641)], .square 5 199⟩,
+  ⟨71, [(3389521921, 0), (1694760961, 3389521921), (89, 1694760961)], .square 3 89⟩,
+  ⟨79, [(3177185281, 0)], .square 59 3177185281⟩,
+  ⟨83, [(167772161, 0), (27962027, 167772161)], .square 3 27962027⟩,
+  ⟨97, [(14155777, 0)], .square 13 14155777⟩,
+  ⟨137, [(306708481, 0)], .square 181 306708481⟩,
+  ⟨139, [(5767169, 0), (26214401, 0)], .pair 3 5767169 26214401⟩,
+  ⟨157, [(141557761, 0), (101, 141557761), (700781, 141557761)], .pair 3 101 700781⟩,
+  ⟨173, [(597688321, 0), (2766667777, 0)], .pair 7 597688321 2766667777⟩,
+  ⟨199, [(101711873, 0)], .square 11 101711873⟩,
+  ⟨257, [(26214401, 0), (137, 26214401)], .pair 3 26214401 137⟩,
+  ⟨331, [(14155777, 0)], .square 13 14155777⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_3932160_checked :
+    certificates33850_3932160.all (checkCertificate primesForLargeValuations 3932160) = true := by decide
+
+def remainingAfter33850_3932160 : List ℕ := [229]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_3932160 :
+    candidatesAfter33850.all
+      (fun q => decide (q ∈ certificates33850_3932160.map Certificate.z ∨ q ∈ remainingAfter33850_3932160)) = true := by decide
+
+theorem mem_remainingAfter33850_3932160 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 262144 n a z e P) (hz : z ∈ candidatesAfter33850) (h15 : 15 ∣ e) :
+    z ∈ remainingAfter33850_3932160 := by
+  have he : e % (2 * (15 * 262144)) = 15 * 262144 :=
+    odd_multiple_residue (k := 262144) h.exponent h15 (by decide)
+  have hb : PowerBalance 3932160 n a z e P := ⟨he, h.equation, h.simple, h.unique⟩
+  exact mem_of_refinement primesForLargeValuations_sound hb hz certificates33850_3932160_checked coverage33850_3932160
+
+/-- For the exceptional primes left by reduction 33850, the product
+equation forces divisibility by 262144 when 32 and 15 divide the exponent. -/
+theorem factorization_dvd262144_of_fifteen_after33850 {n z : ℕ}
+    (hn : n ≠ 0) (h2 : 2 ∣ n) (hz : z ∈ candidatesAfter33850)
+    (hp : z.Prime) (hlo : 7 ≤ z) (hhi : z < 2100)
+    (hUnique : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z)
+    (hProd : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n)
+    (h32 : 32 ∣ n.factorization z) (h15 : 15 ∣ n.factorization z) :
+    262144 ∣ n.factorization z := by
+  obtain ⟨P, equation, simple, unique⟩ := sieve_balance_data hn h2 hUnique hProd
+  let e := n.factorization z
+  have balance {k : ℕ} (he : e % (2 * k) = k) : PowerBalance k n (n.factorization 2) z e P :=
+    ⟨he, equation, simple, unique⟩
+  have hd : 8192 ∣ e :=
+    dvd8192_of_fifteen_after33850 hz hp hlo hhi h32 h15 equation simple unique
+  rcases (mod_two_mul_cases (Nat.mod_eq_zero_of_dvd hd)).symm with h16384 | h16384
+  · have ha := mem_remainingAfter33850_122880 (balance h16384) hz h15
+    simp [remainingAfter33850_122880] at ha
+  rcases (mod_two_mul_cases h16384).symm with h32768 | h32768
+  · have ha := mem_remainingAfter33850_245760 (balance h32768) hz h15
+    simp [remainingAfter33850_245760] at ha
+  rcases (mod_two_mul_cases h32768).symm with h65536 | h65536
+  · have ha := mem_remainingAfter33850_491520 (balance h65536) hz h15
+    simp [remainingAfter33850_491520] at ha
+  rcases (mod_two_mul_cases h65536).symm with h131072 | h131072
+  · have ha := mem_remainingAfter33850_983040 (balance h131072) hz h15
+    simp [remainingAfter33850_983040] at ha
+  rcases (mod_two_mul_cases h131072).symm with h262144 | h262144
+  · have ha := mem_remainingAfter33850_1966080 (balance h262144) hz h15
+    simp [remainingAfter33850_1966080] at ha
+  exact Nat.dvd_of_mod_eq_zero h262144
 
 end Erdos1052Exponent32
