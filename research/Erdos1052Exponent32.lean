@@ -2326,4 +2326,284 @@ theorem false_of_fifteen_dvd128 {n a z e : ℕ} {P : Finset ℕ}
   have hz := mem_remaining1920_of_fifteen_dvd h hp hlo hhi h15
   simp [remainingPrimes1920] at hz
 
+/-! Candidate primes from the three remaining branches of reduction 33850. -/
+def candidatesAfter33850 : List ℕ := [11, 13, 17, 19, 23, 37, 41, 53, 61, 71, 79, 83, 97, 137, 139, 157, 173, 199, 229, 257, 331]
+
+private def primesFor33850 : List ℕ := [
+  3, 5, 7, 11, 13, 17, 19, 23, 29, 31,
+  41, 47, 53, 59, 71, 83, 97, 101, 131, 211,
+  241, 263, 317, 431, 521, 709, 743, 881, 991, 1013,
+  1051, 1229, 1571, 4007, 6827, 12289, 13313, 18433, 20759, 25601,
+  35747, 36353, 39937, 40961, 43943, 50177, 59393, 61441, 65537, 70657,
+  71339, 79873, 80897, 114689, 133121, 151553, 163841, 184321, 188417, 286721,
+  319489, 329729, 384001, 394241, 428033, 646169, 667649, 706561, 786433, 858113,
+  1652737, 2021377, 3391489, 3612673, 3850241, 4120577, 4169729, 4476929, 4740097, 7161857,
+  7815169, 11276801, 15190529, 16580609, 23258113, 28434433, 52985857, 60547073, 70705153, 71786497,
+  218416129, 295667201, 323481089, 324155393, 429905921, 725041153, 928801793, 936718337
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem primesFor33850_sound : ∀ p ∈ primesFor33850, p.Prime := by
+  unfold primesFor33850
+  exact
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    prime_cons (by norm_num) <|
+    primes_nil
+
+private def certificates33850_256 : List Certificate := [
+  ⟨11, [(15190529, 0), (5, 15190529)], .pair 3 15190529 5⟩,
+  ⟨19, [(23258113, 0), (295667201, 0), (11, 23258113)], .pair 3 295667201 11⟩,
+  ⟨37, [(79873, 0), (39937, 79873), (19, 39937), (1051, 39937), (5, 19), (263, 1051)], .pair 3 5 263⟩,
+  ⟨41, [(11276801, 0)], .square 3 11276801⟩,
+  ⟨53, [(36353, 0), (83, 36353)], .pair 3 36353 83⟩,
+  ⟨61, [(428033, 0), (71339, 428033)], .pair 3 428033 71339⟩,
+  ⟨79, [(2021377, 0), (23, 2021377), (43943, 2021377)], .pair 3 23 43943⟩,
+  ⟨83, [(858113, 0)], .square 3 858113⟩,
+  ⟨97, [(13313, 0), (317, 13313)], .pair 3 13313 317⟩,
+  ⟨137, [(4120577, 0)], .square 3 4120577⟩,
+  ⟨139, [(70657, 0)], .square 7 70657⟩,
+  ⟨157, [(65537, 0)], .square 3 65537⟩,
+  ⟨229, [(323481089, 0), (5, 323481089)], .pair 3 323481089 5⟩,
+  ⟨257, [(25601, 0), (17, 25601)], .square 3 17⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_256_checked :
+    certificates33850_256.all (checkCertificate primesFor33850 256) = true := by decide
+
+def remainingAfter33850_256 : List ℕ := [13, 17, 23, 71, 173, 199, 331]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_256 :
+    candidatesAfter33850.all
+      (fun q => decide (q ∈ certificates33850_256.map Certificate.z ∨ q ∈ remainingAfter33850_256)) = true := by decide
+
+theorem mem_remainingAfter33850_256 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 256 n a z e P) (hz : z ∈ candidatesAfter33850) : z ∈ remainingAfter33850_256 :=
+  mem_of_refinement primesFor33850_sound h hz certificates33850_256_checked coverage33850_256
+
+private def certificates33850_512 : List Certificate := [
+  ⟨41, [(218416129, 0), (5, 218416129), (1571, 218416129)], .pair 3 5 1571⟩,
+  ⟨53, [(25601, 0), (50177, 0)], .pair 3 25601 50177⟩,
+  ⟨61, [(4740097, 0), (928801793, 0), (11, 4740097)], .pair 3 928801793 11⟩,
+  ⟨71, [(184321, 0), (23, 184321), (4007, 184321)], .pair 3 23 4007⟩,
+  ⟨83, [(384001, 0), (394241, 0), (101, 384001)], .pair 3 394241 101⟩,
+  ⟨173, [(18433, 0), (709, 18433), (71, 709)], .square 3 71⟩,
+  ⟨199, [(936718337, 0), (59, 936718337)], .pair 3 936718337 59⟩,
+  ⟨257, [(40961, 0), (6827, 40961)], .pair 3 40961 6827⟩,
+  ⟨331, [(80897, 0), (97, 80897)], .square 7 97⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_512_checked :
+    certificates33850_512.all (checkCertificate primesFor33850 512) = true := by decide
+
+def remainingAfter33850_512 : List ℕ := [11, 13, 17, 19, 23, 37, 79, 97, 137, 139, 157, 229]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_512 :
+    candidatesAfter33850.all
+      (fun q => decide (q ∈ certificates33850_512.map Certificate.z ∨ q ∈ remainingAfter33850_512)) = true := by decide
+
+theorem mem_remainingAfter33850_512 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 512 n a z e P) (hz : z ∈ candidatesAfter33850) : z ∈ remainingAfter33850_512 :=
+  mem_of_refinement primesFor33850_sound h hz certificates33850_512_checked coverage33850_512
+
+private def certificates33850_1024 : List Certificate := [
+  ⟨19, [(786433, 0), (35747, 786433)], .square 3 35747⟩,
+  ⟨23, [(71786497, 0), (431, 71786497)], .square 3 431⟩,
+  ⟨37, [(59393, 0), (521, 59393)], .square 3 521⟩,
+  ⟨41, [(133121, 0), (11, 133121)], .pair 3 133121 11⟩,
+  ⟨61, [(61441, 0), (991, 61441)], .pair 31 61441 991⟩,
+  ⟨71, [(324155393, 0)], .square 3 324155393⟩,
+  ⟨79, [(1652737, 0), (71, 1652737)], .square 3 71⟩,
+  ⟨83, [(329729, 0), (5, 329729)], .pair 3 329729 5⟩,
+  ⟨137, [(7161857, 0)], .square 3 7161857⟩,
+  ⟨139, [(12289, 0), (5, 12289), (1229, 12289)], .pair 3 5 1229⟩,
+  ⟨157, [(706561, 0), (881, 706561)], .square 3 881⟩,
+  ⟨199, [(163841, 0), (47, 163841)], .pair 3 163841 47⟩,
+  ⟨229, [(18433, 0), (709, 18433), (71, 709)], .square 3 71⟩,
+  ⟨331, [(429905921, 0), (241, 429905921)], .square 11 241⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_1024_checked :
+    certificates33850_1024.all (checkCertificate primesFor33850 1024) = true := by decide
+
+def remainingAfter33850_1024 : List ℕ := [11, 13, 17, 53, 97, 173, 257]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_1024 :
+    candidatesAfter33850.all
+      (fun q => decide (q ∈ certificates33850_1024.map Certificate.z ∨ q ∈ remainingAfter33850_1024)) = true := by decide
+
+theorem mem_remainingAfter33850_1024 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 1024 n a z e P) (hz : z ∈ candidatesAfter33850) : z ∈ remainingAfter33850_1024 :=
+  mem_of_refinement primesFor33850_sound h hz certificates33850_1024_checked coverage33850_1024
+
+private def certificates33850_2048 : List Certificate := [
+  ⟨13, [(667649, 0)], .square 5 667649⟩,
+  ⟨19, [(286721, 0)], .square 3 286721⟩,
+  ⟨37, [(3850241, 0), (11, 3850241)], .pair 3 3850241 11⟩,
+  ⟨41, [(12289, 0), (5, 12289), (1229, 12289)], .pair 3 5 1229⟩,
+  ⟨71, [(16580609, 0)], .square 3 16580609⟩,
+  ⟨79, [(4476929, 0), (5, 4476929)], .pair 3 4476929 5⟩,
+  ⟨137, [(52985857, 0), (41, 52985857), (646169, 52985857)], .pair 3 41 646169⟩,
+  ⟨139, [(151553, 0), (29, 151553)], .pair 3 151553 29⟩,
+  ⟨173, [(163841, 0), (47, 163841)], .pair 3 163841 47⟩,
+  ⟨229, [(12289, 0), (5, 12289), (1229, 12289)], .pair 3 5 1229⟩,
+  ⟨257, [(114689, 0), (5, 114689)], .pair 3 114689 5⟩,
+  ⟨331, [(12289, 0), (5, 12289), (1229, 12289)], .pair 3 5 1229⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_2048_checked :
+    certificates33850_2048.all (checkCertificate primesFor33850 2048) = true := by decide
+
+def remainingAfter33850_2048 : List ℕ := [11, 17, 23, 53, 61, 83, 97, 157, 199]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_2048 :
+    candidatesAfter33850.all
+      (fun q => decide (q ∈ certificates33850_2048.map Certificate.z ∨ q ∈ remainingAfter33850_2048)) = true := by decide
+
+theorem mem_remainingAfter33850_2048 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 2048 n a z e P) (hz : z ∈ candidatesAfter33850) : z ∈ remainingAfter33850_2048 :=
+  mem_of_refinement primesFor33850_sound h hz certificates33850_2048_checked coverage33850_2048
+
+private def certificates33850_4096 : List Certificate := [
+  ⟨13, [(65537, 0)], .square 3 65537⟩,
+  ⟨17, [(4169729, 0), (5, 4169729)], .pair 3 4169729 5⟩,
+  ⟨23, [(725041153, 0), (211, 725041153), (53, 211)], .square 3 53⟩,
+  ⟨41, [(3391489, 0), (7815169, 0)], .pair 5 3391489 7815169⟩,
+  ⟨71, [(40961, 0), (6827, 40961)], .pair 3 40961 6827⟩,
+  ⟨157, [(3612673, 0), (13, 3612673), (41, 3612673)], .pair 7 13 41⟩,
+  ⟨199, [(188417, 0), (1013, 188417)], .pair 3 188417 1013⟩,
+  ⟨229, [(70705153, 0), (131, 70705153), (20759, 70705153)], .pair 3 131 20759⟩,
+  ⟨257, [(319489, 0), (5, 319489), (743, 319489)], .pair 3 5 743⟩,
+  ⟨331, [(28434433, 0), (60547073, 0)], .pair 7 28434433 60547073⟩
+]
+
+set_option maxRecDepth 12288 in
+set_option maxHeartbeats 7500000 in
+private theorem certificates33850_4096_checked :
+    certificates33850_4096.all (checkCertificate primesFor33850 4096) = true := by decide
+
+def remainingAfter33850_4096 : List ℕ := [11, 19, 37, 53, 61, 79, 83, 97, 137, 139, 173]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem coverage33850_4096 :
+    candidatesAfter33850.all
+      (fun q => decide (q ∈ certificates33850_4096.map Certificate.z ∨ q ∈ remainingAfter33850_4096)) = true := by decide
+
+theorem mem_remainingAfter33850_4096 {n a z e : ℕ} {P : Finset ℕ}
+    (h : PowerBalance 4096 n a z e P) (hz : z ∈ candidatesAfter33850) : z ∈ remainingAfter33850_4096 :=
+  mem_of_refinement primesFor33850_sound h hz certificates33850_4096_checked coverage33850_4096
+
 end Erdos1052Exponent32
