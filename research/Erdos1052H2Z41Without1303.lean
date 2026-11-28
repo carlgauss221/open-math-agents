@@ -581,3 +581,108 @@ theorem additional_prime_bounds {m e : ℕ} {P : Finset ℕ}
 
 end OMA.Erdos1052Z41Further2131
 
+
+namespace OMA.Erdos1052Z41SimpleSuppliers
+
+open scoped BigOperators
+
+private theorem power_eq_one_of_mod {q a d : ℕ}
+    (h : a ^ d % q = 1 % q) : (a : ZMod q) ^ d = 1 := by
+  simpa only [Nat.cast_pow, Nat.cast_one] using (ZMod.natCast_eq_natCast_iff' (a ^ d) 1 q).mpr h
+
+private theorem power_ne_one_of_mod {q a d : ℕ}
+    (hn : a ^ d % q ≠ 1 % q) : (a : ZMod q) ^ d ≠ 1 := by
+  intro h
+  apply hn
+  apply (ZMod.natCast_eq_natCast_iff' (a ^ d) 1 q).mp
+  simpa only [Nat.cast_pow, Nat.cast_one] using h
+
+private theorem repeated_period {q t : ℕ} (h : (((41 : ℕ) ^ 32 % q) ^ t) % q = 1 % q) :
+    ((41 : ZMod q) ^ 32) ^ t = 1 := by
+  rw [← pow_mul]
+  apply power_eq_one_of_mod
+  rw [pow_mul, Nat.pow_mod]
+  exact h
+
+private theorem no_repeated_root {q t e : ℕ} (he : 32 ∣ e) (ht : Odd t)
+    (hperiod : ((41 : ZMod q) ^ 32) ^ t = 1) (hne : (-1 : ZMod q) ≠ 1) :
+    ¬ q ∣ 41 ^ e + 1 := by
+  obtain ⟨j, rfl⟩ := he
+  intro hdiv
+  have hz := (ZMod.natCast_eq_zero_iff (41 ^ (32 * j) + 1) q).mpr hdiv
+  push_cast at hz
+  rw [pow_mul] at hz
+  have hneg : ((41 : ZMod q) ^ 32) ^ j = -1 := eq_neg_of_add_eq_zero_left hz
+  have hpow : ((((41 : ZMod q) ^ 32) ^ j) ^ t) = 1 := by
+    rw [← pow_mul, Nat.mul_comm, pow_mul, hperiod, one_pow]
+  rw [hneg, ht.neg_pow, one_pow] at hpow
+  exact hne hpow
+
+set_option exponentiation.threshold 8192 in
+private theorem no_two_root_4261 {m : ℕ} (hm : m % 4 = 2) (hm20 : m % 20 ≠ 10) :
+    ¬ 4261 ∣ 2 ^ m + 1 := by
+  intro hdiv
+  have hn : ¬ 5 ∣ m / 2 := by omega
+  have hz := (ZMod.natCast_eq_zero_iff (2 ^ m + 1) 4261).mpr hdiv
+  push_cast at hz
+  have hneg : (2 : ZMod 4261) ^ m = -1 := eq_neg_of_add_eq_zero_left hz
+  have htwice : m = 2 * (m / 2) := by omega
+  rw [htwice, pow_mul, show (2 : ZMod 4261) ^ 2 = 4 by norm_num] at hneg
+  have hp : (((4 : ZMod 4261) ^ 426) ^ (m / 2)) = 1 := by
+    rw [← pow_mul, Nat.mul_comm, pow_mul, hneg, (by decide : Even 426).neg_pow, one_pow]
+  let _ : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+  have ha : ((4 : ZMod 4261) ^ 426) ^ 5 = 1 := by
+    rw [← pow_mul]
+    exact power_eq_one_of_mod (by decide)
+  have hb : (4 : ZMod 4261) ^ 426 ≠ 1 := power_ne_one_of_mod (by decide)
+  have horder : orderOf ((4 : ZMod 4261) ^ 426) = 5 := orderOf_eq_prime ha hb
+  exact hn (horder ▸ orderOf_dvd_iff_pow_eq_one.mpr hp)
+
+private theorem no_two_root_3361 {m : ℕ} (hm : m % 4 = 2) : ¬ 3361 ∣ 2 ^ m + 1 := by
+  intro hdiv
+  have hz := (ZMod.natCast_eq_zero_iff (2 ^ m + 1) 3361).mpr hdiv
+  push_cast at hz
+  have hneg : (2 : ZMod 3361) ^ m = -1 := eq_neg_of_add_eq_zero_left hz
+  have hodd : Odd (m / 2) := Nat.odd_iff.mpr (by omega)
+  have hmul : 84 * (m / 2) = m * 42 := by omega
+  have hpow : ((2 : ZMod 3361) ^ 84) ^ (m / 2) = 1 := by
+    rw [← pow_mul, hmul, pow_mul, hneg]
+    decide
+  have hc : (2 : ZMod 3361) ^ 84 = -1 := by
+    apply eq_neg_of_add_eq_zero_left
+    have hdiv : 3361 ∣ (2 : ℕ) ^ 84 + 1 := by decide
+    simpa only [Nat.cast_add, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one] using
+      (ZMod.natCast_eq_zero_iff ((2 : ℕ) ^ 84 + 1) 3361).mpr hdiv
+  rw [hc, hodd.neg_pow, one_pow] at hpow
+  exact (by decide : (-1 : ZMod 3361) ≠ 1) hpow
+
+set_option exponentiation.threshold 6144 in
+/-- Neither root factor can supply 4261 or 3361 when the H2 exponents satisfy these congruences. -/
+theorem root_factors_excluded {m e q : ℕ} (hm : m % 4 = 2) (hm20 : m % 20 ≠ 10)
+    (he : 32 ∣ e) (hq : q = 4261 ∨ q = 3361) :
+    (¬ q ∣ 2 ^ m + 1) ∧ (¬ q ∣ 41 ^ e + 1) := by
+  rcases hq with rfl | rfl
+  · exact ⟨no_two_root_4261 hm hm20,
+      no_repeated_root (t := 1065) he (by decide) (repeated_period (by decide)) (by decide)⟩
+  · exact ⟨no_two_root_3361 hm,
+      no_repeated_root (t := 105) he (by decide) (repeated_period (by decide)) (by decide)⟩
+
+theorem has_simple_supplier {m e q : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 41 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 41 ^ e * ∏ p ∈ P, p)
+    (hm : m % 4 = 2) (hm20 : m % 20 ≠ 10) (he : 32 ∣ e)
+    (hq : q = 4261 ∨ q = 3361) (hqP : q ∈ P) :
+    ∃ p ∈ P, q ∣ p + 1 := by
+  have hqPr := (hP q hqP).1
+  obtain ⟨h2, hz⟩ := root_factors_excluded hm hm20 he hq
+  have hprod := (Finset.dvd_prod_of_mem (fun p : ℕ => p) hqP).mul_left (2 ^ (m + 1) * 41 ^ e)
+  rw [← E] at hprod
+  rcases hqPr.dvd_mul.mp hprod with hpow | hprod
+  · rcases hqPr.dvd_mul.mp hpow with hpow | hpow
+    · exact (h2 hpow).elim
+    · exact (hz (by simpa only [Nat.add_comm] using hpow)).elim
+  · exact (Prime.dvd_finsetProd_iff hqPr.prime _).mp hprod
+
+end OMA.Erdos1052Z41SimpleSuppliers
+
