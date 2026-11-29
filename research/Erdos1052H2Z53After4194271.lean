@@ -29,13 +29,20 @@ private def coreChain : ℕ → List ℕ
   | 433981 => [433981, 3471847]
   | p => [p]
 
-private def chainWeight (p : ℕ) : ℚ :=
-  ((coreChain p).map (fun q => 1 + 1 / (q : ℚ))).prod *
-    (if p = 3 ∨ p = 5 then 1 else ratio 1073741824)
+private def chainWeight (chain : ℕ → List ℕ) (sourceFloor : ℕ → ℕ) (p : ℕ) : ℚ :=
+  ((chain p).map (fun q => 1 + 1 / (q : ℚ))).prod *
+    (if p = 3 ∨ p = 5 then 1 else ratio (sourceFloor ((chain p).getLastD p)))
 
-private def weight (p : ℕ) : ℚ :=
-  if p ∈ core then chainWeight p else
+private def weightFor (Q : Finset ℕ) (chain : ℕ → List ℕ) (sourceFloor : ℕ → ℕ) (p : ℕ) : ℚ :=
+  if p ∈ Q then chainWeight chain sourceFloor p else
   if p = 31 ∨ p = 8191 then 1 else ratio p
+
+private def weight : ℕ → ℚ := weightFor core coreChain (fun _ => 1073741824)
+
+private def weightProduct (β : ℕ → ℚ) : ℚ :=
+  (1 + 1 / (2 : ℚ) ^ 39) * (((1 + 53 ^ 32 : ℕ) : ℚ) / ((53 ^ 32 : ℕ) : ℚ)) *
+    (((∏ p ∈ mersenneExceptions, β p) * (536870912 / 536870911)) *
+     ((∏ p ∈ leafExceptions, β p) * leafTailSharp))
 
 private def openSources : Finset ℕ :=
   {13567, 53887, 176383, 430783, 524287, 1438207, 3471847, 4194271}
@@ -56,11 +63,87 @@ private theorem known_or_open : ∀ c ∈ core,
 private theorem mersenne_weights : ∀ p ∈ mersenneExceptions, 1 ≤ weight p := by decide +kernel
 private theorem leaf_weights : ∀ p ∈ leafExceptions, 1 ≤ weight p := by decide +kernel
 
-private theorem weight_product_lt_two :
-    (1 + 1 / (2 : ℚ) ^ 39) * (((1 + 53 ^ 32 : ℕ) : ℚ) / ((53 ^ 32 : ℕ) : ℚ)) *
-      (((∏ p ∈ mersenneExceptions, weight p) * (536870912 / 536870911)) *
-       ((∏ p ∈ leafExceptions, weight p) * leafTailSharp)) < 2 := by
-  decide +kernel
+private theorem weight_product_lt_two : weightProduct weight < 2 := by decide +kernel
+
+private theorem core_subset {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P) :
+    core ⊆ P :=
+  Finset.insert_subset
+    (mem_4194271_of_no_1048573 hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573)
+    (Finset.insert_subset
+      (mem_3471847_of_no_1048573 hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573)
+      (core_with_1438207_without_1048573_subset hP hzP E hm4 hm he
+        h127 h421 h3391 h6781 h53887 hn107773 hn1048573))
+
+private theorem contradiction_from_core_weights {m e : ℕ} {P Q O : Finset ℕ}
+    {chain : ℕ → List ℕ} {sourceFloor : ℕ → ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm39 : 39 ≤ m) (he : 32 ≤ e)
+    (hfar : ∀ p ∈ P, p ∉ Q → 1073741824 ≤ p)
+    (hNo31 : 31 ∉ Q) (hNo8191 : 8191 ∉ Q)
+    (hFloorGe : ∀ c ∈ O, 2 ≤ sourceFloor c)
+    (hFloor : ∀ c ∈ O, ∀ p ∈ P, p ∉ Q → c ∣ p + 1 → sourceFloor c ≤ p)
+    (hCoreWeights : ∀ p ∈ Q,
+      1 + 1 / (p : ℚ) ≤ weightFor Q chain sourceFloor p ∧ weightFor Q chain sourceFloor p ≤ ratio p)
+    (hCoreEdges : ∀ c ∈ Q, ∀ p ∈ Q, c ∣ p + 1 →
+      (1 + 1 / (c : ℚ)) * weightFor Q chain sourceFloor p ≤ weightFor Q chain sourceFloor c)
+    (hBoundaryWeights : ∀ c ∈ O,
+      (1 + 1 / (c : ℚ)) * ratio (sourceFloor c) ≤ weightFor Q chain sourceFloor c)
+    (hKnown : ∀ c ∈ Q, c = 5 ∨ c ∈ O ∨ ∃ p ∈ Q, p ∈ P ∧ c ∣ p + 1)
+    (hMersenneWeights : ∀ p ∈ mersenneExceptions, 1 ≤ weightFor Q chain sourceFloor p)
+    (hLeafWeights : ∀ p ∈ leafExceptions, 1 ≤ weightFor Q chain sourceFloor p)
+    (hProduct : weightProduct (weightFor Q chain sourceFloor) < 2) : False := by
+  classical
+  have hMissing : ∀ p ∈ P, ¬ (p = 31 ∨ p = 8191) := by
+    intro p hp
+    rintro (rfl | rfl)
+    · exact (by decide : ¬ 1073741824 ≤ 31) (hfar 31 hp hNo31)
+    · exact (by decide : ¬ 1073741824 ≤ 8191) (hfar 8191 hp hNo8191)
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ weightFor Q chain sourceFloor p ∧ weightFor Q chain sourceFloor p ≤ ratio p := by
+    intro p hp
+    by_cases hc : p ∈ Q
+    · exact hCoreWeights p hc
+    · rw [weightFor, if_neg hc, if_neg (hMissing p hp)]
+      exact ⟨OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.one_add_le_B (hP p hp).1.two_le,
+        le_rfl⟩
+  have hz : Nat.Prime 53 := by norm_num
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
+    fun c hc hd => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨_, _, h5no, _⟩ := setup5 hP hz (by decide) E hm4
+  obtain ⟨_, _, F3, _, _, _, _, _⟩ := facts hP hK E
+  have hWeightStep : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
+      (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({53} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
+      weightFor Q chain sourceFloor c ≠ ratio c → (1 + 1 / (c : ℚ)) * weightFor Q chain sourceFloor p ≤ weightFor Q chain sourceFloor c := by
+    intro p hp c hc hd _ hne
+    by_cases hcC : c ∈ Q
+    · by_cases hpC : p ∈ Q
+      · exact hCoreEdges c hcC p hpC hd
+      rcases hKnown c hcC with rfl | hOpen | ⟨q, hqC, hqP, hqd⟩
+      · exact (h5no p hp hd).elim
+      · exact far_step (hFloorGe c hOpen) (hFloor c hOpen p hp hpC hd) (hBd p hp).2
+          (hBoundaryWeights c hOpen)
+      · have heq := F3 c (hP c hc).1 (hP c hc).2
+          (Finset.notMem_singleton.mpr (fun heq => hzP (heq ▸ hc))) p hp q hqP hd hqd
+        exact (hpC (heq.symm ▸ hqC)).elim
+    · exact (hne (by rw [weightFor, if_neg hcC, if_neg (hMissing c hc)])).elim
+  exact close_53887_weight_balance hP hK E hm39 he (weightFor Q chain sourceFloor)
+    hBd hWeightStep hMersenneWeights hLeafWeights hProduct
+
+private theorem known_suppliers_in_P {P Q O : Finset ℕ} (hCore : Q ⊆ P)
+    (hKnown : ∀ c ∈ Q, c = 5 ∨ c ∈ O ∨ ∃ p ∈ Q, c ∣ p + 1) :
+    ∀ c ∈ Q, c = 5 ∨ c ∈ O ∨ ∃ p ∈ Q, p ∈ P ∧ c ∣ p + 1 := by
+  intro c hc
+  rcases hKnown c hc with h5 | hOpen | ⟨p, hp, hd⟩
+  · exact Or.inl h5
+  · exact Or.inr (Or.inl hOpen)
+  · exact Or.inr (Or.inr ⟨p, hp, hCore hp, hd⟩)
 
 /-- The enlarged core forces a further simple prime below 2^30. -/
 theorem exists_additional_simple_prime_below_2_pow_30 {m e : ℕ} {P : Finset ℕ}
@@ -75,49 +158,17 @@ theorem exists_additional_simple_prime_below_2_pow_30 {m e : ℕ} {P : Finset �
   by_contra hn
   have hfar : ∀ p ∈ P, p ∉ core → 1073741824 ≤ p :=
     fun p hp hnc => not_lt.mp fun h => hn ⟨p, hp, hnc, h⟩
-  have hCore : core ⊆ P :=
-    Finset.insert_subset
-      (mem_4194271_of_no_1048573 hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573)
-      (Finset.insert_subset
-        (mem_3471847_of_no_1048573 hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573)
-        (core_with_1438207_without_1048573_subset hP hzP E hm4 hm he
-          h127 h421 h3391 h6781 h53887 hn107773 hn1048573))
-  have hMissing : ∀ p ∈ P, ¬ (p = 31 ∨ p = 8191) := by
-    intro p hp
-    rintro (rfl | rfl)
-    · exact (by decide : ¬ 1073741824 ≤ 31) (hfar 31 hp (by decide))
-    · exact (by decide : ¬ 1073741824 ≤ 8191) (hfar 8191 hp (by decide))
-  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ weight p ∧ weight p ≤ ratio p := by
-    intro p hp
-    by_cases hc : p ∈ core
-    · exact core_weights p hc
-    · rw [weight, if_neg hc, if_neg (hMissing p hp)]
-      exact ⟨OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.one_add_le_B (hP p hp).1.two_le,
-        le_rfl⟩
-  have hz : Nat.Prime 53 := by norm_num
-  have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
-    fun c hc hd => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
-  obtain ⟨_, _, h5no, _⟩ := setup5 hP hz (by decide) E hm4
-  obtain ⟨_, _, F3, _, _, _, _, _⟩ := facts hP hK E
-  have hWeightStep : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
-      (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({53} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
-      weight c ≠ ratio c → (1 + 1 / (c : ℚ)) * weight p ≤ weight c := by
-    intro p hp c hc hd _ hne
-    by_cases hcC : c ∈ core
-    · by_cases hpC : p ∈ core
-      · exact core_edges c hcC p hpC hd
-      rcases known_or_open c hcC with rfl | hOpen | ⟨q, hqC, hqd⟩
-      · exact (h5no p hp hd).elim
-      · exact far_step (N := 1073741824) (by decide) (hfar p hp hpC) (hBd p hp).2
-          (boundary_weights c hOpen)
-      · have heq := F3 c (hP c hc).1 (hP c hc).2
-          (Finset.notMem_singleton.mpr (fun heq => hzP (heq ▸ hc))) p hp q (hCore hqC) hd hqd
-        exact (hpC (heq.symm ▸ hqC)).elim
-    · exact (hne (by rw [weight, if_neg hcC, if_neg (hMissing c hc)])).elim
+  have hCore := core_subset hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573
   have hm42 := Source53887.exponent_ge_42_of_mem_53887 hP hzP E hm4 hm
     ((by decide : 4 ≤ 32).trans he) h127 h421 h3391 h6781 h53887
-  exact close_53887_weight_balance hP hK E ((by decide : 39 ≤ 42).trans hm42) he weight
-    hBd hWeightStep mersenne_weights leaf_weights weight_product_lt_two
+  exact contradiction_from_core_weights (O := openSources) (chain := coreChain)
+    (sourceFloor := fun _ => 1073741824) hP hzP E hm4 ((by decide : 39 ≤ 42).trans hm42) he
+    hfar (by decide) (by decide) (fun _ _ => by decide)
+    (fun _ _ p hp hn _ => hfar p hp hn)
+    core_weights core_edges boundary_weights (known_suppliers_in_P hCore known_or_open)
+    mersenne_weights leaf_weights
+    weight_product_lt_two
 
 private def cofactorChoice : Fin 9 → ℕ := ![1, 13567, 53887, 176383, 430783, 524287, 1438207, 3471847, 4194271]
 
@@ -185,58 +236,28 @@ private theorem checked_prime_candidate (i : Fin 31) (j : Fin 6) (c : Fin 9) (hi
 
 private theorem core_bounded : ∀ p ∈ core, p ≤ 4194271 := by decide +kernel
 
-/-- The least simple prime outside the forced core has one of eight values. -/
-theorem least_additional_simple_prime_cases {m e : ℕ} {P : Finset ℕ}
-    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
-    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
-      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
-    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
-    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
-    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P) :
-    ∃ p ∈ P, p ∉ coreWith4194271Without1048573 ∧
-      p ∈ ({16777183, 33554167, 46019263, 92045311, 111099103, 152450047, 252495391, 304899883} : Finset ℕ) ∧
-      ∀ q ∈ P, q ∉ coreWith4194271Without1048573 → p ≤ q := by
+private theorem prime_candidate_from_core_factors {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (hCore : core ⊆ P)
+    (hp : p ∈ P) (hlo : 6759549 ≤ p) (hhi : p < 1073741824)
+    (hCoreFactors : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 53 → r ∣ p + 1 → r ∈ core) :
+    p ∈ candidates := by
   classical
-  obtain ⟨s, hs, hsCore, hsSmall⟩ := exists_additional_simple_prime_below_2_pow_30
-    hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573
-  let T := P \ core
-  have hT : T.Nonempty := ⟨s, Finset.mem_sdiff.mpr ⟨hs, hsCore⟩⟩
-  let p := T.min' hT
-  have hpT : p ∈ T := T.min'_mem hT
-  obtain ⟨hp, hpCore⟩ := Finset.mem_sdiff.mp hpT
-  have hpMin : ∀ q ∈ P, q ∉ core → p ≤ q :=
-    fun q hq hqCore => T.min'_le q (Finset.mem_sdiff.mpr ⟨hq, hqCore⟩)
-  have hhi : p < 1073741824 := (hpMin s hs hsCore).trans_lt hsSmall
-  have hlo := additional_simple_prime_bound_after_4194271 hP hzP E hm4 hm he
-    h127 h421 h3391 h6781 h53887 hn107773 hn1048573 p hp hpCore
-  refine ⟨p, hp, hpCore, ?_, hpMin⟩
-  change p ∈ candidates
-  have hCore : core ⊆ P :=
-    Finset.insert_subset
-      (mem_4194271_of_no_1048573 hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573)
-      (Finset.insert_subset
-        (mem_3471847_of_no_1048573 hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573)
-        (core_with_1438207_without_1048573_subset hP hzP E hm4 hm he
-          h127 h421 h3391 h6781 h53887 hn107773 hn1048573))
   have hodd := Nat.odd_iff.mp ((hP p hp).1.odd_of_ne_two (hP p hp).2)
   have htwo : 2 ∣ p + 1 := by clear * - hodd; omega
   have hz : Nat.Prime 53 := by norm_num
   have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
     fun c hc hd => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
   obtain ⟨_, _, h5no, _⟩ := setup5 hP hz (by decide) E hm4
-  obtain ⟨F1, _, F3, _, _, F6, _, _⟩ := facts hP hK E
+  obtain ⟨_, _, F3, _, _, F6, _, _⟩ := facts hP hK E
   let D := (p + 1).primeFactors.filter (fun r => r ≠ 2 ∧ r ≠ 53)
   have hD : D ⊆ openSources := by
     intro r hrD
     obtain ⟨hrF, hr2, hr53⟩ := Finset.mem_filter.mp hrD
     obtain ⟨hrPr, hrDiv, _⟩ := Nat.mem_primeFactors.mp hrF
-    have hrP := F1 r hrPr hr2 (Finset.notMem_singleton.mpr hr53) p hp hrDiv
-    have h2r := (hrPr.odd_of_ne_two hr2).coprime_two_left.mul_dvd_of_dvd_of_dvd htwo hrDiv
-    have hrBound := Nat.le_of_dvd (Nat.succ_pos p) h2r
-    have hrlt : r < p := by clear * - hrBound hlo; omega
-    have hrCore : r ∈ core := by
-      by_contra hn
-      exact (not_le_of_gt hrlt) (hpMin r hrP hn)
+    have hrCore := hCoreFactors r hrPr hr2 hr53 hrDiv
     rcases known_or_open r hrCore with rfl | hOpen | ⟨q, hq, hqd⟩
     · exact (h5no p hp hrDiv).elim
     · exact hOpen
@@ -304,14 +325,369 @@ theorem least_additional_simple_prime_cases {m e : ℕ} {P : Finset ℕ}
     simpa only [i, j, hc] using hform
   exact checked_prime_candidate i j c hi1 hshape hlo hhi (hP p hp).1
 
-/-- The least additional odd simple prime divisor of the original integer is one of eight values. -/
-theorem large_h2_least_additional_simple_prime_cases {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+/-- The least simple prime outside the forced core has one of eight values. -/
+theorem least_additional_simple_prime_cases {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P) :
+    ∃ p ∈ P, p ∉ coreWith4194271Without1048573 ∧
+      p ∈ ({16777183, 33554167, 46019263, 92045311, 111099103, 152450047, 252495391, 304899883} : Finset ℕ) ∧
+      ∀ q ∈ P, q ∉ coreWith4194271Without1048573 → p ≤ q := by
+  classical
+  obtain ⟨s, hs, hsCore, hsSmall⟩ := exists_additional_simple_prime_below_2_pow_30
+    hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  let T := P \ core
+  have hT : T.Nonempty := ⟨s, Finset.mem_sdiff.mpr ⟨hs, hsCore⟩⟩
+  let p := T.min' hT
+  have hpT : p ∈ T := T.min'_mem hT
+  obtain ⟨hp, hpCore⟩ := Finset.mem_sdiff.mp hpT
+  have hpMin : ∀ q ∈ P, q ∉ core → p ≤ q :=
+    fun q hq hqCore => T.min'_le q (Finset.mem_sdiff.mpr ⟨hq, hqCore⟩)
+  have hhi : p < 1073741824 := (hpMin s hs hsCore).trans_lt hsSmall
+  have hlo := additional_simple_prime_bound_after_4194271 hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573 p hp hpCore
+  refine ⟨p, hp, hpCore, ?_, hpMin⟩
+  change p ∈ candidates
+  have hCore := core_subset hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have hodd := Nat.odd_iff.mp ((hP p hp).1.odd_of_ne_two (hP p hp).2)
+  have htwo : 2 ∣ p + 1 := by clear * - hodd; omega
+  have hz : Nat.Prime 53 := by norm_num
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
+    fun c hc hd => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨F1, _, _, _, _, _, _, _⟩ := facts hP hK E
+  refine prime_candidate_from_core_factors hP E hm4 hCore hp hlo hhi ?_
+  intro r hrPr hr2 hr53 hrDiv
+  have hrP := F1 r hrPr hr2 (Finset.notMem_singleton.mpr hr53) p hp hrDiv
+  have h2r := (hrPr.odd_of_ne_two hr2).coprime_two_left.mul_dvd_of_dvd_of_dvd htwo hrDiv
+  have hrBound := Nat.le_of_dvd (Nat.succ_pos p) h2r
+  have hrlt : r < p := by clear * - hrBound hlo; omega
+  by_contra hn
+  exact (not_le_of_gt hrlt) (hpMin r hrP hn)
+
+private theorem no_small_supplier_of_304899883 {p : ℕ}
+    (hp : p.Prime) (hp2 : p ≠ 2) (hsmall : p < 1073741824) : ¬ 304899883 ∣ p + 1 := by
+  rintro ⟨k, hk⟩
+  have hkpos : 0 < k := by clear * - hk; omega
+  have hklt : k < 4 := by clear * - hk hsmall; omega
+  have hodd := Nat.odd_iff.mp (hp.odd_of_ne_two hp2)
+  have htwo : 2 ∣ p + 1 := by clear * - hodd; omega
+  have hEven : 2 ∣ k := (Nat.prime_two.dvd_mul.mp (hk ▸ htwo)).resolve_left (by decide)
+  have hk2 : k = 2 := by clear * - hkpos hklt hEven; omega
+  have hpEq : p = 609799765 := by clear * - hk hk2; omega
+  exact Nat.not_prime_of_dvd_of_lt (by decide : 5 ∣ 609799765) (by decide) (by decide) (hpEq ▸ hp)
+
+private theorem additional_prime_cutoff_after_candidates {m e A : ℕ} {P S : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hCore : core ⊆ P) (hA : 6759549 ≤ A)
+    (hAmong : ∀ p ∈ candidates, A ≤ p → p ∈ S)
+    (hNoSupply : ∀ r ∈ S, ∀ p : ℕ, p.Prime → p ≠ 2 → p < 1073741824 → ¬ r ∣ p + 1)
+    (hmin : ∀ q ∈ P, q ∉ core → A ≤ q) :
+    ∀ q ∈ P, q ∉ core ∪ S → 1073741824 ≤ q := by
+  classical
+  intro q hq hqCore
+  by_contra! hqSmall
+  let U := P \ (core ∪ S)
+  have hU : U.Nonempty := ⟨q, Finset.mem_sdiff.mpr ⟨hq, hqCore⟩⟩
+  let p := U.min' hU
+  obtain ⟨hp, hpBeyond⟩ := Finset.mem_sdiff.mp (U.min'_mem hU)
+  have hpMin : ∀ r ∈ P, r ∉ (core ∪ S) → p ≤ r :=
+    fun r hr hrBeyond => U.min'_le r (Finset.mem_sdiff.mpr ⟨hr, hrBeyond⟩)
+  have hpCore : p ∉ core := fun hc => hpBeyond (Finset.mem_union_left S hc)
+  have hpLarge := hmin p hp hpCore
+  have hpLo : 6759549 ≤ p := hA.trans hpLarge
+  have hpSmall := (hpMin q hq hqCore).trans_lt hqSmall
+  have hodd := Nat.odd_iff.mp ((hP p hp).1.odd_of_ne_two (hP p hp).2)
+  have htwo : 2 ∣ p + 1 := by clear * - hodd; omega
+  have hz : Nat.Prime 53 := by norm_num
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
+    fun c hc hd => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨F1, _, _, _, _, _, _, _⟩ := facts hP hK E
+  have hCandidate := prime_candidate_from_core_factors hP E hm4 hCore hp hpLo hpSmall (by
+    intro r hrPr hr2 hr53 hrDiv
+    have hrP := F1 r hrPr hr2 (Finset.notMem_singleton.mpr hr53) p hp hrDiv
+    have h2r := (hrPr.odd_of_ne_two hr2).coprime_two_left.mul_dvd_of_dvd_of_dvd htwo hrDiv
+    have hrBound := Nat.le_of_dvd (Nat.succ_pos p) h2r
+    have hrlt : r < p := by clear * - hrBound hpLo; omega
+    by_contra hrCore
+    have hrBeyond : r ∉ (core ∪ S) := by
+      intro hr
+      rcases Finset.mem_union.mp hr with hr | hr
+      · exact hrCore hr
+      · exact hNoSupply r hr p (hP p hp).1 (hP p hp).2 hpSmall hrDiv
+    exact (not_le_of_gt hrlt) (hpMin r hrP hrBeyond))
+  exact hpBeyond (Finset.mem_union_right core (hAmong p hCandidate hpLarge))
+
+/-- If 304899883 is the least additional simple prime, every other additional prime is at least 2^30. -/
+theorem additional_simple_prime_cutoff_if_304899883_is_least {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hCore : coreWith4194271Without1048573 ⊆ P)
+    (hmin : ∀ q ∈ P, q ∉ coreWith4194271Without1048573 → 304899883 ≤ q) :
+    ∀ q ∈ P, q ∉ insert 304899883 coreWith4194271Without1048573 → 1073741824 ≤ q := by
+  have h := additional_prime_cutoff_after_candidates (S := ({304899883} : Finset ℕ))
+    hP E hm4 hCore (by decide : 6759549 ≤ 304899883) (by decide +kernel)
+    (fun r hr p hp hp2 hl => by
+      rw [Finset.mem_singleton] at hr
+      exact hr.symm ▸ no_small_supplier_of_304899883 hp hp2 hl) hmin
+  simpa only [Finset.union_singleton] using h
+
+private abbrev coreWith304899883 := insert 304899883 core
+
+private def chainWith304899883 (p : ℕ) : List ℕ :=
+  if p = 1438207 then [1438207, 304899883] else coreChain p
+
+private def floorWith304899883 (p : ℕ) : ℕ :=
+  if p = 176383 then 5779718143 else if p = 430783 then 4748951791 else
+  if p = 53887 then 1210948663 else 1073741824
+
+private def weightWith304899883 : ℕ → ℚ :=
+  weightFor coreWith304899883 chainWith304899883 floorWith304899883
+
+private def openSourcesWith304899883 : Finset ℕ :=
+  insert 304899883 (openSources.erase 1438207)
+
+private theorem core_weights_with_304899883 :
+    ∀ p ∈ coreWith304899883,
+      1 + 1 / (p : ℚ) ≤ weightWith304899883 p ∧ weightWith304899883 p ≤ ratio p := by
+  decide +kernel
+
+set_option maxRecDepth 12000 in
+private theorem core_edges_with_304899883 : ∀ c ∈ coreWith304899883,
+    ∀ p ∈ coreWith304899883, c ∣ p + 1 →
+      (1 + 1 / (c : ℚ)) * weightWith304899883 p ≤ weightWith304899883 c := by
+  decide +kernel
+
+private theorem boundary_weights_with_304899883 : ∀ c ∈ openSourcesWith304899883,
+    (1 + 1 / (c : ℚ)) * ratio (floorWith304899883 c) ≤ weightWith304899883 c := by
+  decide +kernel
+
+private theorem known_or_open_with_304899883 : ∀ c ∈ coreWith304899883,
+    c = 5 ∨ c ∈ openSourcesWith304899883 ∨ ∃ p ∈ coreWith304899883, c ∣ p + 1 := by
+  decide +kernel
+
+private theorem mersenne_weights_with_304899883 :
+    ∀ p ∈ mersenneExceptions, 1 ≤ weightWith304899883 p := by decide +kernel
+
+private theorem leaf_weights_with_304899883 :
+    ∀ p ∈ leafExceptions, 1 ≤ weightWith304899883 p := by decide +kernel
+
+private theorem product_with_304899883_lt_two : weightProduct weightWith304899883 < 2 := by
+  decide +kernel
+
+private theorem remote_source_lower_bound {m e c p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ r ∈ P, r)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P)
+    (hCore : core ⊆ P) (hp : p ∈ P) (hd : c ∣ p + 1) (hfar : 1073741824 ≤ p) :
+    floorWith304899883 c ≤ p := by
+  have he4 : 4 ≤ e := (by decide : 4 ≤ 32).trans he
+  by_cases h176383 : c = 176383
+  · subst c
+    change 5779718143 ≤ p
+    rcases supplier_176383_eq_or_ge_of_mem_430783 hP hzP E hm4 hm he4
+      h127 h421 h3391 h6781 h53887 (hCore (by decide : 216991 ∈ core))
+      (hCore (by decide : 430783 ∈ core)) (hCore (by decide : 176383 ∈ core)) hp hd with rfl | hlarge
+    · rfl
+    · exact (by decide : 5779718143 ≤ 7950992873).trans hlarge
+  by_cases h430783 : c = 430783
+  · subst c
+    exact supplier_430783_lower_of_mem_53887 hP hzP E hm4 hm he4
+      h127 h421 h3391 h6781 h53887 (hCore (by decide : 430783 ∈ core)) hp hd
+  by_cases hc53887 : c = 53887
+  · subst c
+    change 1210948663 ≤ p
+    rcases supplier_53887_cases_of_no_1048573 hP hzP E hm4 hm he
+      h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hd with rfl | hlarge
+    · rfl
+    · exact (by decide : 1210948663 ≤ 1462169857).trans hlarge
+  simpa only [floorWith304899883, if_neg h176383, if_neg h430783, if_neg hc53887]
+    using hfar
+
+/-- The least additional simple prime cannot be 304899883. -/
+theorem not_least_additional_simple_prime_304899883 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P)
+    (hq : 304899883 ∈ P)
+    (hmin : ∀ q ∈ P, q ∉ coreWith4194271Without1048573 → 304899883 ≤ q) : False := by
+  have hCore := core_subset hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have hfar := additional_simple_prime_cutoff_if_304899883_is_least hP E hm4 hCore hmin
+  have hQ : coreWith304899883 ⊆ P := Finset.insert_subset hq hCore
+  have he4 : 4 ≤ e := (by decide : 4 ≤ 32).trans he
+  have hm42 := Source53887.exponent_ge_42_of_mem_53887 hP hzP E hm4 hm he4
+    h127 h421 h3391 h6781 h53887
+  have hFloor : ∀ c ∈ openSourcesWith304899883, ∀ p ∈ P, p ∉ coreWith304899883 →
+      c ∣ p + 1 → floorWith304899883 c ≤ p :=
+    fun _ _ p hp hpCore hd => remote_source_lower_bound hP hzP E hm4 hm he
+      h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hCore hp hd (hfar p hp hpCore)
+  exact contradiction_from_core_weights (O := openSourcesWith304899883)
+    (chain := chainWith304899883) (sourceFloor := floorWith304899883)
+    hP hzP E hm4 ((by decide : 39 ≤ 42).trans hm42) he
+    hfar (by decide) (by decide) (by decide +kernel) hFloor
+    core_weights_with_304899883 core_edges_with_304899883 boundary_weights_with_304899883
+    (known_suppliers_in_P hQ known_or_open_with_304899883)
+    mersenne_weights_with_304899883 leaf_weights_with_304899883
+    product_with_304899883_lt_two
+
+/-- The least additional simple prime is among seven values. -/
+theorem least_additional_simple_prime_seven_cases {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P) :
+    ∃ p ∈ P, p ∉ coreWith4194271Without1048573 ∧
+      p ∈ ({16777183, 33554167, 46019263, 92045311, 111099103, 152450047, 252495391} :
+        Finset ℕ) ∧
+      ∀ q ∈ P, q ∉ coreWith4194271Without1048573 → p ≤ q := by
+  obtain ⟨p, hp, hpCore, hpCases, hpMin⟩ := least_additional_simple_prime_cases
+    hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have hpNe : p ≠ 304899883 := by
+    rintro rfl
+    exact not_least_additional_simple_prime_304899883 hP hzP E hm4 hm he
+      h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hpMin
+  have hPrune : ∀ q ∈ candidates, q ≠ 304899883 →
+      q ∈ ({16777183, 33554167, 46019263, 92045311, 111099103, 152450047, 252495391} :
+        Finset ℕ) := by decide +kernel
+  exact ⟨p, hp, hpCore, hPrune p hpCases hpNe, hpMin⟩
+
+private def largestCandidates : Finset ℕ := {152450047, 252495391, 304899883}
+
+private theorem no_small_supplier_of_largest_candidates :
+    ∀ r ∈ largestCandidates, ∀ p : ℕ, p.Prime → p ≠ 2 → p < 1073741824 → ¬ r ∣ p + 1 := by
+  intro r hr p hp hp2 hpLt
+  simp only [largestCandidates, Finset.mem_insert, Finset.mem_singleton] at hr
+  rcases hr with rfl | rfl | rfl
+  · rintro ⟨k, hk⟩
+    have hkpos : 0 < k := by clear * - hk; omega
+    have hklt : k < 8 := by clear * - hk hpLt; omega
+    have hodd := Nat.odd_iff.mp (hp.odd_of_ne_two hp2)
+    have htwo : 2 ∣ p + 1 := by clear * - hodd; omega
+    have hEven : 2 ∣ k := (Nat.prime_two.dvd_mul.mp (hk ▸ htwo)).resolve_left (by decide)
+    rcases (show k = 2 ∨ k = 4 ∨ k = 6 by clear * - hkpos hklt hEven; omega) with h | h | h
+    · have hEq : p = 304900093 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 409 ∣ 304900093) (by decide) (by decide) (hEq ▸ hp)
+    · have hEq : p = 609800187 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 609800187) (by decide) (by decide) (hEq ▸ hp)
+    · have hEq : p = 914700281 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 11 ∣ 914700281) (by decide) (by decide) (hEq ▸ hp)
+  · rintro ⟨k, hk⟩
+    have hkpos : 0 < k := by clear * - hk; omega
+    have hklt : k < 5 := by clear * - hk hpLt; omega
+    have hodd := Nat.odd_iff.mp (hp.odd_of_ne_two hp2)
+    have htwo : 2 ∣ p + 1 := by clear * - hodd; omega
+    have hEven : 2 ∣ k := (Nat.prime_two.dvd_mul.mp (hk ▸ htwo)).resolve_left (by decide)
+    rcases (show k = 2 ∨ k = 4 by clear * - hkpos hklt hEven; omega) with h | h
+    · have hEq : p = 504990781 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 2053 ∣ 504990781) (by decide) (by decide) (hEq ▸ hp)
+    · have hEq : p = 1009981563 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 1009981563) (by decide) (by decide) (hEq ▸ hp)
+  · exact no_small_supplier_of_304899883 hp hp2 hpLt
+
+private abbrev coreWithLargestCandidates := core ∪ largestCandidates
+private def openSourcesWithLargestCandidates : Finset ℕ := openSources ∪ largestCandidates
+private def weightWithLargestCandidates : ℕ → ℚ :=
+  weightFor coreWithLargestCandidates chainWith304899883 floorWith304899883
+
+private theorem core_weights_with_largest_candidates :
+    ∀ p ∈ coreWithLargestCandidates,
+      1 + 1 / (p : ℚ) ≤ weightWithLargestCandidates p ∧ weightWithLargestCandidates p ≤ ratio p := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+private theorem core_edges_with_largest_candidates : ∀ c ∈ coreWithLargestCandidates,
+    ∀ p ∈ coreWithLargestCandidates, c ∣ p + 1 →
+      (1 + 1 / (c : ℚ)) * weightWithLargestCandidates p ≤ weightWithLargestCandidates c := by
+  decide +kernel
+
+private theorem boundary_weights_with_largest_candidates : ∀ c ∈ openSourcesWithLargestCandidates,
+    (1 + 1 / (c : ℚ)) * ratio (floorWith304899883 c) ≤ weightWithLargestCandidates c := by
+  decide +kernel
+
+private theorem known_or_open_with_largest_candidates {P : Finset ℕ} (hCore : core ⊆ P) :
+    ∀ c ∈ coreWithLargestCandidates,
+      c = 5 ∨ c ∈ openSourcesWithLargestCandidates ∨ ∃ p ∈ coreWithLargestCandidates, p ∈ P ∧ c ∣ p + 1 := by
+  intro c hc
+  rcases Finset.mem_union.mp hc with hc | hc
+  · rcases known_or_open c hc with h5 | hOpen | ⟨q, hq, hd⟩
+    · exact Or.inl h5
+    · exact Or.inr (Or.inl (Finset.mem_union_left _ hOpen))
+    · exact Or.inr (Or.inr ⟨q, Finset.mem_union_left _ hq, hCore hq, hd⟩)
+  · exact Or.inr (Or.inl (Finset.mem_union_right _ hc))
+
+/-- The least additional simple prime is below 152450047. -/
+theorem exists_additional_simple_prime_below_152450047 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P) :
+    ∃ p ∈ P, p ∉ coreWith4194271Without1048573 ∧ p < 152450047 := by
+  by_contra hn
+  have hmin : ∀ p ∈ P, p ∉ core → 152450047 ≤ p :=
+    fun p hp hpCore => not_lt.mp (fun hlt => hn ⟨p, hp, hpCore, hlt⟩)
+  have hCore := core_subset hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have hfar := additional_prime_cutoff_after_candidates (S := largestCandidates) hP E hm4 hCore
+    (by decide : 6759549 ≤ 152450047) (by decide +kernel) no_small_supplier_of_largest_candidates hmin
+  have hFloor : ∀ c ∈ openSourcesWithLargestCandidates, ∀ p ∈ P, p ∉ coreWithLargestCandidates →
+      c ∣ p + 1 → floorWith304899883 c ≤ p :=
+    fun _ _ p hp hpCore hd => remote_source_lower_bound hP hzP E hm4 hm he
+      h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hCore hp hd (hfar p hp hpCore)
+  have hm42 := Source53887.exponent_ge_42_of_mem_53887 hP hzP E hm4 hm
+    ((by decide : 4 ≤ 32).trans he) h127 h421 h3391 h6781 h53887
+  exact contradiction_from_core_weights (O := openSourcesWithLargestCandidates)
+    (chain := chainWith304899883) (sourceFloor := floorWith304899883)
+    hP hzP E hm4 ((by decide : 39 ≤ 42).trans hm42) he
+    hfar (by decide) (by decide) (by decide +kernel) hFloor
+    core_weights_with_largest_candidates core_edges_with_largest_candidates
+    boundary_weights_with_largest_candidates (known_or_open_with_largest_candidates hCore)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
+/-- The least additional simple prime has one of five values. -/
+theorem least_additional_simple_prime_five_cases {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P) :
+    ∃ p ∈ P, p ∉ coreWith4194271Without1048573 ∧
+      p ∈ ({16777183, 33554167, 46019263, 92045311, 111099103} : Finset ℕ) ∧
+      ∀ q ∈ P, q ∉ coreWith4194271Without1048573 → p ≤ q := by
+  obtain ⟨p, hp, hpCore, hpCases, hpMin⟩ := least_additional_simple_prime_cases
+    hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  obtain ⟨q, hq, hqCore, hqLt⟩ := exists_additional_simple_prime_below_152450047
+    hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have hpLt := (hpMin q hq hqCore).trans_lt hqLt
+  have hPrune : ∀ p ∈ candidates, p < 152450047 →
+      p ∈ ({16777183, 33554167, 46019263, 92045311, 111099103} : Finset ℕ) := by decide +kernel
+  exact ⟨p, hp, hpCore, hPrune p hpCases hpLt, hpMin⟩
+
+/-- The least additional odd simple prime divisor of the original integer is one of five values. -/
+theorem large_h2_least_additional_simple_prime_five_cases {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53)
     (he : n.factorization 53 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
     (ha : 21 < padicValNat 2 n) (hd3391 : 3391 ∣ n) (hd6781 : 6781 ∣ n)
     (hn107773 : ¬ 107773 ∣ n) (hn1048573 : ¬ 1048573 ∣ n) :
     ∃ p : ℕ, p.Prime ∧ p ∣ n ∧ ¬ p ^ 2 ∣ n ∧ p ∉ coreWith4194271Without1048573 ∧
-      p ∈ ({16777183, 33554167, 46019263, 92045311, 111099103, 152450047, 252495391, 304899883} :
+      p ∈ ({16777183, 33554167, 46019263, 92045311, 111099103} :
         Finset ℕ) ∧
       ∀ q : ℕ, q.Prime → q ∣ n → q ≠ 2 → q ≠ 53 →
         q ∉ coreWith4194271Without1048573 → p ≤ q := by
@@ -339,7 +715,7 @@ theorem large_h2_least_additional_simple_prime_cases {n : ℕ} (h : Erdos1052.Is
     (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS 53).mpr rfl).2.2
   have he32 : 32 ≤ n.factorization 53 :=
     Nat.le_of_dvd ((by decide : 0 < 2).trans_le hePos) (Nat.dvd_of_mod_eq_zero he)
-  obtain ⟨p, hp, hpCore, hpOptions, hpMin⟩ := least_additional_simple_prime_cases hP hzP E
+  obtain ⟨p, hp, hpCore, hpOptions, hpMin⟩ := least_additional_simple_prime_five_cases hP hzP E
     h4 (Nat.succ_le_of_lt ha) he32 h127 h421 h3391 h6781 h53887
     (fun hp => hn107773 (dvd_of_mem hp)) (fun hp => hn1048573 (dvd_of_mem hp))
   have hpSimple : ¬ p ^ 2 ∣ n := by
@@ -347,5 +723,22 @@ theorem large_h2_least_additional_simple_prime_cases {n : ℕ} (h : Erdos1052.Is
     exact hzP (((hS p).mp ⟨(hP p hp).1, (hP p hp).2, ht⟩) ▸ hp)
   exact ⟨p, (hP p hp).1, dvd_of_mem hp, hpSimple, hpCore, hpOptions,
     fun _ hq hd hq2 hq53 hqCore => hpMin _ (mem_of_dvd hq hq2 hq53 hd) hqCore⟩
+
+/-- The original eight-value bound follows from the five-value refinement. -/
+theorem large_h2_least_additional_simple_prime_cases {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53)
+    (he : n.factorization 53 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (hd3391 : 3391 ∣ n) (hd6781 : 6781 ∣ n)
+    (hn107773 : ¬ 107773 ∣ n) (hn1048573 : ¬ 1048573 ∣ n) :
+    ∃ p : ℕ, p.Prime ∧ p ∣ n ∧ ¬ p ^ 2 ∣ n ∧ p ∉ coreWith4194271Without1048573 ∧
+      p ∈ ({16777183, 33554167, 46019263, 92045311, 111099103, 152450047, 252495391, 304899883} :
+        Finset ℕ) ∧
+      ∀ q : ℕ, q.Prime → q ∣ n → q ≠ 2 → q ≠ 53 →
+        q ∉ coreWith4194271Without1048573 → p ≤ q := by
+  obtain ⟨p, hp, hd, hs, hCore, hCases, hMin⟩ := large_h2_least_additional_simple_prime_five_cases
+    h hS he h4 ha hd3391 hd6781 hn107773 hn1048573
+  have hSub : ({16777183, 33554167, 46019263, 92045311, 111099103} : Finset ℕ) ⊆ candidates := by
+    decide +kernel
+  exact ⟨p, hp, hd, hs, hCore, hSub hCases, hMin⟩
 
 end OMA.Erdos1052Z53With421.Branch6781
