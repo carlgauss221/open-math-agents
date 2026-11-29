@@ -34,9 +34,9 @@ private theorem core_cover : ∀ c ∈ coreWithFirstPair,
     c = 5 ∨ c = 61 ∨ c ∈ free ∨ ∃ q ∈ coreWithFirstPair, c ∣ q + 1 := by
   decide +kernel
 
-private theorem pair_product_le {T : Finset ℕ} {c d : ℕ}
+private theorem pair_product_le {T : Finset ℕ} {c d U : ℕ}
     (hPos : 0 < ∏ x ∈ T, x) (hc : c ∈ T) (hd : d ∈ T) (hne : c ≠ d)
-    (hBound : 2 * (∏ x ∈ T, x) ≤ 30273067504291) : 2 * c * d ≤ 30273067504291 := by
+    (hBound : 2 * (∏ x ∈ T, x) ≤ U) : 2 * c * d ≤ U := by
   have hsub : ({c, d} : Finset ℕ) ⊆ T := Finset.insert_subset hc (Finset.singleton_subset_iff.mpr hd)
   have hne' : c ∉ ({d} : Finset ℕ) := by simpa using hne
   have hprod : c * d ∣ ∏ x ∈ T, x := by
@@ -45,6 +45,43 @@ private theorem pair_product_le {T : Finset ℕ} {c d : ℕ}
   rw [Nat.mul_assoc]
   exact (Nat.mul_le_mul_left 2 (Nat.le_of_dvd hPos hprod)).trans hBound
 
+/-- If only one unordered pair of free factors fits the bound, the product of any
+fitting subset is 1, a single free factor, or the product of that pair. -/
+theorem multipliers_cover_for_core {F T : Finset ℕ} {u v U : ℕ} (hT : T ⊆ F)
+    (hBound : 2 * (∏ c ∈ T, c) ≤ U) (huv : u ≠ v)
+    (hPositive : ∀ x ∈ F, 0 < x)
+    (hPairs : ∀ c ∈ F, ∀ d ∈ F, c ≠ d → 2 * c * d ≤ U →
+      (c = u ∧ d = v) ∨ (c = v ∧ d = u)) :
+    (∏ c ∈ T, c) ∈ insert 1 (insert (u * v) F) := by
+  by_cases hEmpty : T = ∅
+  · subst T
+    rw [Finset.prod_empty]
+    exact Finset.mem_insert_self _ _
+  obtain ⟨c, hc⟩ := Finset.nonempty_iff_ne_empty.mpr hEmpty
+  by_cases hUnique : ∀ d ∈ T, d = c
+  · rw [Finset.eq_singleton_iff_unique_mem.mpr ⟨hc, hUnique⟩, Finset.prod_singleton]
+    exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (hT hc))
+  push Not at hUnique
+  obtain ⟨d, hd, hne⟩ := hUnique
+  have hPos : 0 < ∏ x ∈ T, x := Finset.prod_pos fun x hx => hPositive x (hT hx)
+  have hPair := hPairs c (hT hc) d (hT hd) hne.symm (pair_product_le hPos hc hd hne.symm hBound)
+  have hPairIn : ({u, v} : Finset ℕ) ⊆ T := by
+    rcases hPair with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact Finset.insert_subset hc (Finset.singleton_subset_iff.mpr hd)
+    · exact Finset.insert_subset hd (Finset.singleton_subset_iff.mpr hc)
+  have hSub : T ⊆ ({u, v} : Finset ℕ) := by
+    intro x hx
+    by_contra hxOut
+    have hxu : x ≠ u := fun h => hxOut (Finset.mem_insert.mpr (Or.inl h))
+    have hu := hPairIn (Finset.mem_insert_self u {v})
+    have hcases := hPairs x (hT hx) u (hT hu) hxu (pair_product_le hPos hx hu hxu hBound)
+    rcases hcases with ⟨heq, _⟩ | ⟨heq, _⟩
+    · exact hxu heq
+    · exact hxOut (Finset.mem_insert_of_mem (Finset.mem_singleton.mpr heq))
+  have huv' : u ∉ ({v} : Finset ℕ) := by simpa using huv
+  rw [Finset.Subset.antisymm hSub hPairIn, Finset.prod_insert huv', Finset.prod_singleton]
+  exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
+
 private theorem checked_pairs : ∀ c ∈ free, ∀ d ∈ free,
     c ≠ d → 2 * c * d ≤ 30273067504291 →
     (c = 228223 ∧ d = 493567) ∨ (c = 493567 ∧ d = 228223) := by
@@ -52,61 +89,41 @@ private theorem checked_pairs : ∀ c ∈ free, ∀ d ∈ free,
 
 private theorem multipliers_cover {T : Finset ℕ} (hT : T ⊆ free)
     (hBound : 2 * (∏ c ∈ T, c) ≤ 30273067504291) : (∏ c ∈ T, c) ∈ multipliers := by
-  by_cases hEmpty : T = ∅
-  · subst T
-    simpa only [Finset.prod_empty] using (by decide : 1 ∈ multipliers)
-  obtain ⟨c, hc⟩ := Finset.nonempty_iff_ne_empty.mpr hEmpty
-  by_cases hUnique : ∀ d ∈ T, d = c
-  · rw [Finset.eq_singleton_iff_unique_mem.mpr ⟨hc, hUnique⟩, Finset.prod_singleton]
-    have hmem := List.mem_toFinset.mp (hT hc)
-    exact List.mem_toFinset.mpr (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hmem))
-  push Not at hUnique
-  obtain ⟨d, hd, hne⟩ := hUnique
-  have hPositive : ∀ x ∈ free, 0 < x := by decide
-  have hPos : 0 < ∏ x ∈ T, x := Finset.prod_pos fun x hx => hPositive x (hT hx)
-  have hPair := checked_pairs c (hT hc) d (hT hd) hne.symm (pair_product_le hPos hc hd hne.symm hBound)
-  have hPairIn : ({228223, 493567} : Finset ℕ) ⊆ T := by
-    rcases hPair with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact Finset.insert_subset hc (Finset.singleton_subset_iff.mpr hd)
-    · exact Finset.insert_subset hd (Finset.singleton_subset_iff.mpr hc)
-  have hSub : T ⊆ ({228223, 493567} : Finset ℕ) := by
-    intro x hx
-    by_contra hxOut
-    have hx228 : x ≠ 228223 := fun h => hxOut (Finset.mem_insert.mpr (Or.inl h))
-    have h228 := hPairIn (by decide : (228223 : ℕ) ∈ ({228223, 493567} : Finset ℕ))
-    have hcases := checked_pairs x (hT hx) 228223 (by decide) hx228
-      (pair_product_le hPos hx h228 hx228 hBound)
-    rcases hcases with ⟨heq, _⟩ | ⟨heq, _⟩
-    · exact hx228 heq
-    · exact hxOut (Finset.mem_insert_of_mem (Finset.mem_singleton.mpr heq))
-  rw [Finset.Subset.antisymm hSub hPairIn]
-  decide +kernel
+  have hEq : insert 1 (insert (228223 * 493567) free) = multipliers := by decide +kernel
+  rw [← hEq]
+  exact multipliers_cover_for_core hT hBound (by decide) (by decide) checked_pairs
 
 /-- When the other prime factors of the successor lie in the core, its odd
 part away from 11 is a squarefree product of the unused factors. -/
-private theorem successor_shape {m e p : ℕ} {P : Finset ℕ}
+theorem successor_shape_for_core {m e p : ℕ} {P C F : Finset ℕ}
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
     (hm4 : m % 4 = 2) (he4 : e % 4 = 2)
-    (hCore : coreWithFirstPair ⊆ P) (hp : p ∈ P) (hpOut : p ∉ coreWithFirstPair)
-    (hFactors : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 11 → q ∣ p + 1 → q ∈ coreWithFirstPair) :
-    ∃ a b : ℕ, 0 < a ∧ ∃ T ⊆ free,
+    (hCore : C ⊆ P) (hFree : F ⊆ C) (hf11 : 11 ∉ F)
+    (hCover : ∀ c ∈ C, c = 5 ∨ c = 61 ∨ c ∈ F ∨ ∃ q ∈ C, c ∣ q + 1)
+    (hp : p ∈ P) (hpOut : p ∉ C)
+    (hFactors : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 11 → q ∣ p + 1 → q ∈ C) :
+    ∃ a b : ℕ, 0 < a ∧ ∃ T ⊆ F,
       p + 1 = 2 ^ a * 11 ^ b * ∏ c ∈ T, c := by
   classical
   obtain ⟨_, _, F3, F4, _, F6, _, F8⟩ := facts hP (supported_eleven (e := e)) E
   have hAllowed (c : ℕ) (hc : c.Prime) (hc2 : c ≠ 2) (hc11 : c ≠ 11)
-      (hcd : c ∣ p + 1) : c ∈ free := by
+      (hcd : c ∣ p + 1) : c ∈ F := by
     have hc11' : c ∉ ({11} : Finset ℕ) := by simpa using hc11
     have hcC := hFactors c hc hc2 hc11 hcd
-    rcases core_cover c hcC with rfl | rfl | hcFree | ⟨q, hq, hqd⟩
+    rcases hCover c hcC with rfl | rfl | hcFree | ⟨q, hq, hqd⟩
     · exact (F4 5 (by decide) (by decide) (by decide) (five_dvd_seed hm4) p hp hcd).elim
     · exact (F8 61 (by decide) (by decide) (by decide)
         (sixty_one_dvd_eleven_pow_add_one he4) p hp hcd).elim
     · exact hcFree
     · have hpEq := F3 c hc hc2 hc11' p hp q (hCore hq) hcd hqd
       exact (hpOut (hpEq ▸ hq)).elim
-  let S := insert 2 (insert 11 free)
+  have hTwoOutside : 2 ∉ insert 11 F := by
+    intro h
+    have hf := (Finset.mem_insert.mp h).resolve_left (by decide : (2 : ℕ) ≠ 11)
+    exact (hP 2 (hCore (hFree hf))).2 rfl
+  let S := insert 2 (insert 11 F)
   have hSupp : (p + 1).primeFactors ⊆ S := by
     intro c hc
     obtain ⟨hcPrime, hcd, _⟩ := Nat.mem_primeFactors.mp hc
@@ -115,18 +132,16 @@ private theorem successor_shape {m e p : ℕ} {P : Finset ℕ}
     by_cases heleven : c = 11
     · exact Finset.mem_insert.mpr (Or.inr (Finset.mem_insert.mpr (Or.inl heleven)))
     exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (hAllowed c hcPrime htwo heleven hcd))
-  have hAvailable : free ⊆ coreWithFirstPair := by decide
-  let T := free.filter (fun c => c ∣ p + 1)
-  have hpow : (∏ c ∈ free, c ^ (p + 1).factorization c) = ∏ c ∈ T, c := by
-    rw [show T = free.filter (fun c => c ∣ p + 1) by rfl, Finset.prod_filter]
+  let T := F.filter (fun c => c ∣ p + 1)
+  have hpow : (∏ c ∈ F, c ^ (p + 1).factorization c) = ∏ c ∈ T, c := by
+    rw [show T = F.filter (fun c => c ∣ p + 1) by rfl, Finset.prod_filter]
     apply Finset.prod_congr rfl
     intro c hc
     split_ifs with hd
-    · have hcp := (hP c (hCore (hAvailable hc))).1
-      have hc2 := (hP c (hCore (hAvailable hc))).2
-      have hc11 : c ∉ ({11} : Finset ℕ) := by
-        have hn : ∀ r ∈ free, r ∉ ({11} : Finset ℕ) := by decide
-        exact hn c hc
+    · have hcp := (hP c (hCore (hFree hc))).1
+      have hc2 := (hP c (hCore (hFree hc))).2
+      have hc11 : c ∉ ({11} : Finset ℕ) := fun h =>
+        hf11 ((Finset.mem_singleton.mp h) ▸ hc)
       have hlo := (hcp.dvd_iff_one_le_factorization (Nat.succ_ne_zero p)).mp hd
       have hhi : (p + 1).factorization c < 2 := by
         by_contra! h
@@ -152,8 +167,21 @@ private theorem successor_shape {m e p : ℕ} {P : Finset ℕ}
   calc
     p + 1 = ∏ c ∈ S, c ^ (p + 1).factorization c := hE
     _ = 2 ^ (p + 1).factorization 2 * 11 ^ (p + 1).factorization 11 * ∏ c ∈ T, c := by
-      simp only [S, Finset.prod_insert (by decide : 2 ∉ insert 11 free),
-        Finset.prod_insert (by decide : 11 ∉ free), hpow, mul_assoc]
+      simp only [S, Finset.prod_insert hTwoOutside,
+        Finset.prod_insert hf11, hpow, mul_assoc]
+
+/-- When the other prime factors of the successor lie in the core, its odd
+part away from 11 is a squarefree product of the unused factors. -/
+private theorem successor_shape {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2)
+    (hCore : coreWithFirstPair ⊆ P) (hp : p ∈ P) (hpOut : p ∉ coreWithFirstPair)
+    (hFactors : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 11 → q ∣ p + 1 → q ∈ coreWithFirstPair) :
+    ∃ a b : ℕ, 0 < a ∧ ∃ T ⊆ free,
+      p + 1 = 2 ^ a * 11 ^ b * ∏ c ∈ T, c := by
+  exact successor_shape_for_core hP E hm4 he4 hCore (by decide) (by decide) core_cover hp hpOut hFactors
 
 private def witness : ℕ → ℕ
   | 15720654044215 => 5
