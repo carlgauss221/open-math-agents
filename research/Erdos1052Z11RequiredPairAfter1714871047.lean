@@ -73,27 +73,29 @@ private theorem far {missing2147 : Bool} {p c N : ℕ} (hN : 2 ≤ N) (hp : N �
   (mul_le_mul_of_nonneg_left ((weight_bounds missing2147 (hN.trans hp)).2.trans (B_anti hN hp))
     (zero_le_one.trans (weight_one c))).trans hcap
 
-private def leafOmissions (missing2147 : Bool) : Finset ℕ :=
-  if missing2147 then omissions else insert 2147483647 omissions
+private def leafOmissions (omitMersenne : Bool) : Finset ℕ :=
+  if omitMersenne then insert 2147483647 omissions else omissions
 
-private def leafWeight (missing2147 : Bool) (p : ℕ) : ℚ :=
-  if p ∈ leafOmissions missing2147 then 1 else weight missing2147 p
+private def leafWeight (missing2147 omitMersenne : Bool) (p : ℕ) : ℚ :=
+  if p ∈ leafOmissions omitMersenne then 1 else weight missing2147 p
 
-private theorem leafWeight_one (missing2147 : Bool) {p : ℕ} (hp : 2 ≤ p) :
-    1 ≤ leafWeight missing2147 p := by
+private theorem leafWeight_one (missing2147 omitMersenne : Bool) {p : ℕ} (hp : 2 ≤ p) :
+    1 ≤ leafWeight missing2147 omitMersenne p := by
   unfold leafWeight
   split_ifs
   · exact le_rfl
   · exact (weight_one p).trans (weight_bounds missing2147 hp).1
 
-private def zBudget (missing2147 : Bool) : ℚ := (∏ p ∈ weighted, leafWeight missing2147 p) * tailBound
+private def zBudget (missing2147 omitMersenne : Bool) (tail : ℚ) : ℚ :=
+  (∏ p ∈ weighted, leafWeight missing2147 omitMersenne p) * tail
 
-private def leafCap (missing2147 : Bool) : ℚ :=
-  let β := leafWeight missing2147
+private def leafCap (missing2147 omitMersenne : Bool) (tail : ℚ) : ℚ :=
+  let β := leafWeight missing2147 omitMersenne
   ((β 3 * β 7 * β 31 * β 127 * β 8191 * β 131071 * β 524287 * β 2147483647) *
-    OMA.Erdos1052Z11MersenneTail61.tailBound) * zBudget missing2147
+    OMA.Erdos1052Z11MersenneTail61.tailBound) * zBudget missing2147 omitMersenne tail
 
-private theorem impossible_if_missing {m e : ℕ} {P : Finset ℕ} (missing2147 : Bool)
+/-- Reuse the assigned-source weights with any certified tail on these same weighted leaves. -/
+private theorem abundance_bound {m e : ℕ} {P : Finset ℕ} (missing2147 omitMersenne : Bool)
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
@@ -101,7 +103,16 @@ private theorem impossible_if_missing {m e : ℕ} {P : Finset ℕ} (missing2147 
     (h779 : 77948683 ∈ P) (h870 : 87093247 ∈ P) (h453 : 453519571 ∈ P)
     (h907 : 907039141 ∈ P)
     (hFar : ∀ p ∈ P, p ∉ coreWith1714 → 1714871048 ≤ p)
-    (hMissing : if missing2147 then 2147477503 ∉ P else 2147483647 ∉ P) : False := by
+    (hMissingA : missing2147 = true → 2147477503 ∉ P)
+    (hMissingM : omitMersenne = true → 2147483647 ∉ P)
+    (tail : ℚ) (hTailPos : 0 ≤ tail)
+    (hTail : ∀ (β : ℕ → ℚ) {Z : Finset ℕ}, (∀ q ∈ Z, q.Prime ∧ q ≠ 2) →
+      (∀ q ∈ Z, 11 ∣ q + 1 ∧ ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ q + 1 → c = 11) →
+      (∀ q ∈ Z, 1 ≤ β q ∧ β q ≤ B q) →
+      (∀ q : ℕ, 2 ≤ q → 1 ≤ β q) →
+      ∏ q ∈ Z, β q ≤ (∏ q ∈ weighted, β q) * tail) :
+    2 ≤ (1 + 1 / (2 : ℚ) ^ 99) * (1 + 1 / (11 : ℚ) ^ 19) *
+      leafCap missing2147 omitMersenne tail := by
   have hFixed : ∀ p ∈ coreWith1714, p ∉ coreWith103 → 77948683 ≤ p := by decide
   have hLeast (p : ℕ) (hp : p ∈ P) (hout : p ∉ coreWith103) : 77948683 ≤ p := by
     by_cases hcore : p ∈ coreWith1714
@@ -109,10 +120,10 @@ private theorem impossible_if_missing {m e : ℕ} {P : Finset ℕ} (missing2147 
     · exact (by decide : 77948683 ≤ 1714871048).trans (hFar p hp hcore)
   have hNo252 : 252706303 ∉ P := fun hp =>
     (by decide : ¬ 1714871048 ≤ 252706303) (hFar 252706303 hp (by decide))
-  have hCap : (1 + 1 / (2 : ℚ) ^ 99) * (1 + 1 / (11 : ℚ) ^ 19) *
-      leafCap missing2147 < 2 := by
-    cases missing2147 <;> decide +kernel
-  have hZPos : 0 ≤ zBudget missing2147 := by cases missing2147 <;> decide +kernel
+  have hZPos : 0 ≤ zBudget missing2147 omitMersenne tail :=
+    mul_nonneg (Finset.prod_nonneg fun p hp =>
+      zero_le_one.trans (leafWeight_one missing2147 omitMersenne
+        ((by decide : ∀ q ∈ weighted, 2 ≤ q) p hp))) hTailPos
   have hK : ∀ q : ℕ, q.Prime → q ∣ 11 ^ e → q ∈ ({11} : Finset ℕ) :=
     fun q hq hd => Finset.mem_singleton.mpr
       ((Nat.prime_dvd_prime_iff_eq hq (by decide : Nat.Prime 11)).mp (hq.dvd_of_dvd_pow hd))
@@ -278,7 +289,7 @@ private theorem impossible_if_missing {m e : ℕ} {P : Finset ℕ} (missing2147 
         · exact far (by decide) hlo (by decide +kernel)
       · rcases assigned_source1048573_cases (hP p hp).1 (hP p hp).2 hd hmin with rfl | rfl | hlo
         · exact ((by decide : ¬ 77948683 ≤ 46137211) (hLeast 46137211 hp (by decide))).elim
-        · exact (hMissing hp).elim
+        · exact (hMissingA rfl hp).elim
         · exact far (by decide) hlo (by decide +kernel)
     by_cases hc493567 : c = 493567
     · subst c
@@ -306,50 +317,50 @@ private theorem impossible_if_missing {m e : ℕ} {P : Finset ℕ} (missing2147 
   obtain ⟨L, hLP, hLeaf, hmain⟩ :=
     master_gen hP hK (by positivity : 0 < 11 ^ e) E (weight missing2147) hBound hStep
   have hOmit : ∀ p ∈ omissions, p < 1714871048 ∧ p ∉ coreWith1714 := by decide
-  have hNotSmall (p : ℕ) (hp : p ∈ P) : p ∉ leafOmissions missing2147 := by
+  have hNotSmall (p : ℕ) (hp : p ∈ P) : p ∉ leafOmissions omitMersenne := by
     have hnone : p ∉ omissions := by
       intro hh
       obtain ⟨hlt, hout⟩ := hOmit p hh
       exact (not_le_of_gt hlt) (hFar p hp hout)
-    cases missing2147
+    cases omitMersenne
+    · exact hnone
     · intro hh
       rcases Finset.mem_insert.mp hh with rfl | hh
-      · exact hMissing hp
+      · exact hMissingM rfl hp
       · exact hnone hh
-    · exact hnone
-  have hLeafEq (p : ℕ) (hp : p ∈ L) : leafWeight missing2147 p = weight missing2147 p := by
+  have hLeafEq (p : ℕ) (hp : p ∈ L) : leafWeight missing2147 omitMersenne p = weight missing2147 p := by
     simp only [leafWeight, if_neg (hNotSmall p (hLP hp))]
   let M := L.filter (fun p => ¬ 11 ∣ p + 1)
   let Z := L.filter (fun p => 11 ∣ p + 1)
   have hLp : ∀ p ∈ L, p.Prime ∧ p ≠ 2 := fun p hp => hP p (hLP hp)
-  have hβ (p : ℕ) (hp : p ∈ L) : 1 ≤ leafWeight missing2147 p ∧ leafWeight missing2147 p ≤ B p :=
-    ⟨leafWeight_one missing2147 (hLp p hp).1.two_le, by
+  have hβ (p : ℕ) (hp : p ∈ L) : 1 ≤ leafWeight missing2147 omitMersenne p ∧ leafWeight missing2147 omitMersenne p ≤ B p :=
+    ⟨leafWeight_one missing2147 omitMersenne (hLp p hp).1.two_le, by
       rw [hLeafEq p hp]
       exact (hBound p (hLP hp)).2⟩
-  have hM := OMA.Erdos1052Z11MersenneTail61.leaf_product (leafWeight missing2147) (L := M)
+  have hM := OMA.Erdos1052Z11MersenneTail61.leaf_product (leafWeight missing2147 omitMersenne) (L := M)
     (fun p hp => (hLp p (Finset.mem_filter.mp hp).1).1)
     (fun p hp => two_pow_of_no_odd_prime (fun q hq hq2 hqd => by
       obtain ⟨hpL, hpnd⟩ := Finset.mem_filter.mp hp
       have eq := Finset.mem_singleton.mp (hLeaf p hpL q hq hq2 hqd)
       exact hpnd (eq ▸ hqd)))
     (fun p hp => hβ p (Finset.mem_filter.mp hp).1)
-    (fun p hp => leafWeight_one missing2147 (p := p) hp)
-  have hZ := leaf_product (leafWeight missing2147) (L := Z)
+    (fun p hp => leafWeight_one missing2147 omitMersenne (p := p) hp)
+  have hZ := hTail (leafWeight missing2147 omitMersenne) (Z := Z)
     (fun p hp => hLp p (Finset.mem_filter.mp hp).1)
     (fun p hp => ⟨(Finset.mem_filter.mp hp).2, fun q hq hq2 hqd =>
       Finset.mem_singleton.mp (hLeaf p (Finset.mem_filter.mp hp).1 q hq hq2 hqd)⟩)
     (fun p hp => hβ p (Finset.mem_filter.mp hp).1)
-    (fun p hp => leafWeight_one missing2147 hp)
-  have hsplit : ∏ p ∈ L, leafWeight missing2147 p =
-      (∏ p ∈ M, leafWeight missing2147 p) * ∏ p ∈ Z, leafWeight missing2147 p := by
+    (fun p hp => leafWeight_one missing2147 omitMersenne hp)
+  have hsplit : ∏ p ∈ L, leafWeight missing2147 omitMersenne p =
+      (∏ p ∈ M, leafWeight missing2147 omitMersenne p) * ∏ p ∈ Z, leafWeight missing2147 omitMersenne p := by
     symm
     simpa only [M, Z, not_not] using Finset.prod_filter_mul_prod_filter_not L
-      (fun p => ¬ 11 ∣ p + 1) (leafWeight missing2147)
-  have hconvert : ∏ p ∈ L, weight missing2147 p = ∏ p ∈ L, leafWeight missing2147 p :=
+      (fun p => ¬ 11 ∣ p + 1) (leafWeight missing2147 omitMersenne)
+  have hconvert : ∏ p ∈ L, weight missing2147 p = ∏ p ∈ L, leafWeight missing2147 omitMersenne p :=
     Finset.prod_congr rfl (fun p hp => (hLeafEq p hp).symm)
-  have htot : ∏ p ∈ L, weight missing2147 p ≤ leafCap missing2147 := by
+  have htot : ∏ p ∈ L, weight missing2147 p ≤ leafCap missing2147 omitMersenne tail := by
     rw [hconvert, hsplit]
-    have hNonnegM : 0 ≤ ∏ p ∈ M, leafWeight missing2147 p :=
+    have hNonnegM : 0 ≤ ∏ p ∈ M, leafWeight missing2147 omitMersenne p :=
       Finset.prod_nonneg fun p hp => zero_le_one.trans (hβ p (Finset.mem_filter.mp hp).1).1
     exact (mul_le_mul_of_nonneg_left hZ hNonnegM).trans (mul_le_mul_of_nonneg_right hM hZPos)
   have hratio : ((1 + 11 ^ e : ℕ) : ℚ) / ((11 ^ e : ℕ) : ℚ) = 1 + 1 / (11 : ℚ) ^ e := by
@@ -367,7 +378,7 @@ private theorem impossible_if_missing {m e : ℕ} {P : Finset ℕ} (missing2147 
   have hcap := mul_le_mul hseeds htot
     (Finset.prod_nonneg fun p hp => zero_le_one.trans ((weight_one p).trans (hBound p (hLP hp)).1))
     (by positivity)
-  exact (not_lt_of_ge (hmain.trans hcap)) hCap
+  exact hmain.trans hcap
 
 /-- With the seventh prime fixed, both 2147477503 and 2147483647 must occur. -/
 theorem required_pair_of_balance {m e : ℕ} {P : Finset ℕ}
@@ -381,8 +392,12 @@ theorem required_pair_of_balance {m e : ℕ} {P : Finset ℕ}
     2147477503 ∈ P ∧ 2147483647 ∈ P := by
   constructor
   · by_contra hMissing
-    exact impossible_if_missing true hP E hm4 he4 hC h779 h870 h453 h907 hFar hMissing
+    have hLow := abundance_bound true false hP E hm4 he4 hC h779 h870 h453 h907 hFar
+      (fun _ => hMissing) (by simp) tailBound (by decide +kernel) (@leaf_product)
+    exact (not_lt_of_ge hLow) (by decide +kernel)
   · by_contra hMissing
-    exact impossible_if_missing false hP E hm4 he4 hC h779 h870 h453 h907 hFar hMissing
+    have hLow := abundance_bound false true hP E hm4 he4 hC h779 h870 h453 h907 hFar
+      (by simp) (fun _ => hMissing) tailBound (by decide +kernel) (@leaf_product)
+    exact (not_lt_of_ge hLow) (by decide +kernel)
 
 end OMA.Erdos1052Z11RequiredPairAfter1714871047
