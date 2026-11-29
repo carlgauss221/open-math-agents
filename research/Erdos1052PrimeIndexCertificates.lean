@@ -155,4 +155,104 @@ theorem factor443_dvd : factor443 ∣ 4 ^ (443 : ℕ) + 1 := by
 
 theorem successor17_dvd : 17 ∣ factor443 + 1 := by decide
 
+
+private theorem prime_of_lucas_list {p a fuel : ℕ} (hbits : p - 1 < 2 ^ fuel)
+    (factors : List ℕ) (hprod : factors.prod = p - 1)
+    (hprime : ∀ q ∈ factors, q.Prime)
+    (hone : squarePower p a fuel (p - 1) = 1)
+    (hnontrivial : factors.all (fun q =>
+      squarePower p a fuel ((p - 1) / q) % p != 1 % p) = true) :
+    p.Prime := by
+  apply lucas_primality p (a : ZMod p)
+  · exact (squarePower_cast p a fuel (p - 1) hbits).symm.trans
+      (by rw [hone, Nat.cast_one])
+  · intro q hq hd
+    have mem_of_dvd :
+        ∀ fs : List ℕ, (∀ r ∈ fs, r.Prime) → q ∣ fs.prod → q ∈ fs := by
+      intro fs
+      induction fs with
+      | nil =>
+        intro _ h
+        exact (hq.not_dvd_one (by simpa using h)).elim
+      | cons r fs ih =>
+        intro hfs h
+        rw [List.prod_cons, hq.dvd_mul] at h
+        rcases h with hr | htail
+        · exact List.mem_cons.mpr <| Or.inl <|
+            (Nat.prime_dvd_prime_iff_eq hq (hfs r (List.mem_cons_self))).mp hr
+        · exact List.mem_cons.mpr <| Or.inr <|
+            ih (fun s hs => hfs s (List.mem_cons_of_mem r hs)) htail
+    have hqmem := mem_of_dvd factors hprime (hprod ▸ hd)
+    have hnot := List.all_eq_true.mp hnontrivial q hqmem
+    exact squarePower_ne_one
+      (lt_of_le_of_lt (Nat.div_le_self _ _) hbits) (by simpa using hnot)
+
+set_option maxRecDepth 4096 in
+private theorem prime_aux_for_1723 : (16271191 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 3) (fuel := 24) (by decide)
+    [2, 3, 3, 5, 13, 13907] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+/-- The Lucas prime providing the forbidden successor 19 for index 1723. -/
+def factor1723 : ℕ := 2099331561841897633
+
+set_option maxRecDepth 4096 in
+theorem prime_factor1723 : factor1723.Prime := by
+  apply prime_of_lucas_list (a := 5) (fuel := 61) (by decide)
+    [2, 2, 2, 2, 2, 3, 103, 1723, 7573, 16271191] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact prime_aux_for_1723 | norm_num
+
+theorem factor1723_dvd : factor1723 ∣ 4 ^ (1723 : ℕ) + 1 := by
+  have hmod := squarePower_modEq factor1723 4 11 1723 (by decide)
+  change _ % factor1723 = _ % factor1723 at hmod
+  apply Nat.dvd_of_mod_eq_zero
+  rw [Nat.add_mod, ← hmod]
+  decide
+
+theorem successor19_dvd : 19 ∣ factor1723 + 1 := by decide
+
+
+set_option maxRecDepth 4096 in
+private theorem prime_28136152951 : (28136152951 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 3) (fuel := 35) (by decide)
+    [2, 3, 5, 5, 89, 409, 5153] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+private theorem prime_6415042872829 : (6415042872829 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 2) (fuel := 43) (by decide)
+    [2, 2, 3, 19, 28136152951] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact prime_28136152951 | norm_num
+
+/-- The Lucas prime providing the forbidden successor 29 for index 1979. -/
+def factor1979 : ℕ := 252587078442657646537
+
+set_option maxRecDepth 4096 in
+theorem prime_factor1979 : factor1979.Prime := by
+  apply prime_of_lucas_list (a := 7) (fuel := 68) (by decide)
+    [2, 2, 2, 3, 829, 1979, 6415042872829] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact prime_6415042872829 | norm_num
+
+theorem factor1979_dvd : factor1979 ∣ 4 ^ (1979 : ℕ) + 1 := by
+  have hmod := squarePower_modEq factor1979 4 11 1979 (by decide)
+  change _ % factor1979 = _ % factor1979 at hmod
+  apply Nat.dvd_of_mod_eq_zero
+  rw [Nat.add_mod, ← hmod]
+  decide
+
+theorem successor29_dvd : 29 ∣ factor1979 + 1 := by decide
+
 end OMA.Erdos1052.Proth283
