@@ -1,5 +1,6 @@
 import Erdos1052H2Z53Without6781
 import Erdos1052H2Z53With6781
+import Erdos1052H2Z53MersenneWith43783
 
 /-!
 # Incomplete 3391 cores for the repeated prime 53
@@ -103,5 +104,22 @@ theorem large_h2_3391_incomplete_cores_require_27127 {n : ℕ} (h : Erdos1052.Is
   rcases hr with h16381 | ⟨h27127, _, _⟩
   · exact large_h2_8191_16381_requires_27127 h hS he h4 ha hd3391 h8191 h16381 hn13567
   · exact h27127
+
+/-- The two small divisors 16381 and 43783 cannot coexist in the incomplete cores. -/
+theorem large_h2_3391_incomplete_cores_not_both_16381_43783 {n : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53)
+    (he : n.factorization 53 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (hd3391 : 3391 ∣ n)
+    (hBase : ∀ p ∈ ({7, 13, 127, 211, 421} : Finset ℕ), p ∣ n)
+    (hAbsent : ∀ C ∈ ([{7, 13, 127, 211, 421, 3391, 6781, 13567},
+      {7, 13, 127, 211, 421, 3391, 8191, 13567}] : List (Finset ℕ)),
+      ∃ p ∈ C, ¬ p ∣ n) :
+    ¬ (16381 ∣ n ∧ 43783 ∣ n) := by
+  rintro ⟨hd16381, hd43783⟩
+  obtain ⟨hd8191, hn13567, _⟩ :=
+    large_h2_3391_incomplete_cores_require_27127 h hS he h4 ha hd3391 hBase hAbsent
+  exact no_large_h2_8191_16381_43783_without_13567 h hS he h4 ha
+    hd3391 hd8191 hd16381 hd43783 hn13567
 
 end OMA.Erdos1052Z53With421.Branch8191
