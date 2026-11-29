@@ -146,4 +146,30 @@ theorem cutoffs_with_triple {m e : ℕ} {P : Finset ℕ}
     exact Nat.succ_le_of_lt
       (lower_prod_cutoff hP hz E (Finset.insert_subset h6204103 (Finset.insert_subset h1685503 hS)) hc p hp hnot)
 
+/-- Exactly three of the four candidate simple primes occur after 524287. -/
+theorem exactly_three_extension_primes {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (hS : core16381 ⊆ P) (h524287 : 524287 ∈ P) :
+    (({1083007, 775513, 1083391, 1048573} : Finset ℕ).filter (· ∈ P)).card = 3 := by
+  classical
+  by_cases h1083007 : 1083007 ∈ P
+  · have hpair := requires_pair_including_1083007_branch hP E hm4 hm he
+      ((by decide : largeCasePrimes ⊆ core16381).trans hS)
+      (hS (by decide)) (hS (by decide)) (hS (by decide)) h524287
+    have hincompatible (ha : 775513 ∈ P) (hb : 1083391 ∈ P) (hc : 1048573 ∈ P) : False :=
+      (three_near_suppliers_incompatible hP E hS h524287 hb ha hc) h1083007
+    rcases hpair with ⟨hb, hc⟩ | ⟨hb, ha⟩ | ⟨hc, ha⟩
+    · have ha : 775513 ∉ P := fun h => hincompatible h hb hc
+      norm_num [Finset.filter_insert, Finset.filter_singleton, h1083007, ha, hb, hc]
+    · have hc : 1048573 ∉ P := fun h => hincompatible ha hb h
+      norm_num [Finset.filter_insert, Finset.filter_singleton, h1083007, ha, hb, hc]
+    · have hb : 1083391 ∉ P := fun h => hincompatible ha h hc
+      norm_num [Finset.filter_insert, Finset.filter_singleton, h1083007, ha, hb, hc]
+  · obtain ⟨ha, hb, hc⟩ :=
+      (triple_iff_no_1083007 hP E hm4 hm he hS h524287).mp h1083007
+    norm_num [Finset.filter_insert, Finset.filter_singleton, h1083007, ha, hb, hc]
+
 end OMA.Erdos1052Z23With16381
