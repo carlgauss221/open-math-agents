@@ -36,37 +36,24 @@ set_option maxRecDepth 19000
 set_option maxHeartbeats 9000000
 set_option exponentiation.threshold 512
 
-/-- The sixth exterior minimum is bounded in both far profiles, with its
-successor supported by the core and the first five exterior primes. -/
-theorem far_sixth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
-    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
-    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
-    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
-    let C := coreWith2179742219647188991 b
-    let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
-    ∃ p ∈ P \ C, ∃ q ∈ P \ insert p C, ∃ r ∈ P \ insert q (insert p C),
-      ∃ s ∈ P \ insert r (insert q (insert p C)), ∃ t ∈ P \ insert s (insert r (insert q (insert p C))),
-      ∃ u ∈ P \ insert t (insert s (insert r (insert q (insert p C)))),
-      (p, q) ∈ weightedSecondPairs b ∧ r ∈ secondCandidates b ∧ s ∈ shortFourthCandidates b ∧
-      t ∈ fifthCandidates b ∧ fifthCoreFloor b ≤ s ∧
-      p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ u < (10 : ℕ) ^ 26 ∧
-      (∀ x ∈ P \ C, p ≤ x) ∧ (∀ x ∈ P \ insert p C, q ≤ x) ∧
-      (∀ x ∈ P \ insert q (insert p C), r ≤ x) ∧
-      (∀ x ∈ P \ insert r (insert q (insert p C)), s ≤ x) ∧
-      (∀ x ∈ P \ insert s (insert r (insert q (insert p C))), t ≤ x) ∧
-      (∀ x ∈ P \ insert t (insert s (insert r (insert q (insert p C)))), u ≤ x) ∧
-      (∀ x ∈ ({p, q, r, s} : Finset ℕ),
-        ∀ v : ℕ, v.Prime → v ≠ 2 → v ≠ 11 → v ∣ x + 1 → v ∈ C) ∧
-      (∀ v ∈ ({p, q, r, s} : Finset ℕ), v ∣ t + 1 → (v, t) ∈ fifthSourcePairs b) ∧
-      (∀ v : ℕ, v.Prime → v ≠ 2 → v ≠ 11 → v ∣ u + 1 →
-        v ∈ insert t (insert s (insert r (insert q (insert p C))))) := by
+/-- The first five exterior primes leave a uniform gap below abundance two. -/
+theorem five_prefix_weighted_gap {m e b p q r s t : ℕ} {P : Finset ℕ}
+    (hP : ∀ x ∈ P, x.Prime ∧ x ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ x ∈ P, (x + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ x ∈ P, x)
+    (hb : b ∈ partners) (hCoreP : coreWith2179742219647188991 b ⊆ P)
+    (hp : p ∈ P \ coreWith2179742219647188991 b)
+    (hq : q ∈ P \ insert p (coreWith2179742219647188991 b))
+    (hr : r ∈ P \ insert q (insert p (coreWith2179742219647188991 b)))
+    (hs : s ∈ P \ insert r (insert q (insert p (coreWith2179742219647188991 b))))
+    (ht : t ∈ P \ insert s (insert r (insert q (insert p (coreWith2179742219647188991 b)))))
+    (hPair : (p, q) ∈ weightedSecondPairs b) (hrList : r ∈ secondCandidates b)
+    (hsList : s ∈ shortFourthCandidates b) (htList : t ∈ fifthCandidates b)
+    (hsFloor : fifthCoreFloor b ≤ s) (hpq : p < q) (hqr : q < r) (hrs : r < s) (hst : s < t) :
+    seedRatio 382 78 *
+      (∏ x ∈ insert t (insert s (insert r (insert q (insert p (coreWith2179742219647188991 b))))), W x)
+      ≤ 2 - 6 / (10 : ℚ) ^ 24 := by
   let C := coreWith2179742219647188991 b
-  let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
-  obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, hPair, hrList, hsList, hpq, hqr, hrs, hst, hsFloor, _,
-    hFirst, hSecond, hThird, hFourth, hFifth, hSupport, htList, htSource, _⟩ :=
-    far_fifth_candidate_cases h hS hm4 he4 hb hCore hAbsent
-  obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
   obtain ⟨hpP, hpOut⟩ := Finset.mem_sdiff.mp hp
   obtain ⟨hqP, hqOut⟩ := Finset.mem_sdiff.mp hq
   obtain ⟨hrP, hrOut⟩ := Finset.mem_sdiff.mp hr
@@ -117,7 +104,7 @@ theorem far_sixth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
         · exact hsP
         · exact htP
       obtain ⟨hFree, hNoEleven, _⟩ := free_data b hb
-      have hUnique := (facts hP (supported_eleven (e := n.factorization 11)) E).2.2.1
+      have hUnique := (facts hP (supported_eleven (e := e)) E).2.2.1
       have hDisjoint (c : ℕ) (hc : c ∈ free b) :
           ∀ x ∈ U, ∀ y ∈ U, c ∣ x + 1 → c ∣ y + 1 → x = y := by
         obtain ⟨hcPrime, hc2⟩ := hP c (hCoreP (hFree hc))
@@ -128,10 +115,48 @@ theorem far_sixth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
         hpSmall hqSmall hrSmall hsSmall htSmall hDisjoint
       refine hSmall.resolve_left (fun hOvershoot => (not_le_of_gt (core_prod_lt_two hP E hD'P)) ?_)
       rwa [hProd']
-  have hD'Gap : seedRatio 382 78 * (∏ x ∈ D', W x) ≤ 2 - 6 / (10 : ℚ) ^ 24 := by
-    calc
-      _ = seedRatio 382 78 * (∏ x ∈ C, W x) * W p * W q * W r * W s * W t := by rw [hProd']; ring
-      _ ≤ _ := hGap
+  calc
+    _ = seedRatio 382 78 * (∏ x ∈ C, W x) * W p * W q * W r * W s * W t := by rw [hProd']; ring
+    _ ≤ _ := hGap
+
+/-- The sixth exterior minimum is bounded in both far profiles, with its
+successor supported by the core and the first five exterior primes. -/
+theorem far_sixth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let C := coreWith2179742219647188991 b
+    let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+    ∃ p ∈ P \ C, ∃ q ∈ P \ insert p C, ∃ r ∈ P \ insert q (insert p C),
+      ∃ s ∈ P \ insert r (insert q (insert p C)), ∃ t ∈ P \ insert s (insert r (insert q (insert p C))),
+      ∃ u ∈ P \ insert t (insert s (insert r (insert q (insert p C)))),
+      (p, q) ∈ weightedSecondPairs b ∧ r ∈ secondCandidates b ∧ s ∈ shortFourthCandidates b ∧
+      t ∈ fifthCandidates b ∧ fifthCoreFloor b ≤ s ∧
+      p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ u < (10 : ℕ) ^ 26 ∧
+      (∀ x ∈ P \ C, p ≤ x) ∧ (∀ x ∈ P \ insert p C, q ≤ x) ∧
+      (∀ x ∈ P \ insert q (insert p C), r ≤ x) ∧
+      (∀ x ∈ P \ insert r (insert q (insert p C)), s ≤ x) ∧
+      (∀ x ∈ P \ insert s (insert r (insert q (insert p C))), t ≤ x) ∧
+      (∀ x ∈ P \ insert t (insert s (insert r (insert q (insert p C)))), u ≤ x) ∧
+      (∀ x ∈ ({p, q, r, s} : Finset ℕ),
+        ∀ v : ℕ, v.Prime → v ≠ 2 → v ≠ 11 → v ∣ x + 1 → v ∈ C) ∧
+      (∀ v ∈ ({p, q, r, s} : Finset ℕ), v ∣ t + 1 → (v, t) ∈ fifthSourcePairs b) ∧
+      (∀ v : ℕ, v.Prime → v ≠ 2 → v ≠ 11 → v ∣ u + 1 →
+        v ∈ insert t (insert s (insert r (insert q (insert p C))))) := by
+  let C := coreWith2179742219647188991 b
+  obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, hPair, hrList, hsList, hpq, hqr, hrs, hst, hsFloor, _,
+    hFirst, hSecond, hThird, hFourth, hFifth, hSupport, htList, htSource, _⟩ :=
+    far_fifth_candidate_cases h hS hm4 he4 hb hCore hAbsent
+  obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
+  have hpP := (Finset.mem_sdiff.mp hp).1
+  have hqP := (Finset.mem_sdiff.mp hq).1
+  have hrP := (Finset.mem_sdiff.mp hr).1
+  have hsP := (Finset.mem_sdiff.mp hs).1
+  have htP := (Finset.mem_sdiff.mp ht).1
+  let D' := insert t (insert s (insert r (insert q (insert p C))))
+  have hD'Gap : seedRatio 382 78 * (∏ x ∈ D', W x) ≤ 2 - 6 / (10 : ℚ) ^ 24 :=
+    five_prefix_weighted_gap hP E hb hCoreP hp hq hr hs ht hPair hrList hsList htList hsFloor hpq hqr hrs hst
   have hTailNonneg : 0 ≤ B ((10 : ℕ) ^ 26) ^ 22 * (1 / (1 - tailDelta ((10 : ℕ) ^ 26) 25)) :=
     mul_nonneg (pow_nonneg (B_nonneg (by decide)) _)
       (div_nonneg zero_le_one (sub_nonneg.mpr tailDelta_26_lt_one.le))
