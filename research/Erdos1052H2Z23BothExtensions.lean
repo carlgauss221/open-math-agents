@@ -277,25 +277,33 @@ def leafTail : ℚ :=
   (24117248 / 24117246) * ((34668544 / 34668542) *
     ((797376512 / 797376510) * ((9169829888 / 9169829886) * (23 ^ 5 / (23 ^ 5 - 3)))))
 
+def leafTailThroughFive : ℚ :=
+  (48234496 / 48234494) * ((34668544 / 34668542) *
+    ((797376512 / 797376510) * ((9169829888 / 9169829886) *
+      (((2 * 23 ^ 5) / (2 * 23 ^ 5 - 2)) * (23 ^ 6 / (23 ^ 6 - 3))))))
+
+private theorem leafTailThroughFive_le : leafTailThroughFive ≤ leafTail := by
+  norm_num [leafTailThroughFive, leafTail]
+
 /-- Bound the leaves of the form `2 ^ k * 23 ^ j - 1` beyond the
 listed prime exceptions. -/
-theorem zleaf_tail_sharp {R : Finset ℕ}
+theorem zleaf_tail_through_five {R : Finset ℕ}
     (hRp : ∀ x ∈ R, x.Prime) (hRex : ∀ x ∈ R, x ∉ leafExceptions)
     (hform : ∀ x ∈ R, ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * 23 ^ j) :
-    ∏ x ∈ R, ((x : ℚ) + 1) / ((x : ℚ) - 1) ≤ leafTail := by
-  change (∏ x ∈ R, ratio x) ≤ leafTail
+    ∏ x ∈ R, ((x : ℚ) + 1) / ((x : ℚ) - 1) ≤ leafTailThroughFive := by
+  change (∏ x ∈ R, ratio x) ≤ leafTailThroughFive
   classical
   choose! K J hKJ using hform
-  let g := fun x => min (J x) 5
+  let g := fun x => min (J x) 6
   let D := fun j => R.filter (fun x => g x = j)
-  have hmap : ∀ x ∈ R, g x ∈ ({1, 2, 3, 4, 5} : Finset ℕ) := by
+  have hmap : ∀ x ∈ R, g x ∈ ({1, 2, 3, 4, 5, 6} : Finset ℕ) := by
     intro x hx
     have h := (hKJ x hx).2.1
     simp only [Finset.mem_insert, Finset.mem_singleton, g]
     omega
-  have hsplit : ∏ x ∈ R, ratio x = ∏ j ∈ ({1, 2, 3, 4, 5} : Finset ℕ), ∏ x ∈ D j, ratio x :=
+  have hsplit : ∏ x ∈ R, ratio x = ∏ j ∈ ({1, 2, 3, 4, 5, 6} : Finset ℕ), ∏ x ∈ D j, ratio x :=
     (Finset.prod_fiberwise_of_maps_to hmap ratio).symm
-  have hL {j s : ℕ} (hj : j < 5)
+  have hL {j s : ℕ} (hj : j < 6)
       (hsmall : ∀ k : ℕ, 1 ≤ k → k ≤ s → (2 ^ k * 23 ^ j - 1).Prime →
         2 ^ k * 23 ^ j - 1 ∈ leafExceptions) (hpos : 3 ≤ 2 ^ s * 23 ^ j) :
       ∏ x ∈ D j, ratio x ≤ (((2 ^ s * 23 ^ j : ℕ) : ℚ) / (((2 ^ s * 23 ^ j : ℕ) : ℚ) - 2)) := by
@@ -303,7 +311,7 @@ theorem zleaf_tail_sharp {R : Finset ℕ}
     intro x hx
     obtain ⟨hxR, hgj⟩ := Finset.mem_filter.mp hx
     have hjx : J x = j := by
-      change min (J x) 5 = j at hgj
+      change min (J x) 6 = j at hgj
       omega
     obtain ⟨hk, _, he⟩ := hKJ x hxR
     rw [hjx] at he
@@ -313,29 +321,52 @@ theorem zleaf_tail_sharp {R : Finset ℕ}
     apply hRex x hxR
     rw [hx']
     exact hsmall (K x) hk hk' (hx' ▸ hRp x hxR)
-  have h1 := hL (j := 1) (s := 20) (by decide) (fun _ => small_leaf_values_1) (by decide)
+  have h1 := hL (j := 1) (s := 21) (by decide) (by
+    intro k hk hk21 hp
+    by_cases hk20 : k ≤ 20
+    · exact small_leaf_values_1 hk hk20 hp
+    · have he : k = 21 := by omega
+      subst k
+      exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim) (by decide)
   have h2 := hL (j := 2) (s := 16) (by decide) (fun _ => small_leaf_values_2) (by decide)
   have h3 := hL (j := 3) (s := 16) (by decide) (fun _ => small_leaf_values_3) (by decide)
   have h4 := hL (j := 4) (s := 15) (by decide) (fun _ => small_leaf_values_4) (by decide)
-  have h5 : ∏ x ∈ D 5, ratio x ≤ (23 : ℚ) ^ 5 / ((23 : ℚ) ^ 5 - 3) := by
-    apply zleaf_bound (z := 23) (by decide) 5 (by decide)
+  have h5 := hL (j := 5) (s := 1) (by decide) (by
+    intro k hk hk1 hp
+    have he : k = 1 := by omega
+    subst k
+    exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim) (by decide)
+  have h6 : ∏ x ∈ D 6, ratio x ≤ (23 : ℚ) ^ 6 / ((23 : ℚ) ^ 6 - 3) := by
+    apply zleaf_bound (z := 23) (by decide) 6 (by decide)
     intro x hx
     obtain ⟨hxR, hgj⟩ := Finset.mem_filter.mp hx
-    change min (J x) 5 = 5 at hgj
+    change min (J x) 6 = 6 at hgj
     obtain ⟨hk, _, he⟩ := hKJ x hxR
     exact ⟨K x, J x, hk, by omega, he⟩
   have hn (j : ℕ) : 0 ≤ ∏ x ∈ D j, ratio x :=
     Finset.prod_nonneg fun x hx => B_nonneg (hRp x (Finset.mem_filter.mp hx).1).one_lt.le
   rw [hsplit, Finset.prod_insert (by decide), Finset.prod_insert (by decide),
-    Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_singleton]
-  norm_num at h1 h2 h3 h4 h5
-  have h45 := mul_le_mul h4 h5 (hn 5) (by norm_num)
-  have h345 := mul_le_mul h3 h45 (mul_nonneg (hn 4) (hn 5)) (by norm_num)
-  have h2345 := mul_le_mul h2 h345 (mul_nonneg (hn 3) (mul_nonneg (hn 4) (hn 5))) (by norm_num)
-  have h := mul_le_mul h1 h2345 (mul_nonneg (hn 2) (mul_nonneg (hn 3) (mul_nonneg (hn 4) (hn 5))))
+    Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
+    Finset.prod_singleton]
+  norm_num at h1 h2 h3 h4 h5 h6
+  have h56 := mul_le_mul h5 h6 (hn 6) (by norm_num)
+  have h456 := mul_le_mul h4 h56 (mul_nonneg (hn 5) (hn 6)) (by norm_num)
+  have h3456 := mul_le_mul h3 h456 (mul_nonneg (hn 4) (mul_nonneg (hn 5) (hn 6))) (by norm_num)
+  have h23456 := mul_le_mul h2 h3456
+    (mul_nonneg (hn 3) (mul_nonneg (hn 4) (mul_nonneg (hn 5) (hn 6)))) (by norm_num)
+  have h := mul_le_mul h1 h23456
+    (mul_nonneg (hn 2) (mul_nonneg (hn 3) (mul_nonneg (hn 4) (mul_nonneg (hn 5) (hn 6)))))
     (by norm_num)
-  norm_num [leafTail] at h ⊢
+  norm_num [leafTailThroughFive] at h ⊢
   exact h
+
+/-- Bound the leaves of the form `2 ^ k * 23 ^ j - 1` beyond the
+listed prime exceptions. -/
+theorem zleaf_tail_sharp {R : Finset ℕ}
+    (hRp : ∀ x ∈ R, x.Prime) (hRex : ∀ x ∈ R, x ∉ leafExceptions)
+    (hform : ∀ x ∈ R, ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * 23 ^ j) :
+    ∏ x ∈ R, ((x : ℚ) + 1) / ((x : ℚ) - 1) ≤ leafTail := by
+  exact (zleaf_tail_through_five hRp hRex hform).trans leafTailThroughFive_le
 
 private def leafCap : ℚ := (∏ p ∈ leafExceptions, weight p) * leafTail
 
@@ -347,14 +378,14 @@ private theorem leaf_exception_weights (p : ℕ) (hp : p ∈ leafExceptions) : 1
 
 /-- Bound the product of arbitrary weights on leaves whose only odd
 prime divisor of `p + 1` is 23. -/
-theorem zleaf_product_sharp (β : ℕ → ℚ) {T : Finset ℕ} (hTp : ∀ p ∈ T, p.Prime ∧ p ≠ 2)
+theorem zleaf_product_through_five (β : ℕ → ℚ) {T : Finset ℕ} (hTp : ∀ p ∈ T, p.Prime ∧ p ≠ 2)
     (hform : ∀ p ∈ T, 23 ∣ p + 1 ∧ ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ p + 1 → c = 23)
     (hβ : ∀ p ∈ T, 1 ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1))
     (hD : ∀ p ∈ leafExceptions, 1 ≤ β p) :
-    ∏ p ∈ T, β p ≤ (∏ p ∈ leafExceptions, β p) * leafTail := by
+    ∏ p ∈ T, β p ≤ (∏ p ∈ leafExceptions, β p) * leafTailThroughFive := by
   let R := T.filter (fun p => p ∉ leafExceptions)
   have hR (p : ℕ) (hp : p ∈ R) : p ∈ T := (Finset.mem_filter.mp hp).1
-  have htail := zleaf_tail_sharp (R := R) (fun p hp => (hTp p (hR p hp)).1)
+  have htail := zleaf_tail_through_five (R := R) (fun p hp => (hTp p (hR p hp)).1)
     (fun p hp => (Finset.mem_filter.mp hp).2) (fun p hp => by
       obtain ⟨hz, hf⟩ := hform p (hR p hp)
       obtain ⟨k, j, he⟩ := two_pow_mul_pow_of_odd_primes_eq (M := p + 1) (z := 23) (by omega) hf
@@ -374,6 +405,17 @@ theorem zleaf_product_sharp (β : ℕ → ℚ) {T : Finset ℕ} (hTp : ∀ p ∈
         omega)
   exact (split_product β hβ hD).trans (mul_le_mul_of_nonneg_left htail
     (Finset.prod_nonneg (fun p hp => zero_le_one.trans (hD p hp))))
+
+/-- Bound the product of arbitrary weights on leaves whose only odd
+prime divisor of `p + 1` is 23. -/
+theorem zleaf_product_sharp (β : ℕ → ℚ) {T : Finset ℕ} (hTp : ∀ p ∈ T, p.Prime ∧ p ≠ 2)
+    (hform : ∀ p ∈ T, 23 ∣ p + 1 ∧ ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ p + 1 → c = 23)
+    (hβ : ∀ p ∈ T, 1 ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1))
+    (hD : ∀ p ∈ leafExceptions, 1 ≤ β p) :
+    ∏ p ∈ T, β p ≤ (∏ p ∈ leafExceptions, β p) * leafTail := by
+  exact (zleaf_product_through_five β hTp hform hβ hD).trans
+    (mul_le_mul_of_nonneg_left leafTailThroughFive_le
+      (Finset.prod_nonneg (fun p hp => zero_le_one.trans (hD p hp))))
 
 private theorem mersenneCap_nonneg : 0 ≤ mersenneCap := by
   norm_num [mersenneCap, mersenneExceptions, weight, excluded, Finset.prod_insert,
