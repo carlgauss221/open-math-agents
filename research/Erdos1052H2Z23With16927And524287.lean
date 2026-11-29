@@ -348,6 +348,7 @@ private inductive SupplierProfile
   | original
   | largeMinimum
   | higherMinimum
+  | largestMinimum
 
 private def SupplierProfile.cutoff (profile : SupplierProfile) (c : ℕ) : ℕ :=
   match profile with
@@ -358,25 +359,36 @@ private def SupplierProfile.cutoff (profile : SupplierProfile) (c : ℕ) : ℕ :
   | .higherMinimum =>
       if c = 8461 then 17328127 else
       if c = 524287 then 16777183 else 24816445
+  | .largestMinimum =>
+      if c = 733 then 33000000 else if c = 8461 then 17328127 else
+      if c = 194671 then 24917887 else if c = 524287 then 16777183 else 33000000
 
 private def supplierFactor (profile : SupplierProfile) (c : ℕ) : ℚ :=
   ((profile.cutoff c : ℕ) + 1 : ℚ) / ((profile.cutoff c : ℕ) - 1 : ℚ)
 
 private def w12408223 (profile : SupplierProfile) : ℚ :=
   match profile with
-  | .higherMinimum => (12408224 / 12408223) * (74449338 / 74449336)
+  | .higherMinimum | .largestMinimum => (12408224 / 12408223) * (74449338 / 74449336)
   | _ => 12408224 / 12408222
 
 private def w733 (profile : SupplierProfile) : ℚ := (734 / 733) *
   match profile with
-  | .higherMinimum => w12408223 profile
+  | .higherMinimum | .largestMinimum => w12408223 profile
   | _ => supplierFactor profile 733
 private def w823 (profile : SupplierProfile) : ℚ := (824 / 823) * supplierFactor profile 823
 private def w103 (profile : SupplierProfile) : ℚ := (104 / 103) * w823 profile
 private def w13 (profile : SupplierProfile) : ℚ := (14 / 13) * w103 profile
 private def w7 (profile : SupplierProfile) : ℚ := (8 / 7) * w13 profile
 private def w367 (profile : SupplierProfile) : ℚ := (368 / 367) * w733 profile
-private def w8461 (profile : SupplierProfile) : ℚ := (8462 / 8461) * supplierFactor profile 8461
+private def w8951737 (profile : SupplierProfile) : ℚ :=
+  match profile with
+  | .largestMinimum => (8951738 / 8951737) * (322262532 / 322262530)
+  | _ => 8951738 / 8951736
+
+private def w8461 (profile : SupplierProfile) : ℚ := (8462 / 8461) *
+  match profile with
+  | .largestMinimum => w8951737 profile
+  | _ => supplierFactor profile 8461
 private def w4231 (profile : SupplierProfile) : ℚ := (4232 / 4231) * w8461 profile
 private def w8191 : ℚ := (8192 / 8191) * (122865000 / 122864998)
 private def w16927 : ℚ := (16928 / 16927) * (71635064 / 71635062)
@@ -402,6 +414,7 @@ private def boundedWeight (profile : SupplierProfile) (p : ℕ) : ℚ :=
     if p = 194671 then w194671 profile else
     if p = 524287 then w524287 profile else
     if p = 12408223 then w12408223 profile else
+    if p = 8951737 then w8951737 profile else
     ((p : ℚ) + 1) / ((p : ℚ) - 1)
 
 private theorem bounded_weight_bounds (profile : SupplierProfile) {p : ℕ} (hp : 2 ≤ p) (hn : p ∉ capExcluded) :
@@ -409,50 +422,53 @@ private theorem bounded_weight_bounds (profile : SupplierProfile) {p : ℕ} (hp 
       boundedWeight profile p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
   by_cases h3 : p = 3
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h5 : p = 5
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h7 : p = 7
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h13 : p = 13
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h103 : p = 103
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h367 : p = 367
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h733 : p = 733
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h823 : p = 823
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h4231 : p = 4231
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h8191 : p = 8191
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h8461 : p = 8461
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h16927 : p = 16927
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h194671 : p = 194671
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h524287 : p = 524287
   · subst p
-    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   by_cases h12408223 : p = 12408223
   · subst p
     cases profile <;> norm_num [boundedWeight, capExcluded, w12408223]
-  simp only [boundedWeight, if_neg hn, if_neg h3, if_neg h5, if_neg h7, if_neg h13, if_neg h103, if_neg h367, if_neg h733, if_neg h823, if_neg h4231, if_neg h8191, if_neg h8461, if_neg h16927, if_neg h194671, if_neg h524287, if_neg h12408223]
+  by_cases h8951737 : p = 8951737
+  · subst p
+    cases profile <;> norm_num [boundedWeight, capExcluded, w8951737]
+  simp only [boundedWeight, if_neg hn, if_neg h3, if_neg h5, if_neg h7, if_neg h13, if_neg h103, if_neg h367, if_neg h733, if_neg h823, if_neg h4231, if_neg h8191, if_neg h8461, if_neg h16927, if_neg h194671, if_neg h524287, if_neg h12408223, if_neg h8951737]
   exact ⟨one_add_le_B hp, le_rfl⟩
 
 private def mersenneCap (profile : SupplierProfile) : ℚ :=
@@ -463,7 +479,7 @@ private def leafCap (profile : SupplierProfile) : ℚ := (∏ p ∈ leafExceptio
 private theorem cap_certificate (profile : SupplierProfile) :
     (1 + 1 / (2 : ℚ) ^ 46) * (((1 + 23 ^ 32 : ℕ) : ℚ) / ((23 ^ 32 : ℕ) : ℚ)) *
       (mersenneCap profile * leafCap profile) < 2 := by
-  cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, mersenneCap, leafCap, mersenneExceptions, leafExceptions,
+  cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, mersenneCap, leafCap, mersenneExceptions, leafExceptions,
     Finset.prod_insert, Finset.prod_singleton, leafTailThroughFive, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
 
 private def supplierTargets : Finset ℕ := {733, 823, 8461, 194671, 524287}
@@ -490,7 +506,46 @@ private theorem source_of_12408223_is_far {P : Finset ℕ}
     exact (Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 49632891) (by decide) (by decide))
       (heq ▸ (hP p hp).1)
 
-set_option maxHeartbeats 7500000 in
+private def exceptionalSupplier (profile : SupplierProfile) (c p : ℕ) : Prop :=
+  ((profile = .higherMinimum ∨ profile = .largestMinimum) ∧ c = 733 ∧ p = 12408223) ∨
+    (profile = .largestMinimum ∧ c = 8461 ∧ p = 8951737)
+
+private theorem exceptional_supplier_target {profile : SupplierProfile} {c p : ℕ}
+    (hex : exceptionalSupplier profile c p) : c = 733 ∨ c = 8461 :=
+  hex.elim (fun h => Or.inl h.2.1) (fun h => Or.inr h.2.1)
+
+set_option maxHeartbeats 2500000 in
+private theorem source_of_8951737_is_far {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) {p : ℕ} (hp : p ∈ P)
+    (hd : 8951737 ∣ p + 1) : 322262531 ≤ p := by
+  by_contra! hlt
+  obtain ⟨k, hk⟩ := hd
+  have hp2 : 2 ∣ p + 1 := by
+    have ho := (hP p hp).1.eq_two_or_odd.resolve_left (hP p hp).2
+    clear hP hp hlt hk
+    omega
+  obtain ⟨j, hj⟩ := (Nat.prime_two.dvd_mul.mp (hk ▸ hp2)).resolve_left (by decide)
+  have hpj : p + 1 = 17903474 * j := by rw [hk, hj, ← Nat.mul_assoc]
+  have hjlt : j < 18 := by
+    clear * - hpj hlt
+    by_contra! hj
+    have hmul := Nat.mul_le_mul_left 17903474 hj
+    omega
+  have hjpos : 0 < j := by
+    clear * - hpj
+    by_contra! hj
+    simp [Nat.eq_zero_of_le_zero hj] at hpj
+  let divs : Fin 18 → ℕ := ![0, 7, 3, 37, 5, 3, 29, 43, 3, 5, 13, 3, 31, 11, 3, 7, 4349, 3]
+  have htab : ∀ j : Fin 18, 0 < (j : ℕ) →
+      1 < divs j ∧ divs j < 17903474 * (j : ℕ) - 1 ∧
+        divs j ∣ 17903474 * (j : ℕ) - 1 := by decide
+  obtain ⟨hd1, hdlt, hdiv⟩ := htab ⟨j, hjlt⟩ hjpos
+  change divs ⟨j, hjlt⟩ < 17903474 * j - 1 at hdlt
+  change divs ⟨j, hjlt⟩ ∣ 17903474 * j - 1 at hdiv
+  rw [← hpj, Nat.add_sub_cancel] at hdlt hdiv
+  exact (Nat.not_prime_of_dvd_of_lt hdiv hd1 hdlt) (hP p hp).1
+
+set_option maxHeartbeats 10000000 in
 private theorem contradiction_from_supplier_cutoffs {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
@@ -498,7 +553,7 @@ private theorem contradiction_from_supplier_cutoffs {m e : ℕ} {P : Finset ℕ}
     (hm : m % 4 = 2) (he : 32 ≤ e) (hC : extendedCore ⊆ P) (profile : SupplierProfile)
     (hEx : ∀ p ∈ P, p ∉ capExcluded)
     (source_ge : ∀ c p, c ∈ supplierTargets → p ∈ P → c ∣ p + 1 →
-      profile.cutoff c ≤ p ∨ (profile = .higherMinimum ∧ c = 733 ∧ p = 12408223)) : False := by
+      profile.cutoff c ≤ p ∨ exceptionalSupplier profile c p) : False := by
   classical
   have hS : largeCasePrimes ⊆ P := (by decide : largeCasePrimes ⊆ extendedCore).trans hC
   have hm46 := OMA.Erdos1052Z23With16927And194671.exponent_ge_46 hP E hm
@@ -521,70 +576,88 @@ private theorem contradiction_from_supplier_cutoffs {m e : ℕ} {P : Finset ℕ}
     by_cases h3 : c = 3
     · subst c
       rw [h3src p hp hd]
-      cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+      cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
     by_cases h5 : c = 5
     · subst c
       exact (h5no p hp hd).elim
     by_cases h7 : c = 7
     · subst c
       rw [F3 7 (by norm_num) (by decide) (by decide) p hp 13 (hC (by decide)) hd (by decide)]
-      cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+      cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
     by_cases h13 : c = 13
     · subst c
       rw [F3 13 (by norm_num) (by decide) (by decide) p hp 103 (hC (by decide)) hd (by decide)]
-      cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+      cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
     by_cases h103 : c = 103
     · subst c
       rw [F3 103 (by norm_num) (by decide) (by decide) p hp 823 (hC (by decide)) hd (by decide)]
-      cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+      cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
     by_cases h367 : c = 367
     · subst c
       rw [F3 367 (by norm_num) (by decide) (by decide) p hp 733 (hC (by decide)) hd (by decide)]
-      cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+      cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
     by_cases h733 : c = 733
     · subst c
-      rcases source_ge 733 p (by decide) hp hd with hfar | ⟨rfl, _, rfl⟩
+      rcases source_ge 733 p (by decide) hp hd with hfar | hex
       · exact far_step (c := 733) (N := profile.cutoff 733) (by cases profile <;> decide)
-          hfar hwp (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287])
-      · norm_num [boundedWeight, capExcluded, w733, w12408223]
+          hfar hwp (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287])
+      · obtain ⟨hprofile, _, rfl⟩ : (profile = .higherMinimum ∨ profile = .largestMinimum) ∧
+            733 = 733 ∧ p = 12408223 :=
+          hex.resolve_right (fun h => (by decide : 733 ≠ 8461) h.2.1)
+        rcases hprofile with rfl | rfl <;> norm_num [boundedWeight, capExcluded, w733, w12408223]
     by_cases h823 : c = 823
     · subst c
       exact far_step (c := 823) (N := profile.cutoff 823) (by cases profile <;> decide)
-        ((source_ge 823 p (by decide) hp hd).resolve_right (fun h => (by decide : 823 ≠ 733) h.2.1)) hwp (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287])
+        ((source_ge 823 p (by decide) hp hd).resolve_right (fun h => (by decide : ¬ (823 = 733 ∨ 823 = 8461)) (exceptional_supplier_target h))) hwp (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287])
     by_cases h4231 : c = 4231
     · subst c
       rw [F3 4231 (by norm_num) (by decide) (by decide) p hp 8461 (hC (by decide)) hd (by decide)]
-      cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+      cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
     by_cases h8191 : c = 8191
     · subst c
       have hfar := (other_supplier_bounds hP E hm hC p hp).2.2 hd
-      exact far_step (c := 8191) (N := 122864999) (by decide) hfar hwp (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287])
+      exact far_step (c := 8191) (N := 122864999) (by decide) hfar hwp (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287])
     by_cases h8461 : c = 8461
     · subst c
-      exact far_step (c := 8461) (N := profile.cutoff 8461) (by cases profile <;> decide)
-        ((source_ge 8461 p (by decide) hp hd).resolve_right (fun h => (by decide : 8461 ≠ 733) h.2.1)) hwp (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287])
+      rcases source_ge 8461 p (by decide) hp hd with hfar | hex
+      · exact far_step (c := 8461) (N := profile.cutoff 8461)
+          (by cases profile <;> decide) hfar hwp
+          (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737,
+            boundedWeight, capExcluded, w8461])
+      · obtain ⟨rfl, _, rfl⟩ : profile = .largestMinimum ∧ 8461 = 8461 ∧ p = 8951737 :=
+          hex.resolve_left (fun h => (by decide : 8461 ≠ 733) h.2.1)
+        norm_num [boundedWeight, capExcluded, w8461, w8951737]
     by_cases h16927 : c = 16927
     · subst c
       have hfar := next_supplier_lower_bounds hP E hm hS hp (Or.inr rfl) hd
-      exact far_step (c := 16927) (N := 71635063) (by decide) (by simpa using hfar) hwp (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287])
+      exact far_step (c := 16927) (N := 71635063) (by decide) (by simpa using hfar) hwp (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287])
     by_cases h194671 : c = 194671
     · subst c
       exact far_step (c := 194671) (N := profile.cutoff 194671) (by cases profile <;> decide)
-        ((source_ge 194671 p (by decide) hp hd).resolve_right (fun h => (by decide : 194671 ≠ 733) h.2.1)) hwp (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287])
+        ((source_ge 194671 p (by decide) hp hd).resolve_right (fun h => (by decide : ¬ (194671 = 733 ∨ 194671 = 8461)) (exceptional_supplier_target h))) hwp (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287])
     by_cases h524287 : c = 524287
     · subst c
       exact far_step (c := 524287) (N := profile.cutoff 524287) (by cases profile <;> decide)
-        ((source_ge 524287 p (by decide) hp hd).resolve_right (fun h => (by decide : 524287 ≠ 733) h.2.1)) hwp (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287])
+        ((source_ge 524287 p (by decide) hp hd).resolve_right (fun h => (by decide : ¬ (524287 = 733 ∨ 524287 = 8461)) (exceptional_supplier_target h))) hwp (by cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287])
     by_cases h12408223 : c = 12408223
     · subst c
       cases profile with
       | original => exact (hne (by norm_num [boundedWeight, capExcluded, w12408223])).elim
       | largeMinimum => exact (hne (by norm_num [boundedWeight, capExcluded, w12408223])).elim
-      | higherMinimum =>
+      | higherMinimum | largestMinimum =>
         exact far_step (c := 12408223) (N := 74449337) (by decide)
           (source_of_12408223_is_far hP hp hd) hwp
           (by norm_num [boundedWeight, capExcluded, w12408223])
-    exact (hne (by simp [boundedWeight, hEx c hc, h3, h5, h7, h13, h103, h367, h733, h823, h4231, h8191, h8461, h16927, h194671, h524287, h12408223])).elim
+    by_cases h8951737 : c = 8951737
+    · subst c
+      cases profile with
+      | original | largeMinimum | higherMinimum =>
+        exact (hne (by norm_num [boundedWeight, capExcluded, w8951737])).elim
+      | largestMinimum =>
+        exact far_step (c := 8951737) (N := 322262531) (by decide)
+          (source_of_8951737_is_far hP hp hd) hwp
+          (by norm_num [boundedWeight, capExcluded, w8951737])
+    exact (hne (by simp [boundedWeight, hEx c hc, h3, h5, h7, h13, h103, h367, h733, h823, h4231, h8191, h8461, h16927, h194671, h524287, h12408223, h8951737])).elim
   obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E (boundedWeight profile) hBd h4
   have hL := fun x hx => hP x (hLP hx)
   have hf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 23 :=
@@ -598,11 +671,11 @@ private theorem contradiction_from_supplier_cutoffs {m e : ℕ} {P : Finset ℕ}
   have hMD : ∀ x ∈ mersenneExceptions, 1 ≤ boundedWeight profile x := by
     intro x hx
     simp only [mersenneExceptions, Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   have hZD : ∀ x ∈ leafExceptions, 1 ≤ boundedWeight profile x := by
     intro x hx
     simp only [leafExceptions, Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases profile <;> norm_num [supplierFactor, SupplierProfile.cutoff, w12408223, w8951737, boundedWeight, capExcluded, w733, w823, w103, w13, w7, w367, w8461, w4231, w8191, w16927, w194671, w524287]
   have hM : ∏ x ∈ L.filter (fun x => ¬ 23 ∣ x + 1), boundedWeight profile x ≤ mersenneCap profile := by
     apply mersenne_product_sharp
     · intro x hx
@@ -735,7 +808,7 @@ private theorem restricted_successor {m e : ℕ} {P : Finset ℕ}
       2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
     (hm : m % 4 = 2) (hS : extendedCore ⊆ P)
     {p : ℕ} (hp : p ∈ P) (hlow : 1209286 ≤ p) (hhigh : p < 33000000)
-    (hsmall : ∀ q ∈ P, q < p → 2 * q ≤ p + 1 → q ∈ extendedCore) :
+    (hsmall : ∀ q ∈ P, q < p → 2 * q ≤ p + 1 → q ∣ p + 1 → q ∈ extendedCore) :
     ∃ (i : Fin 25) (j : Fin 6) (a b c d f : Fin 2),
       successorForm i j a b c d f = p + 1 := by
   classical
@@ -769,7 +842,7 @@ private theorem restricted_successor {m e : ℕ} {P : Finset ℕ}
       have hmul := Nat.mul_le_mul_left q (Nat.le_of_dvd hkpos hkEven)
       have hq2le := hq.two_le
       omega
-    have hqC : q ∈ extendedCore := hsmall q hqP hqle.1 hqle.2
+    have hqC : q ∈ extendedCore := hsmall q hqP hqle.1 hqle.2 hd
     simp only [extendedCore, core, doubleCore, largeCasePrimes, Finset.mem_insert,
       Finset.mem_singleton] at hqC
     rcases hqC with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -850,7 +923,7 @@ theorem least_additional_prime_successor {m e : ℕ} {P : Finset ℕ}
   · intro q hq hqOut
     exact Finset.min'_le R q (Finset.mem_filter.mpr ⟨hq, hqOut⟩)
   · apply restricted_successor hP E hm hS hp hlow (hhigh.trans (by decide))
-    intro q hq hqlt _
+    intro q hq hqlt _ _
     by_contra hOut
     have hle := Finset.min'_le R q (Finset.mem_filter.mpr ⟨hq, hOut⟩)
     exact (not_lt_of_ge hle) hqlt
@@ -944,7 +1017,7 @@ theorem exists_additional_prime_below_16777183 {m e : ℕ} {P : Finset ℕ}
       have hlow := hn p hp hpOut
       obtain ⟨i, j, a, b, k, l, f, hform⟩ := restricted_successor hP E hm hS hp
         ((by decide : 1209286 ≤ 16777183).trans hlow) hhigh (by
-          intro q hq _ hqle
+          intro q hq _ hqle _
           by_contra hqOut
           have hqlo := hn q hq hqOut
           omega)
@@ -1044,7 +1117,7 @@ theorem exists_additional_prime_below_12408223 {m e : ℕ} {P : Finset ℕ}
       have hlow := hn p hp hpOut
       obtain ⟨i, j, a, b, k, l, f, hform⟩ := restricted_successor hP E hm hS hp
         ((by decide : 1209286 ≤ 12408223).trans hlow) (hhigh.trans (by decide)) (by
-          intro q hq _ hqle
+          intro q hq _ hqle _
           by_contra hqOut
           have hqlo := hn q hq hqOut
           omega)
@@ -1052,7 +1125,7 @@ theorem exists_additional_prime_below_12408223 {m e : ℕ} {P : Finset ℕ}
       have ht : ∀ q ∈ supplierTargets, ∀ r ∈ narrowCandidates,
           q ∣ r + 1 → SupplierProfile.higherMinimum.cutoff q ≤ r ∨
             (q = 733 ∧ r = 12408223) := by decide
-      exact (ht c hc p hpm hd).imp_right (fun h => ⟨rfl, h.1, h.2⟩)
+      exact (ht c hc p hpm hd).imp_right (fun h => Or.inl ⟨Or.inl rfl, h.1, h.2⟩)
     · have ht : ∀ q ∈ supplierTargets, SupplierProfile.higherMinimum.cutoff q ≤ 24816445 := by decide
       exact Or.inl ((ht c hc).trans (not_lt.mp hhigh))
 
@@ -1084,6 +1157,95 @@ theorem final_additional_prime_candidates_of_large_h2 {n : ℕ} (h : Erdos1052.I
     (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS 23).mpr rfl).2.2
   have he32 : 32 ≤ n.factorization 23 := by omega
   obtain ⟨p, hp, _, hmem, _⟩ := least_additional_prime_in_final_candidates hP E h4 he32 hC
+  exact ⟨p, hmem, Nat.dvd_of_mem_primeFactors (Finset.mem_of_mem_erase (Finset.mem_filter.mp hp).1)⟩
+
+set_option maxHeartbeats 3500000 in
+/-- A simple prime outside the compulsory set lies below 8951737. -/
+theorem exists_additional_prime_below_8951737 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hm : m % 4 = 2) (he : 32 ≤ e) (hS : extendedCore ⊆ P) :
+    ∃ p ∈ P, p ∉ extendedCore ∧ p < 8951737 := by
+  classical
+  by_contra! hn
+  apply contradiction_from_supplier_cutoffs hP E hm he hS .largestMinimum
+  · intro p hp hx
+    have hpout := Finset.disjoint_left.mp (by decide : Disjoint capExcluded extendedCore) hx
+    have ht : ∀ q ∈ capExcluded, q < 8951737 := by decide
+    exact (not_lt_of_ge (hn p hp hpout)) (ht p hx)
+  · intro c p hc hp hd
+    by_cases hhigh : p < 33000000
+    · have hpOut : p ∉ extendedCore := by
+        intro hx
+        have ht : ∀ q ∈ supplierTargets, ∀ r ∈ extendedCore, ¬ q ∣ r + 1 := by decide
+        exact ht c hc p hx hd
+      have hlow := hn p hp hpOut
+      obtain ⟨i, j, a, b, k, l, f, hform⟩ := restricted_successor hP E hm hS hp
+        ((by decide : 1209286 ≤ 8951737).trans hlow) hhigh (by
+          intro q hq _ _ hqd
+          by_contra hqOut
+          have hct : ∀ r ∈ supplierTargets, r.Prime ∧ 733 ≤ r ∧ r ≤ 524287 := by
+            intro r hr
+            simp only [supplierTargets, Finset.mem_insert, Finset.mem_singleton] at hr
+            rcases hr with rfl | rfl | rfl | rfl | rfl <;> norm_num
+          obtain ⟨hcp, hcLo, hcHi⟩ := hct c hc
+          have hqLo := hn q hq hqOut
+          have hcop := (Nat.coprime_primes hcp (hP q hq).1).mpr (by omega : c ≠ q)
+          have hle := Nat.le_of_dvd (Nat.succ_pos p) (hcop.mul_dvd_of_dvd_of_dvd hd hqd)
+          have hmul := Nat.mul_le_mul hcLo hqLo
+          omega)
+      by_cases hsmall : p < 20000000
+      · have hmem := candidate_table i j a b k l f
+          ((by decide : 1209286 ≤ 8951737).trans (show 8951737 ≤ successorForm i j a b k l f - 1 by
+            simpa only [hform, Nat.add_sub_cancel] using hlow))
+          (by simpa only [hform, Nat.add_sub_cancel] using hsmall)
+          (by simpa only [hform, Nat.add_sub_cancel] using (hP p hp).1)
+        have htable : ∀ q ∈ supplierTargets, ∀ r ∈ additionalPrimeCandidates,
+            8951737 ≤ r → q ∣ r + 1 →
+              SupplierProfile.largestMinimum.cutoff q ≤ r ∨
+                (q = 733 ∧ r = 12408223) ∨ (q = 8461 ∧ r = 8951737) := by decide
+        exact (htable c hc p (by simpa only [hform, Nat.add_sub_cancel] using hmem) hlow hd).imp_right
+          (fun h => h.elim (fun a => Or.inl ⟨Or.inr rfl, a.1, a.2⟩)
+            (fun a => Or.inr ⟨rfl, a.1, a.2⟩))
+      · have hmem := upper_candidates_of_successor i j a b k l f (hP p hp).1 (by omega) hhigh hform
+        have htable : ∀ q ∈ supplierTargets, ∀ r ∈ upperCandidates,
+            q ∣ r + 1 → SupplierProfile.largestMinimum.cutoff q ≤ r ∨
+              (q = 733 ∧ r = 12408223) ∨ (q = 8461 ∧ r = 8951737) := by decide
+        exact (htable c hc p hmem hd).imp_right
+          (fun h => h.elim (fun a => Or.inl ⟨Or.inr rfl, a.1, a.2⟩)
+            (fun a => Or.inr ⟨rfl, a.1, a.2⟩))
+    · have ht : ∀ q ∈ supplierTargets, SupplierProfile.largestMinimum.cutoff q ≤ 33000000 := by decide
+      exact Or.inl ((ht c hc).trans (not_lt.mp hhigh))
+
+/-- The least simple prime outside the compulsory set belongs to six candidates. -/
+theorem least_additional_prime_in_six_candidates {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hm : m % 4 = 2) (he : 32 ≤ e) (hS : extendedCore ⊆ P) :
+    ∃ p ∈ P, p ∉ extendedCore ∧
+      p ∈ ({1685503, 3113647, 4315903, 4826071, 4845823, 6229471} : Finset ℕ) ∧
+      ∀ q ∈ P, q ∉ extendedCore → p ≤ q := by
+  obtain ⟨p, hp, hout, hmem, hmin⟩ := least_additional_prime_in_candidates hP E hm he hS
+  obtain ⟨q, hq, hqout, hqLt⟩ := exists_additional_prime_below_8951737 hP E hm he hS
+  have ht : additionalPrimeCandidates.filter (· < 8951737) ⊆
+      ({1685503, 3113647, 4315903, 4826071, 4845823, 6229471} : Finset ℕ) := by decide
+  exact ⟨p, hp, hout, ht (Finset.mem_filter.mpr ⟨hmem, (hmin q hq hqout).trans_lt hqLt⟩), hmin⟩
+
+/-- In the original formulation, one of six additional primes divides the integer. -/
+theorem six_additional_prime_candidates_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 23)
+    (he : n.factorization 23 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (h16927 : 16927 ∣ n) (h194671 : 194671 ∣ n)
+    (h524287 : 524287 ∣ n) :
+    ∃ p ∈ ({1685503, 3113647, 4315903, 4826071, 4845823, 6229471} : Finset ℕ), p ∣ n := by
+  obtain ⟨hP, E, hC⟩ := large_h2_balance h hS he h4 ha h16927 h194671 h524287
+  have hz : Nat.Prime 23 := by norm_num
+  have he2 : 2 ≤ n.factorization 23 :=
+    (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS 23).mpr rfl).2.2
+  have he32 : 32 ≤ n.factorization 23 := by omega
+  obtain ⟨p, hp, _, hmem, _⟩ := least_additional_prime_in_six_candidates hP E h4 he32 hC
   exact ⟨p, hmem, Nat.dvd_of_mem_primeFactors (Finset.mem_of_mem_erase (Finset.mem_filter.mp hp).1)⟩
 
 end OMA.Erdos1052Z23With16927And524287
