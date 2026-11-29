@@ -13,7 +13,7 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5 f
 open private ratio weight weightThird weightWithout131071 weightWithout216991
   weightWithout524287With53887 weightWithout433981With53887 weightWith433981NoSmall
   weightWith430783No176383 weight_with_430783_no_176383_bounds b127With430783Remote b430783Remote
-  b352741Remote b524287NoSmall b211Remote53887 b421Remote53887 b53887Remote b13567 b131071Near53887
+  b352741Remote b524287NoSmall b13567 b131071Near53887
   b4194271Near53887
   b3471847Remote leafExceptions leafTailSharp close_53887_weight_balance
   from Erdos1052H2Z53With6781
@@ -23,31 +23,53 @@ private def b176383Remote : ℚ := (176384 / 176383) * ratio 5779718143
 private def b13After176383 : ℚ := (14 / 13) * b176383Remote
 private def b7After176383 : ℚ := (8 / 7) * b13After176383
 
-private def b1438207Remote : ℚ := (1438208 / 1438207) * ratio 304899883
-private def b433981After176383 (exclude3471847 : Bool) : ℚ :=
-  (433982 / 433981) * (if exclude3471847 then ratio 222198271 else b3471847Remote)
-private def b216991After176383 (exclude3471847 : Bool) : ℚ :=
-  (216992 / 216991) * b433981After176383 exclude3471847
-private def b6781After176383 (exclude3471847 : Bool) : ℚ :=
-  (6782 / 6781) * b216991After176383 exclude3471847
-private def b3391After176383 (exclude3471847 : Bool) : ℚ :=
-  (3392 / 3391) * b6781After176383 exclude3471847
+private inductive MissingDivisor
+  | p1438207
+  | p3471847
+  | p4194271
 
-private def weightAfter176383 (exclude3471847 : Bool) (p : ℕ) : ℚ :=
+private def MissingDivisor.prime : MissingDivisor → ℕ
+  | .p1438207 => 1438207
+  | .p3471847 => 3471847
+  | .p4194271 => 4194271
+
+private def b53887After176383 : ℚ := (53888 / 53887) * ratio 1210948663
+private def b421After176383 : ℚ := (422 / 421) * b53887After176383
+private def b211After176383 : ℚ := (212 / 211) * b421After176383
+
+private def b131071After176383 : MissingDivisor → ℚ
+  | .p4194271 => (131072 / 131071) * ratio 67108351
+  | _ => b131071Near53887
+
+private def b1438207Remote : ℚ := (1438208 / 1438207) * ratio 304899883
+private def b433981After176383 (missing : MissingDivisor) : ℚ :=
+  (433982 / 433981) * (match missing with | .p3471847 => ratio 222198271 | _ => b3471847Remote)
+private def b216991After176383 (missing : MissingDivisor) : ℚ :=
+  (216992 / 216991) * b433981After176383 missing
+private def b6781After176383 (missing : MissingDivisor) : ℚ :=
+  (6782 / 6781) * b216991After176383 missing
+private def b3391After176383 (missing : MissingDivisor) : ℚ :=
+  (3392 / 3391) * b6781After176383 missing
+
+private def weightAfter176383 (missing : MissingDivisor) (p : ℕ) : ℚ :=
   if p = 7 then b7After176383 else if p = 13 then b13After176383 else
   if p = 176383 then b176383Remote else if p = 1438207 then
-    (if exclude3471847 then b1438207Remote else 1)
-  else if p = 3391 then b3391After176383 exclude3471847
-  else if p = 6781 then b6781After176383 exclude3471847
-  else if p = 216991 then b216991After176383 exclude3471847
-  else if p = 433981 then b433981After176383 exclude3471847
+    (match missing with | .p1438207 => 1 | _ => b1438207Remote)
+  else if p = 211 then b211After176383
+  else if p = 421 then b421After176383
+  else if p = 53887 then b53887After176383
+  else if p = 131071 then b131071After176383 missing
+  else if p = 3391 then b3391After176383 missing
+  else if p = 6781 then b6781After176383 missing
+  else if p = 216991 then b216991After176383 missing
+  else if p = 433981 then b433981After176383 missing
   else weightWith430783No176383 p
 
-private theorem weight_after_176383_bounds {p : ℕ} {exclude3471847 : Bool}
+private theorem weight_after_176383_bounds {p : ℕ} {missing : MissingDivisor}
     (hp : 2 ≤ p) (h31 : p ≠ 31) (h8191 : p ≠ 8191)
-    (h1438207 : exclude3471847 = false → p ≠ 1438207) :
-    1 + 1 / (p : ℚ) ≤ weightAfter176383 exclude3471847 p ∧
-      weightAfter176383 exclude3471847 p ≤ ratio p := by
+    (h1438207 : missing = .p1438207 → p ≠ 1438207) :
+    1 + 1 / (p : ℚ) ≤ weightAfter176383 missing p ∧
+      weightAfter176383 missing p ≤ ratio p := by
   by_cases h7 : p = 7
   · subst p
     norm_num [weightAfter176383, b7After176383, b13After176383, b176383Remote, ratio]
@@ -59,29 +81,43 @@ private theorem weight_after_176383_bounds {p : ℕ} {exclude3471847 : Bool}
     norm_num [weightAfter176383, b176383Remote, ratio]
   by_cases hm : p = 1438207
   · subst p
-    cases exclude3471847
+    cases missing
     · exact (h1438207 rfl rfl).elim
-    · norm_num [weightAfter176383, b1438207Remote, ratio]
+    all_goals norm_num [weightAfter176383, b1438207Remote, ratio]
+  by_cases h211 : p = 211
+  · subst p
+    norm_num [weightAfter176383, b211After176383, b421After176383, b53887After176383, ratio]
+  by_cases h421 : p = 421
+  · subst p
+    norm_num [weightAfter176383, b421After176383, b53887After176383, ratio]
+  by_cases h53887 : p = 53887
+  · subst p
+    norm_num [weightAfter176383, b53887After176383, ratio]
+  by_cases h131071 : p = 131071
+  · subst p
+    cases missing <;> norm_num [weightAfter176383, b131071After176383,
+      b131071Near53887, b4194271Near53887, ratio]
   by_cases h3391 : p = 3391
   · subst p
-    cases exclude3471847 <;> norm_num [weightAfter176383, b3391After176383, b6781After176383,
+    cases missing <;> norm_num [weightAfter176383, b3391After176383, b6781After176383,
       b216991After176383, b433981After176383, b3471847Remote, ratio]
   by_cases h6781 : p = 6781
   · subst p
-    cases exclude3471847 <;> norm_num [weightAfter176383, b6781After176383,
+    cases missing <;> norm_num [weightAfter176383, b6781After176383,
       b216991After176383, b433981After176383, b3471847Remote, ratio]
   by_cases h216991 : p = 216991
   · subst p
-    cases exclude3471847 <;> norm_num [weightAfter176383, b216991After176383,
+    cases missing <;> norm_num [weightAfter176383, b216991After176383,
       b433981After176383, b3471847Remote, ratio]
   by_cases h433981 : p = 433981
   · subst p
-    cases exclude3471847 <;> norm_num [weightAfter176383, b433981After176383, b3471847Remote, ratio]
+    cases missing <;> norm_num [weightAfter176383, b433981After176383, b3471847Remote, ratio]
   simpa only [weightAfter176383, if_neg h7, if_neg h13, if_neg h176383, if_neg hm,
+    if_neg h211, if_neg h421, if_neg h53887, if_neg h131071,
     if_neg h3391, if_neg h6781, if_neg h216991, if_neg h433981]
     using weight_with_430783_no_176383_bounds hp h31 h8191
 
-private theorem balance_contradiction_after_176383 {m e : ℕ} {P : Finset ℕ} (exclude3471847 : Bool)
+private theorem balance_contradiction_after_176383 {m e : ℕ} {P : Finset ℕ} (missing : MissingDivisor)
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
     (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
@@ -92,15 +128,15 @@ private theorem balance_contradiction_after_176383 {m e : ℕ} {P : Finset ℕ} 
     (h176383P : 176383 ∈ P)
     (source1438207 : ∀ p ∈ P, 1438207 ∣ p + 1 → 304899883 ≤ p)
     (source176383 : ∀ p ∈ P, 176383 ∣ p + 1 → 5779718143 ≤ p)
-    (source53887 : ∀ p ∈ P, 53887 ∣ p + 1 → 55180287 ≤ p)
-    (source131071 : ∀ p ∈ P, 131071 ∣ p + 1 → p = 4194271 ∨ 13631383 ≤ p)
+    (source53887 : ∀ p ∈ P, 53887 ∣ p + 1 → 1210948663 ≤ p)
+    (source131071 : ∀ p ∈ P, 131071 ∣ p + 1 → p = 4194271 ∨ 67108351 ≤ p)
     (source4194271 : ∀ p ∈ P, 4194271 ∣ p + 1 → 33554167 ≤ p)
     (source430783 : ∀ p ∈ P, 430783 ∣ p + 1 → 4748951791 ≤ p)
     (source352741 : ∀ p ∈ P, 352741 ∣ p + 1 → 7054819 ≤ p)
     (source524287 : ∀ p ∈ P, 524287 ∣ p + 1 → p = 1048573 ∨ 16777183 ≤ p)
     (source433981 : ∀ p ∈ P, 433981 ∣ p + 1 → p = 3471847 ∨ 222198271 ≤ p)
     (source3471847 : ∀ p ∈ P, 3471847 ∣ p + 1 → 90268021 ≤ p)
-    (habsent : if exclude3471847 then 3471847 ∉ P else 1438207 ∉ P) : False := by
+    (habsent : missing.prime ∉ P) : False := by
   classical
   have he3 : 3 ≤ e := (by decide : 3 ≤ 32).trans he
   have hn8191 : 8191 ∉ P :=
@@ -115,11 +151,11 @@ private theorem balance_contradiction_after_176383 {m e : ℕ} {P : Finset ℕ} 
   have hn31 : 31 ∉ P := fun h =>
     (by decide : ¬ 1784 ≤ (31 : ℕ))
       ((additional_simple_prime_bounds hP hzP E hm4 hm he3 h127P h421P).1 31 h (by decide))
-  let β := weightAfter176383 exclude3471847
+  let β := weightAfter176383 missing
   have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ratio p :=
     fun p hp => weight_after_176383_bounds (hP p hp).1.two_le
       (fun h => hn31 (h ▸ hp)) (fun h => hn8191 (h ▸ hp))
-      (fun heq h => (by simpa [heq] using habsent : 1438207 ∉ P) (h ▸ hp))
+      (fun heq h => (by simpa [heq, MissingDivisor.prime] using habsent : 1438207 ∉ P) (h ▸ hp))
   have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
       (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({53} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
       β c ≠ ratio c → (1 + 1 / (c : ℚ)) * β p ≤ β c := by
@@ -159,27 +195,28 @@ private theorem balance_contradiction_after_176383 {m e : ℕ} {P : Finset ℕ} 
         (by norm_num [β, weightAfter176383, weightWith430783No176383, b430783Remote, ratio])
     by_cases h1438207 : c = 1438207
     · subst c
-      cases exclude3471847
+      cases missing
       · exact (habsent hc).elim
-      · exact far_step (c := 1438207) (N := 304899883) (by decide) (source1438207 p hp hd) hwp
+      all_goals
+        exact far_step (c := 1438207) (N := 304899883) (by decide) (source1438207 p hp hd) hwp
           (by norm_num [β, weightAfter176383, b1438207Remote, ratio])
     by_cases h211 : c = 211
     · subst c
       rw [F3 211 (by norm_num) (by decide) (by decide) p hp 421 h421P hd (by decide)]
       norm_num [β, weightAfter176383, weightWith430783No176383, weightWith433981NoSmall, weightWithout433981With53887,
         weightWithout524287With53887, weightWithout216991, weightWithout131071,
-        b211Remote53887, b421Remote53887, b53887Remote, ratio]
+        b211After176383, b421After176383, b53887After176383, ratio]
     by_cases h421 : c = 421
     · subst c
       rw [F3 421 (by norm_num) (by decide) (by decide) p hp 53887 h53887P hd (by decide)]
       norm_num [β, weightAfter176383, weightWith430783No176383, weightWith433981NoSmall, weightWithout433981With53887,
         weightWithout524287With53887, weightWithout216991, weightWithout131071,
-        b421Remote53887, b53887Remote, ratio]
+        b421After176383, b53887After176383, ratio]
     by_cases h53887 : c = 53887
     · subst c
-      exact far_step (c := 53887) (N := 55180287) (by decide) (source53887 p hp hd) hwp
+      exact far_step (c := 53887) (N := 1210948663) (by decide) (source53887 p hp hd) hwp
         (by norm_num [β, weightAfter176383, weightWith430783No176383, weightWith433981NoSmall, weightWithout433981With53887,
-          weightWithout524287With53887, weightWithout216991, weightWithout131071, b53887Remote, ratio])
+          weightWithout524287With53887, weightWithout216991, weightWithout131071, b53887After176383, ratio])
     by_cases h13567 : c = 13567
     · subst c
       have hfar := supplier_13567_lower (hP p hp).1
@@ -191,16 +228,21 @@ private theorem balance_contradiction_after_176383 {m e : ℕ} {P : Finset ℕ} 
     by_cases h131071 : c = 131071
     · subst c
       rcases source131071 p hp hd with rfl | hfar
-      · norm_num [β, weightAfter176383, weightWith430783No176383, weightWith433981NoSmall, weightWithout433981With53887,
-          weightWithout524287With53887, weightWithout216991, b131071Near53887, b4194271Near53887, ratio]
-      · exact far_step (c := 131071) (N := 13631383) (by decide) hfar hwp
-          (by norm_num [β, weightAfter176383, weightWith430783No176383, weightWith433981NoSmall, weightWithout433981With53887,
-            weightWithout524287With53887, weightWithout216991, b131071Near53887, b4194271Near53887, ratio])
+      · cases missing <;> first
+        | exact (habsent hp).elim
+        | norm_num [β, weightAfter176383, weightWith430783No176383, weightWith433981NoSmall,
+            weightWithout433981With53887, weightWithout524287With53887, weightWithout216991,
+            b131071After176383, b131071Near53887, b4194271Near53887, ratio]
+      · cases missing <;>
+          exact far_step (c := 131071) (N := 67108351) (by decide) hfar hwp
+            (by norm_num [β, weightAfter176383, b131071After176383, b131071Near53887,
+              b4194271Near53887, ratio])
     by_cases h4194271 : c = 4194271
     · subst c
       exact far_step (c := 4194271) (N := 33554167) (by decide) (source4194271 p hp hd) hwp
-        (by norm_num [β, weightAfter176383, weightWith430783No176383, weightWith433981NoSmall, weightWithout433981With53887,
-          weightWithout524287With53887, weightWithout216991, b4194271Near53887, ratio])
+        (by norm_num [β, weightAfter176383, weightWith430783No176383, weightWith433981NoSmall,
+          weightWithout433981With53887, weightWithout524287With53887, weightWithout216991,
+          b4194271Near53887, ratio])
     by_cases h3391 : c = 3391
     · subst c
       rw [F3 3391 (by norm_num) (by decide) (by decide) p hp 6781 h6781P hd (by decide)]
@@ -216,11 +258,11 @@ private theorem balance_contradiction_after_176383 {m e : ℕ} {P : Finset ℕ} 
     by_cases h433981 : c = 433981
     · subst c
       rcases source433981 p hp hd with rfl | hfar
-      · cases exclude3471847
-        · norm_num [β, weightAfter176383, weightWith430783No176383, weightWith433981NoSmall,
+      · cases missing <;> first
+        | exact (habsent hp).elim
+        | norm_num [β, weightAfter176383, weightWith430783No176383, weightWith433981NoSmall,
             b433981After176383, b3471847Remote, ratio]
-        · exact (habsent hp).elim
-      · cases exclude3471847 <;>
+      · cases missing <;>
           exact far_step (c := 433981) (N := 222198271) (by decide) hfar hwp
             (by norm_num [β, weightAfter176383, b433981After176383, b3471847Remote, ratio])
     by_cases h3471847 : c = 3471847
@@ -247,42 +289,42 @@ private theorem balance_contradiction_after_176383 {m e : ℕ} {P : Finset ℕ} 
   have hMC : ∀ p ∈ mersenneExceptions, 1 ≤ β p := by
     intro p hp
     simp only [mersenneExceptions, Finset.mem_insert, Finset.mem_singleton] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases missing <;>
       norm_num [β, weightAfter176383, weightWith430783No176383, weightWith433981NoSmall, weightWithout433981With53887, weightWithout524287With53887,
         weightWithout216991, weightWithout131071, weightThird, weight, ratio, b7After176383,
         b13After176383, b176383Remote, b127With430783Remote, b430783Remote,
-        b524287NoSmall, b131071Near53887, b4194271Near53887]
+        b524287NoSmall, b131071After176383, b131071Near53887, b4194271Near53887]
   have hLD : ∀ p ∈ leafExceptions, 1 ≤ β p := by
     intro p hp
     simp only [leafExceptions, Finset.mem_insert, Finset.mem_singleton] at hp
-    rcases hp with rfl | rfl | rfl | rfl <;> cases exclude3471847 <;>
+    rcases hp with rfl | rfl | rfl | rfl <;> cases missing <;>
       norm_num [β, weightAfter176383, weightWith430783No176383, weightWith433981NoSmall, weightWithout433981With53887, weightWithout524287With53887,
-        weightWithout216991, weightWithout131071, weightThird, weight, ratio, b211Remote53887,
-        b421Remote53887, b53887Remote, b3391After176383, b6781After176383, b216991After176383,
+        weightWithout216991, weightWithout131071, weightThird, weight, ratio, b211After176383,
+        b421After176383, b53887After176383, b3391After176383, b6781After176383, b216991After176383,
         b433981After176383, b1438207Remote,
         b3471847Remote, b13567]
   have hnum : (1 + 1 / (2 : ℚ) ^ 39) * (((1 + 53 ^ 32 : ℕ) : ℚ) / ((53 ^ 32 : ℕ) : ℚ)) *
       (C * D) < 2 := by
-    cases exclude3471847 <;>
+    cases missing <;>
       norm_num [C, D, mersenneExceptions, leafExceptions, leafTailSharp, Finset.prod_insert, β,
       weightAfter176383, weightWith430783No176383, weightWith433981NoSmall, weightWithout433981With53887, weightWithout524287With53887,
       weightWithout216991, weightWithout131071, weightThird, weight, ratio, b7After176383,
       b13After176383, b176383Remote, b127With430783Remote, b430783Remote,
-      b524287NoSmall, b211Remote53887, b421Remote53887,
-      b53887Remote, b3391After176383, b6781After176383, b216991After176383,
+      b524287NoSmall, b211After176383, b421After176383,
+      b53887After176383, b3391After176383, b6781After176383, b216991After176383,
         b433981After176383, b1438207Remote, b3471847Remote,
-      b13567, b131071Near53887, b4194271Near53887]
+      b13567, b131071After176383, b131071Near53887, b4194271Near53887]
   exact close_53887_weight_balance hP hK E hm39 he β hBd h4 hMC hLD hnum
 
 
-private theorem close_after_176383_with_sources (exclude3471847 : Bool) {m e : ℕ} {P : Finset ℕ}
+private theorem close_after_176383_with_sources (missing : MissingDivisor) {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
     (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
     (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
     (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
     (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P)
-    (habsent : if exclude3471847 then 3471847 ∉ P else 1438207 ∉ P) : False := by
+    (habsent : missing.prime ∉ P) : False := by
   have he4 : 4 ≤ e := (by decide : 4 ≤ 32).trans he
   have hm42 := Source53887.exponent_ge_42_of_mem_53887 hP hzP E hm4 hm he4
     h127 h421 h3391 h6781 h53887
@@ -294,7 +336,7 @@ private theorem close_after_176383_with_sources (exclude3471847 : Bool) {m e : �
     h127 h421 h3391 h6781 h53887 hn107773).resolve_right hn1048573
   have h176383 := mem_176383_of_no_1048573 hP hzP E hm4 hm he
     h127 h421 h3391 h6781 h53887 hn107773 hn1048573
-  exact balance_contradiction_after_176383 exclude3471847 hP hzP E hm4 hm he
+  exact balance_contradiction_after_176383 missing hP hzP E hm4 hm he
     h127 h421 h3391 h6781 h53887 h216991 h433981 ((by decide : 39 ≤ 42).trans hm42)
     h430783 hn1048573 h176383
     (fun p hp hd => by
@@ -307,9 +349,17 @@ private theorem close_after_176383_with_sources (exclude3471847 : Bool) {m e : �
         h127 h421 h3391 h6781 h53887 h216991 h430783 h176383 hp hd with rfl | hfar
       · rfl
       · exact (by decide : 5779718143 ≤ 7950992873).trans hfar)
-    (fun _ hp hd => Source53887.supplier_53887_far_of_no_107773 hP hzP E hm4 hm he4
-      h127 h421 h3391 h6781 h53887 hn107773 hp hd)
-    (fun _ hp hd => supplier_131071_cutoff_of_mem_6781 hP hzP E hm4 hm he4 h127 h421 h3391 h6781 hp hd)
+    (fun p hp hd => by
+      rcases supplier_53887_cases_of_no_1048573 hP hzP E hm4 hm he
+        h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hd with rfl | hfar
+      · rfl
+      · exact (by decide : 1210948663 ≤ 1462169857).trans hfar)
+    (fun p hp hd => by
+      rcases supplier_131071_cases_of_no_1048573 hP hzP E hm4 hm he
+        h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hd with hnear | rfl | hfar
+      · exact Or.inl hnear
+      · exact Or.inr le_rfl
+      · exact Or.inr ((by decide : 67108351 ≤ 3556480513).trans hfar))
     (fun p hp hd => supplier_4194271_lower (hP p hp).1 (hP p hp).2 hd)
     (fun _ hp hd => supplier_430783_lower_of_mem_53887 hP hzP E hm4 hm he4
       h127 h421 h3391 h6781 h53887 h430783 hp hd)
@@ -327,7 +377,7 @@ theorem mem_1438207_of_no_1048573 {m e : ℕ} {P : Finset ℕ}
     (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
     (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P) : 1438207 ∈ P := by
   by_contra hn
-  exact close_after_176383_with_sources false hP hzP E hm4 hm he
+  exact close_after_176383_with_sources .p1438207 hP hzP E hm4 hm he
     h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hn
 
 /-- The supplier bounds force 3471847 in the large 6781 branch without 107773 or 1048573. -/
@@ -339,15 +389,27 @@ theorem mem_3471847_of_no_1048573 {m e : ℕ} {P : Finset ℕ}
     (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
     (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P) : 3471847 ∈ P := by
   by_contra hn
-  exact close_after_176383_with_sources true hP hzP E hm4 hm he
+  exact close_after_176383_with_sources .p3471847 hP hzP E hm4 hm he
     h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hn
 
-/-- The large branch without 107773 or 1048573 forces both 1438207 and 3471847 to divide n. -/
-theorem large_h2_divisors_1438207_and_3471847_of_no_1048573 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+/-- The supplier bounds force 4194271 in the large 6781 branch without 107773 or 1048573. -/
+theorem mem_4194271_of_no_1048573 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P) : 4194271 ∈ P := by
+  by_contra hn
+  exact close_after_176383_with_sources .p4194271 hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hn
+
+/-- The large branch without 107773 or 1048573 forces 1438207, 3471847 and 4194271 to divide n. -/
+theorem large_h2_divisors_1438207_3471847_4194271_of_no_1048573 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53)
     (he : n.factorization 53 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
     (ha : 21 < padicValNat 2 n) (hd3391 : 3391 ∣ n) (hd6781 : 6781 ∣ n)
-    (hn107773 : ¬ 107773 ∣ n) (hn1048573 : ¬ 1048573 ∣ n) : 1438207 ∣ n ∧ 3471847 ∣ n := by
+    (hn107773 : ¬ 107773 ∣ n) (hn1048573 : ¬ 1048573 ∣ n) : 1438207 ∣ n ∧ 3471847 ∣ n ∧ 4194271 ∣ n := by
   have hz : Nat.Prime 53 := by norm_num
   obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
   have hzpf := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
@@ -378,7 +440,20 @@ theorem large_h2_divisors_1438207_and_3471847_of_no_1048573 {n : ℕ} (h : Erdos
   exact ⟨dvd_of_mem 1438207 (mem_1438207_of_no_1048573 hP hzP E h4 ha22 he32
       h127 h421 h3391 h6781 h53887 hn107773P hn1048573P),
     dvd_of_mem 3471847 (mem_3471847_of_no_1048573 hP hzP E h4 ha22 he32
+      h127 h421 h3391 h6781 h53887 hn107773P hn1048573P),
+    dvd_of_mem 4194271 (mem_4194271_of_no_1048573 hP hzP E h4 ha22 he32
       h127 h421 h3391 h6781 h53887 hn107773P hn1048573P)⟩
+
+/-- In particular, 1438207 and 3471847 divide the original integer in this branch. -/
+theorem large_h2_divisors_1438207_and_3471847_of_no_1048573 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53)
+    (he : n.factorization 53 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (hd3391 : 3391 ∣ n) (hd6781 : 6781 ∣ n)
+    (hn107773 : ¬ 107773 ∣ n) (hn1048573 : ¬ 1048573 ∣ n) :
+    1438207 ∣ n ∧ 3471847 ∣ n := by
+  obtain ⟨h1438207, h3471847, _⟩ := large_h2_divisors_1438207_3471847_4194271_of_no_1048573
+    h hS he h4 ha hd3391 hd6781 hn107773 hn1048573
+  exact ⟨h1438207, h3471847⟩
 
 /-- The divisor 1438207 is forced in the large 6781 branch. -/
 theorem large_h2_divisor_1438207_of_no_1048573 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
@@ -494,5 +569,62 @@ theorem additional_simple_prime_bound_after_3471847_and_5779718143 {m e : ℕ} {
   intro p hp hn
   exact Nat.succ_le_of_lt (OMA.Erdos1052Z83.lower_prod_cutoff hP (by norm_num) E
     (Finset.insert_subset hq (Finset.insert_subset h3471847 hCore)) hcut p hp hn)
+
+/-- The core with 1438207, 3471847 and 4194271 in the branch without 1048573. -/
+def coreWith4194271Without1048573 : Finset ℕ :=
+  insert 4194271 (insert 3471847 coreWith1438207Without1048573)
+
+/-- Adjoining 4194271 raises the cutoff outside the forced set to 6759549. -/
+theorem additional_simple_prime_bound_after_4194271 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P) :
+    ∀ p ∈ P, p ∉ coreWith4194271Without1048573 → 6759549 ≤ p := by
+  have hcut : (2 : ℚ) ≤ (1 + 1 / (6759548 : ℚ)) *
+      ∏ p ∈ coreWith4194271Without1048573, (1 + 1 / (p : ℚ)) := by
+    norm_num [coreWith4194271Without1048573, coreWith1438207Without1048573, coreWith430783And176383Conditional, coreWith430783,
+      coreWithout107773With433981, coreWithout107773With524287, coreWithout107773With216991,
+      coreWith53887And131071, core6781, Finset.prod_insert, Finset.prod_singleton]
+  have hCore := core_with_1438207_without_1048573_subset hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have h3471847 := mem_3471847_of_no_1048573 hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have h4194271 := mem_4194271_of_no_1048573 hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have hExpanded : coreWith4194271Without1048573 ⊆ P :=
+    Finset.insert_subset h4194271 (Finset.insert_subset h3471847 hCore)
+  intro p hp hn
+  exact Nat.succ_le_of_lt (OMA.Erdos1052Z83.lower_prod_cutoff hP (by norm_num) E
+    hExpanded hcut p hp hn)
+
+/-- Including 4194271 and the small supplier of 176383 raises the cutoff to 6767464. -/
+theorem additional_simple_prime_bound_after_4194271_and_5779718143 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P)
+    (hq : 5779718143 ∈ P) :
+    ∀ p ∈ P, p ∉ insert 5779718143 coreWith4194271Without1048573 → 6767464 ≤ p := by
+  have hcut : (2 : ℚ) ≤ (1 + 1 / (6767463 : ℚ)) *
+      ∏ p ∈ insert 5779718143 coreWith4194271Without1048573, (1 + 1 / (p : ℚ)) := by
+    norm_num [coreWith4194271Without1048573, coreWith1438207Without1048573, coreWith430783And176383Conditional, coreWith430783,
+      coreWithout107773With433981, coreWithout107773With524287, coreWithout107773With216991,
+      coreWith53887And131071, core6781, Finset.prod_insert, Finset.prod_singleton]
+  have hCore := core_with_1438207_without_1048573_subset hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have h3471847 := mem_3471847_of_no_1048573 hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have h4194271 := mem_4194271_of_no_1048573 hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have hExpanded : coreWith4194271Without1048573 ⊆ P :=
+    Finset.insert_subset h4194271 (Finset.insert_subset h3471847 hCore)
+  intro p hp hn
+  exact Nat.succ_le_of_lt (OMA.Erdos1052Z83.lower_prod_cutoff hP (by norm_num) E
+    (Finset.insert_subset hq hExpanded) hcut p hp hn)
 
 end OMA.Erdos1052Z53With421.Branch6781
