@@ -255,4 +255,42 @@ theorem factor1979_dvd : factor1979 ∣ 4 ^ (1979 : ℕ) + 1 := by
 
 theorem successor29_dvd : 29 ∣ factor1979 + 1 := by decide
 
+
+set_option maxRecDepth 4096 in
+private theorem prime_503351 : (503351 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 7) (fuel := 19) (by decide)
+    [2, 5, 5, 10067] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+private theorem prime_1121268487 : (1121268487 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 3) (fuel := 31) (by decide)
+    [2, 3, 13, 503, 28579] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+/-- The Lucas prime providing the forbidden successor 2393 for index 2267. -/
+def factor2267 : ℕ := 434417855820434767471513
+
+set_option maxRecDepth 4096 in
+theorem prime_factor2267 : factor2267.Prime := by
+  apply prime_of_lucas_list (a := 5) (fuel := 79) (by decide)
+    [2, 2, 2, 3, 7, 43, 47, 2267, 503351, 1121268487] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact prime_503351 | exact prime_1121268487 | norm_num
+
+theorem factor2267_dvd : factor2267 ∣ 4 ^ (2267 : ℕ) + 1 := by
+  have hmod := squarePower_modEq factor2267 4 12 2267 (by decide)
+  change _ % factor2267 = _ % factor2267 at hmod
+  apply Nat.dvd_of_mod_eq_zero
+  rw [Nat.add_mod, ← hmod]
+  decide
+
+theorem successor2393_dvd : 2393 ∣ factor2267 + 1 := by decide
+
 end OMA.Erdos1052.Proth283
