@@ -148,11 +148,15 @@ private inductive WeightTable
   | without1083007And775513
   | without1083391
   | without1048573With775513
+  | only775513OfTriple
+  | only1048573OfTriple
+  | only1083391OfTriple
 
 private def b775513 : ℚ := (775514 / 775513) * (6204104 / 6204102)
 private def b733 (table : WeightTable) : ℚ :=
   (734 / 733) * (match table with
-    | .without775513 | .without1048573And775513 | .without1083007And775513 => 4315904 / 4315902
+    | .without775513 | .without1048573And775513 | .without1083007And775513
+    | .only1048573OfTriple | .only1083391OfTriple => 4315904 / 4315902
     | _ => b775513)
 private def b1083391 : ℚ := (1083392 / 1083391) * (34668512 / 34668510)
 private def b1685503 : ℚ := (1685504 / 1685503) * (862977536 / 862977534)
@@ -167,13 +171,13 @@ private def b1083007 : ℚ := (1083008 / 1083007) * (19494126 / 19494124)
 private def b3113647 : ℚ := (3113648 / 3113647) * (286455524 / 286455522)
 private def b8461 (table : WeightTable) : ℚ :=
   (8462 / 8461) * (match table with
-    | .without524287 => b1083007
+    | .without524287 | .only775513OfTriple | .only1048573OfTriple | .only1083391OfTriple => b1083007
     | _ => b3113647)
 private def b4231 (table : WeightTable) : ℚ := (4232 / 4231) * b8461 table
 private def b1048573 : ℚ := (1048574 / 1048573) * (2147477504 / 2147477502)
 private def b524287 (table : WeightTable) : ℚ :=
   (524288 / 524287) * (match table with
-    | .without775513 | .without1083007And775513 | .without1083391 => b1048573
+    | .without775513 | .without1083007And775513 | .without1083391 | .only1048573OfTriple => b1048573
     | _ => 16777184 / 16777182)
 
 private def baseExcluded : Finset ℕ := {31, 127, 1471, 16921, 16927, 94207, 131071, 194671}
@@ -186,6 +190,9 @@ private def excluded : WeightTable → Finset ℕ
   | .without1083007And775513 => insert 775513 (insert 1083007 baseExcluded)
   | .without1083391 => insert 1083391 (insert 1083007 baseExcluded)
   | .without1048573With775513 => insert 1048573 (insert 1083007 baseExcluded)
+  | .only775513OfTriple => insert 1083391 (insert 1048573 baseExcluded)
+  | .only1048573OfTriple => insert 1083391 (insert 775513 baseExcluded)
+  | .only1083391OfTriple => insert 1048573 (insert 775513 baseExcluded)
 
 private def weight (table : WeightTable) (p : ℕ) : ℚ :=
   if p ∈ excluded table then 1 else if p = 3 then 8 / 5 else if p = 5 then 6 / 5 else
@@ -198,7 +205,7 @@ private def weight (table : WeightTable) (p : ℕ) : ℚ :=
   if p = 1048573 then b1048573 else if p = 3113647 then b3113647 else
     ((p : ℚ) + 1) / ((p : ℚ) - 1)
 
-set_option maxHeartbeats 900000 in
+set_option maxHeartbeats 2000000 in
 private theorem weight_bounds (table : WeightTable) {p : ℕ} (hp : 2 ≤ p) (he : p ∉ excluded table) :
     1 + 1 / (p : ℚ) ≤ weight table p ∧ weight table p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
   let special : Finset ℕ :=
@@ -258,7 +265,7 @@ theorem supplier_1083391_lower {p : ℕ} (hpp : p.Prime) (hp2 : p ≠ 2)
   · exact not_prime_of_factor (d := 7) (by decide) (by decide) (by decide) hpp'
   · exact not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hpp'
 
-set_option maxHeartbeats 3500000 in
+set_option maxHeartbeats 5000000 in
 private theorem weighted_balance_excluded (table : WeightTable) {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
@@ -314,12 +321,13 @@ private theorem weighted_balance_excluded (table : WeightTable) {m e : ℕ} {P :
     by_cases h733 : c = 733
     · subst c
       cases table with
-      | without524287 | without1048573 | without1083391 | without1048573With775513 =>
+      | without524287 | without1048573 | without1083391 | without1048573With775513 | only775513OfTriple =>
         rcases supplier_733_cases hP E hm4 hS hp hd with rfl | hfar
         · norm_num [weight, excluded, baseExcluded, b733]
         · exact far_step (c := 733) (N := 3102055) (by decide) hfar hwp
             (by norm_num [weight, excluded, baseExcluded, b733, b775513])
-      | without775513 | without1048573And775513 | without1083007And775513 =>
+      | without775513 | without1048573And775513 | without1083007And775513
+      | only1048573OfTriple | only1083391OfTriple =>
         have hfar := supplier_733_without_775513 hP E hm4 hS hp
           (fun h => hEx 775513 h (by decide)) hd
         exact far_step (c := 733) (N := 4315903) (by decide) hfar hwp
@@ -652,6 +660,58 @@ theorem requires_pair_with_524287 {m e : ℕ} {P : Finset ℕ}
       h524287P).resolve_left h1083391).resolve_right hn1083007
   exact Or.inr (Or.inr ⟨h1048573, requires_775513_with_524287 hP E hm4 hm he hS
     h8191P h8461P h16381P h524287P h1083391 hn1083007⟩)
+
+/-- The extension by 524287 requires at least two of the three primes,
+even if 1083007 is present. -/
+theorem requires_pair_including_1083007_branch {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e) (hS : largeCasePrimes ⊆ P)
+    (h8191P : 8191 ∈ P) (h8461P : 8461 ∈ P) (h16381P : 16381 ∈ P)
+    (h524287P : 524287 ∈ P) :
+    (1083391 ∈ P ∧ 1048573 ∈ P) ∨ (1083391 ∈ P ∧ 775513 ∈ P) ∨
+      (1048573 ∈ P ∧ 775513 ∈ P) := by
+  classical
+  have hn194671 : 194671 ∉ P := by
+    intro hp
+    have hcut := (additional_prime_bounds_after_branches hP E hS h8191P h8461P).2.1 h16381P hp
+    exact (by decide : ¬ 1306707 ≤ 524287) (hcut 524287 h524287P (by decide))
+  have hbase := base_excluded_of_balance hP E hS h8191P h8461P h16381P hn194671
+  by_cases h1083391 : 1083391 ∈ P
+  · by_cases h1048573 : 1048573 ∈ P
+    · exact Or.inl ⟨h1083391, h1048573⟩
+    · by_cases h775513 : 775513 ∈ P
+      · exact Or.inr (Or.inl ⟨h1083391, h775513⟩)
+      · exfalso
+        apply weighted_balance_excluded .only1083391OfTriple hP E hm4 hm he hS h8191P h8461P h16381P
+        intro p hp hpbad
+        change p ∈ insert 1048573 (insert 775513 baseExcluded) at hpbad
+        simp only [Finset.mem_insert] at hpbad
+        rcases hpbad with rfl | rfl | hpbad
+        · exact h1048573 hp
+        · exact h775513 hp
+        · exact hbase p hp hpbad
+  have h1048573 : 1048573 ∈ P := by
+    by_contra hno
+    apply weighted_balance_excluded .only775513OfTriple hP E hm4 hm he hS h8191P h8461P h16381P
+    intro p hp hpbad
+    change p ∈ insert 1083391 (insert 1048573 baseExcluded) at hpbad
+    simp only [Finset.mem_insert] at hpbad
+    rcases hpbad with rfl | rfl | hpbad
+    · exact h1083391 hp
+    · exact hno hp
+    · exact hbase p hp hpbad
+  refine Or.inr (Or.inr ⟨h1048573, ?_⟩)
+  by_contra hno
+  apply weighted_balance_excluded .only1048573OfTriple hP E hm4 hm he hS h8191P h8461P h16381P
+  intro p hp hpbad
+  change p ∈ insert 1083391 (insert 775513 baseExcluded) at hpbad
+  simp only [Finset.mem_insert] at hpbad
+  rcases hpbad with rfl | rfl | hpbad
+  · exact h1083391 hp
+  · exact hno hp
+  · exact hbase p hp hpbad
 
 /-- The original three-candidate consequence follows from the sharper two-candidate bound. -/
 theorem requires_one_more_divisor {m e : ℕ} {P : Finset ℕ}
@@ -1236,6 +1296,28 @@ theorem triple_divisors_with_524287_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnita
   exact ⟨(hmem (by norm_num) (by decide) (by decide)).mp h775513,
     (hmem (by norm_num) (by decide) (by decide)).mp h1083391,
     (hmem (by norm_num) (by decide) (by decide)).mp h1048573⟩
+
+/-- The extension by 524287 requires two of the three divisors. -/
+theorem two_divisors_including_1083007_branch_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 23)
+    (he : n.factorization 23 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (h16381 : 16381 ∣ n) (h524287 : 524287 ∣ n) :
+    (1083391 ∣ n ∧ 1048573 ∣ n) ∨ (1083391 ∣ n ∧ 775513 ∣ n) ∨
+      (1048573 ∣ n ∧ 775513 ∣ n) := by
+  obtain ⟨hP, E, he32, hCore, h8191, h8461, h16381P⟩ :=
+    balance_core_of_large_h2 h hS he h4 ha h16381
+  let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({23} : Finset ℕ))
+  have hmem {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) (h23 : p ≠ 23) : p ∈ P ↔ p ∣ n :=
+    simple_mem_iff_dvd h.2.ne' hp h2 h23
+  have h524287P := (hmem (by norm_num) (by decide) (by decide)).mpr h524287
+  rcases requires_pair_including_1083007_branch hP E h4 (Nat.succ_le_of_lt ha) he32 hCore
+      h8191 h8461 h16381P h524287P with ⟨hp, hq⟩ | ⟨hp, hr⟩ | ⟨hq, hr⟩
+  · exact Or.inl ⟨(hmem (by norm_num) (by decide) (by decide)).mp hp,
+      (hmem (by norm_num) (by decide) (by decide)).mp hq⟩
+  · exact Or.inr (Or.inl ⟨(hmem (by norm_num) (by decide) (by decide)).mp hp,
+      (hmem (by norm_num) (by decide) (by decide)).mp hr⟩)
+  · exact Or.inr (Or.inr ⟨(hmem (by norm_num) (by decide) (by decide)).mp hq,
+      (hmem (by norm_num) (by decide) (by decide)).mp hr⟩)
 
 /-- The previous three-candidate statement is an immediate consequence. -/
 theorem next_divisors_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
