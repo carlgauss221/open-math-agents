@@ -3675,4 +3675,120 @@ theorem large_h2_divisor_430783_of_43783 {n : ℕ} (h : Erdos1052.IsUnitaryPerfe
 
 
 
+
+private theorem no_geometric_divisor_of_odd_period {q a k t : ℕ}
+    (hq : 2 < q) (ht : Odd t) (hperiod : (a ^ t) % q = 1 % q) :
+    ¬ q ∣ a ^ k + 1 := by
+  intro hd
+  have hmod := (ZMod.natCast_eq_zero_iff (a ^ k + 1) q).mpr hd
+  push_cast at hmod
+  have hneg : (a : ZMod q) ^ k = -1 := eq_neg_of_add_eq_zero_left hmod
+  have hper : (a : ZMod q) ^ t = 1 := by
+    simpa only [Nat.cast_pow, Nat.cast_one] using
+      (ZMod.natCast_eq_natCast_iff' (a ^ t) 1 q).mpr hperiod
+  have hpower : (((a : ZMod q) ^ k) ^ t) = 1 := by
+    rw [← pow_mul, Nat.mul_comm, pow_mul, hper, one_pow]
+  rw [hneg, ht.neg_pow, one_pow] at hpower
+  have htwo : (2 : ZMod q) = 0 := calc
+    (2 : ZMod q) = 1 + 1 := by norm_num
+    _ = -1 + 1 := congrArg (fun r : ZMod q => r + 1) hpower.symm
+    _ = 0 := neg_add_cancel _
+  exact (not_le_of_gt hq) (Nat.le_of_dvd (by decide)
+    ((ZMod.natCast_eq_zero_iff 2 q).mp htwo))
+
+private theorem supply_of_balance {m e q : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hq : q ∈ P) (hq53 : q ≠ 53)
+    (hTwo : ¬ q ∣ 2 ^ m + 1) (hOther : ¬ q ∣ 53 ^ e + 1) :
+    ∃! p : ℕ, p ∈ P ∧ q ∣ p + 1 := by
+  have hpq := (hP q hq).1
+  have hprod := (Finset.dvd_prod_of_mem (fun p : ℕ => p) hq).mul_left (2 ^ (m + 1) * 53 ^ e)
+  rw [← E] at hprod
+  obtain hgeom | hprod := hpq.dvd_mul.mp hprod
+  · obtain htwo | hother := hpq.dvd_mul.mp hgeom
+    · exact (hTwo htwo).elim
+    · exact (hOther (by simpa only [Nat.add_comm] using hother)).elim
+  · obtain ⟨p, hp, hd⟩ := (Prime.dvd_finsetProd_iff hpq.prime _).mp hprod
+    have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) := fun c hc hcd =>
+      Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc (by norm_num)).mp (hc.dvd_of_dvd_pow hcd))
+    obtain ⟨_, _, F3, _, _, _, _, _⟩ := facts hP hK E
+    exact ⟨p, ⟨hp, hd⟩, fun r hr =>
+      F3 q hpq (hP q hq).2 (Finset.notMem_singleton.mpr hq53) r hr.1 p hp hr.2 hd⟩
+
+/-- A simple prime supplying 430783 is at least 44801431. -/
+theorem supplier_430783_lower_of_mem_43783 {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ x ∈ P, x.Prime ∧ x ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ x ∈ P, (x + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ x ∈ P, x)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 4 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h43783 : 43783 ∈ P) (hp : p ∈ P) (hd : 430783 ∣ p + 1) : 44801431 ≤ p := by
+  by_contra! hsmall
+  exact narrow_supplier_cases (t := 104) (ok := fun _ => False) hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h43783 hp hd (by decide) (by decide) (by decide) (by decide) hsmall (by
+      intro i j hi hj hlim hPr
+      interval_cases i <;> interval_cases j
+      all_goals norm_num at hlim
+      all_goals norm_num at hPr)
+
+/-- 430783 has a unique simple supplier at least 44801431 in this branch. -/
+theorem simple_supplier_of_430783 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h43783 : 43783 ∈ P) : ∃! p : ℕ, p ∈ P ∧ 430783 ∣ p + 1 ∧ 44801431 ≤ p := by
+  have hq := mem_430783_of_mem_43783 hP hzP E hm4 hm he h127 h421 h3391 h6781 h43783
+  have htwo := no_geometric_divisor_of_odd_period (q := 430783) (a := 2)
+    (k := m) (t := 215391) (by decide) (by decide) (by decide +kernel)
+  have hother := no_geometric_divisor_of_odd_period (q := 430783) (a := 53)
+    (k := e) (t := 215391) (by decide) (by decide) (by decide +kernel)
+  obtain ⟨p, ⟨hp, hd⟩, hu⟩ := supply_of_balance hP E hq (by decide) htwo hother
+  have hbound := supplier_430783_lower_of_mem_43783 hP hzP E hm4 hm (by omega)
+    h127 h421 h3391 h6781 h43783 hp hd
+  exact ⟨p, ⟨hp, hd, hbound⟩, fun r hr => hu r ⟨hr.1, hr.2.1⟩⟩
+
+/-- The next possible simple supplier of 524287 after 1048573 is at least 16777183. -/
+theorem supplier_524287_sharp_of_mem_43783 {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ x ∈ P, x.Prime ∧ x ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ x ∈ P, (x + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ x ∈ P, x)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 4 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h43783 : 43783 ∈ P) (hp : p ∈ P) (hd : 524287 ∣ p + 1) :
+    p = 1048573 ∨ 16777183 ≤ p := by
+  by_cases hlarge : 16777183 ≤ p
+  · exact Or.inr hlarge
+  left
+  exact narrow_supplier_cases (t := 32) (ok := fun x => x = 1048573) hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h43783 hp hd (by decide) (by decide) (by decide) (by decide)
+    (Nat.lt_of_not_ge hlarge) (by
+      intro i j hi hj hlim hPr
+      interval_cases i <;> interval_cases j
+      all_goals norm_num at hlim
+      all_goals norm_num at hPr
+      all_goals decide)
+
+/-- The unique simple supplier of 524287 is 1048573 or at least 16777183. -/
+theorem simple_supplier_of_524287 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 4 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h43783 : 43783 ∈ P) :
+    ∃! p : ℕ, p ∈ P ∧ 524287 ∣ p + 1 ∧ (p = 1048573 ∨ 16777183 ≤ p) := by
+  have hq := mem_524287_of_mem_43783 hP hzP E hm4 hm he h127 h421 h3391 h6781 h43783
+  have htwo := no_geometric_divisor_of_odd_period (q := 524287) (a := 2)
+    (k := m) (t := 19) (by decide) (by decide) (by decide +kernel)
+  have hother := no_geometric_divisor_of_odd_period (q := 524287) (a := 53)
+    (k := e) (t := 37449) (by decide) (by decide) (by decide +kernel)
+  obtain ⟨p, ⟨hp, hd⟩, hu⟩ := supply_of_balance hP E hq (by decide) htwo hother
+  have hbound := supplier_524287_sharp_of_mem_43783 hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h43783 hp hd
+  exact ⟨p, ⟨hp, hd, hbound⟩, fun r hr => hu r ⟨hr.1, hr.2.1⟩⟩
+
 end OMA.Erdos1052Z53With421.Branch6781
