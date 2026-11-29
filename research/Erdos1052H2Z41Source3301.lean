@@ -189,6 +189,140 @@ theorem cutoff_of_26407 {m e : ℕ} {P : Finset ℕ}
     norm_num [S, Finset.prod_insert, Finset.prod_singleton]
   exact OMA.Erdos1052Z83.lower_prod_cutoff hP hz E hS hcap
 
+private theorem no_root_of_odd_period {c a i t : ℕ} (ht : Odd t)
+    (hunit : (a : ZMod c) ^ t = 1) (hne : (-1 : ZMod c) ≠ 1) : ¬ c ∣ a ^ i + 1 := by
+  intro hd
+  have hz := (ZMod.natCast_eq_zero_iff (a ^ i + 1) c).mpr hd
+  push_cast at hz
+  have hneg : (a : ZMod c) ^ i = -1 := eq_neg_of_add_eq_zero_left hz
+  have hpow : ((a : ZMod c) ^ i) ^ t = 1 := by
+    rw [← pow_mul, Nat.mul_comm, pow_mul, hunit, one_pow]
+  rw [hneg, ht.neg_pow, one_pow] at hpow
+  exact hne hpow
+
+private theorem pure_26407_bound {i j : ℕ} (hp : (26407 * (2 ^ i * 41 ^ j) - 1).Prime) :
+    26407 * (2 ^ i * 41 ^ j) - 1 = 52813 ∨ 13520383 ≤ 26407 * (2 ^ i * 41 ^ j) - 1 := by
+  by_cases hj0 : j = 0
+  · subst j
+    rw [pow_zero, mul_one] at hp ⊢
+    by_cases hi : 9 ≤ i
+    · right
+      have hpow := Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hi
+      norm_num at hpow
+      omega
+    · interval_cases i <;> first | decide | norm_num at hp
+  by_cases hj1 : j = 1
+  · subst j
+    rw [pow_one] at hp ⊢
+    by_cases hi : 4 ≤ i
+    · right
+      have hpow := Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hi
+      norm_num at hpow
+      omega
+    · interval_cases i <;> norm_num at hp
+  right
+  have hpow : 41 ^ 2 ≤ 41 ^ j := Nat.pow_le_pow_right (by decide) (by omega)
+  have hpos : 1 ≤ (2 : ℕ) ^ i := pow_pos (by decide : 0 < (2 : ℕ)) i
+  have hl := Nat.mul_le_mul hpos hpow
+  norm_num at hl
+  omega
+
+set_option maxHeartbeats 2500000 in
+private theorem source_26407_bound {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 41 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 41 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 41 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h163 : 163 ∈ P) (hn103 : 103 ∉ P) (hn2131 : 2131 ∉ P)
+    (h3361 : 3361 ∈ P) (h3301 : 3301 ∈ P) (h26407 : 26407 ∈ P)
+    (hp : p ∈ P) (hpdiv : 26407 ∣ p + 1) : 13520383 ≤ p := by
+  have hz : Nat.Prime 41 := by norm_num
+  have h1303 := OMA.Erdos1052Z41Requires1303.requires_1303 hP hzP E hm4 hm he h127 h163 hn103
+  obtain ⟨_, _, h5no, h3src⟩ := setup5 hP hz (by decide) E hm4
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 41 ^ e → c ∈ ({41} : Finset ℕ) :=
+    fun c hc hd => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨F1, _, F3, _, _, _, _, _⟩ := facts hP hK E
+  have h13 := F1 13 (by decide) (by decide) (by decide) 3301 h3301 (by decide)
+  have hcut := cutoff_of_26407 hP hzP E hm4 hm he h127 h163 hn103 hn2131 h3361 h3301 h26407
+  obtain ⟨M, hM⟩ := hpdiv
+  have hM0 : M ≠ 0 := by rintro rfl; omega
+  by_cases hall : ∀ r : ℕ, r.Prime → r ≠ 2 → r ∣ M → r = 41
+  · obtain ⟨i, j, hij⟩ := two_pow_mul_pow_of_odd_primes_eq hM0 hall
+    have hEq : p = 26407 * (2 ^ i * 41 ^ j) - 1 := by rw [← hij, ← hM, Nat.add_sub_cancel]
+    rcases pure_26407_bound (hEq ▸ (hP p hp).1) with hnear | hfar
+    · have hnear' : p = 52813 := hEq.trans hnear
+      exact ((by decide : ¬ 57830 ≤ (52813 : ℕ)) (hcut 52813 (hnear' ▸ hp) (by decide))).elim
+    · exact hEq ▸ hfar
+  push Not at hall
+  obtain ⟨r, hr, hr2, hrdM, hr41⟩ := hall
+  by_contra! hsmall
+  have hrd : r ∣ p + 1 := by rw [hM]; exact hrdM.mul_left _
+  have hMeven : 2 ∣ M := by
+    have hodd := (hP p hp).1.eq_two_or_odd.resolve_left (hP p hp).2
+    have hmod : (p + 1) % 2 = 0 := by clear * - hodd; omega
+    rw [hM, Nat.mul_mod, show 26407 % 2 = 1 by decide, one_mul, Nat.mod_mod] at hmod
+    exact Nat.dvd_of_mod_eq_zero hmod
+  have h2r : 2 * r ∣ M :=
+    Nat.Coprime.mul_dvd_of_dvd_of_dvd ((Nat.coprime_primes Nat.prime_two hr).mpr hr2.symm) hMeven hrdM
+  have hrsmall : r < 256 := by
+    have h := Nat.le_of_dvd (Nat.pos_of_ne_zero hM0) h2r
+    clear * - h hM hsmall
+    omega
+  have hrP := F1 r hr hr2 (Finset.notMem_singleton.mpr hr41) p hp hrd
+  have hrS : r ∈ ({3, 5, 7, 13, 127, 163, 1303, 3301, 3361, 8191, 26407} : Finset ℕ) := by
+    by_contra hns
+    exact (not_le_of_gt (show r < 57830 by omega)) (hcut r hrP hns)
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hrS
+  rcases hrS with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · rw [h3src p hp hrd] at hM
+    clear * - hM hM0
+    omega
+  · exact h5no p hp hrd
+  · rw [F3 7 (by decide) (by decide) (by decide) p hp 13 h13 hrd (by decide)] at hM
+    clear * - hM hM0
+    omega
+  · rw [F3 13 (by decide) (by decide) (by decide) p hp 3301 h3301 hrd (by decide)] at hM
+    clear * - hM hM0
+    omega
+  · rw [F3 127 (by decide) (by decide) (by decide) p hp 3301 h3301 hrd (by decide)] at hM
+    clear * - hM hM0
+    omega
+  · rw [F3 163 (by decide) (by decide) (by decide) p hp 1303 h1303 hrd (by decide)] at hM
+    clear * - hM hM0
+    omega
+  all_goals clear * - hrsmall; omega
+
+set_option maxHeartbeats 1500000 in
+/-- The next simple source above 26407 is at least 13520383. -/
+theorem source_of_26407 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 41 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 41 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 41 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e) (he2 : 2 ∣ e)
+    (h127 : 127 ∈ P) (h163 : 163 ∈ P) (hn103 : 103 ∉ P) (hn2131 : 2131 ∉ P)
+    (h3361 : 3361 ∈ P) (h3301 : 3301 ∈ P) (h26407 : 26407 ∈ P) :
+    ∃! p : ℕ, p ∈ P ∧ 26407 ∣ p + 1 ∧ 13520383 ≤ p := by
+  have hz : Nat.Prime 41 := by norm_num
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 41 ^ e → c ∈ ({41} : Finset ℕ) :=
+    fun c hc hd => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨_, _, F3, _, _, _, _, _⟩ := facts hP hK E
+  have hc := (hP 26407 h26407).1
+  have hd : 26407 ∣ (2 ^ m + 1) * (1 + 41 ^ e) * ∏ p ∈ P, (p + 1) := by
+    rw [E]
+    exact (Finset.dvd_prod_of_mem (fun p => p) h26407).mul_left _
+  have hTwo : ¬ 26407 ∣ 2 ^ m + 1 :=
+    no_root_of_odd_period (t := 1467) (by decide) (by decide) (by decide)
+  have hOddPrime : ¬ 26407 ∣ 1 + 41 ^ e := by
+    obtain ⟨k, rfl⟩ := he2
+    rw [add_comm, pow_mul]
+    exact no_root_of_odd_period (a := 41 ^ 2) (t := 1467) (by decide) (by decide) (by decide)
+  have hleft : ¬ 26407 ∣ (2 ^ m + 1) * (1 + 41 ^ e) := by
+    rw [hc.dvd_mul]
+    exact fun h => h.elim hTwo hOddPrime
+  obtain ⟨p, hp, hpdiv⟩ := (Prime.dvd_finsetProd_iff hc.prime _).mp ((hc.dvd_mul.mp hd).resolve_left hleft)
+  exact ⟨p, ⟨hp, hpdiv, source_26407_bound hP hzP E hm4 hm he h127 h163 hn103 hn2131 h3361 h3301 h26407 hp hpdiv⟩,
+    fun q hq => F3 _ hc (by decide) (by decide) q hq.1 p hp hq.2.1 hpdiv⟩
+
 set_option maxHeartbeats 1500000 in
 /-- The two possible sizes of the source of 3301, and the restrictions in the 26407 branch. -/
 theorem source_and_cutoff_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
@@ -197,7 +331,8 @@ theorem source_and_cutoff_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect 
     (h20 : padicValNat 2 n % 20 ≠ 10) (ha : 21 < padicValNat 2 n)
     (hn2131 : ¬ 2131 ∣ n) (hd3361 : 3361 ∣ n) :
     (∃! p : ℕ, p.Prime ∧ p ∣ n ∧ p ≠ 2 ∧ p ≠ 41 ∧ 3301 ∣ p + 1 ∧ (p = 26407 ∨ 541363 ≤ p)) ∧
-    (26407 ∣ n → (¬ 41983 ∣ n) ∧ (¬ 52813 ∣ n) ∧ (¬ 53791 ∣ n)) := by
+    (26407 ∣ n → (¬ 41983 ∣ n) ∧ (¬ 52813 ∣ n) ∧ (¬ 53791 ∣ n) ∧
+      (∃! p : ℕ, p.Prime ∧ p ∣ n ∧ p ≠ 2 ∧ p ≠ 41 ∧ 26407 ∣ p + 1 ∧ 13520383 ≤ p)) := by
   have hd3301 := OMA.Erdos1052Z41TwoAlternatives.divisor_3301_of_3361_of_large_h2 h hS he h4 ha hn2131 hd3361
   have hd163 := OMA.Erdos1052Z41Further.divisor_163_of_large_h2 h hS he h4 ha
   obtain ⟨hd127, hd103⟩ := OMA.Erdos1052Z41.divisor_127_of_large_h2 h hS he h4 ha
@@ -239,10 +374,12 @@ theorem source_and_cutoff_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect 
       ¬ p ∣ n := fun hd => hsm (hcut p (mem_of_dvd p hp hp2 hp41 hd) hnot)
   exact ⟨no_small 41983 (by norm_num) (by decide) (by decide) (by decide) (by decide),
     no_small 52813 (by norm_num) (by decide) (by decide) (by decide) (by decide),
-    no_small 53791 (by norm_num) (by decide) (by decide) (by decide) (by decide)⟩
+    no_small 53791 (by norm_num) (by decide) (by decide) (by decide) (by decide),
+    lift_unique _ (source_of_26407 hP hzP E h4 (Nat.succ_le_of_lt ha) he32 heven h127 h163 hn103 hn' h3361 h3301 h26407)⟩
 
 #print axioms source_of_3301
 #print axioms cutoff_of_26407
+#print axioms source_of_26407
 #print axioms source_and_cutoff_of_large_h2
 
 end OMA.Erdos1052Z41Source3301
