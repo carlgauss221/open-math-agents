@@ -562,14 +562,14 @@ private theorem no_small_supplier_of_304899883 {p : ℕ}
   have hpEq : p = 609799765 := by clear * - hk hk2; omega
   exact Nat.not_prime_of_dvd_of_lt (by decide : 5 ∣ 609799765) (by decide) (by decide) (hpEq ▸ hp)
 
-private theorem additional_prime_cutoff_after_candidates {m e A : ℕ} {P S : Finset ℕ}
+private theorem additional_prime_cutoff_outside_candidates {m e A : ℕ} {P S : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
     (hm4 : m % 4 = 2) (hCore : core ⊆ P) (hA : 6759549 ≤ A)
     (hAmong : ∀ p ∈ candidates, A ≤ p → p ∈ S)
     (hNoSupply : ∀ r ∈ S, ∀ p ∈ P, p.Prime → p ≠ 2 → p < 1073741824 → ¬ r ∣ p + 1)
-    (hmin : ∀ q ∈ P, q ∉ core → A ≤ q) :
+    (hmin : ∀ q ∈ P, q ∉ core ∪ S → A ≤ q) :
     ∀ q ∈ P, q ∉ core ∪ S → 1073741824 ≤ q := by
   classical
   intro q hq hqCore
@@ -580,8 +580,7 @@ private theorem additional_prime_cutoff_after_candidates {m e A : ℕ} {P S : Fi
   obtain ⟨hp, hpBeyond⟩ := Finset.mem_sdiff.mp (U.min'_mem hU)
   have hpMin : ∀ r ∈ P, r ∉ (core ∪ S) → p ≤ r :=
     fun r hr hrBeyond => U.min'_le r (Finset.mem_sdiff.mpr ⟨hr, hrBeyond⟩)
-  have hpCore : p ∉ core := fun hc => hpBeyond (Finset.mem_union_left S hc)
-  have hpLarge := hmin p hp hpCore
+  have hpLarge := hmin p hp hpBeyond
   have hpLo : 6759549 ≤ p := hA.trans hpLarge
   have hpSmall := (hpMin q hq hqCore).trans_lt hqSmall
   have hodd := Nat.odd_iff.mp ((hP p hp).1.odd_of_ne_two (hP p hp).2)
@@ -604,6 +603,18 @@ private theorem additional_prime_cutoff_after_candidates {m e A : ℕ} {P S : Fi
       · exact hNoSupply r hr p hp (hP p hp).1 (hP p hp).2 hpSmall hrDiv
     exact (not_le_of_gt hrlt) (hpMin r hrP hrBeyond))
   exact hpBeyond (Finset.mem_union_right core (hAmong p hCandidate hpLarge))
+
+private theorem additional_prime_cutoff_after_candidates {m e A : ℕ} {P S : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hCore : core ⊆ P) (hA : 6759549 ≤ A)
+    (hAmong : ∀ p ∈ candidates, A ≤ p → p ∈ S)
+    (hNoSupply : ∀ r ∈ S, ∀ p ∈ P, p.Prime → p ≠ 2 → p < 1073741824 → ¬ r ∣ p + 1)
+    (hmin : ∀ q ∈ P, q ∉ core → A ≤ q) :
+    ∀ q ∈ P, q ∉ core ∪ S → 1073741824 ≤ q :=
+  additional_prime_cutoff_outside_candidates hP E hm4 hCore hA hAmong hNoSupply
+    (fun q hq hqOut => hmin q hq (fun hc => hqOut (Finset.mem_union_left S hc)))
 
 /-- If 304899883 is the least additional simple prime, every other additional prime is at least 2^30. -/
 theorem additional_simple_prime_cutoff_if_304899883_is_least {m e : ℕ} {P : Finset ℕ}
