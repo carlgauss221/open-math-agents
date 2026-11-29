@@ -232,6 +232,27 @@ theorem unique_prime_supplying_131071_of_large_h2 {n : ℕ} (h : Erdos1052.IsUni
   exact ⟨p, ⟨(hP p hp).1, dvd_of_mem p hp, (hP p hp).2, hp23, hd, hr⟩,
     fun q hq => huniq q ⟨memP q hq.1 hq.2.2.1 hq.2.2.2.1 hq.2.1, hq.2.2.2.2⟩⟩
 
+private theorem another_prime_bound {m e p cutoff : ℕ} {P S : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ q ∈ P, q)
+    (hS : S ⊆ P) (hp : p ∈ P) (hpout : p ∉ S) (hsmall : p ≤ cutoff)
+    (hnum : (2 : ℚ) ≤ (1 + 1 / (cutoff : ℚ)) *
+      ((1 + 1 / (cutoff : ℚ)) * ∏ r ∈ S, (1 + 1 / (r : ℚ)))) :
+    ∀ q ∈ P, q ∉ insert p S → cutoff + 1 ≤ q := by
+  let C := (1 + 1 / (cutoff : ℚ))
+  have hpos : (0 : ℚ) < p := by exact_mod_cast (hP p hp).1.pos
+  have hratio : C ≤ 1 + 1 / (p : ℚ) := by
+    dsimp [C]
+    gcongr
+  have hprod : 0 ≤ ∏ r ∈ S, (1 + 1 / (r : ℚ)) := Finset.prod_nonneg fun _ _ => by positivity
+  have hcap : (2 : ℚ) ≤ C * ∏ r ∈ insert p S, (1 + 1 / (r : ℚ)) := by
+    rw [Finset.prod_insert hpout]
+    exact hnum.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hratio hprod) (by positivity))
+  intro r hr hrout
+  exact Nat.succ_le_of_lt (OMA.Erdos1052Z83.lower_prod_cutoff hP (by norm_num) E
+    (Finset.insert_subset hp hS) hcap r hr hrout)
+
 /-- There is at most one additional simple prime below 606181008 in the small-supplier branch. -/
 theorem second_extra_prime_bound {m e p : ℕ} {P : Finset ℕ}
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
@@ -240,22 +261,8 @@ theorem second_extra_prime_bound {m e p : ℕ} {P : Finset ℕ}
     (hcore : core ⊆ P) (h4194271 : 4194271 ∈ P) (hp : p ∈ P)
     (hpout : p ∉ insert 4194271 core) (hsmall : p ≤ 606181007) :
     ∀ q ∈ P, q ∉ insert p (insert 4194271 core) → 606181008 ≤ q := by
-  let S := insert 4194271 core
-  let C := (1 + 1 / (606181007 : ℚ))
-  have hnum : (2 : ℚ) ≤ C * (C * ∏ r ∈ S, (1 + 1 / (r : ℚ))) := by
-    norm_num [C, S, core, doubleCore, largeCasePrimes, Finset.prod_insert, Finset.prod_singleton]
-  have hpos : (0 : ℚ) < p := by exact_mod_cast (hP p hp).1.pos
-  have hratio : C ≤ 1 + 1 / (p : ℚ) := by
-    dsimp [C]
-    gcongr
-    exact_mod_cast hsmall
-  have hprod : 0 ≤ ∏ r ∈ S, (1 + 1 / (r : ℚ)) := Finset.prod_nonneg fun _ _ => by positivity
-  have hcap : (2 : ℚ) ≤ C * ∏ r ∈ insert p S, (1 + 1 / (r : ℚ)) := by
-    rw [Finset.prod_insert hpout]
-    exact hnum.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hratio hprod) (by positivity))
-  have hsub : insert p S ⊆ P := Finset.insert_subset hp (Finset.insert_subset h4194271 hcore)
-  intro r hr hrout
-  exact Nat.succ_le_of_lt (OMA.Erdos1052Z83.lower_prod_cutoff hP (by norm_num) E hsub hcap r hr hrout)
+  apply another_prime_bound hP E (Finset.insert_subset h4194271 hcore) hp hpout hsmall
+  norm_num [core, doubleCore, largeCasePrimes, Finset.prod_insert, Finset.prod_singleton]
 
 /-- When the prime 308868607 is present too, every remaining simple prime is at least 16201706913. -/
 theorem extra_prime_bound_with_308868607 {m e : ℕ} {P : Finset ℕ}
@@ -270,5 +277,29 @@ theorem extra_prime_bound_with_308868607 {m e : ℕ} {P : Finset ℕ}
   have hsub : S ⊆ P := Finset.insert_subset h308868607 (Finset.insert_subset h4194271 hcore)
   intro p hp hnot
   exact Nat.succ_le_of_lt (OMA.Erdos1052Z83.lower_prod_cutoff hP (by norm_num) E hsub hnum p hp hnot)
+
+/-- With 308868607 present there is at most one other simple prime below 32403413825. -/
+theorem second_extra_prime_bound_with_308868607 {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ q ∈ P, q)
+    (hcore : core ⊆ P) (h4194271 : 4194271 ∈ P) (h308868607 : 308868607 ∈ P)
+    (hp : p ∈ P) (hpout : p ∉ insert 308868607 (insert 4194271 core)) (hsmall : p ≤ 32403413824) :
+    ∀ q ∈ P, q ∉ insert p (insert 308868607 (insert 4194271 core)) → 32403413825 ≤ q := by
+  apply another_prime_bound hP E (Finset.insert_subset h308868607 (Finset.insert_subset h4194271 hcore))
+    hp hpout hsmall
+  norm_num [core, doubleCore, largeCasePrimes, Finset.prod_insert, Finset.prod_singleton]
+
+/-- The two small candidates for sources of 8191 and 8461 cannot coexist in this branch. -/
+theorem excludes_two_candidate_sources {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hcore : core ⊆ P) (h4194271 : 4194271 ∈ P) (h308868607 : 308868607 ∈ P)
+    (h25512933631 : 25512933631 ∈ P) : 26353916671 ∉ P := by
+  intro hp
+  have hb := second_extra_prime_bound_with_308868607 hP E hcore h4194271 h308868607
+    h25512933631 (by decide) (by decide) 26353916671 hp (by decide)
+  exact (by decide : ¬ 32403413825 ≤ 26353916671) hb
 
 end OMA.Erdos1052Z23With16927Mersenne
