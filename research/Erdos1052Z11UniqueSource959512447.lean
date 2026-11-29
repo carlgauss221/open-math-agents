@@ -22,6 +22,49 @@ open private no_even_seed_of_mod_four from Erdos1052Z11UniqueSource46137211
 
 set_option maxRecDepth 16384
 
+/-- In this core, the cofactor of a bounded source cannot include an available smaller odd prime. -/
+theorem minimal_factor_of_bounded_source {m e p c N : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hCore : coreWithFourSources ⊆ P)
+    (hc : c ∈ P) (hp : p ∈ P) (hpOut : p ∉ coreWithFourSources) (hd : c ∣ p + 1)
+    (hN : N ≤ 228223) (hHi : p < 2 * c * N - 1) :
+    ∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({11} : Finset ℕ) → q ∣ p + 1 → c ≤ q := by
+  obtain ⟨hcPrime, hc2⟩ := hP c hc
+  obtain ⟨k, hk⟩ := twice_dvd (hP p hp).1 (hP p hp).2
+    ((Nat.coprime_primes Nat.prime_two hcPrime).mpr hc2.symm) hd
+  have hkPos : 0 < k := by
+    by_contra! h
+    have hk0 : k = 0 := by omega
+    rw [hk0, Nat.mul_zero] at hk
+    exact Nat.succ_ne_zero p hk
+  have hkHi : k < N := by
+    by_contra! h
+    have hGe := Nat.mul_le_mul_left (2 * c) h
+    rw [← hk] at hGe
+    omega
+  have hSmall : ∀ q ∈ coreWithFourSources, q < 228223 →
+      q = 5 ∨ q = 61 ∨ ∃ s ∈ coreWithFourSources, q ∣ s + 1 := by decide +kernel
+  obtain ⟨F1, _, F3, F4, _, _, _, F8⟩ := facts hP (supported_eleven (e := e)) E
+  intro q hq hq2 hq11 hqd
+  by_contra! hqLo
+  have hqk : q ∣ k := (hq.dvd_mul.mp (hk ▸ hqd)).resolve_left (fun hqLeft => by
+    rcases hq.dvd_mul.mp hqLeft with h | h
+    · exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h)
+    · exact (ne_of_lt hqLo) ((Nat.prime_dvd_prime_iff_eq hq hcPrime).mp h))
+  have hqSmall := ((Nat.le_of_dvd hkPos hqk).trans_lt hkHi).trans_le hN
+  have hqP := F1 q hq hq2 hq11 p hp hqd
+  have hqCore : q ∈ coreWithFourSources := by
+    by_contra hqOut
+    have hqFar := further_ge_of_balance hP E hCore hqP hqOut
+    omega
+  rcases hSmall q hqCore hqSmall with rfl | rfl | ⟨s, hs, hsd⟩
+  · exact F4 5 (by decide) (by decide) (by decide) (five_dvd_seed hm4) p hp hqd
+  · exact F8 61 (by decide) (by decide) (by decide)
+      (sixty_one_dvd_eleven_pow_add_one he4) p hp hqd
+  · exact hpOut ((F3 q hq hq2 hq11 p hp s (hCore hs) hqd hsd).symm ▸ hs)
+
 /-- The source bound holds for every simple supplier of 959512447 in this core. -/
 theorem source_cases_of_balance {m e p : ℕ} {P : Finset ℕ}
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
@@ -34,34 +77,9 @@ theorem source_cases_of_balance {m e p : ℕ} {P : Finset ℕ}
   · exact Or.inr (Or.inr hFar)
   have hNoCoreSource : ∀ s ∈ coreWithFourSources, ¬ 959512447 ∣ s + 1 := by decide
   have hpOut : p ∉ coreWithFourSources := fun h => hNoCoreSource p h hd
-  obtain ⟨k, hk⟩ := twice_dvd (hP p hp).1 (hP p hp).2
-    (by decide : Nat.Coprime 2 959512447) hd
-  change p + 1 = 1919024894 * k at hk
-  have hkPos : 0 < k := by omega
-  have hkHi : k < 2662 := by omega
-  have hSmall : ∀ q ∈ coreWithFourSources, q < 2662 →
-      q = 5 ∨ q = 61 ∨ ∃ s ∈ coreWithFourSources, q ∣ s + 1 := by decide +kernel
-  have hcPrime := (hP 959512447 (hCore (by decide))).1
-  obtain ⟨F1, _, F3, F4, _, _, _, F8⟩ := facts hP (supported_eleven (e := e)) E
-  refine assigned_source959512447_cases (hP p hp).1 (hP p hp).2 hd ?_
-  intro q hq hq2 hq11 hqd
-  by_contra! hqLo
-  have hqk : q ∣ k := (hq.dvd_mul.mp (hk ▸ hqd)).resolve_left (fun hqLeft => by
-    change q ∣ 2 * 959512447 at hqLeft
-    rcases hq.dvd_mul.mp hqLeft with h | h
-    · exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h)
-    · exact (ne_of_lt hqLo) ((Nat.prime_dvd_prime_iff_eq hq hcPrime).mp h))
-  have hqSmall := (Nat.le_of_dvd hkPos hqk).trans_lt hkHi
-  have hqP := F1 q hq hq2 hq11 p hp hqd
-  have hqCore : q ∈ coreWithFourSources := by
-    by_contra hqOut
-    have hqFar := further_ge_of_balance hP E hCore hqP hqOut
-    omega
-  rcases hSmall q hqCore hqSmall with rfl | rfl | ⟨s, hs, hsd⟩
-  · exact F4 5 (by decide) (by decide) (by decide) (five_dvd_seed hm4) p hp hqd
-  · exact F8 61 (by decide) (by decide) (by decide)
-      (sixty_one_dvd_eleven_pow_add_one he4) p hp hqd
-  · exact hpOut ((F3 q hq hq2 hq11 p hp s (hCore hs) hqd hsd).symm ▸ hs)
+  exact assigned_source959512447_cases (hP p hp).1 (hP p hp).2 hd
+    (minimal_factor_of_bounded_source hP E hm4 he4 hCore (hCore (by decide)) hp hpOut hd
+      (by decide : 2662 ≤ 228223) (lt_of_not_ge hFar))
 
 /-- The simple source of 959512447 exists and is unique. -/
 theorem unique_source_of_balance {m e : ℕ} {P : Finset ℕ}
