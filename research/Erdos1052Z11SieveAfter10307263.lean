@@ -41,30 +41,23 @@ private theorem five_dvd_seed {m : ℕ} (hm4 : m % 4 = 2) : 5 ∣ 2 ^ m + 1 := b
   rw [pow_add, pow_mul, Nat.add_mod, Nat.mul_mod, Nat.pow_mod]
   norm_num
 
-/-- The successor of the least prime outside the core is supported by 2, 11,
-and a squarefree product of the unused odd factors. -/
+/-- When the other prime factors of the successor lie in the core, its odd
+part away from 11 is a squarefree product of the unused factors. -/
 private theorem successor_shape {m e p : ℕ} {P : Finset ℕ}
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
     (hm4 : m % 4 = 2) (he4 : e % 4 = 2)
     (hC : coreWith103 ⊆ P) (hp : p ∈ P) (hpOut : p ∉ coreWith103)
-    (hMin : ∀ q ∈ P, q ∉ coreWith103 → p ≤ q) :
+    (hFactors : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 11 → q ∣ p + 1 → q ∈ coreWith103) :
     ∃ a b : ℕ, 0 < a ∧ ∃ T ⊆ available,
       p + 1 = 2 ^ a * 11 ^ b * ∏ c ∈ T, c := by
   classical
-  obtain ⟨F1, _, F3, F4, _, F6, _, F8⟩ := facts hP (supported_eleven (e := e)) E
+  obtain ⟨_, _, F3, F4, _, F6, _, F8⟩ := facts hP (supported_eleven (e := e)) E
   have hAllowed (c : ℕ) (hc : c.Prime) (hc2 : c ≠ 2) (hc11 : c ≠ 11)
       (hcd : c ∣ p + 1) : c ∈ available := by
     have hc11' : c ∉ ({11} : Finset ℕ) := by simpa using hc11
-    have hcP := F1 c hc hc2 hc11' p hp hcd
-    have hcLt : c < p := by
-      have htwo := two_mul_le hc hc2 (hP p hp).1 (hP p hp).2 hcd
-      have hcle := hc.two_le
-      omega
-    have hcC : c ∈ coreWith103 := by
-      by_contra h
-      exact (not_le_of_gt hcLt) (hMin c hcP h)
+    have hcC := hFactors c hc hc2 hc11 hcd
     rcases core_cover c hcC with rfl | rfl | hcFree | ⟨q, hq, hqd⟩
     · exact (F4 5 (by decide) (by decide) (by decide) (five_dvd_seed hm4) p hp hcd).elim
     · exact (F8 61 (by decide) (by decide) (by decide)
@@ -347,6 +340,24 @@ private theorem interval_cases {p a b d : ℕ} (hp : p.Prime) (ha : 0 < a)
       30523381 ≤ p ∧ p < 2100000000 ∧ p ∉ insert 46137211 candidates from ⟨hlo, hhi, hbad⟩)] using hcell)
   exact Nat.not_prime_of_dvd_of_lt hD.2.2 hD.1 hD.2.1 hp
 
+private theorem supported_interval_cases {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
+    (hp : p ∈ P) (hpOut : p ∉ coreWith103)
+    (hFactors : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 11 → q ∣ p + 1 → q ∈ coreWith103)
+    (hLo : 30523381 ≤ p) (hHi : p < 2100000000) : p ∈ insert 46137211 candidates := by
+  obtain ⟨a, b, ha, T, hT, hEq⟩ := successor_shape hP E hm4 he4 hC hp hpOut hFactors
+  let d := ∏ c ∈ T, c
+  have hTwo : 2 ≤ 2 ^ a * 11 ^ b :=
+    (show 2 ^ 1 ≤ 2 ^ a from Nat.pow_le_pow_right (by decide) ha).trans
+      (Nat.le_mul_of_pos_right _ (by positivity))
+  have hD : d ∈ multipliers := by
+    apply multipliers_cover T (Finset.mem_powerset.mpr hT)
+    exact (Nat.mul_le_mul_right d hTwo).trans (hEq ▸ Nat.succ_le_of_lt hHi)
+  exact interval_cases (hP p hp).1 ha hD hEq hLo hHi
+
 /-- If a prime below 2100000000 is least outside the core with 10307263
 and 46137211 is absent, it belongs to the thirteen certified alternatives. -/
 theorem least_mem_candidates_of_balance {m e p : ℕ} {P : Finset ℕ}
@@ -360,15 +371,17 @@ theorem least_mem_candidates_of_balance {m e p : ℕ} {P : Finset ℕ}
   have hC749 : coreWith749 ⊆ P := fun _ hc => hC (Finset.mem_insert_of_mem hc)
   have h103 : 10307263 ∈ P := hC (Finset.mem_insert_self _ _)
   have hLo := further_prime_ge_of_10307263 hP E hC749 h103 p hp hpOut
-  obtain ⟨a, b, ha, T, hT, hEq⟩ := successor_shape hP E hm4 he4 hC hp hpOut hMin
-  let d := ∏ c ∈ T, c
-  have hTwo : 2 ≤ 2 ^ a * 11 ^ b :=
-    (show 2 ^ 1 ≤ 2 ^ a from Nat.pow_le_pow_right (by decide) ha).trans
-      (Nat.le_mul_of_pos_right _ (by positivity))
-  have hD : d ∈ multipliers := by
-    apply multipliers_cover T (Finset.mem_powerset.mpr hT)
-    exact (Nat.mul_le_mul_right d hTwo).trans (hEq ▸ Nat.succ_le_of_lt hHi)
-  have hc := interval_cases (hP p hp).1 ha hD hEq hLo hHi
+  have hFactors (c : ℕ) (hc : c.Prime) (hc2 : c ≠ 2) (hc11 : c ≠ 11)
+      (hcd : c ∣ p + 1) : c ∈ coreWith103 := by
+    have hcP := (facts hP (supported_eleven (e := e)) E).1 c hc hc2
+      (by simpa using hc11) p hp hcd
+    have hcLt : c < p := by
+      have htwo := two_mul_le hc hc2 (hP p hp).1 (hP p hp).2 hcd
+      have hcle := hc.two_le
+      omega
+    by_contra hcOut
+    exact (not_le_of_gt hcLt) (hMin c hcP hcOut)
+  have hc := supported_interval_cases hP E hm4 he4 hC hp hpOut hFactors hLo hHi
   exact (Finset.mem_insert.mp hc).resolve_left (fun heq => hNo461 (heq ▸ hp))
 
 /-- An abundance upper bound selects a nonempty subset of the finite sieve. -/
@@ -390,5 +403,73 @@ theorem exists_least_cases_of_balance {m e N : ℕ} {P : Finset ℕ}
   have hpN := (hmin q hq hqout).trans_lt hqN
   have hpc := least_mem_candidates_of_balance hP E hm4 he4 hC hNo461 hp.1 hp.2 hmin (hpN.trans_le hN)
   exact ⟨p, Finset.mem_filter.mpr ⟨hpc, hpN⟩, hp.1, hp.2, hmin⟩
+
+/-- If 253755391 is the least additional prime, 348372991 is the only simple
+source of 1933 below 2100000000. -/
+theorem source1933_cases_of_balance {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
+    (hFar : ∀ q ∈ P, q ∉ coreWith103 → 253755391 ≤ q)
+    (hp : p ∈ P) (hSrc : 1933 ∣ p + 1) : p = 348372991 ∨ 2100000000 ≤ p := by
+  by_cases hHi : p < 2100000000
+  · left
+    have hNoFixed : ∀ q ∈ coreWith103, ¬ 1933 ∣ q + 1 := by decide
+    have hpOut : p ∉ coreWith103 := fun h => hNoFixed p h hSrc
+    have hpLo := hFar p hp hpOut
+    have h2 := two_dvd_succ ((hP p hp).1.odd_of_ne_two (hP p hp).2)
+    obtain ⟨k, hk⟩ := (by decide : Nat.Coprime 2 1933).mul_dvd_of_dvd_of_dvd h2 hSrc
+    change p + 1 = 3866 * k at hk
+    have hkPos : 0 < k := by omega
+    have hkSmall : k < 600000 := by omega
+    have hFactors (c : ℕ) (hc : c.Prime) (hc2 : c ≠ 2) (hc11 : c ≠ 11)
+        (hcd : c ∣ p + 1) : c ∈ coreWith103 := by
+      by_contra hcOut
+      have hcP := (facts hP (supported_eleven (e := e)) E).1 c hc hc2
+        (by simpa using hc11) p hp hcd
+      have hc1933 : c ≠ 1933 := fun h => hcOut (h ▸ (by decide : 1933 ∈ coreWith103))
+      have hNotBase : ¬ c ∣ 3866 := by
+        intro h
+        change c ∣ 2 * 1933 at h
+        rcases hc.dvd_mul.mp h with h | h
+        · exact hc2 ((Nat.prime_dvd_prime_iff_eq hc Nat.prime_two).mp h)
+        · exact hc1933 ((Nat.prime_dvd_prime_iff_eq hc (by decide : Nat.Prime 1933)).mp h)
+      have hck := (hc.dvd_mul.mp (hk ▸ hcd)).resolve_left hNotBase
+      exact (not_le_of_gt ((Nat.le_of_dvd hkPos hck).trans_lt
+        (hkSmall.trans (by decide : 600000 < 253755391)))) (hFar c hcP hcOut)
+    have hmem := supported_interval_cases hP E hm4 he4 hC hp hpOut hFactors
+      ((by decide : 30523381 ≤ 253755391).trans hpLo) hHi
+    have hcheck : ∀ q ∈ insert 46137211 candidates,
+        253755391 ≤ q → 1933 ∣ q + 1 → q = 348372991 := by decide +kernel
+    exact hcheck p hmem hpLo hSrc
+  · exact Or.inr (Nat.le_of_not_gt hHi)
+
+/-- If the least outside prime is 253755391, every other outside prime
+is at least 348372991. -/
+theorem further_ge_after_253755391_of_balance {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
+    (hFar : ∀ q ∈ P, q ∉ coreWith103 → 253755391 ≤ q)
+    (hp : p ∈ P) (hpOut : p ∉ insert 253755391 coreWith103) :
+    348372991 ≤ p := by
+  by_contra! hSmall
+  have hpC : p ∉ coreWith103 := fun h => hpOut (Finset.mem_insert_of_mem h)
+  have hLo := hFar p hp hpC
+  have hFactors (c : ℕ) (hc : c.Prime) (hc2 : c ≠ 2) (hc11 : c ≠ 11)
+      (hcd : c ∣ p + 1) : c ∈ coreWith103 := by
+    by_contra hcOut
+    have hcP := (facts hP (supported_eleven (e := e)) E).1 c hc hc2
+      (by simpa using hc11) p hp hcd
+    have hclo := hFar c hcP hcOut
+    have htwo := two_mul_le hc hc2 (hP p hp).1 (hP p hp).2 hcd
+    omega
+  have hmem := supported_interval_cases hP E hm4 he4 hC hp hpC hFactors
+    ((by decide : 30523381 ≤ 253755391).trans hLo) (hSmall.trans (by decide))
+  have hcheck : ∀ q ∈ insert 46137211 candidates,
+      253755391 ≤ q → q < 348372991 → q = 253755391 := by decide +kernel
+  exact hpOut (Finset.mem_insert.mpr (Or.inl (hcheck p hmem hLo hSmall)))
 
 end OMA.Erdos1052Z11SieveAfter10307263
