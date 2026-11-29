@@ -24,65 +24,89 @@ open private weightBySource b176383 b107773 b13BySource b7BySource b53887BySourc
 open private weightNo524287 weightNo524287_bounds b27127Cut b3391Cut b430783Cut b127Cut
   b4194271Cut b131071Cut from Erdos1052H2Z53No524287Closure
 
-private def b524287Far : ℚ := (524288 / 524287) * ratio 1778381503
+private def b16777183 : ℚ := (16777184 / 16777183) * ratio 14227051183
+
+private def b524287BySource (has16777183 : Bool) : ℚ :=
+  (524288 / 524287) * (if has16777183 then b16777183 else ratio 1778381503)
 private def b16381Far : ℚ := (16382 / 16381) * ratio 33548287
 private def b8191Far : ℚ := (8192 / 8191) * b16381Far
 
-private def weightSaturated (p : ℕ) : ℚ :=
-  if p = 524287 then b524287Far else if p = 1438207 then 1 else
+private def weightSaturated (has16777183 : Bool) (p : ℕ) : ℚ :=
+  if p = 524287 then b524287BySource has16777183
+  else if p = 16777183 then (if has16777183 then b16777183 else ratio p)
+  else if p = 92045311 then (if has16777183 then 1 else ratio p)
+  else if p = 152450047 then (if has16777183 then 1 else ratio p)
+  else if p = 1438207 then 1 else
   if p = 16381 then b16381Far else if p = 8191 then b8191Far else weightNo524287 false p
 
-private theorem weightSaturated_bounds {p : ℕ} (hp : 2 ≤ p)
-    (h31 : p ≠ 31) (h13567 : p ≠ 13567) (h1438207 : p ≠ 1438207) :
-    1 + 1 / (p : ℚ) ≤ weightSaturated p ∧ weightSaturated p ≤ ratio p := by
+private theorem weightSaturated_bounds (has16777183 : Bool) {p : ℕ} (hp : 2 ≤ p)
+    (h31 : p ≠ 31) (h13567 : p ≠ 13567) (h1438207 : p ≠ 1438207)
+    (h92045311 : has16777183 = true → p ≠ 92045311)
+    (h152450047 : has16777183 = true → p ≠ 152450047) :
+    1 + 1 / (p : ℚ) ≤ weightSaturated has16777183 p ∧ weightSaturated has16777183 p ≤ ratio p := by
   by_cases h524287 : p = 524287
-  · subst p; norm_num [weightSaturated, b524287Far, ratio]
+  · subst p; cases has16777183 <;> norm_num [weightSaturated, b524287BySource, b16777183, ratio]
+  by_cases h16777183 : p = 16777183
+  · subst p; cases has16777183 <;> norm_num [weightSaturated, b16777183, ratio]
+  by_cases hp92045311 : p = 92045311
+  · subst p
+    by_cases hb : has16777183 = true
+    · exact (h92045311 hb rfl).elim
+    · norm_num [weightSaturated, ratio, Bool.eq_false_iff.mpr hb]
+  by_cases hp152450047 : p = 152450047
+  · subst p
+    by_cases hb : has16777183 = true
+    · exact (h152450047 hb rfl).elim
+    · norm_num [weightSaturated, ratio, Bool.eq_false_iff.mpr hb]
   by_cases h16381 : p = 16381
   · subst p; norm_num [weightSaturated, b16381Far, ratio]
   by_cases h8191 : p = 8191
   · subst p; norm_num [weightSaturated, b8191Far, b16381Far, ratio]
-  simpa only [weightSaturated, if_neg h524287, if_neg h1438207, if_neg h16381, if_neg h8191]
+  simpa only [weightSaturated, if_neg h524287, if_neg h16777183, if_neg hp92045311, if_neg hp152450047, if_neg h1438207, if_neg h16381, if_neg h8191]
     using weightNo524287_bounds false hp h31 h13567 h524287
 
-private theorem mersenne_weights_saturated :
-    ∀ p ∈ mersenneExceptions, 1 ≤ weightSaturated p := by
+private theorem mersenne_weights_saturated (has16777183 : Bool) :
+    ∀ p ∈ mersenneExceptions, 1 ≤ weightSaturated has16777183 p := by
   intro p hp
   simp only [mersenneExceptions, Finset.mem_insert, Finset.mem_singleton] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases has16777183 <;>
     norm_num [weightSaturated, weightNo524287, weightBySource, weightThree, weight, ratio,
       b7BySource, b13BySource, b176383, b127Cut, b430783Cut, b8191Far, b16381Far,
-      b131071Cut, b524287Far]
+      b131071Cut, b524287BySource, b16777183]
 
-private theorem leaf_weights_saturated :
-    ∀ p ∈ refinedLeafExceptions, 1 ≤ weightSaturated p := by
+private theorem leaf_weights_saturated (has16777183 : Bool) :
+    ∀ p ∈ refinedLeafExceptions, 1 ≤ weightSaturated has16777183 p := by
   intro p hp
   simp only [refinedLeafExceptions, leafExceptions, Finset.mem_insert, Finset.mem_singleton] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases has16777183 <;>
     norm_num [weightSaturated, weightNo524287, weightBySource, weightThree, weight, ratio,
       b211BySource, b421BySource, b53887BySource, b107773, b3391Cut, b27127Cut]
 
-private theorem saturated_products_lt_two :
+private theorem saturated_products_lt_two (has16777183 : Bool) :
     (1 + 1 / (2 : ℚ) ^ 34) * (((1 + 53 ^ 5 : ℕ) : ℚ) / ((53 ^ 5 : ℕ) : ℚ)) *
-      (((∏ p ∈ mersenneExceptions, weightSaturated p) * (536870912 / 536870911)) *
-        ((∏ p ∈ refinedLeafExceptions, weightSaturated p) * refinedLeafTail)) < 2 := by
-  norm_num [mersenneExceptions, refinedLeafExceptions, leafExceptions, Finset.prod_insert,
+      (((∏ p ∈ mersenneExceptions, weightSaturated has16777183 p) * (536870912 / 536870911)) *
+        ((∏ p ∈ refinedLeafExceptions, weightSaturated has16777183 p) * refinedLeafTail)) < 2 := by
+  cases has16777183 <;> norm_num [mersenneExceptions, refinedLeafExceptions, leafExceptions, Finset.prod_insert,
     weightSaturated, weightNo524287, weightBySource, weightThree, weight, ratio,
     b7BySource, b13BySource, b176383, b127Cut, b430783Cut, b8191Far, b16381Far, b131071Cut,
-    b524287Far, b211BySource, b421BySource, b53887BySource, b107773, b3391Cut, b27127Cut,
+    b524287BySource, b16777183, b211BySource, b421BySource, b53887BySource, b107773, b3391Cut, b27127Cut,
     refinedLeafTail]
 
 set_option maxHeartbeats 3500000 in
-/-- In the saturated 16381 branch, 16777183 is forced as a source of 524287. -/
-theorem mem_16777183_with_16381_176383_430783 {m e : ℕ} {P : Finset ℕ}
+private theorem impossible_saturated_balance {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
     (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
     (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 5 ≤ e)
     (h127P : 127 ∈ P) (h421P : 421 ∈ P) (h3391P : 3391 ∈ P) (h8191P : 8191 ∈ P)
     (h16381P : 16381 ∈ P) (hn13567 : 13567 ∉ P) (hn43783 : 43783 ∉ P)
-    (h176383 : 176383 ∈ P) (h430783 : 430783 ∈ P) : 16777183 ∈ P := by
+    (h176383 : 176383 ∈ P) (h430783 : 430783 ∈ P)
+    (has16777183 : Bool) (h16777183P : has16777183 = true ↔ 16777183 ∈ P)
+    (hn92045311 : has16777183 = true → 92045311 ∉ P)
+    (hn152450047 : has16777183 = true → 152450047 ∉ P)
+    (h16777183Cut : has16777183 = true → ∀ p ∈ P, 16777183 ∣ p + 1 → 14227051183 ≤ p) :
+    False := by
   classical
-  by_contra hn16777183
   have he4 : 4 ≤ e := (by decide : 4 ≤ 5).trans he
   have he3 : 3 ≤ e := (by decide : 3 ≤ 5).trans he
   have h524287P := mem_524287_of_large_16381_branch hP hzP E hm4 hm he
@@ -112,13 +136,14 @@ theorem mem_16777183_with_16381_176383_430783 {m e : ℕ} {P : Finset ℕ}
   have hn31 : 31 ∉ P := fun h =>
     (by decide : ¬ 1784 ≤ (31 : ℕ))
       ((additional_simple_prime_bounds hP hzP E hm4 hm he3 h127P h421P).1 31 h (by decide))
-  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ weightSaturated p ∧ weightSaturated p ≤ ratio p :=
-    fun p hp => weightSaturated_bounds (hP p hp).1.two_le
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ weightSaturated has16777183 p ∧ weightSaturated has16777183 p ≤ ratio p :=
+    fun p hp => weightSaturated_bounds has16777183 (hP p hp).1.two_le
       (fun h => hn31 (h ▸ hp)) (fun h => hn13567 (h ▸ hp)) (fun h => hn1438207 (h ▸ hp))
+      (fun hb h => hn92045311 hb (h ▸ hp)) (fun hb h => hn152450047 hb (h ▸ hp))
   have hstep : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
       (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({53} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
-      weightSaturated c ≠ ratio c →
-      (1 + 1 / (c : ℚ)) * weightSaturated p ≤ weightSaturated c := by
+      weightSaturated has16777183 c ≠ ratio c →
+      (1 + 1 / (c : ℚ)) * weightSaturated has16777183 p ≤ weightSaturated has16777183 c := by
     intro p hp c hc hd _ hne
     have hwp := (hBd p hp).2
     by_cases h3 : c = 3
@@ -200,9 +225,28 @@ theorem mem_16777183_with_16381_176383_430783 {m e : ℕ} {P : Finset ℕ}
         (by norm_num [weightSaturated, weightNo524287, b131071Cut, ratio])
     by_cases h524287 : c = 524287
     · subst c
-      have hfar := (h524287Cut p hp hd).resolve_left (fun h => hn16777183 (h ▸ hp))
-      exact far_step (c := 524287) (N := 1778381503) (by decide) hfar hwp
-        (by norm_num [weightSaturated, b524287Far, ratio])
+      by_cases hb : has16777183 = true
+      · rw [F3 524287 (hP _ h524287P).1 (by decide) (by decide)
+          p hp 16777183 (h16777183P.mp hb) hd (by decide)]
+        norm_num [weightSaturated, b524287BySource, hb]
+      · have hfar := (h524287Cut p hp hd).resolve_left (fun h => hb (h16777183P.mpr (h ▸ hp)))
+        exact far_step (c := 524287) (N := 1778381503) (by decide) hfar hwp
+          (by norm_num [weightSaturated, b524287BySource, ratio, Bool.eq_false_iff.mpr hb])
+    by_cases h16777183 : c = 16777183
+    · subst c
+      have hb := h16777183P.mpr hc
+      exact far_step (c := 16777183) (N := 14227051183) (by decide)
+        (h16777183Cut hb p hp hd) hwp (by norm_num [weightSaturated, b16777183, ratio, hb])
+    by_cases h92045311 : c = 92045311
+    · subst c
+      by_cases hb : has16777183 = true
+      · exact (hn92045311 hb hc).elim
+      · exact (hne (by simp [weightSaturated, Bool.eq_false_iff.mpr hb])).elim
+    by_cases h152450047 : c = 152450047
+    · subst c
+      by_cases hb : has16777183 = true
+      · exact (hn152450047 hb hc).elim
+      · exact (hne (by simp [weightSaturated, Bool.eq_false_iff.mpr hb])).elim
     by_cases h4194 : c = 4194271
     · subst c
       have hfar := supplier_4194271_arithmetic_lower (hP p hp).1 (hP p hp).2 hd
@@ -212,48 +256,80 @@ theorem mem_16777183_with_16381_176383_430783 {m e : ℕ} {P : Finset ℕ}
     have h13567 : c ≠ 13567 := fun h => hn13567 (h ▸ hc)
     exact (hne (by simp [weightSaturated, weightNo524287, weightBySource, weightThree, weight, h3, h5, h7,
       h13, h127, h211, h421, h3391, h27127, h53887, h107773, h176, h430, h143,
-      h8191, h16381, h131071, h4194, h31, h13567, h524287])).elim
-  obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E weightSaturated hBd hstep
+      h8191, h16381, h131071, h4194, h31, h13567, h524287, h16777183, h92045311, h152450047])).elim
+  obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E (weightSaturated has16777183) hBd hstep
   have hL := fun x hx => hP x (hLP hx)
   have hf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 53 :=
     fun x hx c hc h2 hd => Finset.mem_singleton.mp (hLleaf x hx c hc h2 hd)
-  have hβ : ∀ x ∈ L, 1 ≤ weightSaturated x ∧ weightSaturated x ≤ ratio x := by
+  have hβ : ∀ x ∈ L, 1 ≤ weightSaturated has16777183 x ∧ weightSaturated has16777183 x ≤ ratio x := by
     intro x hx
     obtain ⟨h1, h2⟩ := hBd x (hLP hx)
     refine ⟨?_, h2⟩
     have hp : (0 : ℚ) ≤ 1 / (x : ℚ) := by positivity
     linarith
-  let C := (∏ p ∈ mersenneExceptions, weightSaturated p) * (536870912 / 536870911)
-  let D := (∏ p ∈ refinedLeafExceptions, weightSaturated p) * refinedLeafTail
-  have hM : ∏ x ∈ L.filter (fun x => ¬ 53 ∣ x + 1), weightSaturated x ≤ C := by
-    apply mersenne_product_sharp weightSaturated
+  let C := (∏ p ∈ mersenneExceptions, weightSaturated has16777183 p) * (536870912 / 536870911)
+  let D := (∏ p ∈ refinedLeafExceptions, weightSaturated has16777183 p) * refinedLeafTail
+  have hM : ∏ x ∈ L.filter (fun x => ¬ 53 ∣ x + 1), weightSaturated has16777183 x ≤ C := by
+    apply mersenne_product_sharp (weightSaturated has16777183)
     · intro x hx; exact (hL x (Finset.mem_filter.mp hx).1).1
     · intro x hx
       obtain ⟨hLx, hnx⟩ := Finset.mem_filter.mp hx
       exact two_pow_of_no_odd_prime (fun c hc h2 hd => hnx (hf x hLx c hc h2 hd ▸ hd))
     · intro x hx; exact hβ x (Finset.mem_filter.mp hx).1
-    · exact mersenne_weights_saturated
-  have hZ : ∏ x ∈ L.filter (fun x => 53 ∣ x + 1), weightSaturated x ≤ D := by
+    · exact mersenne_weights_saturated has16777183
+  have hZ : ∏ x ∈ L.filter (fun x => 53 ∣ x + 1), weightSaturated has16777183 x ≤ D := by
     apply refined_leaf_cap_for_weight
     · intro x hx; exact hL x (Finset.mem_filter.mp hx).1
     · intro x hx
       obtain ⟨hxL, hxd⟩ := Finset.mem_filter.mp hx
       exact ⟨hxd, hf x hxL⟩
     · intro x hx; exact hβ x (Finset.mem_filter.mp hx).1
-    · exact leaf_weights_saturated
+    · exact leaf_weights_saturated has16777183
   have hC0 : 0 ≤ C := mul_nonneg
-    (Finset.prod_nonneg fun p hp => zero_le_one.trans (mersenne_weights_saturated p hp))
+    (Finset.prod_nonneg fun p hp => zero_le_one.trans (mersenne_weights_saturated has16777183 p hp))
     (by norm_num)
   have hD0 : 0 ≤ D := mul_nonneg
-    (Finset.prod_nonneg fun p hp => zero_le_one.trans (leaf_weights_saturated p hp))
+    (Finset.prod_nonneg fun p hp => zero_le_one.trans (leaf_weights_saturated has16777183 p hp))
     (by norm_num [refinedLeafTail])
-  have hX : ∏ x ∈ L, weightSaturated x ≤ C * D := by
+  have hX : ∏ x ∈ L, weightSaturated has16777183 x ≤ C * D := by
     rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => 53 ∣ x + 1), mul_comm]
     exact mul_le_mul hM hZ (Finset.prod_nonneg fun x hx =>
       zero_le_one.trans (hβ x (Finset.mem_filter.mp hx).1).1) hC0
   apply table_close hm34 ?_ (by positivity) (kk_le (by decide : 1 ≤ (53 : ℕ)) (le_refl 53) he)
-    hC0 hD0 (le_refl D) (saturated_products_lt_two)
+    hC0 hD0 (le_refl D) (saturated_products_lt_two has16777183)
   exact hmain.trans (mul_le_mul_of_nonneg_left hX (by positivity))
+
+/-- In the saturated 16381 branch, 16777183 is forced as a source of 524287. -/
+theorem mem_16777183_with_16381_176383_430783 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 5 ≤ e)
+    (h127P : 127 ∈ P) (h421P : 421 ∈ P) (h3391P : 3391 ∈ P) (h8191P : 8191 ∈ P)
+    (h16381P : 16381 ∈ P) (hn13567 : 13567 ∉ P) (hn43783 : 43783 ∉ P)
+    (h176383 : 176383 ∈ P) (h430783 : 430783 ∈ P) : 16777183 ∈ P := by
+  by_contra hn16777183
+  exact impossible_saturated_balance hP hzP E hm4 hm he h127P h421P h3391P h8191P
+    h16381P hn13567 hn43783 h176383 h430783 false (by simp [hn16777183])
+    (fun h => Bool.noConfusion h) (fun h => Bool.noConfusion h) (fun h => Bool.noConfusion h)
+
+/-- The lower bound for suppliers of 16777183 forces one of two further 53-leaves. -/
+theorem mem_92045311_or_152450047_of_16777183_supplier_bound {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 5 ≤ e)
+    (h127P : 127 ∈ P) (h421P : 421 ∈ P) (h3391P : 3391 ∈ P) (h8191P : 8191 ∈ P)
+    (h16381P : 16381 ∈ P) (hn13567 : 13567 ∉ P) (hn43783 : 43783 ∉ P)
+    (h176383 : 176383 ∈ P) (h430783 : 430783 ∈ P)
+    (h16777183Cut : ∀ p ∈ P, 16777183 ∣ p + 1 → 14227051183 ≤ p) :
+    92045311 ∈ P ∨ 152450047 ∈ P := by
+  have h16777183 := mem_16777183_with_16381_176383_430783 hP hzP E hm4 hm he
+    h127P h421P h3391P h8191P h16381P hn13567 hn43783 h176383 h430783
+  by_contra! hn
+  exact impossible_saturated_balance hP hzP E hm4 hm he h127P h421P h3391P h8191P
+    h16381P hn13567 hn43783 h176383 h430783 true (by simp [h16777183])
+    (fun _ => hn.1) (fun _ => hn.2) (fun _ => h16777183Cut)
 
 /-- The forced prime is the unique simple source of 524287. -/
 theorem simple_supplier_of_524287_in_saturated_16381_branch {m e : ℕ} {P : Finset ℕ}
