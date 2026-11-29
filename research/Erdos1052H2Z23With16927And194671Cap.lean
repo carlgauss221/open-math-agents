@@ -8,19 +8,20 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5 f
 open OMA.Erdos1052Z23Requires4231 (largeCasePrimes)
 open OMA.Erdos1052Z23Suppliers
   (supplier_733_without_775513 next_supplier_lower_bounds supplier_194671_lower
-    supplier_8461_next_cases supplier_1083007_lower)
+    supplier_8461_next_cases supplier_1083007_lower supplier_1685503_sharp)
 open OMA.Erdos1052Z23BothExtensions
   (mersenneExceptions leafExceptions leafTailThroughFive
     mersenne_product_sharp zleaf_product_through_five)
 
 private def b733 : ℚ := (734 / 733) * (4315904 / 4315902)
-private def b823 : ℚ := (824 / 823) * (4826072 / 4826070)
+private def b1685503 : ℚ := (1685504 / 1685503) * (862977536 / 862977534)
+private def b823 : ℚ := (824 / 823) * b1685503
 private def b103 : ℚ := (104 / 103) * b823
 private def b13 : ℚ := (14 / 13) * b103
 private def b7 : ℚ := (8 / 7) * b13
 private def b367 : ℚ := (368 / 367) * b733
 private def b16927 : ℚ := (16928 / 16927) * (71635064 / 71635062)
-private def b8191 : ℚ := (8192 / 8191) * (16775168 / 16775166)
+private def b8191 : ℚ := (8192 / 8191) * (122865000 / 122864998)
 private def b194671 : ℚ := (194672 / 194671) * (6229472 / 6229470)
 private def b1083007 : ℚ := (1083008 / 1083007) * (19494126 / 19494124)
 private def b8461 : ℚ := (8462 / 8461) * b1083007
@@ -35,7 +36,7 @@ private def weight (p : ℕ) : ℚ :=
   if p = 367 then b367 else if p = 733 then b733 else if p = 823 then b823 else
   if p = 4231 then b4231 else if p = 8461 then b8461 else if p = 8191 then b8191 else
   if p = 16927 then b16927 else if p = 194671 then b194671 else
-  if p = 1083007 then b1083007 else ((p : ℚ) + 1) / ((p : ℚ) - 1)
+  if p = 1083007 then b1083007 else if p = 1685503 then b1685503 else ((p : ℚ) + 1) / ((p : ℚ) - 1)
 
 private theorem weight_bounds {p : ℕ} (hp : 2 ≤ p) (he : p ∉ excluded) :
     1 + 1 / (p : ℚ) ≤ weight p ∧ weight p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
@@ -47,13 +48,13 @@ private theorem weight_bounds {p : ℕ} (hp : 2 ≤ p) (he : p ∉ excluded) :
     norm_num [weight, excluded]
   by_cases h7 : p = 7
   · subst p
-    norm_num [weight, excluded, b7, b13, b103, b823]
+    norm_num [weight, excluded, b7, b13, b103, b823, b1685503]
   by_cases h13 : p = 13
   · subst p
-    norm_num [weight, excluded, b13, b103, b823]
+    norm_num [weight, excluded, b13, b103, b823, b1685503]
   by_cases h103 : p = 103
   · subst p
-    norm_num [weight, excluded, b103, b823]
+    norm_num [weight, excluded, b103, b823, b1685503]
   by_cases h367 : p = 367
   · subst p
     norm_num [weight, excluded, b367, b733]
@@ -62,7 +63,7 @@ private theorem weight_bounds {p : ℕ} (hp : 2 ≤ p) (he : p ∉ excluded) :
     norm_num [weight, excluded, b733]
   by_cases h823 : p = 823
   · subst p
-    norm_num [weight, excluded, b823]
+    norm_num [weight, excluded, b823, b1685503]
   by_cases h4231 : p = 4231
   · subst p
     norm_num [weight, excluded, b4231, b8461, b1083007]
@@ -81,7 +82,10 @@ private theorem weight_bounds {p : ℕ} (hp : 2 ≤ p) (he : p ∉ excluded) :
   by_cases h1083007 : p = 1083007
   · subst p
     norm_num [weight, excluded, b1083007]
-  simp only [weight, if_neg he, if_neg h3, if_neg h5, if_neg h7, if_neg h13, if_neg h103, if_neg h367, if_neg h733, if_neg h823, if_neg h4231, if_neg h8461, if_neg h8191, if_neg h16927, if_neg h194671, if_neg h1083007]
+  by_cases h1685503 : p = 1685503
+  · subst p
+    norm_num [weight, excluded, b1685503]
+  simp only [weight, if_neg he, if_neg h3, if_neg h5, if_neg h7, if_neg h13, if_neg h103, if_neg h367, if_neg h733, if_neg h823, if_neg h4231, if_neg h8461, if_neg h8191, if_neg h16927, if_neg h194671, if_neg h1083007, if_neg h1685503]
   exact ⟨one_add_le_B hp, le_rfl⟩
 
 private def mersenneCap : ℚ := (∏ p ∈ mersenneExceptions, weight p) * (536870912 / 536870911)
@@ -91,20 +95,20 @@ private theorem cap_certificate :
     (1 + 1 / (2 : ℚ) ^ 46) * (((1 + 23 ^ 32 : ℕ) : ℚ) / ((23 ^ 32 : ℕ) : ℚ)) *
       (mersenneCap * leafCap) < 2 := by
   norm_num [mersenneCap, leafCap, mersenneExceptions, leafExceptions, Finset.prod_insert,
-    Finset.prod_singleton, leafTailThroughFive, weight, excluded, b7, b13, b103, b823, b367, b733, b4231,
+    Finset.prod_singleton, leafTailThroughFive, weight, excluded, b7, b13, b103, b823, b1685503, b367, b733, b4231,
     b8461, b8191, b16927, b194671, b1083007]
 
 set_option maxHeartbeats 1800000 in
 /-- A further small prime is required when both 16927 and 194671 occur. -/
-theorem requires_further_divisor {m e : ℕ} {P : Finset ℕ}
+theorem requires_one_of_four {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
     (hm4 : m % 4 = 2) (he : 32 ≤ e) (hCore : core ⊆ P) :
-    524287 ∈ P ∨ 1083391 ∈ P ∨ 775513 ∈ P ∨ 1048447 ∈ P ∨ 1685503 ∈ P := by
+    524287 ∈ P ∨ 1083391 ∈ P ∨ 775513 ∈ P ∨ 1048447 ∈ P := by
   classical
   by_contra! hn
-  obtain ⟨hn524287, hn1083391, hn775513, hn1048447, hn1685503⟩ := hn
+  obtain ⟨hn524287, hn1083391, hn775513, hn1048447⟩ := hn
   have hS : largeCasePrimes ⊆ P := (by decide : largeCasePrimes ⊆ core).trans hCore
   have h8461P : 8461 ∈ P := hCore (by decide)
   have hm := exponent_ge_46 hP E hm4 hCore
@@ -166,18 +170,23 @@ theorem requires_further_divisor {m e : ℕ} {P : Finset ℕ}
       exact far_step (c := 733) (N := 4315903) (by decide) hfar hwp (by norm_num [weight, excluded, b733])
     by_cases h823 : c = 823
     · subst c
-      have hfar := (supplier_823_sharp hP E hm4 hCore hp hd).resolve_left (fun hpEq => hn1685503 (hpEq ▸ hp))
-      exact far_step (c := 823) (N := 4826071) (by decide) hfar hwp (by norm_num [weight, excluded, b823])
-
-
+      rcases supplier_823_sharp hP E hm4 hCore hp hd with rfl | hfar
+      · norm_num [weight, excluded, b823, b1685503]
+      · exact far_step (c := 823) (N := 4826071) (by decide) hfar hwp
+          (by norm_num [weight, excluded, b823, b1685503])
+    by_cases h1685503 : c = 1685503
+    · subst c
+      have hfar := supplier_1685503_sharp hP E hm4 hS hp hd
+      exact far_step (c := 1685503) (N := 862977535) (by decide) hfar hwp
+        (by norm_num [weight, excluded, b1685503])
     by_cases h4231 : c = 4231
     · subst c
       rw [F3 4231 (by norm_num) (by decide) (by decide) p hp 8461 h8461P hd (by decide)]
       norm_num [weight, excluded, b4231]
     by_cases h8191 : c = 8191
     · subst c
-      have hfar := (supplier_8191_sharp hP E hm4 hCore hp hd).resolve_left (fun hpEq => hn1048447 (hpEq ▸ hp))
-      exact far_step (c := 8191) (N := 16775167) (by decide) hfar hwp
+      have hfar := (supplier_8191_very_large hP E hm4 hCore hp hd).resolve_left (fun hpEq => hn1048447 (hpEq ▸ hp))
+      exact far_step (c := 8191) (N := 122864999) (by decide) hfar hwp
         (by norm_num [weight, excluded, b8191])
     by_cases h8461 : c = 8461
     · subst c
@@ -201,7 +210,7 @@ theorem requires_further_divisor {m e : ℕ} {P : Finset ℕ}
       have hlow := supplier_1083007_lower (hP p hp).1 (hP p hp).2 hd
       exact far_step (c := 1083007) (N := 19494125) (by decide) hlow hwp (by norm_num [weight, excluded, b1083007])
     exact (hne (by simp [weight, hEx c hc, h3, h5, h7, h13, h103, h367, h733,
-      h823, h4231, h8461, h8191, h16927, h194671, h1083007])).elim
+      h823, h4231, h8461, h8191, h16927, h194671, h1083007, h1685503])).elim
   obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E weight hBd h4
   have hL := fun x hx => hP x (hLP hx)
   have hf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 23 :=
@@ -215,7 +224,7 @@ theorem requires_further_divisor {m e : ℕ} {P : Finset ℕ}
     intro x hx
     simp only [mersenneExceptions, Finset.mem_insert, Finset.mem_singleton] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      norm_num [weight, excluded, b7, b13, b103, b823, b8191, b16927]
+      norm_num [weight, excluded, b7, b13, b103, b823, b1685503, b8191, b16927]
   have hZD : ∀ x ∈ leafExceptions, 1 ≤ weight x := by
     intro x hx
     simp only [leafExceptions, Finset.mem_insert, Finset.mem_singleton] at hx
@@ -253,15 +262,24 @@ theorem requires_further_divisor {m e : ℕ} {P : Finset ℕ}
     (hmain.trans (mul_le_mul_of_nonneg_left hX (by positivity))) (by positivity)
     (kk_le (by decide : 1 ≤ (23 : ℕ)) (le_refl 23) he) hM0 hZ0 (le_refl _) cap_certificate
 
+/-- A further small prime is required when both 16927 and 194671 occur. -/
+theorem requires_further_divisor {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (he : 32 ≤ e) (hCore : core ⊆ P) :
+    524287 ∈ P ∨ 1083391 ∈ P ∨ 775513 ∈ P ∨ 1048447 ∈ P ∨ 1685503 ∈ P := by
+  exact Or.imp id (Or.imp id (Or.imp id Or.inl)) (requires_one_of_four hP E hm4 he hCore)
+
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (kernel_balance_one)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
 
-/-- In a large solution containing 16927 and 194671, one of five additional divisors occurs. -/
-theorem further_divisors_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+/-- In a large solution containing 16927 and 194671, one of four additional divisors occurs. -/
+theorem further_four_divisors_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 23)
     (he : n.factorization 23 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
     (ha : 21 < padicValNat 2 n) (h16927 : 16927 ∣ n) (h194671 : 194671 ∣ n) :
-    524287 ∣ n ∨ 1083391 ∣ n ∨ 775513 ∣ n ∨ 1048447 ∣ n ∨ 1685503 ∣ n := by
+    524287 ∣ n ∨ 1083391 ∣ n ∨ 775513 ∣ n ∨ 1048447 ∣ n := by
   have hz : Nat.Prime 23 := by norm_num
   obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
   have hzpf := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
@@ -309,11 +327,19 @@ theorem further_divisors_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n
       (Finset.insert_subset (memP 16927 (by norm_num) (by decide) (by decide) h16927)
         (Finset.insert_subset (memP 8191 (by norm_num) (by decide) (by decide) h8191)
           (Finset.insert_subset (memP 8461 (by norm_num) (by decide) (by decide) h8461) hCore)))
-  rcases requires_further_divisor hP E h4 he32 hBigCore with h | h | h | h | h
+  rcases requires_one_of_four hP E h4 he32 hBigCore with h | h | h | h
   · exact Or.inl (dvd_of_mem _ h)
   · exact Or.inr (Or.inl (dvd_of_mem _ h))
   · exact Or.inr (Or.inr (Or.inl (dvd_of_mem _ h)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl (dvd_of_mem _ h))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (dvd_of_mem _ h))))
+  · exact Or.inr (Or.inr (Or.inr (dvd_of_mem _ h)))
+
+/-- In a large solution containing 16927 and 194671, one of five additional divisors occurs. -/
+theorem further_divisors_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 23)
+    (he : n.factorization 23 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (h16927 : 16927 ∣ n) (h194671 : 194671 ∣ n) :
+    524287 ∣ n ∨ 1083391 ∣ n ∨ 775513 ∣ n ∨ 1048447 ∣ n ∨ 1685503 ∣ n := by
+  exact Or.imp id (Or.imp id (Or.imp id Or.inl))
+    (further_four_divisors_of_large_h2 h hS he h4 ha h16927 h194671)
 
 end OMA.Erdos1052Z23With16927And194671
