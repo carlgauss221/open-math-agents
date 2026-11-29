@@ -201,4 +201,93 @@ theorem least_candidate_supplier_or_index {m e q : ℕ} {P : Finset ℕ}
       (no_repeated_root_of_small_two_part hprime (by decide) (d := 4) (t := 3281781369)
         (by decide) (by decide) ((by decide : 4 ∣ 32).trans he))))
 
+private theorem four_pow_eq_two_pow_twice (d : ℕ) : (4 : ℕ) ^ d = 2 ^ (2 * d) := by
+  rw [pow_mul]
+  rfl
+
+private theorem forbidden_factor_dvd : 760208288569 ∣ 4 ^ 23869891 + 1 := by
+  let bits : List Bool := [true, false, true, true, false, true, true, false, false, false, false, true,
+    true, true, false, false, true, true, true, false, false, false, false, true,
+    true, false]
+  have hexp : bits.foldl (fun n bit => 2 * n + bit.toNat) 0 = 47739782 := by decide
+  have hval : bits.foldl (fun n bit => (n * n * 2 ^ bit.toNat) % 760208288569) 1 =
+      760208288568 := by decide
+  have hc := binary_residue 760208288569 bits
+  rw [hexp, hval] at hc
+  have hd := (hc.add_right 1).trans
+    (by decide : 760208288568 + 1 ≡ 0 [MOD 760208288569])
+  rw [four_pow_eq_two_pow_twice, show (2 : ℕ) * 23869891 = 47739782 by decide]
+  exact Nat.modEq_zero_iff_dvd.mp hd
+
+-- Every prime factor of the candidate has order 23869891 for base 16.
+-- In particular, its smallest prime factor is too large for it to be composite.
+private theorem prime_of_large_order {N d : ℕ}
+    (hN : 1 < N) (hd : d.Prime) (hfactor : N ∣ 4 ^ d + 1)
+    (hgc : Nat.gcd 15 N = 1) (hsmall : N < d ^ 2) : N.Prime := by
+  by_contra hn
+  let r := N.minFac
+  have hpr : r.Prime := Nat.minFac_prime (ne_of_gt hN)
+  have hdd : r ∣ N := Nat.minFac_dvd N
+  have hsq : r ^ 2 ≤ N := Nat.minFac_sq_le_self (by omega) hn
+  let _ : Fact r.Prime := ⟨hpr⟩
+  let _ : Fact d.Prime := ⟨hd⟩
+  have hZ := (ZMod.natCast_eq_zero_iff (4 ^ d + 1) r).mpr (hdd.trans hfactor)
+  push_cast at hZ
+  have hpow : (16 : ZMod r) ^ d = 1 := by
+    calc
+      (16 : ZMod r) ^ d = ((4 : ZMod r) ^ d) ^ 2 := by
+        rw [show (16 : ZMod r) = 4 ^ 2 by norm_num, ← pow_mul, ← pow_mul, Nat.mul_comm 2 d]
+      _ = 1 := by rw [eq_neg_of_add_eq_zero_left hZ]; norm_num
+  have hne : (16 : ZMod r) ≠ 1 := by
+    intro he
+    have hadd : (15 : ZMod r) + 1 = 0 + 1 := by
+      simpa only [zero_add, show (15 : ZMod r) + 1 = 16 by norm_num] using he
+    have hcast : ((15 : ℕ) : ZMod r) = 0 := by simpa using add_right_cancel hadd
+    have hg := Nat.dvd_gcd ((ZMod.natCast_eq_zero_iff 15 r).mp hcast) hdd
+    exact hpr.not_dvd_one (hgc ▸ hg)
+  have hnonzero : (16 : ZMod r) ≠ 0 := by
+    intro hz
+    rw [hz, zero_pow hd.ne_zero] at hpow
+    exact zero_ne_one hpow
+  have horder : orderOf (16 : ZMod r) = d := orderOf_eq_prime hpow hne
+  have hdOrder := ZMod.orderOf_dvd_card_sub_one hnonzero
+  rw [horder] at hdOrder
+  have hlarge := Nat.le_of_dvd (by have := hpr.two_le; omega : 0 < r - 1) hdOrder
+  exact (not_le_of_gt hsmall) ((Nat.pow_le_pow_left (by omega : d ≤ r) 2).trans hsq)
+
+private theorem forbidden_factor_prime : Nat.Prime 760208288569 :=
+  prime_of_large_order (by decide) (by norm_num) forbidden_factor_dvd (by decide) (by decide)
+
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H2_R1
+  (odd_half_divisor)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5)
+
+/-- This index would force the simple prime 760208288569, whose successor is divisible by 5. -/
+theorem index_23869891_excluded {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hm : m % 4 = 2) : ¬ 23869891 ∣ m / 2 := by
+  intro hi
+  have hp : 760208288569 ∣ 2 ^ m + 1 :=
+    forbidden_factor_dvd.trans (odd_half_divisor hm hi)
+  have hz : Nat.Prime 23 := by norm_num
+  have hK : ∀ r : ℕ, r.Prime → r ∣ 23 ^ e → r ∈ ({23} : Finset ℕ) :=
+    fun r hr hd => Finset.mem_singleton.mpr
+      ((Nat.prime_dvd_prime_iff_eq hr hz).mp (hr.dvd_of_dvd_pow hd))
+  have hpP := (facts hP hK E).2.1 _ forbidden_factor_prime (by decide) (by decide) hp
+  exact (setup5 hP hz (by decide) E hm).2.2.1 _ hpP (by decide)
+
+/-- Every one of the 17 candidates has exactly one simple supplier in the accepted H1 conditions. -/
+theorem least_candidate_unique_supplier {m e q : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hm : m % 4 = 2) (hm3 : ¬ 3 ∣ m) (hm28 : m % 28 ≠ 14) (he : 32 ∣ e)
+    (hq : q ∈ P) (hc : q ∈ leastAdditionalCandidates) :
+    ∃! p, p ∈ P ∧ q ∣ p + 1 := by
+  rcases least_candidate_supplier_or_index hP E hm hm3 hm28 he hq hc with h | ⟨_, hi⟩
+  · exact h
+  · exact (index_23869891_excluded hP E hm hi).elim
+
 end OMA.Erdos1052Z23With16927And524287
