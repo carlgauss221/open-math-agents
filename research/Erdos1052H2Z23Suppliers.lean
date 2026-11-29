@@ -908,3 +908,222 @@ theorem supplier_8191_first_two_cases {m e p : ℕ} {P : Finset ℕ}
   · exact (not_prime_of_proper_divisor (d := 7) (by decide) (by decide) (by decide) hpp).elim
 
 end OMA.Erdos1052Z23Suppliers
+
+namespace OMA.Erdos1052Z23Suppliers
+
+open scoped BigOperators
+open OMA.Erdos1052Z23Requires4231 (largeCasePrimes)
+
+/-- A simple supplier of 524287 is 1048573 or at least 16777183. -/
+theorem supplier_524287_cases {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P) (hd : 524287 ∣ p + 1) :
+    p = 1048573 ∨ 16777183 ≤ p := by
+  by_cases hfar : 16777183 ≤ p
+  · exact Or.inr hfar
+  have hlt := lt_of_not_ge hfar
+  obtain ⟨k, hk, hklt, hshape⟩ := short_supplier_multiplier (T := 32) hP E hm hS hp
+    (by decide) (by decide) (by decide) (Nat.succ_lt_succ hlt) hd
+  have hpp : (524287 * k - 1).Prime := by simpa [← hk] using (hP p hp).1
+  have hmem : k ∈ ({2, 4, 8, 16} : Finset ℕ) := by
+    rcases hshape with hform | hspecial
+    · exact multiplier_data (I := 5) (J := 2) hpp hklt (by decide) (by decide) (by
+        intro i j hi hi' hj' hlt _
+        interval_cases j <;> interval_cases i <;> first | decide | norm_num at hlt) hform
+    · simp only [Finset.mem_insert, Finset.mem_singleton] at hspecial
+      clear * - hspecial hklt
+      omega
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with rfl | rfl | rfl | rfl
+  · exact Or.inl (Nat.succ.inj hk)
+  · exact (not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp).elim
+  · exact (not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp).elim
+  · exact (not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp).elim
+
+private def powModFast (a m n : Nat) : Nat :=
+  Nat.binaryRec (1 % m) (fun b _ r => if b then (r * r * a) % m else (r * r) % m) n
+
+private theorem powModFast_spec (a m n : Nat) : powModFast a m n = a ^ n % m := by
+  induction n using Nat.binaryRec with
+  | zero => simp [powModFast]
+  | bit b n ih =>
+    unfold powModFast at ih ⊢
+    have h := Nat.binaryRec_eq (zero := 1 % m)
+      (bit := fun b _ r => if b then (r * r * a) % m else (r * r) % m) b n
+      (Or.inl (by simp))
+    rw [h, ih]
+    cases b
+    · have hb : n.bit false = n + n := by simp [Nat.bit, Nat.two_mul]
+      rw [hb, pow_add]
+      simp [Nat.mod_mul_mod]
+    · have hb : n.bit true = n + n + 1 := by simp [Nat.bit, Nat.two_mul]
+      rw [hb, pow_succ, pow_add]
+      simp only [if_true]
+      simp [Nat.mul_mod]
+
+private theorem power_eq_one_iff {p a e : ℕ} :
+    (a : ZMod p) ^ e = 1 ↔ powModFast a p e = 1 % p := by
+  rw [powModFast_spec]
+  simpa only [Nat.cast_pow, Nat.cast_one] using ZMod.natCast_eq_natCast_iff' (a ^ e) 1 p
+
+/-- The exclusion modulo 28 forces a simple supplier when 1048573 occurs. -/
+theorem has_supplier_of_1048573 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hm28 : m % 28 ≠ 14) (he : 32 ∣ e) (hq : 1048573 ∈ P) :
+    ∃ p ∈ P, 1048573 ∣ p + 1 := by
+  have h7 : ¬ 7 ∣ m / 2 := by
+    rintro ⟨i, hi⟩
+    omega
+  apply supplier_of_root_exclusions hP E hq
+  · apply no_two_root_of_index (d := 7) (k := 149796) (by decide) (by decide) ?_ ?_ hm h7
+    · rw [← pow_mul]
+      exact power_eq_one_iff.mpr (by decide)
+    · intro h
+      have hmod : powModFast 4 1048573 149796 ≠ 1 % 1048573 := by decide
+      exact hmod (power_eq_one_iff.mp h)
+  · apply no_repeated_root (t := 262143) he (by decide) ?_ (by decide)
+    rw [← pow_mul]
+    exact power_eq_one_iff.mpr (by decide)
+
+/-- Every simple supplier of 1048573 is at least 2147477503. -/
+theorem supplier_1048573_lower {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P) (hd : 1048573 ∣ p + 1) :
+    2147477503 ≤ p := by
+  by_contra! hlt
+  obtain ⟨k, hk, hklt, hshape⟩ := short_supplier_multiplier (T := 2048) hP E hm hS hp
+    (by decide) (by decide) (by decide) (Nat.succ_lt_succ hlt) hd
+  have hpp : (1048573 * k - 1).Prime := by simpa [← hk] using (hP p hp).1
+  let multipliers : Finset ℕ :=
+    {2, 4, 8, 16, 32, 46, 64, 92, 128, 184, 256, 368, 512, 736, 1024, 1058, 1466, 1472, 1646}
+  have hmem : k ∈ multipliers := by
+    rcases hshape with hform | hspecial
+    · exact multiplier_data (I := 11) (J := 3) hpp hklt (by decide) (by decide) (by
+        intro i j hi hi' hj' hlt _
+        interval_cases j <;> interval_cases i <;> first | decide | norm_num at hlt) hform
+    · simp only [Finset.mem_insert, Finset.mem_singleton] at hspecial
+      rcases hspecial with rfl | rfl | rfl | rfl
+      · decide
+      · decide
+      · omega
+      · omega
+  simp only [multipliers, Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 7) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 13) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 11) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 7) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 17) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 7) (by decide) (by decide) (by decide) hpp
+
+/-- The two possible supplier patterns when 524287 occurs.
+The smaller first supplier forces a further prime of at least 2147477503. -/
+theorem supplier_chain_of_524287 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hm28 : m % 28 ≠ 14) (he : 32 ∣ e)
+    (hS : largeCasePrimes ⊆ P) (hq : 524287 ∈ P) :
+    (∃ p ∈ P, 524287 ∣ p + 1 ∧ 16777183 ≤ p) ∨
+    (1048573 ∈ P ∧ ∃ p ∈ P, 1048573 ∣ p + 1 ∧ 2147477503 ≤ p) := by
+  have hmEven : 2 ∣ m := Nat.dvd_of_mod_eq_zero (by omega)
+  have heEven : 2 ∣ e := (by decide : 2 ∣ (32 : ℕ)).trans he
+  obtain ⟨p, hp, hd⟩ := has_supplier_of_mod_four_three hP E hmEven heEven hq (by decide)
+  rcases supplier_524287_cases hP E hm hS hp hd with rfl | hfar
+  · obtain ⟨r, hr, hdiv⟩ := has_supplier_of_1048573 hP E hm hm28 he hp
+    exact Or.inr ⟨hp, r, hr, hdiv, supplier_1048573_lower hP E hm hS hr hdiv⟩
+  · exact Or.inl ⟨p, hp, hd, hfar⟩
+
+/-- A simple supplier of 823 is 1685503 or at least 3371007. -/
+theorem supplier_823_cases {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P) (hd : 823 ∣ p + 1) :
+    p = 1685503 ∨ 3371007 ≤ p := by
+  by_cases hfar : 3371007 ≤ p
+  · exact Or.inr hfar
+  have hlt := lt_of_not_ge hfar
+  obtain ⟨k, hk, hklt, hshape⟩ := short_supplier_multiplier (T := 4096) hP E hm hS hp
+    (by decide) (by decide) (by decide) (Nat.succ_lt_succ hlt) hd
+  have hlow := (lower_bounds_for_simple_suppliers hP E hm hS hp (by decide) hd).2.1 rfl
+  have hklo : 2048 ≤ k := by clear * - hk hlow; omega
+  have hmem : k ∈ ({2048, 2116, 2932, 2944, 3292} : Finset ℕ) := by
+    rcases hshape with ⟨i, j, hi, rfl⟩ | hs
+    · have hi' : i < 12 := by
+        by_contra! hn
+        have hh := Nat.mul_le_mul (Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hn)
+          (Nat.succ_le_of_lt (pow_pos (by decide : 0 < (23 : ℕ)) j))
+        norm_num at hh
+        clear * - hh hklt
+        omega
+      have hj' : j < 3 := by
+        by_contra! hn
+        have hh := Nat.mul_le_mul (Nat.succ_le_of_lt (pow_pos (by decide : 0 < (2 : ℕ)) i))
+          (Nat.pow_le_pow_right (by decide : 0 < (23 : ℕ)) hn)
+        norm_num at hh
+        clear * - hh hklt
+        omega
+      interval_cases j <;> interval_cases i <;> first | decide | (norm_num at hklt <;> norm_num at hklo)
+    · simp only [Finset.mem_insert, Finset.mem_singleton] at hs
+      rcases hs with rfl | rfl | rfl | rfl
+      · omega
+      · omega
+      · decide
+      · decide
+  have hpp : (823 * k - 1).Prime := by simpa [← hk] using (hP p hp).1
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with rfl | rfl | rfl | rfl | rfl
+  · exact Or.inl (Nat.succ.inj hk)
+  · exact (not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp).elim
+  · exact (not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp).elim
+  · exact (not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp).elim
+  · exact (not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp).elim
+
+/-- Every simple supplier of 1685503 is at least 53936095. -/
+theorem supplier_1685503_lower {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P) (hd : 1685503 ∣ p + 1) :
+    53936095 ≤ p := by
+  by_contra! hlt
+  obtain ⟨k, hk, hklt, hshape⟩ := short_supplier_multiplier (T := 32) hP E hm hS hp
+    (by decide) (by decide) (by decide) (Nat.succ_lt_succ hlt) hd
+  have hpp : (1685503 * k - 1).Prime := by simpa [← hk] using (hP p hp).1
+  have hmem : k ∈ ({2, 4, 8, 16} : Finset ℕ) := by
+    rcases hshape with hform | hspecial
+    · exact multiplier_data (I := 5) (J := 2) hpp hklt (by decide) (by decide) (by
+        intro i j hi hi' hj' hlt _
+        interval_cases j <;> interval_cases i <;> first | decide | norm_num at hlt) hform
+    · simp only [Finset.mem_insert, Finset.mem_singleton] at hspecial
+      clear * - hspecial hklt
+      omega
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with rfl | rfl | rfl | rfl
+  · exact not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 7) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+
+end OMA.Erdos1052Z23Suppliers
