@@ -86,21 +86,23 @@ private theorem leaf_tail_refined_bound {R : Finset ℕ}
   norm_num [leafTailRefined] at h ⊢
   exact h
 
-private def validLeafTail (tail : ℚ) : Prop :=
-  ∀ R : Finset ℕ, (∀ x ∈ R, x.Prime) → (∀ x ∈ R, x ∉ leafExceptions) →
+private def validLeafTailFor (exceptions : Finset ℕ) (tail : ℚ) : Prop :=
+  ∀ R : Finset ℕ, (∀ x ∈ R, x.Prime) → (∀ x ∈ R, x ∉ exceptions) →
     (∀ x ∈ R, ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * 53 ^ j) →
     ∏ x ∈ R, ratio x ≤ tail
 
-private theorem leaf_cap_for_weight (β : ℕ → ℚ) {T : Finset ℕ} {tail : ℚ}
-    (hTail : validLeafTail tail)
+private abbrev validLeafTail := validLeafTailFor leafExceptions
+
+private theorem leaf_cap_for_weight (β : ℕ → ℚ) {T exceptions : Finset ℕ} {tail : ℚ}
+    (hTail : validLeafTailFor exceptions tail)
     (hTp : ∀ p ∈ T, p.Prime ∧ p ≠ 2)
     (hf : ∀ p ∈ T, 53 ∣ p + 1 ∧ (∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ p + 1 → c = 53))
     (hβ : ∀ p ∈ T, 1 ≤ β p ∧ β p ≤ ratio p)
-    (hD : ∀ p ∈ leafExceptions, 1 ≤ β p) :
-    ∏ p ∈ T, β p ≤ (∏ p ∈ leafExceptions, β p) * tail := by
-  have hr (p : ℕ) (hp : p ∈ T.filter (fun p => p ∉ leafExceptions)) : p ∈ T :=
+    (hD : ∀ p ∈ exceptions, 1 ≤ β p) :
+    ∏ p ∈ T, β p ≤ (∏ p ∈ exceptions, β p) * tail := by
+  have hr (p : ℕ) (hp : p ∈ T.filter (fun p => p ∉ exceptions)) : p ∈ T :=
     (Finset.mem_filter.mp hp).1
-  have htail := hTail (T.filter (fun p => p ∉ leafExceptions))
+  have htail := hTail (T.filter (fun p => p ∉ exceptions))
     (fun p hp => (hTp p (hr p hp)).1)
     (fun _ hp => (Finset.mem_filter.mp hp).2) (fun p hp => by
     obtain ⟨k, j, he⟩ := two_pow_mul_pow_of_odd_primes_eq
@@ -130,8 +132,8 @@ private theorem leaf_cap_for_weight (β : ℕ → ℚ) {T : Finset ℕ} {tail : 
     (mul_le_mul_of_nonneg_left htail (Finset.prod_nonneg fun p hp => zero_le_one.trans (hD p hp)))
 
 
-private theorem close_53887_weight_balance_with_tail {m e : ℕ} {P : Finset ℕ} {tail : ℚ}
-    (hTailNonneg : 0 ≤ tail) (hTail : validLeafTail tail)
+private theorem close_53887_weight_balance_with_tail {m e : ℕ} {P exceptions : Finset ℕ} {tail : ℚ}
+    (hTailNonneg : 0 ≤ tail) (hTail : validLeafTailFor exceptions tail)
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ))
     (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
@@ -142,11 +144,11 @@ private theorem close_53887_weight_balance_with_tail {m e : ℕ} {P : Finset ℕ
       (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({53} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
       β c ≠ ratio c → (1 + 1 / (c : ℚ)) * β p ≤ β c)
     (hMC : ∀ p ∈ mersenneExceptions, 1 ≤ β p)
-    (hLD : ∀ p ∈ leafExceptions, 1 ≤ β p)
+    (hLD : ∀ p ∈ exceptions, 1 ≤ β p)
     (hnum : (1 + 1 / (2 : ℚ) ^ 39) *
       (((1 + 53 ^ 32 : ℕ) : ℚ) / ((53 ^ 32 : ℕ) : ℚ)) *
       (((∏ p ∈ mersenneExceptions, β p) * (536870912 / 536870911)) *
-       ((∏ p ∈ leafExceptions, β p) * tail)) < 2) : False := by
+       ((∏ p ∈ exceptions, β p) * tail)) < 2) : False := by
   obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E β hBd h4
   have hL := fun x hx => hP x (hLP hx)
   have hf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 53 :=
@@ -157,7 +159,7 @@ private theorem close_53887_weight_balance_with_tail {m e : ℕ} {P : Finset ℕ
     have hpos : (0 : ℚ) ≤ 1 / (x : ℚ) := by positivity
     exact ⟨by linarith, h2⟩
   let C := (∏ p ∈ mersenneExceptions, β p) * (536870912 / 536870911)
-  let D := (∏ p ∈ leafExceptions, β p) * tail
+  let D := (∏ p ∈ exceptions, β p) * tail
   have hM : ∏ x ∈ L.filter (fun x => ¬ 53 ∣ x + 1), β x ≤ C := by
     apply mersenne_product_sharp
     · intro x hx
@@ -214,10 +216,12 @@ private def weightFor (Q : Finset ℕ) (chain : ℕ → List ℕ) (sourceFloor :
 
 private def weight : ℕ → ℚ := weightFor core coreChain (fun _ => 1073741824)
 
-private def weightProductWithTail (leafTail : ℚ) (β : ℕ → ℚ) : ℚ :=
+private def weightProductForExceptions (exceptions : Finset ℕ) (leafTail : ℚ) (β : ℕ → ℚ) : ℚ :=
   (1 + 1 / (2 : ℚ) ^ 39) * (((1 + 53 ^ 32 : ℕ) : ℚ) / ((53 ^ 32 : ℕ) : ℚ)) *
     (((∏ p ∈ mersenneExceptions, β p) * (536870912 / 536870911)) *
-     ((∏ p ∈ leafExceptions, β p) * leafTail))
+     ((∏ p ∈ exceptions, β p) * leafTail))
+
+private abbrev weightProductWithTail := weightProductForExceptions leafExceptions
 
 private abbrev weightProduct := weightProductWithTail leafTailSharp
 
@@ -257,7 +261,7 @@ private theorem core_subset {m e : ℕ} {P : Finset ℕ}
       (core_with_1438207_without_1048573_subset hP hzP E hm4 hm he
         h127 h421 h3391 h6781 h53887 hn107773 hn1048573))
 
-private theorem contradiction_from_core_weights {m e : ℕ} {P Q O : Finset ℕ}
+private theorem contradiction_from_core_weights_with_exceptions {m e : ℕ} {P Q O : Finset ℕ}
     {chain : ℕ → List ℕ} {sourceFloor : ℕ → ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
     (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
@@ -277,8 +281,9 @@ private theorem contradiction_from_core_weights {m e : ℕ} {P Q O : Finset ℕ}
     (hMersenneWeights : ∀ p ∈ mersenneExceptions, 1 ≤ weightFor Q chain sourceFloor p)
     (hLeafWeights : ∀ p ∈ leafExceptions, 1 ≤ weightFor Q chain sourceFloor p)
     (hProduct : weightProduct (weightFor Q chain sourceFloor) < 2 ∨
-      ∃ tail : ℚ, 0 ≤ tail ∧ validLeafTail tail ∧
-        weightProductWithTail tail (weightFor Q chain sourceFloor) < 2) : False := by
+      ∃ (exceptions : Finset ℕ) (tail : ℚ), 0 ≤ tail ∧ validLeafTailFor exceptions tail ∧
+        (∀ p ∈ exceptions, 1 ≤ weightFor Q chain sourceFloor p) ∧
+        weightProductForExceptions exceptions tail (weightFor Q chain sourceFloor) < 2) : False := by
   classical
   have hMissing : ∀ p ∈ P, ¬ (p = 31 ∨ p = 8191) := by
     intro p hp
@@ -312,11 +317,40 @@ private theorem contradiction_from_core_weights {m e : ℕ} {P Q O : Finset ℕ}
           (Finset.notMem_singleton.mpr (fun heq => hzP (heq ▸ hc))) p hp q hqP hd hqd
         exact (hpC (heq.symm ▸ hqC)).elim
     · exact (hne (by rw [weightFor, if_neg hcC, if_neg (hMissing c hc)])).elim
-  rcases hProduct with hStandard | ⟨tail, hTailNonneg, hTail, hRefined⟩
+  rcases hProduct with hStandard | ⟨exceptions, tail, hTailNonneg, hTail, hExceptions, hRefined⟩
   · exact close_53887_weight_balance hP hK E hm39 he (weightFor Q chain sourceFloor)
       hBd hWeightStep hMersenneWeights hLeafWeights hStandard
   · exact close_53887_weight_balance_with_tail hTailNonneg hTail hP hK E hm39 he
-      (weightFor Q chain sourceFloor) hBd hWeightStep hMersenneWeights hLeafWeights hRefined
+      (weightFor Q chain sourceFloor) hBd hWeightStep hMersenneWeights hExceptions hRefined
+
+private theorem contradiction_from_core_weights {m e : ℕ} {P Q O : Finset ℕ}
+    {chain : ℕ → List ℕ} {sourceFloor : ℕ → ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm39 : 39 ≤ m) (he : 32 ≤ e)
+    (hfar : ∀ p ∈ P, p ∉ Q → 1073741824 ≤ p)
+    (hNo31 : 31 ∉ Q) (hNo8191 : 8191 ∉ Q)
+    (hFloorGe : ∀ c ∈ O, 2 ≤ sourceFloor c)
+    (hFloor : ∀ c ∈ O, ∀ p ∈ P, p ∉ Q → c ∣ p + 1 → sourceFloor c ≤ p)
+    (hCoreWeights : ∀ p ∈ Q,
+      1 + 1 / (p : ℚ) ≤ weightFor Q chain sourceFloor p ∧ weightFor Q chain sourceFloor p ≤ ratio p)
+    (hCoreEdges : ∀ c ∈ Q, ∀ p ∈ Q, c ∣ p + 1 →
+      (1 + 1 / (c : ℚ)) * weightFor Q chain sourceFloor p ≤ weightFor Q chain sourceFloor c)
+    (hBoundaryWeights : ∀ c ∈ O,
+      (1 + 1 / (c : ℚ)) * ratio (sourceFloor c) ≤ weightFor Q chain sourceFloor c)
+    (hKnown : ∀ c ∈ Q, c = 5 ∨ c ∈ O ∨ ∃ p ∈ Q, p ∈ P ∧ c ∣ p + 1)
+    (hMersenneWeights : ∀ p ∈ mersenneExceptions, 1 ≤ weightFor Q chain sourceFloor p)
+    (hLeafWeights : ∀ p ∈ leafExceptions, 1 ≤ weightFor Q chain sourceFloor p)
+    (hProduct : weightProduct (weightFor Q chain sourceFloor) < 2 ∨
+      ∃ tail : ℚ, 0 ≤ tail ∧ validLeafTail tail ∧
+        weightProductWithTail tail (weightFor Q chain sourceFloor) < 2) : False := by
+  refine contradiction_from_core_weights_with_exceptions hP hzP E hm4 hm39 he
+    hfar hNo31 hNo8191 hFloorGe hFloor hCoreWeights hCoreEdges hBoundaryWeights
+    hKnown hMersenneWeights hLeafWeights ?_
+  rcases hProduct with hStandard | ⟨tail, hn, hTail, hLt⟩
+  · exact Or.inl hStandard
+  · exact Or.inr ⟨leafExceptions, tail, hn, hTail, hLeafWeights, hLt⟩
 
 private theorem known_suppliers_in_P {P Q O : Finset ℕ} (hCore : Q ⊆ P)
     (hKnown : ∀ c ∈ Q, c = 5 ∨ c ∈ O ∨ ∃ p ∈ Q, c ∣ p + 1) :
