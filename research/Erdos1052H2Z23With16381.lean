@@ -74,4 +74,21 @@ theorem three_patterns {m e : ℕ} {P : Finset ℕ}
   · exact Or.inr (Or.inr ⟨h194671, h524287, h1083391⟩)
   · exact Or.inr (Or.inl ⟨h194671, h524287, h1083391⟩)
 
+/-- In the branch with both 524287 and 1083391, the three small suppliers
+775513, 1048573 and 1083007 cannot all occur. -/
+theorem three_near_suppliers_incompatible {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hS : core16381 ⊆ P) (h524287 : 524287 ∈ P) (h1083391 : 1083391 ∈ P)
+    (h775513 : 775513 ∈ P) (h1048573 : 1048573 ∈ P) : 1083007 ∉ P := by
+  intro hp
+  let S := insert 1048573 (insert 775513 (insert 524287 (insert 1083391 core16381)))
+  have hsub : S ⊆ P := Finset.insert_subset h1048573
+    (Finset.insert_subset h775513 (Finset.insert_subset h524287 (Finset.insert_subset h1083391 hS)))
+  have hcut : (2 : ℚ) ≤ (1 + 1 / (1206827 : ℚ)) * ∏ q ∈ S, (1 + 1 / (q : ℚ)) := by
+    norm_num [S, core16381, doubleCore, largeCasePrimes, Finset.prod_insert, Finset.prod_singleton]
+  exact (by decide : ¬ 1206827 < 1083007)
+    (lower_prod_cutoff hP (by norm_num : Nat.Prime 23) E hsub hcut 1083007 hp (by decide))
+
 end OMA.Erdos1052Z23With16381
