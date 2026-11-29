@@ -27,7 +27,7 @@ set_option maxHeartbeats 8000000
 
 /-- If there are exactly six exterior primes, the fifth lies in the smaller list,
 the last is 1 modulo 4, and the binary valuation is at most 586. -/
-theorem exact_six_exterior_binary_cases {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+theorem exact_six_exterior_binary_with_known_primes {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
@@ -35,6 +35,7 @@ theorem exact_six_exterior_binary_cases {n b : ℕ} (h : Erdos1052.IsUnitaryPerf
     let C := coreWith2179742219647188991 b
     let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
     (P \ C).card = 6 →
+      (∃ u ∈ P, P ⊆ insert u (C ∪ earlierCandidates b ∪ sixFifthCandidates b)) ∧
       padicValNat 2 n ≤ 586 ∧
       ∃ p ∈ P \ C, ∃ q ∈ P \ insert p C, ∃ r ∈ P \ insert q (insert p C),
         ∃ s ∈ P \ insert r (insert q (insert p C)),
@@ -152,12 +153,49 @@ theorem exact_six_exterior_binary_cases {n b : ℕ} (h : Erdos1052.IsUnitaryPerf
     have hCVal : (∑ x ∈ C, val x) = 379 := core_binary_sum hb
     change val u = 1 at huVal
     omega
-  refine ⟨hmBound, p, hp, q, hq, r, hr, s, hs, t, ht, u, hSingle, hpq, hqr, hrs, hst, htu, hu4,
+  have hEarlier {x : ℕ} (hx : x ∈ F) : x ∈ C ∪ earlierCandidates b ∪ sixFifthCandidates b :=
+    Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_filter.mp (hFsub hx)).1)
+  have hKnown : ∃ u ∈ P, P ⊆ insert u (C ∪ earlierCandidates b ∪ sixFifthCandidates b) := by
+    refine ⟨u, huP, ?_⟩
+    intro x hx
+    rw [hPEq] at hx
+    simp only [D', D, Finset.mem_insert] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | hxCore
+    · exact Finset.mem_insert_self _ _
+    · exact Finset.mem_insert_of_mem (Finset.mem_union_right _ htSmallList)
+    · exact Finset.mem_insert_of_mem (hEarlier (by simp [F]))
+    · exact Finset.mem_insert_of_mem (hEarlier (by simp [F]))
+    · exact Finset.mem_insert_of_mem (hEarlier (by simp [F]))
+    · exact Finset.mem_insert_of_mem (hEarlier (by simp [F]))
+    · exact Finset.mem_insert_of_mem (Finset.mem_union_left _ (Finset.mem_union_left _ hxCore))
+  refine ⟨hKnown, hmBound, p, hp, q, hq, r, hr, s, hs, t, ht, u, hSingle, hpq, hqr, hrs, hst, htu, hu4,
     htSmallList, ?_⟩
   rintro ⟨v, hv, hvDiv⟩
   have checked : ∀ b ∈ partners, ∀ vt ∈ fifthSourcePairs b, vt.2 < 34000000000000000000000 →
       vt.2 = 1149339649797187947661 ∨ vt.2 = 17520646718308761651703 := by
     decide +kernel
   exact checked b hb (v, t) (hSupply v hv hvDiv) htCut
+
+/-- The exact six case gives the binary bound and the smaller fifth list. -/
+theorem exact_six_exterior_binary_cases {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let C := coreWith2179742219647188991 b
+    let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+    (P \ C).card = 6 →
+      padicValNat 2 n ≤ 586 ∧
+      ∃ p ∈ P \ C, ∃ q ∈ P \ insert p C, ∃ r ∈ P \ insert q (insert p C),
+        ∃ s ∈ P \ insert r (insert q (insert p C)),
+        ∃ t ∈ P \ insert s (insert r (insert q (insert p C))),
+        ∃ u : ℕ, P \ insert t (insert s (insert r (insert q (insert p C)))) = {u} ∧
+        p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ u % 4 = 1 ∧
+        t ∈ sixFifthCandidates b ∧
+        ((∃ v ∈ ({p, q, r, s} : Finset ℕ), v ∣ t + 1) →
+          t = 1149339649797187947661 ∨ t = 17520646718308761651703) := by
+  dsimp only
+  intro hSix
+  exact (exact_six_exterior_binary_with_known_primes h hS hm4 he4 hb hCore hAbsent hSix).2
 
 end OMA.Erdos1052Z11ExactSixExteriorBinary
