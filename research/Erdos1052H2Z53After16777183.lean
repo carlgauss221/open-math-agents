@@ -6,10 +6,13 @@ namespace OMA.Erdos1052Z53With421.Branch6781
 open scoped BigOperators
 open OMA.Erdos1052Z23BothExtensions (mersenneExceptions)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts kernel_balance_one zleaf_bound B_nonneg)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
 open private candidates core_subset prime_candidate_from_core_factors small_leaf_values_through_24
   coreChain contradiction_from_core_weights floorWith304899883
   known_suppliers_in_P openSources remote_source_lower_bound weightFor weightProductWithTail
+  additional_prime_cutoff_outside_candidates fiveLargestCandidates no_small_supplier_of_five_largest_candidates
+  chainWithFiveLargestCandidates known_or_open
   from Erdos1052H2Z53After4194271
 open private ratio leafExceptions shifted_fiber_bound
   small_leaf_values_2 small_leaf_values_3 small_leaf_values_4 from Erdos1052H2Z53With6781
@@ -409,15 +412,173 @@ theorem second_additional_simple_prime_seven_cases_after_16777183 {m e : ℕ} {P
     (not_le_of_gt hpLt)
   exact ⟨p, hp, hpCore, hCases, hpMin⟩
 
-/-- The second additional simple prime divisor of the original integer is one of seven values. -/
-theorem large_h2_second_additional_simple_prime_seven_cases_after_16777183 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+private def supplierDivisors111099103 : Array ℕ :=
+  #[0, 0, 5, 0, 3, 0, 0, 0, 1291, 0, 3, 0, 0, 0, 59, 0, 3, 0, 0, 0]
+
+private theorem supplier_111099103_ge_2147483648 {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (hp : p ∈ P) (hd : 111099103 ∣ p + 1) :
+    2147483648 ≤ p := by
+  by_contra! hsmall
+  obtain ⟨k, hk⟩ := hd
+  have hkPos : 0 < k := by clear * - hk; omega
+  have hkLt : k < 20 := by clear * - hk hsmall; omega
+  have hOdd := Nat.odd_iff.mp ((hP p hp).1.odd_of_ne_two (hP p hp).2)
+  have hTwo : 2 ∣ p + 1 := by clear * - hOdd; omega
+  have hEven : 2 ∣ k := (Nat.prime_two.dvd_mul.mp (hk ▸ hTwo)).resolve_left (by decide)
+  obtain ⟨_, _, _, hThree⟩ := setup5 hP (by norm_num : Nat.Prime 53) (by decide) E hm4
+  have hkThree : ¬ 3 ∣ k := by
+    intro h
+    have hp5 := hThree p hp (hk.symm ▸ h.mul_left 111099103)
+    clear * - hp5 hk hkPos
+    omega
+  have htable : ∀ t : Fin 20, 0 < (t : ℕ) → 2 ∣ (t : ℕ) → (¬ 3 ∣ (t : ℕ)) →
+      let n := 111099103 * (t : ℕ) - 1
+      let d := supplierDivisors111099103.getD t 0
+      1 < d ∧ d < n ∧ d ∣ n := by decide +kernel
+  have h := htable ⟨k, hkLt⟩ hkPos hEven hkThree
+  have hpEq : p = 111099103 * k - 1 := by rw [← hk, Nat.add_sub_cancel]
+  exact Nat.not_prime_of_dvd_of_lt h.2.2 h.1 h.2.1 (hpEq ▸ (hP p hp).1)
+
+private def secondCandidatesAbove92045311 : Finset ℕ := insert 16777183 fiveLargestCandidates
+private abbrev coreWithSecondCandidates := core ∪ secondCandidatesAbove92045311
+private def openSourcesWithSecondCandidates : Finset ℕ := openSources ∪ secondCandidatesAbove92045311
+
+private def chainWithSecondCandidates (p : ℕ) : List ℕ :=
+  if p = 524287 then [524287, 16777183] else chainWithFiveLargestCandidates p
+
+private def floorWithSecondCandidates (p : ℕ) : ℕ :=
+  if p = 111099103 then 2147483648 else
+  if p = 3471847 ∨ p = 1438207 then 1073741824 else floorAfter16777183 p
+
+private def weightWithSecondCandidates : ℕ → ℚ :=
+  weightFor coreWithSecondCandidates chainWithSecondCandidates floorWithSecondCandidates
+
+private theorem core_weights_with_second_candidates :
+    ∀ p ∈ coreWithSecondCandidates,
+      1 + 1 / (p : ℚ) ≤ weightWithSecondCandidates p ∧ weightWithSecondCandidates p ≤ ratio p := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+private theorem core_edges_with_second_candidates : ∀ c ∈ coreWithSecondCandidates,
+    ∀ p ∈ coreWithSecondCandidates, c ∣ p + 1 →
+      (1 + 1 / (c : ℚ)) * weightWithSecondCandidates p ≤ weightWithSecondCandidates c := by
+  decide +kernel
+
+private theorem boundary_weights_with_second_candidates : ∀ c ∈ openSourcesWithSecondCandidates,
+    (1 + 1 / (c : ℚ)) * ratio (floorWithSecondCandidates c) ≤ weightWithSecondCandidates c := by
+  decide +kernel
+
+private theorem known_or_open_with_second_candidates {P : Finset ℕ} (hCore : core ⊆ P)
+    (h16777183 : 16777183 ∈ P) :
+    ∀ c ∈ coreWithSecondCandidates,
+      c = 5 ∨ c ∈ openSourcesWithSecondCandidates ∨ ∃ p ∈ coreWithSecondCandidates, p ∈ P ∧ c ∣ p + 1 := by
+  intro c hc
+  by_cases h524287 : c = 524287
+  · subst c
+    exact Or.inr (Or.inr ⟨16777183, by decide, h16777183, by decide⟩)
+  rcases Finset.mem_union.mp hc with hc | hc
+  · rcases known_or_open c hc with h5 | hOpen | ⟨q, hq, hd⟩
+    · exact Or.inl h5
+    · exact Or.inr (Or.inl (Finset.mem_union_left _ hOpen))
+    · exact Or.inr (Or.inr ⟨q, Finset.mem_union_left _ hq, hCore hq, hd⟩)
+  · exact Or.inr (Or.inl (Finset.mem_union_right _ hc))
+
+/-- After 16777183 there is another simple prime below 92045311. -/
+theorem exists_second_additional_simple_prime_below_92045311_after_16777183 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P)
+    (h16777183 : 16777183 ∈ P) :
+    ∃ p ∈ P, p ∉ enlargedCore ∧ p < 92045311 := by
+  by_contra hn
+  have hmin : ∀ p ∈ P, p ∉ enlargedCore → 92045311 ≤ p :=
+    fun p hp hOut => not_lt.mp fun h => hn ⟨p, hp, hOut, h⟩
+  have hCore := core_subset hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have h167Floor {p : ℕ} (hp : p ∈ P) (hd : 16777183 ∣ p + 1) : 14227051183 ≤ p := by
+    rcases supplier_16777183_cases_of_no_1048573 hP hzP E hm4 hm he
+      h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hd with rfl | rfl | hLarge
+    · rfl
+    · decide
+    · exact (by decide : 14227051183 ≤ 455232083521).trans hLarge
+  have hfar : ∀ p ∈ P, p ∉ coreWithSecondCandidates → 1073741824 ≤ p := by
+    refine additional_prime_cutoff_outside_candidates (S := secondCandidatesAbove92045311)
+      hP E hm4 hCore (by decide : 6759549 ≤ 92045311) (by decide +kernel) ?_ ?_
+    · intro r hr p hp hpPrime hp2 hpLt hd
+      rcases Finset.mem_insert.mp hr with rfl | hr
+      · exact (not_le_of_gt hpLt) ((by decide : 1073741824 ≤ 14227051183).trans (h167Floor hp hd))
+      · exact no_small_supplier_of_five_largest_candidates r hr p hpPrime hp2 hpLt hd
+    · intro p hp hOut
+      apply hmin p hp
+      intro hin
+      rcases Finset.mem_insert.mp hin with rfl | hc
+      · exact hOut (Finset.mem_union_right _ (Finset.mem_insert_self _ _))
+      · exact hOut (Finset.mem_union_left _ hc)
+  have hFloor : ∀ c ∈ openSourcesWithSecondCandidates, ∀ p ∈ P, p ∉ coreWithSecondCandidates →
+      c ∣ p + 1 → floorWithSecondCandidates c ≤ p := by
+    intro c _ p hp hpOut hd
+    by_cases hc111 : c = 111099103
+    · subst c
+      exact supplier_111099103_ge_2147483648 hP E hm4 hp hd
+    by_cases hcSmall : c = 3471847 ∨ c = 1438207
+    · simpa only [floorWithSecondCandidates, if_neg hc111, if_pos hcSmall] using hfar p hp hpOut
+    rw [floorWithSecondCandidates, if_neg hc111, if_neg hcSmall]
+    by_cases hc167 : c = 16777183
+    · subst c
+      exact h167Floor hp hd
+    by_cases hc419 : c = 4194271
+    · subst c
+      rcases supplier_4194271_cases_of_no_1048573 hP hzP E hm4 hm he
+        h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hd with rfl | hLarge
+      · exact (by decide : ¬ 92045311 ≤ 33554167) (hmin _ hp (by decide)) |>.elim
+      · exact hLarge
+    simpa only [floorAfter16777183, if_neg hc167, if_neg hc419,
+      if_neg (fun h => hcSmall (Or.inl h)), if_neg (fun h => hcSmall (Or.inr h))] using
+      remote_source_lower_bound hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+        hCore hp hd (hfar p hp hpOut)
+  have hm42 := Source53887.exponent_ge_42_of_mem_53887 hP hzP E hm4 hm
+    ((by decide : 4 ≤ 32).trans he) h127 h421 h3391 h6781 h53887
+  exact contradiction_from_core_weights (O := openSourcesWithSecondCandidates)
+    (chain := chainWithSecondCandidates) (sourceFloor := floorWithSecondCandidates)
+    hP hzP E hm4 ((by decide : 39 ≤ 42).trans hm42) he
+    hfar (by decide) (by decide) (by decide +kernel) hFloor
+    core_weights_with_second_candidates core_edges_with_second_candidates boundary_weights_with_second_candidates
+    (known_or_open_with_second_candidates hCore h16777183) (by decide +kernel) (by decide +kernel)
+    (Or.inr ⟨leafTailWithParity, by decide +kernel, fun _ => leaf_tail_parity_bound, by decide +kernel⟩)
+
+/-- After 16777183, the second additional simple prime is 33554167 or 46019263. -/
+theorem second_additional_simple_prime_two_cases_after_16777183 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P)
+    (h16777183 : 16777183 ∈ P) :
+    ∃ p ∈ P, p ∉ enlargedCore ∧ p ∈ ({33554167, 46019263} : Finset ℕ) ∧
+      ∀ q ∈ P, q ∉ enlargedCore → p ≤ q := by
+  obtain ⟨p, hp, hpCore, hpCases, hpMin⟩ := second_additional_simple_prime_seven_cases_after_16777183
+    hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573 h16777183
+  obtain ⟨q, hq, hqCore, hqLt⟩ := exists_second_additional_simple_prime_below_92045311_after_16777183
+    hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573 h16777183
+  have hpLt := (hpMin q hq hqCore).trans_lt hqLt
+  have hPrune : ∀ r ∈ ({33554167, 46019263, 92045311, 111099103, 152450047, 252495391, 304899883} :
+      Finset ℕ), r < 92045311 → r ∈ ({33554167, 46019263} : Finset ℕ) := by decide +kernel
+  exact ⟨p, hp, hpCore, hPrune p hpCases hpLt, hpMin⟩
+
+/-- The second additional simple prime divisor of the original integer is 33554167 or 46019263. -/
+theorem large_h2_second_additional_simple_prime_two_cases_after_16777183 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53)
     (he : n.factorization 53 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
     (ha : 21 < padicValNat 2 n) (hd3391 : 3391 ∣ n) (hd6781 : 6781 ∣ n)
     (hn107773 : ¬ 107773 ∣ n) (hn1048573 : ¬ 1048573 ∣ n) (hd16777183 : 16777183 ∣ n) :
     ∃ p : ℕ, p.Prime ∧ p ∣ n ∧ ¬ p ^ 2 ∣ n ∧ p ∉ insert 16777183 coreWith4194271Without1048573 ∧
-      p ∈ ({33554167, 46019263, 92045311, 111099103, 152450047, 252495391, 304899883} :
-        Finset ℕ) ∧
+      p ∈ ({33554167, 46019263} : Finset ℕ) ∧
       ∀ q : ℕ, q.Prime → q ∣ n → q ≠ 2 → q ≠ 53 →
         q ∉ insert 16777183 coreWith4194271Without1048573 → p ≤ q := by
   have hz : Nat.Prime 53 := by norm_num
@@ -445,7 +606,7 @@ theorem large_h2_second_additional_simple_prime_seven_cases_after_16777183 {n : 
     (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS 53).mpr rfl).2.2
   have he32 : 32 ≤ n.factorization 53 :=
     Nat.le_of_dvd ((by decide : 0 < 2).trans_le hePos) (Nat.dvd_of_mod_eq_zero he)
-  obtain ⟨p, hp, hpCore, hpOptions, hpMin⟩ := second_additional_simple_prime_seven_cases_after_16777183 hP hzP E
+  obtain ⟨p, hp, hpCore, hpOptions, hpMin⟩ := second_additional_simple_prime_two_cases_after_16777183 hP hzP E
     h4 (Nat.succ_le_of_lt ha) he32 h127 h421 h3391 h6781 h53887
     (fun hp => hn107773 (dvd_of_mem hp)) (fun hp => hn1048573 (dvd_of_mem hp)) h16777183
   have hpSimple : ¬ p ^ 2 ∣ n := by
@@ -453,5 +614,24 @@ theorem large_h2_second_additional_simple_prime_seven_cases_after_16777183 {n : 
     exact hzP (((hS p).mp ⟨(hP p hp).1, (hP p hp).2, ht⟩) ▸ hp)
   exact ⟨p, (hP p hp).1, dvd_of_mem hp, hpSimple, hpCore, hpOptions,
     fun _ hq hd hq2 hq53 hqCore => hpMin _ (mem_of_dvd hq hq2 hq53 hd) hqCore⟩
+
+/-- The seven-value bound follows from the two-value refinement. -/
+theorem large_h2_second_additional_simple_prime_seven_cases_after_16777183 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53)
+    (he : n.factorization 53 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (hd3391 : 3391 ∣ n) (hd6781 : 6781 ∣ n)
+    (hn107773 : ¬ 107773 ∣ n) (hn1048573 : ¬ 1048573 ∣ n) (hd16777183 : 16777183 ∣ n) :
+    ∃ p : ℕ, p.Prime ∧ p ∣ n ∧ ¬ p ^ 2 ∣ n ∧ p ∉ insert 16777183 coreWith4194271Without1048573 ∧
+      p ∈ ({33554167, 46019263, 92045311, 111099103, 152450047, 252495391, 304899883} :
+        Finset ℕ) ∧
+      ∀ q : ℕ, q.Prime → q ∣ n → q ≠ 2 → q ≠ 53 →
+        q ∉ insert 16777183 coreWith4194271Without1048573 → p ≤ q := by
+  obtain ⟨p, hp, hd, hs, hCore, hCases, hMin⟩ :=
+    large_h2_second_additional_simple_prime_two_cases_after_16777183
+      h hS he h4 ha hd3391 hd6781 hn107773 hn1048573 hd16777183
+  have hSub : ({33554167, 46019263} : Finset ℕ) ⊆
+      ({33554167, 46019263, 92045311, 111099103, 152450047, 252495391, 304899883} :
+        Finset ℕ) := by decide +kernel
+  exact ⟨p, hp, hd, hs, hCore, hSub hCases, hMin⟩
 
 end OMA.Erdos1052Z53With421.Branch6781
