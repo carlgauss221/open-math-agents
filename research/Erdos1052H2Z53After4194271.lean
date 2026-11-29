@@ -4,12 +4,179 @@ import Batteries.Tactic.OpenPrivate
 namespace OMA.Erdos1052Z53With421.Branch6781
 
 open scoped BigOperators
-open OMA.Erdos1052Z23BothExtensions (mersenneExceptions)
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts kernel_balance_one)
+open OMA.Erdos1052Z23BothExtensions (mersenneExceptions mersenne_product_sharp)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts kernel_balance_one master_gen two_pow_of_no_odd_prime
+    two_pow_mul_pow_of_odd_primes_eq zleaf_bound B_nonneg)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5 far_step)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5 far_step table_close kk_le)
 
-open private ratio leafExceptions leafTailSharp close_53887_weight_balance from Erdos1052H2Z53With6781
+open private ratio leafExceptions leafTailSharp close_53887_weight_balance shifted_fiber_bound split_product
+  small_leaf_values_1 small_leaf_values_2 small_leaf_values_3 small_leaf_values_4 from Erdos1052H2Z53With6781
+
+private theorem small_leaf_values_through_24 {k : ℕ} (hk : 1 ≤ k) (hks : k ≤ 24)
+    (hp : (2 ^ k * 53 ^ 1 - 1).Prime) : 2 ^ k * 53 ^ 1 - 1 ∈ leafExceptions := by
+  by_cases h20 : k ≤ 20
+  · exact small_leaf_values_1 hk h20 hp
+  rcases (show k = 21 ∨ k = 22 ∨ k = 23 ∨ k = 24 by omega) with rfl | rfl | rfl | rfl
+  · exact (Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 111149055) (by decide) (by decide) hp).elim
+  · exact (Nat.not_prime_of_dvd_of_lt (by decide : 7 ∣ 222298111) (by decide) (by decide) hp).elim
+  · exact (Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 444596223) (by decide) (by decide) hp).elim
+  · exact (Nat.not_prime_of_dvd_of_lt (by decide : 11 ∣ 889192447) (by decide) (by decide) hp).elim
+
+private def leafTailRefined : ℚ :=
+  (889192448 / 889192446) * ((46022656 / 46022654) *
+    ((76225024 / 76225022) * ((126247696 / 126247694) * (53 ^ 5 / (53 ^ 5 - 3)))))
+
+/-- Bound leaves outside the named finite exceptions by separating their
+first four 53-adic exponent fibers. -/
+private theorem leaf_tail_refined_bound {R : Finset ℕ}
+    (hRp : ∀ x ∈ R, x.Prime) (hRex : ∀ x ∈ R, x ∉ leafExceptions)
+    (hform : ∀ x ∈ R, ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * 53 ^ j) :
+    ∏ x ∈ R, ratio x ≤ leafTailRefined := by
+  classical
+  choose! K J hKJ using hform
+  let g := fun x => min (J x) 5
+  let D := fun j => R.filter (fun x => g x = j)
+  have hmap : ∀ x ∈ R, g x ∈ ({1, 2, 3, 4, 5} : Finset ℕ) := by
+    intro x hx
+    have h := (hKJ x hx).2.1
+    simp only [Finset.mem_insert, Finset.mem_singleton, g]
+    omega
+  have hsplit : ∏ x ∈ R, ratio x = ∏ j ∈ ({1, 2, 3, 4, 5} : Finset ℕ), ∏ x ∈ D j, ratio x :=
+    (Finset.prod_fiberwise_of_maps_to hmap ratio).symm
+  have hL {j s : ℕ} (hj : j < 5)
+      (hsmall : ∀ k : ℕ, 1 ≤ k → k ≤ s → (2 ^ k * 53 ^ j - 1).Prime →
+        2 ^ k * 53 ^ j - 1 ∈ leafExceptions) (hpos : 3 ≤ 2 ^ s * 53 ^ j) :
+      ∏ x ∈ D j, ratio x ≤ (((2 ^ s * 53 ^ j : ℕ) : ℚ) / (((2 ^ s * 53 ^ j : ℕ) : ℚ) - 2)) := by
+    refine shifted_fiber_bound hpos ?_
+    intro x hx
+    obtain ⟨hxR, hgj⟩ := Finset.mem_filter.mp hx
+    have hjx : J x = j := by
+      change min (J x) 5 = j at hgj
+      omega
+    obtain ⟨hk, _, he⟩ := hKJ x hxR
+    rw [hjx] at he
+    refine ⟨K x, ?_, he⟩
+    by_contra! hk'
+    have hx' : x = 2 ^ K x * 53 ^ j - 1 := by omega
+    apply hRex x hxR
+    rw [hx']
+    exact hsmall (K x) hk hk' (hx' ▸ hRp x hxR)
+  have h1 := hL (j := 1) (s := 24) (by decide) (fun _ => small_leaf_values_through_24) (by decide)
+  have h2 := hL (j := 2) (s := 14) (by decide) (fun _ => small_leaf_values_2) (by decide)
+  have h3 := hL (j := 3) (s := 9) (by decide) (fun _ => small_leaf_values_3) (by decide)
+  have h4 := hL (j := 4) (s := 4) (by decide) (fun _ => small_leaf_values_4) (by decide)
+  have h5 : ∏ x ∈ D 5, ratio x ≤ (53 : ℚ) ^ 5 / ((53 : ℚ) ^ 5 - 3) := by
+    apply zleaf_bound (z := 53) (by decide) 5 (by decide)
+    intro x hx
+    obtain ⟨hxR, hgj⟩ := Finset.mem_filter.mp hx
+    change min (J x) 5 = 5 at hgj
+    obtain ⟨hk, _, he⟩ := hKJ x hxR
+    exact ⟨K x, J x, hk, by omega, he⟩
+  have hn (j : ℕ) : 0 ≤ ∏ x ∈ D j, ratio x :=
+    Finset.prod_nonneg fun x hx => B_nonneg (hRp x (Finset.mem_filter.mp hx).1).one_lt.le
+
+  rw [hsplit, Finset.prod_insert (by decide), Finset.prod_insert (by decide),
+    Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_singleton]
+  norm_num at h1 h2 h3 h4 h5
+  have h45 := mul_le_mul h4 h5 (hn 5) (by norm_num)
+  have h345 := mul_le_mul h3 h45 (mul_nonneg (hn 4) (hn 5)) (by norm_num)
+  have h2345 := mul_le_mul h2 h345 (mul_nonneg (hn 3) (mul_nonneg (hn 4) (hn 5))) (by norm_num)
+  have h := mul_le_mul h1 h2345 (mul_nonneg (hn 2) (mul_nonneg (hn 3) (mul_nonneg (hn 4) (hn 5)))) (by norm_num)
+  norm_num [leafTailRefined] at h ⊢
+  exact h
+
+private theorem leaf_cap_refined_for_weight (β : ℕ → ℚ) {T : Finset ℕ}
+    (hTp : ∀ p ∈ T, p.Prime ∧ p ≠ 2)
+    (hf : ∀ p ∈ T, 53 ∣ p + 1 ∧ (∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ p + 1 → c = 53))
+    (hβ : ∀ p ∈ T, 1 ≤ β p ∧ β p ≤ ratio p)
+    (hD : ∀ p ∈ leafExceptions, 1 ≤ β p) :
+    ∏ p ∈ T, β p ≤ (∏ p ∈ leafExceptions, β p) * leafTailRefined := by
+  have hr (p : ℕ) (hp : p ∈ T.filter (fun p => p ∉ leafExceptions)) : p ∈ T :=
+    (Finset.mem_filter.mp hp).1
+  have htail := leaf_tail_refined_bound (fun p hp => (hTp p (hr p hp)).1)
+    (fun _ hp => (Finset.mem_filter.mp hp).2) (fun p hp => by
+    obtain ⟨k, j, he⟩ := two_pow_mul_pow_of_odd_primes_eq
+      (M := p + 1) (z := 53) (by omega) (hf p (hr p hp)).2
+    have hpodd := (hTp p (hr p hp)).1.odd_of_ne_two (hTp p (hr p hp)).2
+    have hkp : 1 ≤ k := by
+      by_contra! hk
+      have hk0 : k = 0 := by omega
+      rw [hk0, pow_zero, one_mul] at he
+      have hodd : Odd (53 ^ j) := Odd.pow (by decide : Odd (53 : ℕ))
+      rw [← he] at hodd
+      rcases hpodd with ⟨u, hu⟩
+      rcases hodd with ⟨v, hv⟩
+      omega
+    have hjp : 1 ≤ j := by
+      by_contra! hj
+      have hj0 : j = 0 := by omega
+      rw [hj0, pow_zero, mul_one] at he
+      have hd := (hf p (hr p hp)).1
+      rw [he] at hd
+      have h53 : Nat.Prime 53 := by norm_num
+      exact (by decide : ¬ (53 : ℕ) = 2)
+        ((Nat.prime_dvd_prime_iff_eq h53 Nat.prime_two).mp (h53.dvd_of_dvd_pow hd))
+    exact ⟨k, j, hkp, hjp, he⟩)
+
+  exact (split_product β hβ hD).trans
+    (mul_le_mul_of_nonneg_left htail (Finset.prod_nonneg fun p hp => zero_le_one.trans (hD p hp)))
+
+
+private theorem close_53887_weight_balance_refined {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ))
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm39 : 39 ≤ m) (he : 32 ≤ e) (β : ℕ → ℚ)
+    (hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ratio p)
+    (h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
+      (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({53} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
+      β c ≠ ratio c → (1 + 1 / (c : ℚ)) * β p ≤ β c)
+    (hMC : ∀ p ∈ mersenneExceptions, 1 ≤ β p)
+    (hLD : ∀ p ∈ leafExceptions, 1 ≤ β p)
+    (hnum : (1 + 1 / (2 : ℚ) ^ 39) *
+      (((1 + 53 ^ 32 : ℕ) : ℚ) / ((53 ^ 32 : ℕ) : ℚ)) *
+      (((∏ p ∈ mersenneExceptions, β p) * (536870912 / 536870911)) *
+       ((∏ p ∈ leafExceptions, β p) * leafTailRefined)) < 2) : False := by
+  obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E β hBd h4
+  have hL := fun x hx => hP x (hLP hx)
+  have hf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 53 :=
+    fun x hx c hc h2 hd => Finset.mem_singleton.mp (hLleaf x hx c hc h2 hd)
+  have hβ : ∀ x ∈ L, 1 ≤ β x ∧ β x ≤ ratio x := by
+    intro x hx
+    obtain ⟨h1, h2⟩ := hBd x (hLP hx)
+    have hpos : (0 : ℚ) ≤ 1 / (x : ℚ) := by positivity
+    exact ⟨by linarith, h2⟩
+  let C := (∏ p ∈ mersenneExceptions, β p) * (536870912 / 536870911)
+  let D := (∏ p ∈ leafExceptions, β p) * leafTailRefined
+  have hM : ∏ x ∈ L.filter (fun x => ¬ 53 ∣ x + 1), β x ≤ C := by
+    apply mersenne_product_sharp
+    · intro x hx
+      exact (hL x (Finset.mem_filter.mp hx).1).1
+    · intro x hx
+      obtain ⟨hLx, hnx⟩ := Finset.mem_filter.mp hx
+      exact two_pow_of_no_odd_prime (fun c hc h2 hd => hnx (hf x hLx c hc h2 hd ▸ hd))
+    · exact fun x hx => hβ x (Finset.mem_filter.mp hx).1
+    · exact hMC
+  have hZ : ∏ x ∈ L.filter (fun x => 53 ∣ x + 1), β x ≤ D := by
+    apply leaf_cap_refined_for_weight
+    · exact fun x hx => hL x (Finset.mem_filter.mp hx).1
+    · exact fun x hx => ⟨(Finset.mem_filter.mp hx).2, hf x (Finset.mem_filter.mp hx).1⟩
+    · exact fun x hx => hβ x (Finset.mem_filter.mp hx).1
+    · exact hLD
+  have hC0 : 0 ≤ C := mul_nonneg
+    (Finset.prod_nonneg fun p hp => zero_le_one.trans (hMC p hp)) (by norm_num)
+  have hD0 : 0 ≤ D := mul_nonneg
+    (Finset.prod_nonneg fun p hp => zero_le_one.trans (hLD p hp)) (by norm_num [leafTailRefined])
+  have hX : ∏ x ∈ L, β x ≤ C * D := by
+    rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => 53 ∣ x + 1), mul_comm]
+    exact mul_le_mul hM hZ (Finset.prod_nonneg fun x hx =>
+      zero_le_one.trans (hβ x (Finset.mem_filter.mp hx).1).1) hC0
+  exact table_close hm39 (hmain.trans (mul_le_mul_of_nonneg_left hX (by positivity)))
+    (by positivity) (kk_le (by decide : 1 ≤ (53 : ℕ)) (le_refl 53) he)
+    hC0 hD0 (le_refl _) hnum
+
 
 private abbrev core := coreWith4194271Without1048573
 
@@ -39,10 +206,12 @@ private def weightFor (Q : Finset ℕ) (chain : ℕ → List ℕ) (sourceFloor :
 
 private def weight : ℕ → ℚ := weightFor core coreChain (fun _ => 1073741824)
 
-private def weightProduct (β : ℕ → ℚ) : ℚ :=
+private def weightProductWithTail (leafTail : ℚ) (β : ℕ → ℚ) : ℚ :=
   (1 + 1 / (2 : ℚ) ^ 39) * (((1 + 53 ^ 32 : ℕ) : ℚ) / ((53 ^ 32 : ℕ) : ℚ)) *
     (((∏ p ∈ mersenneExceptions, β p) * (536870912 / 536870911)) *
-     ((∏ p ∈ leafExceptions, β p) * leafTailSharp))
+     ((∏ p ∈ leafExceptions, β p) * leafTail))
+
+private abbrev weightProduct := weightProductWithTail leafTailSharp
 
 private def openSources : Finset ℕ :=
   {13567, 53887, 176383, 430783, 524287, 1438207, 3471847, 4194271}
@@ -99,7 +268,8 @@ private theorem contradiction_from_core_weights {m e : ℕ} {P Q O : Finset ℕ}
     (hKnown : ∀ c ∈ Q, c = 5 ∨ c ∈ O ∨ ∃ p ∈ Q, p ∈ P ∧ c ∣ p + 1)
     (hMersenneWeights : ∀ p ∈ mersenneExceptions, 1 ≤ weightFor Q chain sourceFloor p)
     (hLeafWeights : ∀ p ∈ leafExceptions, 1 ≤ weightFor Q chain sourceFloor p)
-    (hProduct : weightProduct (weightFor Q chain sourceFloor) < 2) : False := by
+    (hProduct : weightProduct (weightFor Q chain sourceFloor) < 2 ∨
+      weightProductWithTail leafTailRefined (weightFor Q chain sourceFloor) < 2) : False := by
   classical
   have hMissing : ∀ p ∈ P, ¬ (p = 31 ∨ p = 8191) := by
     intro p hp
@@ -133,8 +303,11 @@ private theorem contradiction_from_core_weights {m e : ℕ} {P Q O : Finset ℕ}
           (Finset.notMem_singleton.mpr (fun heq => hzP (heq ▸ hc))) p hp q hqP hd hqd
         exact (hpC (heq.symm ▸ hqC)).elim
     · exact (hne (by rw [weightFor, if_neg hcC, if_neg (hMissing c hc)])).elim
-  exact close_53887_weight_balance hP hK E hm39 he (weightFor Q chain sourceFloor)
-    hBd hWeightStep hMersenneWeights hLeafWeights hProduct
+  rcases hProduct with hstandard | hrefined
+  · exact close_53887_weight_balance hP hK E hm39 he (weightFor Q chain sourceFloor)
+      hBd hWeightStep hMersenneWeights hLeafWeights hstandard
+  · exact close_53887_weight_balance_refined hP hK E hm39 he (weightFor Q chain sourceFloor)
+      hBd hWeightStep hMersenneWeights hLeafWeights hrefined
 
 private theorem known_suppliers_in_P {P Q O : Finset ℕ} (hCore : Q ⊆ P)
     (hKnown : ∀ c ∈ Q, c = 5 ∨ c ∈ O ∨ ∃ p ∈ Q, c ∣ p + 1) :
@@ -168,7 +341,7 @@ theorem exists_additional_simple_prime_below_2_pow_30 {m e : ℕ} {P : Finset �
     (fun _ _ p hp hn _ => hfar p hp hn)
     core_weights core_edges boundary_weights (known_suppliers_in_P hCore known_or_open)
     mersenne_weights leaf_weights
-    weight_product_lt_two
+    (Or.inl weight_product_lt_two)
 
 private def cofactorChoice : Fin 9 → ℕ := ![1, 13567, 53887, 176383, 430783, 524287, 1438207, 3471847, 4194271]
 
@@ -541,7 +714,7 @@ theorem not_least_additional_simple_prime_304899883 {m e : ℕ} {P : Finset ℕ}
     core_weights_with_304899883 core_edges_with_304899883 boundary_weights_with_304899883
     (known_suppliers_in_P hQ known_or_open_with_304899883)
     mersenne_weights_with_304899883 leaf_weights_with_304899883
-    product_with_304899883_lt_two
+    (Or.inl product_with_304899883_lt_two)
 
 /-- The least additional simple prime is among seven values. -/
 theorem least_additional_simple_prime_seven_cases {m e : ℕ} {P : Finset ℕ}
@@ -658,7 +831,7 @@ theorem exists_additional_simple_prime_below_152450047 {m e : ℕ} {P : Finset �
     hfar (by decide) (by decide) (by decide +kernel) hFloor
     core_weights_with_largest_candidates core_edges_with_largest_candidates
     boundary_weights_with_largest_candidates (known_or_open_with_largest_candidates hCore)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (Or.inl (by decide +kernel))
 
 /-- The least additional simple prime has one of five values. -/
 theorem least_additional_simple_prime_five_cases {m e : ℕ} {P : Finset ℕ}
@@ -680,14 +853,138 @@ theorem least_additional_simple_prime_five_cases {m e : ℕ} {P : Finset ℕ}
       p ∈ ({16777183, 33554167, 46019263, 92045311, 111099103} : Finset ℕ) := by decide +kernel
   exact ⟨p, hp, hpCore, hPrune p hpCases hpLt, hpMin⟩
 
-/-- The least additional odd simple prime divisor of the original integer is one of five values. -/
-theorem large_h2_least_additional_simple_prime_five_cases {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+private def fiveLargestCandidates : Finset ℕ := insert 92045311 (insert 111099103 largestCandidates)
+
+private theorem no_small_supplier_of_five_largest_candidates :
+    ∀ r ∈ fiveLargestCandidates, ∀ p : ℕ, p.Prime → p ≠ 2 → p < 1073741824 → ¬ r ∣ p + 1 := by
+  intro r hr p hp hp2 hpLt
+  simp only [fiveLargestCandidates, Finset.mem_insert] at hr
+  have hodd := Nat.odd_iff.mp (hp.odd_of_ne_two hp2)
+  have htwo : 2 ∣ p + 1 := by clear * - hodd; omega
+  rcases hr with rfl | rfl | hr
+  · rintro ⟨k, hk⟩
+    have hkpos : 0 < k := by clear * - hk; omega
+    have hklt : k < 12 := by clear * - hk hpLt; omega
+    have hEven : 2 ∣ k := (Nat.prime_two.dvd_mul.mp (hk ▸ htwo)).resolve_left (by decide)
+    rcases (show k = 2 ∨ k = 4 ∨ k = 6 ∨ k = 8 ∨ k = 10 by clear * - hkpos hklt hEven; omega) with h | h | h | h | h
+    · have hpEq : p = 184090621 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 11 ∣ 184090621) (by decide) (by decide) (hpEq ▸ hp)
+    · have hpEq : p = 368181243 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 368181243) (by decide) (by decide) (hpEq ▸ hp)
+    · have hpEq : p = 552271865 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 5 ∣ 552271865) (by decide) (by decide) (hpEq ▸ hp)
+    · have hpEq : p = 736362487 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 7 ∣ 736362487) (by decide) (by decide) (hpEq ▸ hp)
+    · have hpEq : p = 920453109 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 920453109) (by decide) (by decide) (hpEq ▸ hp)
+  · rintro ⟨k, hk⟩
+    have hkpos : 0 < k := by clear * - hk; omega
+    have hklt : k < 10 := by clear * - hk hpLt; omega
+    have hEven : 2 ∣ k := (Nat.prime_two.dvd_mul.mp (hk ▸ htwo)).resolve_left (by decide)
+    rcases (show k = 2 ∨ k = 4 ∨ k = 6 ∨ k = 8 by clear * - hkpos hklt hEven; omega) with h | h | h | h
+    · have hpEq : p = 222198205 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 5 ∣ 222198205) (by decide) (by decide) (hpEq ▸ hp)
+    · have hpEq : p = 444396411 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 444396411) (by decide) (by decide) (hpEq ▸ hp)
+    · have hpEq : p = 666594617 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 13 ∣ 666594617) (by decide) (by decide) (hpEq ▸ hp)
+    · have hpEq : p = 888792823 := by clear * - hk h; omega
+      exact Nat.not_prime_of_dvd_of_lt (by decide : 1291 ∣ 888792823) (by decide) (by decide) (hpEq ▸ hp)
+  · exact no_small_supplier_of_largest_candidates r hr p hp hp2 hpLt
+
+private def chainWithFiveLargestCandidates (p : ℕ) : List ℕ :=
+  let chain := chainWith304899883 p
+  if chain.getLastD p = 3471847 then chain ++ [111099103] else chain
+
+private abbrev coreWithFiveLargestCandidates := core ∪ fiveLargestCandidates
+private def openSourcesWithFiveLargestCandidates : Finset ℕ := openSources ∪ fiveLargestCandidates
+private def weightWithFiveLargestCandidates : ℕ → ℚ :=
+  weightFor coreWithFiveLargestCandidates chainWithFiveLargestCandidates floorWith304899883
+
+private theorem core_weights_with_five_largest_candidates :
+    ∀ p ∈ coreWithFiveLargestCandidates,
+      1 + 1 / (p : ℚ) ≤ weightWithFiveLargestCandidates p ∧ weightWithFiveLargestCandidates p ≤ ratio p := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+private theorem core_edges_with_five_largest_candidates : ∀ c ∈ coreWithFiveLargestCandidates,
+    ∀ p ∈ coreWithFiveLargestCandidates, c ∣ p + 1 →
+      (1 + 1 / (c : ℚ)) * weightWithFiveLargestCandidates p ≤ weightWithFiveLargestCandidates c := by
+  decide +kernel
+
+private theorem boundary_weights_with_five_largest_candidates : ∀ c ∈ openSourcesWithFiveLargestCandidates,
+    (1 + 1 / (c : ℚ)) * ratio (floorWith304899883 c) ≤ weightWithFiveLargestCandidates c := by
+  decide +kernel
+
+private theorem known_or_open_with_five_largest_candidates {P : Finset ℕ} (hCore : core ⊆ P) :
+    ∀ c ∈ coreWithFiveLargestCandidates,
+      c = 5 ∨ c ∈ openSourcesWithFiveLargestCandidates ∨ ∃ p ∈ coreWithFiveLargestCandidates, p ∈ P ∧ c ∣ p + 1 := by
+  intro c hc
+  rcases Finset.mem_union.mp hc with hc | hc
+  · rcases known_or_open c hc with h5 | hOpen | ⟨q, hq, hd⟩
+    · exact Or.inl h5
+    · exact Or.inr (Or.inl (Finset.mem_union_left _ hOpen))
+    · exact Or.inr (Or.inr ⟨q, Finset.mem_union_left _ hq, hCore hq, hd⟩)
+  · exact Or.inr (Or.inl (Finset.mem_union_right _ hc))
+
+/-- The least additional simple prime is below 92045311. -/
+theorem exists_additional_simple_prime_below_92045311 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P) :
+    ∃ p ∈ P, p ∉ coreWith4194271Without1048573 ∧ p < 92045311 := by
+  by_contra hn
+  have hmin : ∀ p ∈ P, p ∉ core → 92045311 ≤ p :=
+    fun p hp hpCore => not_lt.mp (fun hlt => hn ⟨p, hp, hpCore, hlt⟩)
+  have hCore := core_subset hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have hfar := additional_prime_cutoff_after_candidates (S := fiveLargestCandidates) hP E hm4 hCore
+    (by decide : 6759549 ≤ 92045311) (by decide +kernel) no_small_supplier_of_five_largest_candidates hmin
+  have hFloor : ∀ c ∈ openSourcesWithFiveLargestCandidates, ∀ p ∈ P, p ∉ coreWithFiveLargestCandidates →
+      c ∣ p + 1 → floorWith304899883 c ≤ p :=
+    fun _ _ p hp hpCore hd => remote_source_lower_bound hP hzP E hm4 hm he
+      h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hCore hp hd (hfar p hp hpCore)
+  have hm42 := Source53887.exponent_ge_42_of_mem_53887 hP hzP E hm4 hm
+    ((by decide : 4 ≤ 32).trans he) h127 h421 h3391 h6781 h53887
+  exact contradiction_from_core_weights (O := openSourcesWithFiveLargestCandidates)
+    (chain := chainWithFiveLargestCandidates) (sourceFloor := floorWith304899883)
+    hP hzP E hm4 ((by decide : 39 ≤ 42).trans hm42) he
+    hfar (by decide) (by decide) (by decide +kernel) hFloor
+    core_weights_with_five_largest_candidates core_edges_with_five_largest_candidates
+    boundary_weights_with_five_largest_candidates (known_or_open_with_five_largest_candidates hCore)
+    (by decide +kernel) (by decide +kernel) (Or.inr (by decide +kernel))
+
+/-- The least additional simple prime has one of three values. -/
+theorem least_additional_simple_prime_three_cases {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P) :
+    ∃ p ∈ P, p ∉ coreWith4194271Without1048573 ∧
+      p ∈ ({16777183, 33554167, 46019263} : Finset ℕ) ∧
+      ∀ q ∈ P, q ∉ coreWith4194271Without1048573 → p ≤ q := by
+  obtain ⟨p, hp, hpCore, hpCases, hpMin⟩ := least_additional_simple_prime_cases
+    hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  obtain ⟨q, hq, hqCore, hqLt⟩ := exists_additional_simple_prime_below_92045311
+    hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773 hn1048573
+  have hpLt := (hpMin q hq hqCore).trans_lt hqLt
+  have hPrune : ∀ p ∈ candidates, p < 92045311 →
+      p ∈ ({16777183, 33554167, 46019263} : Finset ℕ) := by decide +kernel
+  exact ⟨p, hp, hpCore, hPrune p hpCases hpLt, hpMin⟩
+
+/-- The least additional odd simple prime divisor of the original integer is one of three values. -/
+theorem large_h2_least_additional_simple_prime_three_cases {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53)
     (he : n.factorization 53 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
     (ha : 21 < padicValNat 2 n) (hd3391 : 3391 ∣ n) (hd6781 : 6781 ∣ n)
     (hn107773 : ¬ 107773 ∣ n) (hn1048573 : ¬ 1048573 ∣ n) :
     ∃ p : ℕ, p.Prime ∧ p ∣ n ∧ ¬ p ^ 2 ∣ n ∧ p ∉ coreWith4194271Without1048573 ∧
-      p ∈ ({16777183, 33554167, 46019263, 92045311, 111099103} :
+      p ∈ ({16777183, 33554167, 46019263} :
         Finset ℕ) ∧
       ∀ q : ℕ, q.Prime → q ∣ n → q ≠ 2 → q ≠ 53 →
         q ∉ coreWith4194271Without1048573 → p ≤ q := by
@@ -715,7 +1012,7 @@ theorem large_h2_least_additional_simple_prime_five_cases {n : ℕ} (h : Erdos10
     (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS 53).mpr rfl).2.2
   have he32 : 32 ≤ n.factorization 53 :=
     Nat.le_of_dvd ((by decide : 0 < 2).trans_le hePos) (Nat.dvd_of_mod_eq_zero he)
-  obtain ⟨p, hp, hpCore, hpOptions, hpMin⟩ := least_additional_simple_prime_five_cases hP hzP E
+  obtain ⟨p, hp, hpCore, hpOptions, hpMin⟩ := least_additional_simple_prime_three_cases hP hzP E
     h4 (Nat.succ_le_of_lt ha) he32 h127 h421 h3391 h6781 h53887
     (fun hp => hn107773 (dvd_of_mem hp)) (fun hp => hn1048573 (dvd_of_mem hp))
   have hpSimple : ¬ p ^ 2 ∣ n := by
@@ -723,6 +1020,23 @@ theorem large_h2_least_additional_simple_prime_five_cases {n : ℕ} (h : Erdos10
     exact hzP (((hS p).mp ⟨(hP p hp).1, (hP p hp).2, ht⟩) ▸ hp)
   exact ⟨p, (hP p hp).1, dvd_of_mem hp, hpSimple, hpCore, hpOptions,
     fun _ hq hd hq2 hq53 hqCore => hpMin _ (mem_of_dvd hq hq2 hq53 hd) hqCore⟩
+
+/-- The five-value bound follows from the three-value refinement. -/
+theorem large_h2_least_additional_simple_prime_five_cases {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53)
+    (he : n.factorization 53 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (hd3391 : 3391 ∣ n) (hd6781 : 6781 ∣ n)
+    (hn107773 : ¬ 107773 ∣ n) (hn1048573 : ¬ 1048573 ∣ n) :
+    ∃ p : ℕ, p.Prime ∧ p ∣ n ∧ ¬ p ^ 2 ∣ n ∧ p ∉ coreWith4194271Without1048573 ∧
+      p ∈ ({16777183, 33554167, 46019263, 92045311, 111099103} :
+        Finset ℕ) ∧
+      ∀ q : ℕ, q.Prime → q ∣ n → q ≠ 2 → q ≠ 53 →
+        q ∉ coreWith4194271Without1048573 → p ≤ q := by
+  obtain ⟨p, hp, hd, hs, hCore, hCases, hMin⟩ := large_h2_least_additional_simple_prime_three_cases
+    h hS he h4 ha hd3391 hd6781 hn107773 hn1048573
+  have hSub : ({16777183, 33554167, 46019263} : Finset ℕ) ⊆
+      ({16777183, 33554167, 46019263, 92045311, 111099103} : Finset ℕ) := by decide +kernel
+  exact ⟨p, hp, hd, hs, hCore, hSub hCases, hMin⟩
 
 /-- The original eight-value bound follows from the five-value refinement. -/
 theorem large_h2_least_additional_simple_prime_cases {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
