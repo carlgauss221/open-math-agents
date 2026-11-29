@@ -125,14 +125,14 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts two_pow_mul_pow_of_odd_pri
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5)
 open OMA.Erdos1052Z23Requires4231 (largeCasePrimes additional_prime_bounds)
 
-private theorem short_multiplier {m e p q k : ℕ} {P : Finset ℕ}
+private theorem short_multiplier_5888 {m e p q k : ℕ} {P : Finset ℕ}
     (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
     (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
       2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
     (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P) (hpLarge : 823 < p)
-    (hk : p + 1 = q * k) (hkpos : 0 < k) (hkEven : 2 ∣ k) (hklt : k < 4232) :
+    (hk : p + 1 = q * k) (hkpos : 0 < k) (hkEven : 2 ∣ k) (hklt : k < 5888) :
     (∃ i j : ℕ, 1 ≤ i ∧ k = 2 ^ i * 23 ^ j) ∨
-      k ∈ ({1466, 1646, 2932, 3292} : Finset ℕ) := by
+      k ∈ ({1466, 1646, 2932, 3292, 4398, 4938, 5864} : Finset ℕ) := by
   have hz : Nat.Prime 23 := by norm_num
   have hK : ∀ r : ℕ, r.Prime → r ∣ 23 ^ e → r ∈ ({23} : Finset ℕ) :=
     fun r hr hd => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hr hz).mp (hr.dvd_of_dvd_pow hd))
@@ -176,13 +176,13 @@ private theorem short_multiplier {m e p q k : ℕ} {P : Finset ℕ}
     · exact Or.inr (Or.inr rfl)
     · omega
   have hodd_factor (r : ℕ) (hrodd : ¬ 2 ∣ r) (hr : r ∣ k) (hbig : 706 ≤ r) :
-      k = r * 2 ∨ k = r * 4 := by
+      k = r * 2 ∨ k = r * 4 ∨ k = r * 6 ∨ k = r * 8 := by
     obtain ⟨j, hj⟩ := hr
     have hjEven : 2 ∣ j := (Nat.prime_two.dvd_mul.mp (hj ▸ hkEven)).resolve_left hrodd
-    have hjlt : j < 6 := by
+    have hjlt : j < 10 := by
       by_contra! h
-      have hle : 706 * 6 ≤ k := calc
-        706 * 6 ≤ r * 6 := Nat.mul_le_mul_right 6 hbig
+      have hle : 706 * 10 ≤ k := calc
+        706 * 10 ≤ r * 10 := Nat.mul_le_mul_right 10 hbig
         _ ≤ r * j := Nat.mul_le_mul_left r h
         _ = k := hj.symm
       omega
@@ -190,17 +190,19 @@ private theorem short_multiplier {m e p q k : ℕ} {P : Finset ℕ}
       intro h0
       simp [h0] at hj
       omega
-    have hjEq : j = 2 ∨ j = 4 := by omega
+    have hjEq : j = 2 ∨ j = 4 ∨ j = 6 ∨ j = 8 := by omega
     rw [hj]
-    rcases hjEq with rfl | rfl
-    · exact Or.inl rfl
-    · exact Or.inr rfl
+    rcases hjEq with rfl | rfl | rfl | rfl <;> simp
   by_cases h733 : 733 ∣ k
   · right
-    rcases hodd_factor 733 (by decide) h733 (by decide) with rfl | rfl <;> decide
+    rcases hodd_factor 733 (by decide) h733 (by decide) with rfl | rfl | rfl | rfl <;> decide
   by_cases h823 : 823 ∣ k
   · right
-    rcases hodd_factor 823 (by decide) h823 (by decide) with rfl | rfl <;> decide
+    rcases hodd_factor 823 (by decide) h823 (by decide) with rfl | rfl | rfl | rfl
+    · decide
+    · decide
+    · decide
+    · norm_num at hklt
   left
   obtain ⟨i, j, hij⟩ := two_pow_mul_pow_of_odd_primes_eq (M := k) (z := 23) (by omega)
     (fun r hr hr2 hrk => (hallowed r hr hr2 hrk).resolve_right (by
@@ -213,6 +215,21 @@ private theorem short_multiplier {m e p q k : ℕ} {P : Finset ℕ}
   rw [hi0, pow_zero, one_mul] at hij
   have hjOdd : (23 ^ j : ℕ) % 2 = 1 := by rw [Nat.pow_mod]; norm_num
   omega
+
+private theorem short_multiplier {m e p q k : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P) (hpLarge : 823 < p)
+    (hk : p + 1 = q * k) (hkpos : 0 < k) (hkEven : 2 ∣ k) (hklt : k < 4232) :
+    (∃ i j : ℕ, 1 ≤ i ∧ k = 2 ^ i * 23 ^ j) ∨
+      k ∈ ({1466, 1646, 2932, 3292} : Finset ℕ) := by
+  rcases short_multiplier_5888 hP E hm hS hp hpLarge hk hkpos hkEven (by omega) with hf | hs
+  · exact Or.inl hf
+  · right
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hs ⊢
+    clear * - hklt hs
+    omega
 
 private theorem multiplier_data {q k T I J : ℕ} {S : Finset ℕ} (qPrime : (q * k - 1).Prime)
     (hk : k < T) (hiT : T ≤ 2 ^ I) (hjT : T ≤ 23 ^ J)
@@ -697,16 +714,16 @@ theorem supplier_94207_lower {m e p : ℕ} {P : Finset ℕ}
   · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp'
   · exact not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp'
 
-private theorem short_supplier_multiplier {m e q p T : ℕ} {P : Finset ℕ}
+private theorem supplier_multiplier_5888 {m e q p T : ℕ} {P : Finset ℕ}
     (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
     (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
       2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
     (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P)
-    (hq : 733 ≤ q) (hqodd : ¬ 2 ∣ q) (hT : T ≤ 4232)
+    (hq : 733 ≤ q) (hqodd : ¬ 2 ∣ q) (hT : T ≤ 5888)
     (hbelow : p + 1 < q * T) (hd : q ∣ p + 1) :
     ∃ k, p + 1 = q * k ∧ k < T ∧
       ((∃ i j : ℕ, 1 ≤ i ∧ k = 2 ^ i * 23 ^ j) ∨
-        k ∈ ({1466, 1646, 2932, 3292} : Finset ℕ)) := by
+        k ∈ ({1466, 1646, 2932, 3292, 4398, 4938, 5864} : Finset ℕ)) := by
   obtain ⟨k, hk⟩ := hd
   have hkpos : 0 < k := by
     by_contra! h0
@@ -722,7 +739,27 @@ private theorem short_supplier_multiplier {m e q p T : ℕ} {P : Finset ℕ}
     have h4 := (h3.trans h2).trans_eq hk.symm
     exact Nat.lt_of_succ_lt_succ (lt_of_lt_of_le (by decide : 824 < 733 * 2) h4)
   have hklt := Nat.lt_of_mul_lt_mul_left (hk ▸ hbelow)
-  exact ⟨k, hk, hklt, short_multiplier hP E hm hS hp hpLarge hk hkpos hkEven (lt_of_lt_of_le hklt hT)⟩
+  exact ⟨k, hk, hklt, short_multiplier_5888 hP E hm hS hp hpLarge hk hkpos hkEven (lt_of_lt_of_le hklt hT)⟩
+
+private theorem short_supplier_multiplier {m e q p T : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P)
+    (hq : 733 ≤ q) (hqodd : ¬ 2 ∣ q) (hT : T ≤ 4232)
+    (hbelow : p + 1 < q * T) (hd : q ∣ p + 1) :
+    ∃ k, p + 1 = q * k ∧ k < T ∧
+      ((∃ i j : ℕ, 1 ≤ i ∧ k = 2 ^ i * 23 ^ j) ∨
+        k ∈ ({1466, 1646, 2932, 3292} : Finset ℕ)) := by
+  obtain ⟨k, hk, hklt, hshape⟩ := supplier_multiplier_5888 hP E hm hS hp hq hqodd
+    (by omega) hbelow hd
+  refine ⟨k, hk, hklt, ?_⟩
+  rcases hshape with hf | hs
+  · exact Or.inl hf
+  · right
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hs ⊢
+    clear * - hklt hT hs
+    omega
 
 /-- A simple supplier of 194671 is at least 6229471. -/
 theorem supplier_194671_lower {m e p : ℕ} {P : Finset ℕ}
@@ -1176,5 +1213,105 @@ theorem supplier_733_cases {m e p : ℕ} {P : Finset ℕ}
   · exact (not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp).elim
   · exact (not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp).elim
   · exact (not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp).elim
+
+/-- A simple supplier of 1083391 is at least 34668511. -/
+theorem supplier_1083391_sharp {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P)
+    (hd : 1083391 ∣ p + 1) : 34668511 ≤ p := by
+  by_contra! hlt
+  obtain ⟨k, hk, hklt, hshape⟩ := short_supplier_multiplier (T := 32) hP E hm hS hp
+    (by decide) (by decide) (by decide) (Nat.succ_lt_succ hlt) hd
+  have hpp : (1083391 * k - 1).Prime := by simpa [← hk] using (hP p hp).1
+  have hmem : k ∈ ({2, 4, 8, 16} : Finset ℕ) := by
+    rcases hshape with hform | hspecial
+    · exact multiplier_data (I := 5) (J := 2) hpp hklt (by decide) (by decide) (by
+        intro i j hi hi' hj' hlt _
+        interval_cases j <;> interval_cases i <;> first | decide | norm_num at hlt) hform
+    · simp only [Finset.mem_insert, Finset.mem_singleton] at hspecial
+      clear * - hspecial hklt
+      omega
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with rfl | rfl | rfl | rfl
+  · exact not_prime_of_proper_divisor (d := 61) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 7) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+
+/-- A simple supplier of 1685503 is at least 862977535. -/
+theorem supplier_1685503_sharp {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P)
+    (hd : 1685503 ∣ p + 1) : 862977535 ≤ p := by
+  by_contra! hlt
+  obtain ⟨k, hk, hklt, hshape⟩ := short_supplier_multiplier (T := 512) hP E hm hS hp
+    (by decide) (by decide) (by decide) (Nat.succ_lt_succ hlt) hd
+  have hpp : (1685503 * k - 1).Prime := by simpa [← hk] using (hP p hp).1
+  have hmem : k ∈ ({2, 4, 8, 16, 32, 46, 64, 92, 128, 184, 256, 368} : Finset ℕ) := by
+    rcases hshape with hform | hspecial
+    · exact multiplier_data (I := 9) (J := 2) hpp hklt (by decide) (by decide) (by
+        intro i j hi hi' hj' hlt _
+        interval_cases j <;> interval_cases i <;> first | decide | norm_num at hlt) hform
+    · simp only [Finset.mem_insert, Finset.mem_singleton] at hspecial
+      clear * - hspecial hklt
+      omega
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 7) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 101) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 79) (by decide) (by decide) (by decide) hpp
+
+/-- When 775513 is absent, a simple supplier of 733 is at least 4315903. -/
+theorem supplier_733_without_775513 {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P)
+    (hn775513 : 775513 ∉ P) (hd : 733 ∣ p + 1) : 4315903 ≤ p := by
+  by_contra! hlt
+  obtain ⟨k, hk, hklt, hshape⟩ := supplier_multiplier_5888 (T := 5888) hP E hm hS hp
+    (by decide) (by decide) (by decide) (Nat.succ_lt_succ hlt) hd
+  have hlow := (supplier_733_cases hP E hm hS hp hd).resolve_left (fun h => hn775513 (h ▸ hp))
+  have hklo : 4232 ≤ k := by clear * - hk hlow; omega
+  have hmem : k ∈ ({4232, 4398, 4938, 5864} : Finset ℕ) := by
+    rcases hshape with ⟨i, j, hi, rfl⟩ | hs
+    · have hi' : i < 13 := by
+        by_contra! hn
+        have hh := Nat.mul_le_mul (Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hn)
+          (Nat.succ_le_of_lt (pow_pos (by decide : 0 < (23 : ℕ)) j))
+        norm_num at hh
+        clear * - hh hklt
+        omega
+      have hj' : j < 3 := by
+        by_contra! hn
+        have hh := Nat.mul_le_mul (Nat.succ_le_of_lt (pow_pos (by decide : 0 < (2 : ℕ)) i))
+          (Nat.pow_le_pow_right (by decide : 0 < (23 : ℕ)) hn)
+        norm_num at hh
+        clear * - hh hklt
+        omega
+      interval_cases j <;> interval_cases i <;> first | decide | (norm_num at hklt <;> norm_num at hklo)
+    · simp only [Finset.mem_insert, Finset.mem_singleton] at hs ⊢
+      clear * - hs hklo
+      omega
+  have hpp : (733 * k - 1).Prime := by simpa [← hk] using (hP p hp).1
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with rfl | rfl | rfl | rfl
+  · exact not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 1723) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 7) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 79) (by decide) (by decide) (by decide) hpp
 
 end OMA.Erdos1052Z23Suppliers
