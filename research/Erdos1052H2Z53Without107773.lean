@@ -1,5 +1,6 @@
 import Erdos1052H2Z53Source53887Far
 import Erdos1052H2Z53Source13With53887
+import Mathlib.FieldTheory.Finite.Basic
 
 namespace OMA.Erdos1052Z53With421.Branch6781
 
@@ -69,15 +70,14 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5)
 /-- The forced simple primes after adjoining 131071 in the 53887 branch. -/
 def coreWith53887And131071 : Finset ℕ := insert 131071 (insert 53887 core6781)
 
-/-- Any simple prime outside the enlarged core is at least 55004. -/
-theorem additional_prime_bound_of_no_107773 {m e : ℕ} {P : Finset ℕ}
+private theorem coreWith53887And131071_subset {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
     (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
     (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
     (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
     (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) :
-    ∀ p ∈ P, p ∉ coreWith53887And131071 → 55004 ≤ p := by
+    coreWith53887And131071 ⊆ P := by
   have hz : Nat.Prime 53 := by norm_num
   obtain ⟨h3, h5, _, _⟩ := setup5 hP hz (by decide) E hm4
   have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
@@ -96,6 +96,20 @@ theorem additional_prime_bound_of_no_107773 {m e : ℕ} {P : Finset ℕ}
     rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
   have hS : coreWith53887And131071 ⊆ P :=
     Finset.insert_subset h131071 (Finset.insert_subset h53887 hcore)
+  exact hS
+
+/-- Any simple prime outside the enlarged core is at least 55004. -/
+theorem additional_prime_bound_of_no_107773 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) :
+    ∀ p ∈ P, p ∉ coreWith53887And131071 → 55004 ≤ p := by
+  have hz : Nat.Prime 53 := by norm_num
+  have hS := coreWith53887And131071_subset hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773
   have hcut : (2 : ℚ) ≤ (1 + 1 / (55003 : ℚ)) *
       ∏ p ∈ coreWith53887And131071, (1 + 1 / (p : ℚ)) := by
     norm_num [coreWith53887And131071, core6781, Finset.prod_insert, Finset.prod_singleton]
@@ -383,6 +397,128 @@ theorem large_h2_divisor_216991_of_no_107773 {n : ℕ} (h : Erdos1052.IsUnitaryP
     (mem_216991_of_no_107773 hP hzP E h4 ha22 he32 h127 h421 h3391 h6781 h53887
       (fun hp => hn107773 (dvd_of_mem 107773 hp)))
 
+/-- The enlarged forced set in the branch with 107773 absent. -/
+def coreWithout107773With216991 : Finset ℕ := insert 216991 coreWith53887And131071
 
+/-- Every simple prime outside the enlarged forced set is at least 73680. -/
+theorem additional_prime_bound_with_216991 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) :
+    ∀ p ∈ P, p ∉ coreWithout107773With216991 → 73680 ≤ p := by
+  have hz : Nat.Prime 53 := by norm_num
+  have hS := coreWith53887And131071_subset hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773
+  have h216991 := mem_216991_of_no_107773 hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773
+  have hU : coreWithout107773With216991 ⊆ P := Finset.insert_subset h216991 hS
+  have hcut : (2 : ℚ) ≤ (1 + 1 / (73679 : ℚ)) *
+      ∏ p ∈ coreWithout107773With216991, (1 + 1 / (p : ℚ)) := by
+    norm_num [coreWithout107773With216991, coreWith53887And131071, core6781,
+      Finset.prod_insert, Finset.prod_singleton]
+  intro p hp hn
+  exact Nat.succ_le_of_lt (OMA.Erdos1052Z83.lower_prod_cutoff hP hz E hU hcut p hp hn)
+
+private theorem not_dvd_even_power_add_one_216991 {a k : ℕ} (hk : k % 2 = 0) :
+    ¬ 216991 ∣ a ^ k + 1 := by
+  intro hd
+  let hPrime : Fact (Nat.Prime 216991) := ⟨by norm_num⟩
+  have hmod := (ZMod.natCast_eq_zero_iff (a ^ k + 1) 216991).mpr hd
+  push_cast at hmod
+  have hneg : (a : ZMod 216991) ^ k = -1 := eq_neg_of_add_eq_zero_left hmod
+  let u : ZMod 216991 := (a : ZMod 216991) ^ (k / 2)
+  have hsq : u ^ 2 = -1 := by
+    dsimp [u]
+    rw [← pow_mul, Nat.mul_comm, show 2 * (k / 2) = k by omega]
+    exact hneg
+  have hn : u ≠ 0 := by
+    intro hu
+    simp [hu] at hsq
+  have hfull : u ^ 216990 = 1 := ZMod.pow_card_sub_one_eq_one hn
+  have hhalf : (u ^ 2) ^ 108495 = 1 := by rw [← pow_mul]; exact hfull
+  rw [hsq, (show Odd (108495 : ℕ) by decide).neg_one_pow] at hhalf
+  exact (by decide : (-1 : ZMod 216991) ≠ 1) hhalf
+
+/-- The simple prime 216991 has a unique simple supplier with both exponents even. -/
+theorem simple_supplier_of_216991 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (he2 : e % 2 = 0) (h216991 : 216991 ∈ P) :
+    ∃! p : ℕ, p ∈ P ∧ 216991 ∣ p + 1 :=
+  Source53887.supply_of_balance hP E h216991 (by decide)
+    (not_dvd_even_power_add_one_216991 (by omega)) (not_dvd_even_power_add_one_216991 he2)
+
+set_option maxHeartbeats 1200000 in
+/-- Every simple supplier of 216991 equals 433981 or is at least 6943711. -/
+theorem supplier_216991_cutoff_of_mem_6781 {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 4 ≤ e)
+    (hp : p ∈ P) (hd : 216991 ∣ p + 1) : p = 433981 ∨ 6943711 ≤ p := by
+  by_cases hfar : 6943711 ≤ p
+  · exact Or.inr hfar
+  left
+  obtain ⟨k, hk⟩ := hd
+  have hkpos : 0 < k := by clear * - hk; omega
+  have hklim : k < 32 := by clear * - hk hfar; omega
+  have hodd := Nat.odd_iff.mp ((hP p hp).1.odd_of_ne_two (hP p hp).2)
+  have htwo : 2 ∣ p + 1 := by clear * - hodd; omega
+  have hkEven : 2 ∣ k := (Nat.prime_two.dvd_mul.mp (hk ▸ htwo)).resolve_left (by decide)
+  have hpEq : p = 216991 * k - 1 := by rw [← hk, Nat.add_sub_cancel]
+  have hpr : (216991 * k - 1).Prime := by rw [← hpEq]; exact (hP p hp).1
+  have hz : Nat.Prime 53 := by norm_num
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
+    fun c hc hcd => Finset.mem_singleton.mpr
+      ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hcd))
+  obtain ⟨_, _, F3, _, _, _, _, _⟩ := facts hP hK E
+  have h13 := OMA.Erdos1052H2Frontier.thirteen_mem_of_large_balance
+    (Or.inr (Or.inr rfl)) hP hzP E hm4 hm (by omega)
+  have hn7 : ¬ 7 ∣ p + 1 := by
+    intro h7
+    have h := F3 7 (by decide) (by decide) (by decide) p hp 13 h13 h7 (by decide)
+    have hbig : 216990 ≤ p := by clear * - hk hkpos; omega
+    clear * - h hbig
+    omega
+  have hkmod : k % 2 = 0 := Nat.mod_eq_zero_of_dvd hkEven
+  have hcases : k = 2 ∨ k = 4 ∨ k = 6 ∨ k = 8 ∨ k = 10 ∨ k = 12 ∨ k = 14 ∨
+      k = 16 ∨ k = 18 ∨ k = 20 ∨ k = 22 ∨ k = 24 ∨ k = 26 ∨ k = 28 ∨ k = 30 := by
+    clear * - hkpos hklim hkmod
+    omega
+  rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact hpEq
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ (216991 * 4 - 1 : ℕ))
+        (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 5 ∣ (216991 * 6 - 1 : ℕ))
+        (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 137 ∣ (216991 * 8 - 1 : ℕ))
+        (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ (216991 * 10 - 1 : ℕ))
+        (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 293 ∣ (216991 * 12 - 1 : ℕ))
+        (by decide) (by decide)) hpr).elim
+  · exact (hn7 (by
+      rw [hpEq]
+      decide)).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ (216991 * 16 - 1 : ℕ))
+        (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 13 ∣ (216991 * 18 - 1 : ℕ))
+        (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 11 ∣ (216991 * 20 - 1 : ℕ))
+        (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ (216991 * 22 - 1 : ℕ))
+        (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 7 ∣ (216991 * 24 - 1 : ℕ))
+        (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 5 ∣ (216991 * 26 - 1 : ℕ))
+        (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ (216991 * 28 - 1 : ℕ))
+        (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 487 ∣ (216991 * 30 - 1 : ℕ))
+        (by decide) (by decide)) hpr).elim
 
 end OMA.Erdos1052Z53With421.Branch6781
