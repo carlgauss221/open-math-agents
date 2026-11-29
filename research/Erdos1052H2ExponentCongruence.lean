@@ -730,14 +730,16 @@ private def largerForbiddenIndices : List ℕ :=
    1499, 1523, 1531, 1553, 1571, 1579, 1601, 1609, 1619, 1627, 1657, 1667, 1697, 1699,
    1721, 1723, 1747, 1753, 1777, 1787, 1801, 1811, 1867, 1873, 1889, 1907, 1913, 1931,
    1979, 1987, 1993, 2003, 2011, 2017, 2027, 2081, 2083, 2089, 2099, 2113, 2129, 2131,
-   2137, 2153, 2161, 2179]
+   2137, 2153, 2161, 2179, 2203, 2243, 2251, 2267, 2273, 2281, 2297, 2339, 2347, 2371,
+   2377, 2393, 2411, 2417, 2441, 2459, 2467, 2473, 2521, 2531, 2539, 2579, 2593, 2609,
+   2617, 2633]
 
 private def largerIndexCheck (d : ℕ) : Bool :=
   largerForbiddenIndices.contains d || !(decide (d % 8 = 1 ∨ d % 8 = 3)) || !(decide d.Prime)
 
 set_option maxRecDepth 65536 in
 set_option maxHeartbeats 12000000 in
-set_option exponentiation.threshold 2203 in
+set_option exponentiation.threshold 2657 in
 private theorem larger_indices_excluded {m e z : ℕ} {P : Finset ℕ}
     (hZ : z = 23 ∨ z = 41 ∨ z = 53) (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ p ∈ P, (p + 1) =
@@ -790,7 +792,9 @@ private theorem larger_indices_excluded {m e z : ℕ} {P : Finset ℕ}
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl | rfl | rfl
   · exact forbidResidue 857 6871169125116761 (by decide) (by decide) (by decide) (by decide) (by decide)
   · intro hd
     have hp0 := root 859 41233 (by norm_num) (by decide) (by decide) (by decide) hd
@@ -934,6 +938,67 @@ private theorem larger_indices_excluded {m e z : ℕ} {P : Finset ℕ}
     exact impossible hp2 (by decide) (by decide)
   · exact forbidResidue 2161 14170964957 (by decide) (by decide) (by decide) (by decide) (by decide)
   · exact forbidResidue 2179 409199473997 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · intro hd
+    have hp0 := root 2203 26437 (by norm_num) (by decide) (by decide) (by decide) hd
+    have hp1 := next 13219 (by norm_num) (by decide) (by decide) hp0 (by decide)
+    exact impossible hp1 (by decide) (by decide)
+  · exact forbidResidue 2243 71777 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · intro hd
+    have hp0 := root 2251 837373 (by norm_num) (by decide) (by decide) (by decide) hd
+    have hp1 := next 5897 (by norm_num) (by decide) (by decide) hp0 (by decide)
+    exact impossible hp1 (by decide) (by decide)
+  · intro hd
+    have hp0 := root 2267 OMA.Erdos1052.Proth283.factor2267 OMA.Erdos1052.Proth283.prime_factor2267
+      (by decide) (by decide) OMA.Erdos1052.Proth283.factor2267_dvd hd
+    have hp1 := next 2393 (by norm_num) (by decide) (by decide) hp0 (by decide)
+    exact impossible hp1 (by decide) (by decide)
+  · intro hd
+    have hp0 := root 2273 27277 (by norm_num) (by decide) (by decide) (by decide) hd
+    have hp1 := next 593 (by norm_num) (by decide) (by decide) hp0 (by decide)
+    exact impossible hp1 (by decide) (by decide)
+  · intro hd
+    have hp0 := root 2281 164233 (by norm_num) (by decide) (by decide) (by decide) hd
+    have hp1 := next 11731 (by norm_num) (by decide) (by decide) hp0 (by decide)
+    have hp2 := next 419 (by norm_num) (by decide) (by decide) hp1 (by decide)
+    exact impossible hp2 (by decide) (by decide)
+  · intro hd
+    have hp0 := root 2297 275641 (by norm_num) (by decide) (by decide) (by decide) hd
+    have hp1 := next 283 (by norm_num) (by decide) (by decide) hp0 (by decide)
+    have hp2 := next 71 (by norm_num) (by decide) (by decide) hp1 (by decide)
+    exact impossible hp2 (by decide) (by decide)
+  · intro hd
+    have hp0 := root 2339 28069 (by norm_num) (by decide) (by decide) (by decide) hd
+    exact impossible hp0 (by decide) (by decide)
+  · exact forbidResidue 2347 628997 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbidResidue 2371 493169 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbidResidue 2377 237701 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbidResidue 2393 20464937 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbidResidue 2411 18233804717 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbidResidue 2417 48341 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · intro hd
+    have hp0 := root 2441 380797 (by norm_num) (by decide) (by decide) (by decide) hd
+    have hp1 := next 911 (by norm_num) (by decide) (by decide) hp0 (by decide)
+    exact impossible hp1 (by decide) (by decide)
+  · exact forbidResidue 2459 4150793 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · intro hd
+    have hp0 := root 2467 88813 (by norm_num) (by decide) (by decide) (by decide) hd
+    have hp1 := next 11 (by norm_num) (by decide) (by decide) hp0 (by decide)
+    exact impossible hp1 (by decide) (by decide)
+  · intro hd
+    have hp0 := root 2473 4540429 (by norm_num) (by decide) (by decide) (by decide) hd
+    exact impossible hp0 (by decide) (by decide)
+  · exact forbidResidue 2521 61260733613 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbidResidue 2531 20249 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbidResidue 2539 101561 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · intro hd
+    have hp0 := root 2579 30949 (by norm_num) (by decide) (by decide) (by decide) hd
+    exact impossible hp0 (by decide) (by decide)
+  · exact forbidResidue 2593 19115597 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbidResidue 2609 52181 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbidResidue 2617 73277 (by decide) (by decide) (by decide) (by decide) (by decide)
+  · intro hd
+    have hp0 := root 2633 4202269 (by norm_num) (by decide) (by decide) (by decide) hd
+    exact impossible hp0 (by decide) (by decide)
 
 private theorem checked_from_857 :
     (List.range' 857 64).all largerIndexCheck = true := by decide
@@ -999,9 +1064,30 @@ private theorem checked_from_2137 :
     (List.range' 2137 64).all largerIndexCheck = true := by decide
 
 private theorem checked_from_2201 :
-    (List.range' 2201 2).all largerIndexCheck = true := by decide
+    (List.range' 2201 64).all largerIndexCheck = true := by decide
 
-private theorem larger_index_coverage {d : ℕ} (hlo : 857 ≤ d) (hhi : d < 2203) :
+private theorem checked_from_2265 :
+    (List.range' 2265 64).all largerIndexCheck = true := by decide
+
+private theorem checked_from_2329 :
+    (List.range' 2329 64).all largerIndexCheck = true := by decide
+
+private theorem checked_from_2393 :
+    (List.range' 2393 64).all largerIndexCheck = true := by decide
+
+private theorem checked_from_2457 :
+    (List.range' 2457 64).all largerIndexCheck = true := by decide
+
+private theorem checked_from_2521 :
+    (List.range' 2521 64).all largerIndexCheck = true := by decide
+
+private theorem checked_from_2585 :
+    (List.range' 2585 64).all largerIndexCheck = true := by decide
+
+private theorem checked_from_2649 :
+    (List.range' 2649 8).all largerIndexCheck = true := by decide
+
+private theorem larger_index_coverage {d : ℕ} (hlo : 857 ≤ d) (hhi : d < 2657) :
     largerIndexCheck d = true := by
   have partition : (857 ≤ d ∧ d < 921) ∨ (921 ≤ d ∧ d < 985) ∨ (985 ≤ d ∧ d < 1049) ∨ (1049
       ≤ d ∧ d < 1113) ∨ (1113 ≤ d ∧ d < 1177) ∨ (1177 ≤ d ∧ d < 1241) ∨ (1241 ≤ d ∧ d <
@@ -1009,9 +1095,12 @@ private theorem larger_index_coverage {d : ℕ} (hlo : 857 ≤ d) (hhi : d < 220
       ≤ d ∧ d < 1561) ∨ (1561 ≤ d ∧ d < 1625) ∨ (1625 ≤ d ∧ d < 1689) ∨ (1689 ≤ d ∧ d <
       1753) ∨ (1753 ≤ d ∧ d < 1817) ∨ (1817 ≤ d ∧ d < 1881) ∨ (1881 ≤ d ∧ d < 1945) ∨ (1945
       ≤ d ∧ d < 2009) ∨ (2009 ≤ d ∧ d < 2073) ∨ (2073 ≤ d ∧ d < 2137) ∨ (2137 ≤ d ∧ d <
-      2201) ∨ (2201 ≤ d ∧ d < 2203) := by omega
+      2201) ∨ (2201 ≤ d ∧ d < 2265) ∨ (2265 ≤ d ∧ d < 2329) ∨ (2329 ≤ d ∧ d < 2393) ∨ (2393
+      ≤ d ∧ d < 2457) ∨ (2457 ≤ d ∧ d < 2521) ∨ (2521 ≤ d ∧ d < 2585) ∨ (2585 ≤ d ∧ d <
+      2649) ∨ (2649 ≤ d ∧ d < 2657) := by omega
   rcases partition with hi | hi | hi | hi | hi | hi | hi | hi | hi | hi | hi | hi |
-    hi | hi | hi | hi | hi | hi | hi | hi | hi | hi
+    hi | hi | hi | hi | hi | hi | hi | hi | hi | hi | hi | hi | hi | hi | hi | hi |
+    hi
   · exact List.all_eq_true.mp checked_from_857 d
       (List.mem_range'.mpr ⟨d - 857, by omega, by omega⟩)
   · exact List.all_eq_true.mp checked_from_921 d
@@ -1056,6 +1145,36 @@ private theorem larger_index_coverage {d : ℕ} (hlo : 857 ≤ d) (hhi : d < 220
       (List.mem_range'.mpr ⟨d - 2137, by omega, by omega⟩)
   · exact List.all_eq_true.mp checked_from_2201 d
       (List.mem_range'.mpr ⟨d - 2201, by omega, by omega⟩)
+  · exact List.all_eq_true.mp checked_from_2265 d
+      (List.mem_range'.mpr ⟨d - 2265, by omega, by omega⟩)
+  · exact List.all_eq_true.mp checked_from_2329 d
+      (List.mem_range'.mpr ⟨d - 2329, by omega, by omega⟩)
+  · exact List.all_eq_true.mp checked_from_2393 d
+      (List.mem_range'.mpr ⟨d - 2393, by omega, by omega⟩)
+  · exact List.all_eq_true.mp checked_from_2457 d
+      (List.mem_range'.mpr ⟨d - 2457, by omega, by omega⟩)
+  · exact List.all_eq_true.mp checked_from_2521 d
+      (List.mem_range'.mpr ⟨d - 2521, by omega, by omega⟩)
+  · exact List.all_eq_true.mp checked_from_2585 d
+      (List.mem_range'.mpr ⟨d - 2585, by omega, by omega⟩)
+  · exact List.all_eq_true.mp checked_from_2649 d
+      (List.mem_range'.mpr ⟨d - 2649, by omega, by omega⟩)
+
+/-- The larger factor certificates raise the least possible prime index other than 3 to 2657. -/
+theorem prime_index_eq_three_or_ge_2657 {m e z : ℕ} {P : Finset ℕ}
+    (hZ : z = 23 ∨ z = 41 ∨ z = 53) (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * z ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) {d : ℕ} (hd : d.Prime) (hdiv : d ∣ m / 2) : d = 3 ∨ 2657 ≤ d := by
+  rcases prime_index_eq_three_or_ge_857 hZ hP E hm4 hd hdiv with h3 | hlo
+  · exact Or.inl h3
+  by_cases hhi : 2657 ≤ d
+  · exact Or.inr hhi
+  have hres := (exponent_congruences hZ hP E hm4).2.2.2.2 d hdiv
+  have checked := larger_index_coverage hlo (Nat.lt_of_not_ge hhi)
+  have hmem : d ∈ largerForbiddenIndices := by
+    simpa [largerIndexCheck, hres, hd, List.contains_iff_mem] using checked
+  exact (larger_indices_excluded hZ hP E hm4 d hmem hdiv).elim
 
 /-- The larger factor certificates raise the least possible prime index other than 3 to 2203. -/
 theorem prime_index_eq_three_or_ge_2203 {m e z : ℕ} {P : Finset ℕ}
@@ -1063,15 +1182,9 @@ theorem prime_index_eq_three_or_ge_2203 {m e z : ℕ} {P : Finset ℕ}
     (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * z ^ e * ∏ p ∈ P, p)
     (hm4 : m % 4 = 2) {d : ℕ} (hd : d.Prime) (hdiv : d ∣ m / 2) : d = 3 ∨ 2203 ≤ d := by
-  rcases prime_index_eq_three_or_ge_857 hZ hP E hm4 hd hdiv with h3 | hlo
+  rcases prime_index_eq_three_or_ge_2657 hZ hP E hm4 hd hdiv with h3 | hlo
   · exact Or.inl h3
-  by_cases hhi : 2203 ≤ d
-  · exact Or.inr hhi
-  have hres := (exponent_congruences hZ hP E hm4).2.2.2.2 d hdiv
-  have checked := larger_index_coverage hlo (Nat.lt_of_not_ge hhi)
-  have hmem : d ∈ largerForbiddenIndices := by
-    simpa [largerIndexCheck, hres, hd, List.contains_iff_mem] using checked
-  exact (larger_indices_excluded hZ hP E hm4 d hmem hdiv).elim
+  · exact Or.inr (by omega)
 
 /-- Outside 2 and 6, the valuation is at least 4406, or at least 13218 when divisible by 3. -/
 theorem exponent_small_or_ge_4406 {m e z : ℕ} {P : Finset ℕ}
@@ -1096,5 +1209,29 @@ theorem valuation_small_or_ge_4406 {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n
   obtain ⟨hP, E⟩ := kernel_balance_one h hzp hz2 hs
   rw [Nat.factorization_def n Nat.prime_two] at E
   exact exponent_small_or_ge_4406 hZ hP E h4
+
+/-- Outside 2 and 6, the valuation is at least 5314, or at least 15942 when divisible by 3. -/
+theorem exponent_small_or_ge_5314 {m e z : ℕ} {P : Finset ℕ}
+    (hZ : z = 23 ∨ z = 41 ∨ z = 53) (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * z ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) :
+    m = 2 ∨ m = 6 ∨ (5314 ≤ m ∧ (3 ∣ m → 15942 ≤ m)) := by
+  exact exponent_small_or_ge_of_indices hm4 (small_indices_excluded hZ hP E hm4 9 (by decide))
+    (prime_index_eq_three_or_ge_2657 hZ hP E hm4)
+
+/-- The same alternatives hold for the valuation of the original integer. -/
+theorem valuation_small_or_ge_5314 {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hZ : z = 23 ∨ z = 41 ∨ z = 53)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z)
+    (h4 : padicValNat 2 n % 4 = 2) :
+    padicValNat 2 n = 2 ∨ padicValNat 2 n = 6 ∨
+      (5314 ≤ padicValNat 2 n ∧ (3 ∣ padicValNat 2 n → 15942 ≤ padicValNat 2 n)) := by
+  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
+  obtain ⟨hz, hz2, _⟩ := (hS z).mpr rfl
+  have hzp := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
+  obtain ⟨hP, E⟩ := kernel_balance_one h hzp hz2 hs
+  rw [Nat.factorization_def n Nat.prime_two] at E
+  exact exponent_small_or_ge_5314 hZ hP E h4
 
 end OMA.Erdos1052H2ExponentCongruence
