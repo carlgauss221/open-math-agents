@@ -1,3 +1,4 @@
+import Erdos1052H2Z53Source127With16381
 import Erdos1052H2Z53SuppliersWith16381
 import Erdos1052H2Z53Required53887With16381
 import Batteries.Tactic.OpenPrivate
@@ -36,19 +37,23 @@ private def b211BySource (has107773 : Bool) : ℚ := (212 / 211) * b421BySource 
 
 private def b524287Even : ℚ := (524288 / 524287) * ratio 1048573
 
-private def weightBySource (has107773 has176383 : Bool) (p : ℕ) : ℚ :=
+private def b127Far : ℚ := (128 / 127) * ratio 4160773
+
+private def weightBySource (has107773 has176383 omit524287 : Bool) (p : ℕ) : ℚ :=
   if p = 7 then b7BySource has176383 else if p = 13 then b13BySource has176383 else
   if p = 211 then b211BySource has107773 else if p = 421 then b421BySource has107773 else
   if p = 3391 then b3391Near else if p = 27127 then b27127 else
   if p = 53887 then b53887BySource has107773 else
   if p = 107773 then b107773 else if p = 176383 then b176383 else
-  if p = 131071 then (if has107773 then 1 else b131071) else
-  if p = 524287 then b524287Even else weightThree p
+  if p = 127 then (if omit524287 then b127Far else b127) else
+  if p = 131071 then (if has107773 && !omit524287 then 1 else b131071) else
+  if p = 524287 then (if omit524287 then 1 else b524287Even) else weightThree p
 
-private theorem weightBySource_bounds (has107773 has176383 : Bool) {p : ℕ} (hp : 2 ≤ p)
+private theorem weightBySource_bounds (has107773 has176383 omit524287 : Bool) {p : ℕ} (hp : 2 ≤ p)
     (h31 : p ≠ 31) (h13567 : p ≠ 13567)
-    (h131071 : has107773 = true → p ≠ 131071) :
-    1 + 1 / (p : ℚ) ≤ weightBySource has107773 has176383 p ∧ weightBySource has107773 has176383 p ≤ ratio p := by
+    (h131071 : (has107773 && !omit524287) = true → p ≠ 131071)
+    (h524287 : omit524287 = true → p ≠ 524287) :
+    1 + 1 / (p : ℚ) ≤ weightBySource has107773 has176383 omit524287 p ∧ weightBySource has107773 has176383 omit524287 p ≤ ratio p := by
   by_cases h7 : p = 7
   · subst p; cases has176383 <;> norm_num [weightBySource, b7BySource, b13BySource, b176383, ratio]
   by_cases h13 : p = 13
@@ -68,53 +73,61 @@ private theorem weightBySource_bounds (has107773 has176383 : Bool) {p : ℕ} (hp
   · subst p; norm_num [weightBySource, b107773, ratio]
   by_cases h176383 : p = 176383
   · subst p; norm_num [weightBySource, b176383, ratio]
+  by_cases hp127 : p = 127
+  · subst p; cases omit524287 <;> norm_num [weightBySource, b127Far, b127, ratio]
   by_cases hp131071 : p = 131071
   · subst p
-    by_cases hb : has107773 = true
+    by_cases hb : (has107773 && !omit524287) = true
     · exact (h131071 hb rfl).elim
     · have hf := Bool.eq_false_iff.mpr hb
       norm_num [weightBySource, b131071, ratio, hf]
-  by_cases h524287 : p = 524287
-  · subst p; norm_num [weightBySource, b524287Even, ratio]
+  by_cases hp524287 : p = 524287
+  · subst p
+    by_cases hb : omit524287 = true
+    · exact (h524287 hb rfl).elim
+    · have hf := Bool.eq_false_iff.mpr hb
+      norm_num [weightBySource, b524287Even, ratio, hf]
   simpa only [weightBySource, if_neg h7, if_neg h13, if_neg h211, if_neg h421, if_neg h3391,
-    if_neg h27127, if_neg h53887, if_neg h107773, if_neg h176383, if_neg hp131071, if_neg h524287]
+    if_neg h27127, if_neg h53887, if_neg h107773, if_neg h176383, if_neg hp127, if_neg hp131071, if_neg hp524287]
     using weightThree_bounds hp h31 h13567
 
-private theorem mersenne_weights_by_source (has107773 has176383 : Bool) :
-    ∀ p ∈ mersenneExceptions, 1 ≤ weightBySource has107773 has176383 p := by
+private theorem mersenne_weights_by_source (has107773 has176383 omit524287 : Bool) :
+    ∀ p ∈ mersenneExceptions, 1 ≤ weightBySource has107773 has176383 omit524287 p := by
   intro p hp
   simp only [mersenneExceptions, Finset.mem_insert, Finset.mem_singleton] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases has107773 <;> cases has176383 <;>
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases has107773 <;> cases has176383 <;> cases omit524287 <;>
     norm_num [weightBySource, weightThree, weight, ratio,
-      b7BySource, b13BySource, b176383, b127, b8191Three, b16381, b131071, b524287Even]
+      b7BySource, b13BySource, b176383, b127Far, b127, b8191Three, b16381, b131071, b524287Even]
 
-private theorem leaf_weights_by_source (has107773 has176383 : Bool) :
-    ∀ p ∈ leafExceptions, 1 ≤ weightBySource has107773 has176383 p := by
+private theorem leaf_weights_by_source (has107773 has176383 omit524287 : Bool) :
+    ∀ p ∈ leafExceptions, 1 ≤ weightBySource has107773 has176383 omit524287 p := by
   intro p hp
   simp only [leafExceptions, Finset.mem_insert, Finset.mem_singleton] at hp
-  rcases hp with rfl | rfl | rfl | rfl <;> cases has107773 <;> cases has176383 <;>
+  rcases hp with rfl | rfl | rfl | rfl <;> cases has107773 <;> cases has176383 <;> cases omit524287 <;>
     norm_num [weightBySource, weightThree, weight, ratio,
       b211BySource, b421BySource, b53887BySource, b107773, b3391Near, b27127]
 
-private theorem products_by_source_lt_two (has107773 has176383 : Bool) :
+private theorem products_by_source_lt_two (has107773 has176383 omit524287 : Bool) :
     (1 + 1 / (2 : ℚ) ^ 22) * (((1 + 53 ^ 4 : ℕ) : ℚ) / ((53 ^ 4 : ℕ) : ℚ)) *
-      (((∏ p ∈ mersenneExceptions, weightBySource has107773 has176383 p) * (536870912 / 536870911)) *
-      ((∏ p ∈ leafExceptions, weightBySource has107773 has176383 p) * leafTail)) < 2 := by
-  cases has107773 <;> cases has176383 <;> norm_num [mersenneExceptions, leafExceptions, Finset.prod_insert,
-    weightBySource, weightThree, weight, ratio, b7BySource, b13BySource, b176383, b127, b8191Three,
+      (((∏ p ∈ mersenneExceptions, weightBySource has107773 has176383 omit524287 p) * (536870912 / 536870911)) *
+      ((∏ p ∈ leafExceptions, weightBySource has107773 has176383 omit524287 p) * leafTail)) < 2 := by
+  cases has107773 <;> cases has176383 <;> cases omit524287 <;> norm_num [mersenneExceptions, leafExceptions, Finset.prod_insert,
+    weightBySource, weightThree, weight, ratio, b7BySource, b13BySource, b176383, b127Far, b127, b8191Three,
     b16381, b131071, b524287Even, b211BySource, b421BySource, b53887BySource, b107773, b3391Near, b27127, leafTail]
 
 set_option maxHeartbeats 3500000 in
-private theorem impossible_balance_of_missing_107773_or_131071 {m e : ℕ} {P : Finset ℕ}
+private theorem impossible_balance_with_missing_divisor {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
     (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
     (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 4 ≤ e)
     (h127P : 127 ∈ P) (h421P : 421 ∈ P) (h3391P : 3391 ∈ P) (h8191P : 8191 ∈ P)
     (h16381P : 16381 ∈ P) (hn13567 : 13567 ∉ P) (hn43783 : 43783 ∉ P)
-    (has107773 has176383 : Bool) (h107773P : has107773 = true ↔ 107773 ∈ P)
+    (has107773 has176383 omit524287 : Bool) (h107773P : has107773 = true ↔ 107773 ∈ P)
     (h176383P : has176383 = true ↔ 176383 ∈ P)
-    (hn131071 : has107773 = true → 131071 ∉ P) : False := by
+    (hn131071 : (has107773 && !omit524287) = true → 131071 ∉ P)
+    (hn524287 : omit524287 = true → 524287 ∉ P)
+    (hn430783 : omit524287 = true → 430783 ∉ P) : False := by
   classical
   have h27127P := mem_27127_of_mem_16381 hP hzP E hm4 hm he h127P h421P h3391P h8191P
     h16381P hn13567
@@ -133,14 +146,14 @@ private theorem impossible_balance_of_missing_107773_or_131071 {m e : ℕ} {P : 
   have hn31 : 31 ∉ P := fun h =>
     (by decide : ¬ 1784 ≤ (31 : ℕ))
       ((additional_simple_prime_bounds hP hzP E hm4 hm he3 h127P h421P).1 31 h (by decide))
-  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ weightBySource has107773 has176383 p ∧ weightBySource has107773 has176383 p ≤ ratio p :=
-    fun p hp => weightBySource_bounds has107773 has176383 (hP p hp).1.two_le
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ weightBySource has107773 has176383 omit524287 p ∧ weightBySource has107773 has176383 omit524287 p ≤ ratio p :=
+    fun p hp => weightBySource_bounds has107773 has176383 omit524287 (hP p hp).1.two_le
       (fun h => hn31 (h ▸ hp)) (fun h => hn13567 (h ▸ hp))
-      (fun hb h => hn131071 hb (h ▸ hp))
+      (fun hb h => hn131071 hb (h ▸ hp)) (fun hb h => hn524287 hb (h ▸ hp))
   have hstep : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
       (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({53} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
-      weightBySource has107773 has176383 c ≠ ratio c →
-      (1 + 1 / (c : ℚ)) * weightBySource has107773 has176383 p ≤ weightBySource has107773 has176383 c := by
+      weightBySource has107773 has176383 omit524287 c ≠ ratio c →
+      (1 + 1 / (c : ℚ)) * weightBySource has107773 has176383 omit524287 p ≤ weightBySource has107773 has176383 omit524287 c := by
     intro p hp c hc hd hmin hne
     have hwp := (hBd p hp).2
     by_cases h3 : c = 3
@@ -168,10 +181,17 @@ private theorem impossible_balance_of_missing_107773_or_131071 {m e : ℕ} {P : 
           (by norm_num [weightBySource, b13BySource, ratio, hf])
     by_cases h127 : c = 127
     · subst c
-      rcases supplier_127_eq_or_large_fast hP hzP E hm4 hm he3 h127P h421P hp hd with rfl | hfar
-      · exact (hn3301 hp).elim
-      · exact far_step (c := 127) (N := 430783) (by decide) hfar hwp
-          (by norm_num [weightBySource, weightThree, weight, b127, ratio])
+      by_cases hb : omit524287 = true
+      · have hfar := (supplier_127_cutoff_with_16381 hP hzP E hm4 hm he h127P h421P
+          h3391P h8191P h16381P hn13567 hn43783 hp hd).resolve_left
+          (fun h => hn430783 hb (h ▸ hp))
+        exact far_step (c := 127) (N := 4160773) (by decide) hfar hwp
+          (by norm_num [weightBySource, b127Far, ratio, hb])
+      · have hf := Bool.eq_false_iff.mpr hb
+        rcases supplier_127_eq_or_large_fast hP hzP E hm4 hm he3 h127P h421P hp hd with rfl | hfar
+        · exact (hn3301 hp).elim
+        · exact far_step (c := 127) (N := 430783) (by decide) hfar hwp
+            (by norm_num [weightBySource, b127, ratio, hf])
     by_cases h211 : c = 211
     · subst c
       rw [F3 211 (by norm_num) (by decide) (by decide) p hp 421 h421P hd (by decide)]
@@ -226,7 +246,7 @@ private theorem impossible_balance_of_missing_107773_or_131071 {m e : ℕ} {P : 
         (by norm_num [weightBySource, weightThree, b16381, ratio])
     by_cases h131071 : c = 131071
     · subst c
-      by_cases hb : has107773 = true
+      by_cases hb : (has107773 && !omit524287) = true
       · exact (hn131071 hb hc).elim
       have hf := Bool.eq_false_iff.mpr hb
       have hfar := supplier_131071_ge_4194271 hP hzP E hm4 hm he3 h127P h421P h3391P h8191P hp hd
@@ -234,6 +254,9 @@ private theorem impossible_balance_of_missing_107773_or_131071 {m e : ℕ} {P : 
         (by norm_num [weightBySource, b131071, ratio, hf])
     by_cases h524287 : c = 524287
     · subst c
+      by_cases hb : omit524287 = true
+      · exact (hn524287 hb hc).elim
+      have hf := Bool.eq_false_iff.mpr hb
       have hpodd := Nat.odd_iff.mp ((hP p hp).1.odd_of_ne_two (hP p hp).2)
       have htwo : 2 ∣ p + 1 := by clear * - hpodd; omega
       obtain ⟨k, hk⟩ := hd
@@ -242,51 +265,51 @@ private theorem impossible_balance_of_missing_107773_or_131071 {m e : ℕ} {P : 
       have hk2 := Nat.le_of_dvd hkpos hkeven
       have hfar : 1048573 ≤ p := by clear * - hk hk2; omega
       exact far_step (c := 524287) (N := 1048573) (by decide) hfar hwp
-        (by norm_num [weightBySource, b524287Even, ratio])
+        (by norm_num [weightBySource, b524287Even, ratio, hf])
     have h31 : c ≠ 31 := fun h => hn31 (h ▸ hc)
     have h13567 : c ≠ 13567 := fun h => hn13567 (h ▸ hc)
     exact (hne (by simp [weightBySource, weightThree, weight, h7, h13, h211, h421, h3391,
       h27127, h53887, h107773, h176383, h131071, h524287, h3, h5, h127, h8191, h16381, h31, h13567])).elim
-  obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E (weightBySource has107773 has176383) hBd hstep
+  obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E (weightBySource has107773 has176383 omit524287) hBd hstep
   have hL := fun x hx => hP x (hLP hx)
   have hf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 53 :=
     fun x hx c hc h2 hd => Finset.mem_singleton.mp (hLleaf x hx c hc h2 hd)
-  have hβ : ∀ x ∈ L, 1 ≤ weightBySource has107773 has176383 x ∧ weightBySource has107773 has176383 x ≤ ratio x := by
+  have hβ : ∀ x ∈ L, 1 ≤ weightBySource has107773 has176383 omit524287 x ∧ weightBySource has107773 has176383 omit524287 x ≤ ratio x := by
     intro x hx
     obtain ⟨h1, h2⟩ := hBd x (hLP hx)
     refine ⟨?_, h2⟩
     have hp : (0 : ℚ) ≤ 1 / (x : ℚ) := by positivity
     linarith
-  let C := (∏ p ∈ mersenneExceptions, weightBySource has107773 has176383 p) * (536870912 / 536870911)
-  let D := (∏ p ∈ leafExceptions, weightBySource has107773 has176383 p) * leafTail
-  have hM : ∏ x ∈ L.filter (fun x => ¬ 53 ∣ x + 1), weightBySource has107773 has176383 x ≤ C := by
-    apply mersenne_product_sharp (weightBySource has107773 has176383)
+  let C := (∏ p ∈ mersenneExceptions, weightBySource has107773 has176383 omit524287 p) * (536870912 / 536870911)
+  let D := (∏ p ∈ leafExceptions, weightBySource has107773 has176383 omit524287 p) * leafTail
+  have hM : ∏ x ∈ L.filter (fun x => ¬ 53 ∣ x + 1), weightBySource has107773 has176383 omit524287 x ≤ C := by
+    apply mersenne_product_sharp (weightBySource has107773 has176383 omit524287)
     · intro x hx; exact (hL x (Finset.mem_filter.mp hx).1).1
     · intro x hx
       obtain ⟨hLx, hnx⟩ := Finset.mem_filter.mp hx
       exact two_pow_of_no_odd_prime (fun c hc h2 hd => hnx (hf x hLx c hc h2 hd ▸ hd))
     · intro x hx; exact hβ x (Finset.mem_filter.mp hx).1
-    · exact mersenne_weights_by_source has107773 has176383
-  have hZ : ∏ x ∈ L.filter (fun x => 53 ∣ x + 1), weightBySource has107773 has176383 x ≤ D := by
+    · exact mersenne_weights_by_source has107773 has176383 omit524287
+  have hZ : ∏ x ∈ L.filter (fun x => 53 ∣ x + 1), weightBySource has107773 has176383 omit524287 x ≤ D := by
     apply leaf_cap_for_weight
     · intro x hx; exact hL x (Finset.mem_filter.mp hx).1
     · intro x hx
       obtain ⟨hxL, hxd⟩ := Finset.mem_filter.mp hx
       exact ⟨hxd, hf x hxL⟩
     · intro x hx; exact hβ x (Finset.mem_filter.mp hx).1
-    · exact leaf_weights_by_source has107773 has176383
+    · exact leaf_weights_by_source has107773 has176383 omit524287
   have hC0 : 0 ≤ C := mul_nonneg
-    (Finset.prod_nonneg fun p hp => zero_le_one.trans (mersenne_weights_by_source has107773 has176383 p hp))
+    (Finset.prod_nonneg fun p hp => zero_le_one.trans (mersenne_weights_by_source has107773 has176383 omit524287 p hp))
     (by norm_num)
   have hD0 : 0 ≤ D := mul_nonneg
-    (Finset.prod_nonneg fun p hp => zero_le_one.trans (leaf_weights_by_source has107773 has176383 p hp))
+    (Finset.prod_nonneg fun p hp => zero_le_one.trans (leaf_weights_by_source has107773 has176383 omit524287 p hp))
     (by norm_num [leafTail])
-  have hX : ∏ x ∈ L, weightBySource has107773 has176383 x ≤ C * D := by
+  have hX : ∏ x ∈ L, weightBySource has107773 has176383 omit524287 x ≤ C * D := by
     rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => 53 ∣ x + 1), mul_comm]
     exact mul_le_mul hM hZ (Finset.prod_nonneg fun x hx =>
       zero_le_one.trans (hβ x (Finset.mem_filter.mp hx).1).1) hC0
   apply table_close hm ?_ (by positivity) (kk_le (by decide : 1 ≤ (53 : ℕ)) (le_refl 53) he)
-    hC0 hD0 (le_refl D) (products_by_source_lt_two has107773 has176383)
+    hC0 hD0 (le_refl D) (products_by_source_lt_two has107773 has176383 omit524287)
   exact hmain.trans (mul_le_mul_of_nonneg_left hX (by positivity))
 
 /-- The large 16381 branch forces both 107773 and the Mersenne divisor 131071. -/
@@ -300,14 +323,16 @@ theorem mem_107773_and_131071_with_16381 {m e : ℕ} {P : Finset ℕ}
     107773 ∈ P ∧ 131071 ∈ P := by
   have h107773 : 107773 ∈ P := by
     by_contra hn107773
-    exact impossible_balance_of_missing_107773_or_131071 hP hzP E hm4 hm he
-      h127 h421 h3391 h8191 h16381 hn13567 hn43783 false (decide (176383 ∈ P))
+    exact impossible_balance_with_missing_divisor hP hzP E hm4 hm he
+      h127 h421 h3391 h8191 h16381 hn13567 hn43783 false (decide (176383 ∈ P)) false
       (by simp [hn107773]) (by simp) (fun h => Bool.noConfusion h)
+      (fun h => Bool.noConfusion h) (fun h => Bool.noConfusion h)
   refine ⟨h107773, ?_⟩
   by_contra hn131071
-  exact impossible_balance_of_missing_107773_or_131071 hP hzP E hm4 hm he
-    h127 h421 h3391 h8191 h16381 hn13567 hn43783 true (decide (176383 ∈ P))
+  exact impossible_balance_with_missing_divisor hP hzP E hm4 hm he
+    h127 h421 h3391 h8191 h16381 hn13567 hn43783 true (decide (176383 ∈ P)) false
     (by simp [h107773]) (by simp) (fun _ => hn131071)
+    (fun h => Bool.noConfusion h) (fun h => Bool.noConfusion h)
 
 /-- In the large 16381 branch, both 107773 and 131071 divide the original integer. -/
 theorem large_h2_8191_16381_requires_107773_and_131071 {n : ℕ}
@@ -394,5 +419,21 @@ theorem additional_prime_cutoffs_with_16381_107773_131071 {m e : ℕ} {P : Finse
   intro h176383
   exact solve (b := 226615) (Finset.insert_subset h176383 hC)
     (by norm_num [coreWith107773And131071, core8191, Finset.prod_insert])
+
+/-- The 16381 branch requires the small source of 127 or the second Mersenne divisor. -/
+theorem mem_430783_or_524287_with_16381 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 4 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h8191 : 8191 ∈ P)
+    (h16381 : 16381 ∈ P) (hn13567 : 13567 ∉ P) (hn43783 : 43783 ∉ P) :
+    430783 ∈ P ∨ 524287 ∈ P := by
+  have h107773 := (mem_107773_and_131071_with_16381 hP hzP E hm4 hm he h127 h421 h3391
+    h8191 h16381 hn13567 hn43783).1
+  by_contra! hn
+  exact impossible_balance_with_missing_divisor hP hzP E hm4 hm he h127 h421 h3391 h8191
+    h16381 hn13567 hn43783 true (decide (176383 ∈ P)) true
+    (by simp [h107773]) (by simp) (fun h => Bool.noConfusion h) (fun _ => hn.2) (fun _ => hn.1)
 
 end OMA.Erdos1052Z53With421.Branch8191
