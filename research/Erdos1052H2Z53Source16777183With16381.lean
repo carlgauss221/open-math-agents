@@ -148,4 +148,22 @@ theorem simple_supplier_of_16777183_with_16381 {m e : ℕ} {P : Finset ℕ}
     h127 h421 h3391 h8191 h16381 hn13567 hn43783 h176383 h430783 hp hd⟩,
     fun r hr => hu r ⟨hr.1, hr.2.1⟩⟩
 
+/-- The saturated branch requires 92045311 or 152450047. -/
+theorem mem_92045311_or_152450047_with_16381_176383_430783 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 5 ≤ e)
+    (h127P : 127 ∈ P) (h421P : 421 ∈ P) (h3391P : 3391 ∈ P) (h8191P : 8191 ∈ P)
+    (h16381P : 16381 ∈ P) (hn13567 : 13567 ∉ P) (hn43783 : 43783 ∉ P)
+    (h176383 : 176383 ∈ P) (h430783 : 430783 ∈ P) :
+    92045311 ∈ P ∨ 152450047 ∈ P := by
+  apply mem_92045311_or_152450047_of_16777183_supplier_bound hP hzP E hm4 hm he
+    h127P h421P h3391P h8191P h16381P hn13567 hn43783 h176383 h430783
+  intro p hp hd
+  rcases supplier_16777183_cases_with_16381 hP hzP E hm4 hm he
+    h127P h421P h3391P h8191P h16381P hn13567 hn43783 h176383 h430783 hp hd with rfl | hfar
+  · exact le_rfl
+  · exact (by decide : 14227051183 ≤ 227632818943).trans hfar
+
 end OMA.Erdos1052Z53With421.Branch8191
