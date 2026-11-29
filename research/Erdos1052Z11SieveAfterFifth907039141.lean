@@ -24,6 +24,9 @@ def coreWithFifth : Finset ℕ := insert 907039141 coreWith738
 /-- The core with the selected sixth prime included. -/
 def coreWithSixth (r : ℕ) : Finset ℕ := insert r coreWithFifth
 
+/-- Extend the fifth-prime core by both candidates for the sixth place. -/
+def coreWithBothCandidates : Finset ℕ := insert 1289301463 (coreWithSixth 959512447)
+
 private theorem below_cutoff_of_twice {c : ℕ} (h : 2 * c ≤ 2147483648) :
     c ≤ 1073741824 := by omega
 
@@ -35,39 +38,23 @@ private theorem no_source_at_composite_cofactor_one {p c d : ℕ}
   have heq := single_cofactor hHi hk
   exact Nat.not_prime_of_dvd_of_lt hDvd hDLo hDHi (heq ▸ hp)
 
-/-- With one of the two sixth-prime profiles, these are the only exterior simple primes
-at most 2147483647. -/
-theorem small_cases_of_balance {m e p r : ℕ} {P : Finset ℕ}
+/-- The exterior simple primes above 1289301463 and at most 2147483647 are classified. -/
+theorem small_cases_above_1289301463_of_balance {m e p : ℕ} {P : Finset ℕ}
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
     (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
     (h779 : 77948683 ∈ P) (h870 : 87093247 ∈ P) (h453 : 453519571 ∈ P)
     (hFourth : ∀ q ∈ P, q ∉ coreWith453 → 738197503 ≤ q) (h907 : 907039141 ∈ P)
-    (hProfile : (r = 959512447 ∧ 1289301463 ∉ P) ∨ (r = 1289301463 ∧ 959512447 ∉ P))
-    (hp : p ∈ P) (hpOut : p ∉ coreWithSixth r) (hHi : p ≤ 2147483647) :
+    (hp : p ∈ P) (hp738 : p ∉ coreWith738) (hp907 : p ≠ 907039141)
+    (hpLo : 1289301464 ≤ p) (hHi : p ≤ 2147483647) :
     p = 1714871047 ∨ p = 2147477503 ∨ p = 2147483647 := by
-  have hp738 : p ∉ coreWith738 :=
-    fun h => hpOut (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h))
   have hpCore : p ∉ coreWith103 :=
     fun h => hp738 ((by decide : coreWith103 ⊆ coreWith738) h)
-  have hp907 : p ≠ 907039141 :=
-    fun h => hpOut (Finset.mem_insert_of_mem (Finset.mem_insert.mpr (Or.inl h)))
   have hPrior {q : ℕ} (hq : q ∈ P) (hOut : q ∉ coreWith738) (hLimit : q ≤ 1289301463) :
       q = 907039141 ∨ q = 959512447 ∨ q = 1289301463 :=
     OMA.Erdos1052Z11SieveAfter738197503.small_cases_of_balance
       hP E hm4 he4 hC h779 h870 h453 hFourth hq hOut hLimit
-  have hpLo : 1289301464 ≤ p := by
-    by_contra hn
-    have hpSmall : p ≤ 1289301463 := Nat.le_of_lt_succ (Nat.lt_of_not_ge hn)
-    rcases hPrior hp hp738 hpSmall with h | rfl | rfl
-    · exact hp907 h
-    · rcases hProfile with ⟨rfl, _⟩ | ⟨_, hNo959⟩
-      · exact hpOut (Finset.mem_insert_self _ _)
-      · exact hNo959 hp
-    · rcases hProfile with ⟨_, hNo1289⟩ | ⟨rfl, _⟩
-      · exact hNo1289 hp
-      · exact hpOut (Finset.mem_insert_self _ _)
   obtain ⟨hpPrime, hpOdd⟩ := hP p hp
   have hF := facts hP (supported_eleven (e := e)) E
   have h2 := two_dvd_succ (hpPrime.odd_of_ne_two hpOdd)
@@ -119,5 +106,99 @@ theorem small_cases_of_balance {m e p r : ℕ} {P : Finset ℕ}
   · right
     exact OMA.Erdos1052Z11SieveAfter1714871047.interval_cases_of_balance hP E hm4 he4 hC hp hpCore
       hFactors (Nat.lt_of_not_ge hSmall) (Nat.lt_succ_of_le hHi)
+
+/-- With one of the two sixth-prime profiles, these are the only exterior simple primes
+at most 2147483647. -/
+theorem small_cases_of_balance {m e p r : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
+    (h779 : 77948683 ∈ P) (h870 : 87093247 ∈ P) (h453 : 453519571 ∈ P)
+    (hFourth : ∀ q ∈ P, q ∉ coreWith453 → 738197503 ≤ q) (h907 : 907039141 ∈ P)
+    (hProfile : (r = 959512447 ∧ 1289301463 ∉ P) ∨ (r = 1289301463 ∧ 959512447 ∉ P))
+    (hp : p ∈ P) (hpOut : p ∉ coreWithSixth r) (hHi : p ≤ 2147483647) :
+    p = 1714871047 ∨ p = 2147477503 ∨ p = 2147483647 := by
+  have hp738 : p ∉ coreWith738 :=
+    fun h => hpOut (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h))
+  have hp907 : p ≠ 907039141 :=
+    fun h => hpOut (Finset.mem_insert_of_mem (Finset.mem_insert.mpr (Or.inl h)))
+  have hpLo : 1289301464 ≤ p := by
+    by_contra hn
+    have hpSmall : p ≤ 1289301463 := Nat.le_of_lt_succ (Nat.lt_of_not_ge hn)
+    rcases OMA.Erdos1052Z11SieveAfter738197503.small_cases_of_balance
+      hP E hm4 he4 hC h779 h870 h453 hFourth hp hp738 hpSmall with h | rfl | rfl
+    · exact hp907 h
+    · rcases hProfile with ⟨rfl, _⟩ | ⟨_, hNo959⟩
+      · exact hpOut (Finset.mem_insert_self _ _)
+      · exact hNo959 hp
+    · rcases hProfile with ⟨_, hNo1289⟩ | ⟨rfl, _⟩
+      · exact hNo1289 hp
+      · exact hpOut (Finset.mem_insert_self _ _)
+  exact small_cases_above_1289301463_of_balance hP E hm4 he4 hC h779 h870 h453 hFourth h907
+    hp hp738 hp907 hpLo hHi
+
+/-- With both sixth-prime candidates in the core, these are the only exterior simple
+primes at most 2147483647. -/
+theorem small_cases_with_both_of_balance {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
+    (h779 : 77948683 ∈ P) (h870 : 87093247 ∈ P) (h453 : 453519571 ∈ P)
+    (hFourth : ∀ q ∈ P, q ∉ coreWith453 → 738197503 ≤ q) (h907 : 907039141 ∈ P)
+    (hp : p ∈ P) (hpOut : p ∉ coreWithBothCandidates) (hHi : p ≤ 2147483647) :
+    p = 1714871047 ∨ p = 2147477503 ∨ p = 2147483647 := by
+  have hp738 : p ∉ coreWith738 :=
+    fun h => hpOut (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h)))
+  have hp907 : p ≠ 907039141 :=
+    fun h => hpOut (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert.mpr (Or.inl h))))
+  have hpLo : 1289301464 ≤ p := by
+    by_contra hn
+    have hpSmall : p ≤ 1289301463 := Nat.le_of_lt_succ (Nat.lt_of_not_ge hn)
+    rcases OMA.Erdos1052Z11SieveAfter738197503.small_cases_of_balance
+      hP E hm4 he4 hC h779 h870 h453 hFourth hp hp738 hpSmall with h | rfl | rfl
+    · exact hp907 h
+    · exact hpOut (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))
+    · exact hpOut (Finset.mem_insert_self _ _)
+  exact small_cases_above_1289301463_of_balance hP E hm4 he4 hC h779 h870 h453 hFourth h907
+    hp hp738 hp907 hpLo hHi
+
+/-- Every simple prime outside the fifth-prime core is at least 959512447. -/
+theorem further_ge_after_fifth_of_balance {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
+    (h779 : 77948683 ∈ P) (h870 : 87093247 ∈ P) (h453 : 453519571 ∈ P)
+    (hFourth : ∀ q ∈ P, q ∉ coreWith453 → 738197503 ≤ q)
+    (hp : p ∈ P) (hpOut : p ∉ coreWithFifth) : 959512447 ≤ p := by
+  by_cases hHi : p ≤ 1289301463
+  · have hp738 : p ∉ coreWith738 := fun h => hpOut (Finset.mem_insert_of_mem h)
+    rcases OMA.Erdos1052Z11SieveAfter738197503.small_cases_of_balance
+      hP E hm4 he4 hC h779 h870 h453 hFourth hp hp738 hHi with rfl | rfl | rfl
+    · exact (hpOut (Finset.mem_insert_self _ _)).elim
+    · exact le_rfl
+    · decide
+  · exact (by decide : 959512447 ≤ 1289301463).trans (Nat.le_of_lt (Nat.lt_of_not_ge hHi))
+
+/-- After adding 959512447 to the fifth-prime core, the next simple prime is at least 1289301463. -/
+theorem further_ge_after_959512447_of_balance {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
+    (h779 : 77948683 ∈ P) (h870 : 87093247 ∈ P) (h453 : 453519571 ∈ P)
+    (hFourth : ∀ q ∈ P, q ∉ coreWith453 → 738197503 ≤ q)
+    (hp : p ∈ P) (hpOut : p ∉ coreWithSixth 959512447) : 1289301463 ≤ p := by
+  by_cases hHi : p ≤ 1289301463
+  · have hp738 : p ∉ coreWith738 :=
+      fun h => hpOut (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h))
+    rcases OMA.Erdos1052Z11SieveAfter738197503.small_cases_of_balance
+      hP E hm4 he4 hC h779 h870 h453 hFourth hp hp738 hHi with rfl | rfl | rfl
+    · exact (hpOut (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))).elim
+    · exact (hpOut (Finset.mem_insert_self _ _)).elim
+    · exact le_rfl
+  · exact Nat.le_of_lt (Nat.lt_of_not_ge hHi)
 
 end OMA.Erdos1052Z11SieveAfterFifth907039141

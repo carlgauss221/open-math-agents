@@ -47,7 +47,7 @@ private def sourcePairs : List (Finset ℕ) :=
   [{2618044087, 3429742051}, {2618044087, 3429742093}, {2618044087, 3832102867},
     {3429742051, 3429742093}, {3429742051, 3832102867}, {3429742093, 3832102867}]
 
-private def excludedPrimes (branch : Fin 20) : Finset ℕ :=
+private def excludedPrimes (branch : Fin 24) : Finset ℕ :=
   match branch.val with
   | 0 => {907039141}
   | 1 => {959512447, 1289301463}
@@ -57,11 +57,15 @@ private def excludedPrimes (branch : Fin 20) : Finset ℕ :=
   | 5 => {1289301463, 1714871047}
   | 6 => {1289301463, 2147477503}
   | 7 => {1289301463, 2147483647}
+  | 20 => {1714871047, 2147477503}
+  | 21 => {1714871047, 2147483647}
+  | 22 => {1714871047, 2618044087}
+  | 23 => {1714871047, 3429742051}
   | k + 8 =>
       if k < 6 then insert 959512447 (sourcePairs[k]?.getD ∅)
       else insert 1289301463 (sourcePairs[k - 6]?.getD ∅)
 
-private def exteriorWeight (branch : Fin 20) : ℕ → ℚ
+private def exteriorWeight (branch : Fin 24) : ℕ → ℚ
   | 453519571 =>
       if 907039141 ∈ excludedPrimes branch then W 453519571 * B 232202020351
       else extraWeightTwo 453519571
@@ -81,7 +85,7 @@ private def exteriorWeight (branch : Fin 20) : ℕ → ℚ
       else extraWeightTwo 87093247
   | p => extraWeightTwo p
 
-private def sourceWeight (branch : Fin 20) : ℕ → ℚ
+private def sourceWeight (branch : Fin 24) : ℕ → ℚ
   | 228223 => B 104171475457
   | 493567 => B 42044011327
   | 10307263 => exteriorWeight branch 453519571
@@ -99,25 +103,25 @@ private def sourceWeight (branch : Fin 20) : ℕ → ℚ
 private def boundedPrimes : Finset ℕ :=
   insert 16240345087 (insert 32480690173 (insert 27437936767 refinedExtras))
 
-private def weight (branch : Fin 20) (p : ℕ) : ℚ :=
+private def weight (branch : Fin 24) (p : ℕ) : ℚ :=
   if p ∈ boundedPrimes then exteriorWeight branch p
   else if p ∈ coreWith103 then
     ((chain p).map W).prod *
       if (chain p).getLastD 0 ∈ remainingSources then sourceWeight branch ((chain p).getLastD 0) else 1
   else B p
 
-private def CheckedWeights (branch : Fin 20) : Prop :=
+private def CheckedWeights (branch : Fin 24) : Prop :=
   (∀ p ∈ coreWith103 ∪ boundedPrimes, W p ≤ weight branch p ∧ weight branch p ≤ B p) ∧
   (∀ c ∈ coreWith103, c ∉ specialCore →
     c = 5 ∨ c = 61 ∨
     (fixedSupplier c ∈ coreWith103 ∧ c ∣ fixedSupplier c + 1 ∧
       W c * weight branch (fixedSupplier c) ≤ weight branch c))
 
-private theorem checked_weights (branch : Fin 20) : CheckedWeights branch := by
+private theorem checked_weights (branch : Fin 24) : CheckedWeights branch := by
   unfold CheckedWeights
   fin_cases branch <;> decide +kernel
 
-private theorem weight_bounds (branch : Fin 20) {p : ℕ} (hp : 2 ≤ p) :
+private theorem weight_bounds (branch : Fin 24) {p : ℕ} (hp : 2 ≤ p) :
     W p ≤ weight branch p ∧ weight branch p ≤ B p := by
   by_cases ht : p ∈ boundedPrimes
   · exact (checked_weights branch).1 p (Finset.mem_union_right _ ht)
@@ -126,17 +130,17 @@ private theorem weight_bounds (branch : Fin 20) {p : ℕ} (hp : 2 ≤ p) :
     · rw [weight, if_neg ht, if_neg hcore]
       exact ⟨one_add_le_B hp, le_rfl⟩
 
-private theorem far {branch : Fin 20} {p c N : ℕ} (hN : 2 ≤ N) (hp : N ≤ p)
+private theorem far {branch : Fin 24} {p c N : ℕ} (hN : 2 ≤ N) (hp : N ≤ p)
     (hcap : W c * B N ≤ weight branch c) : W c * weight branch p ≤ weight branch c :=
   (mul_le_mul_of_nonneg_left ((weight_bounds branch (hN.trans hp)).2.trans (B_anti hN hp))
     (zero_le_one.trans (weight_one c))).trans hcap
 
 private def leafOmissions : Finset ℕ := omissions.erase 738197503
 
-private def leafWeight (branch : Fin 20) (p : ℕ) : ℚ :=
+private def leafWeight (branch : Fin 24) (p : ℕ) : ℚ :=
   if p ∈ leafOmissions ∪ excludedPrimes branch then 1 else weight branch p
 
-private theorem leafWeight_one (branch : Fin 20) {p : ℕ} (hp : 2 ≤ p) :
+private theorem leafWeight_one (branch : Fin 24) {p : ℕ} (hp : 2 ≤ p) :
     1 ≤ leafWeight branch p := by
   unfold leafWeight
   split_ifs
@@ -144,7 +148,7 @@ private theorem leafWeight_one (branch : Fin 20) {p : ℕ} (hp : 2 ≤ p) :
   · exact (weight_one p).trans (weight_bounds branch hp).1
 
 /-- Each listed exclusion gives an abundance bound below two. -/
-private theorem impossible_when_excluded {m e : ℕ} {P : Finset ℕ} (branch : Fin 20)
+private theorem impossible_when_excluded {m e : ℕ} {P : Finset ℕ} (branch : Fin 24)
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
@@ -401,12 +405,12 @@ theorem sixth_and_required_primes_of_balance {m e : ℕ} {P : Finset ℕ}
         ∀ p ∈ nextIfOneAbsent, p ∈ P) := by
   constructor
   · by_contra! h
-    have hCases : ∀ q ∈ excludedPrimes (1 : Fin 20), q = 959512447 ∨ q = 1289301463 := by decide
+    have hCases : ∀ q ∈ excludedPrimes (1 : Fin 24), q = 959512447 ∨ q = 1289301463 := by decide
     exact impossible_when_excluded 1 hP E hm4 he4 hC h779 h870 h453
       (fun q hq => (hCases q hq).elim (fun eq => eq.symm ▸ h.1) (fun eq => eq.symm ▸ h.2)) hFar
   · intro hEither p hp
     have hCases : ∀ c ∈ ({959512447, 1289301463} : Finset ℕ), ∀ p ∈ nextIfOneAbsent,
-        ∃ branch : Fin 20, ∀ q ∈ excludedPrimes branch, q = c ∨ q = p := by decide +kernel
+        ∃ branch : Fin 24, ∀ q ∈ excludedPrimes branch, q = c ∨ q = p := by decide +kernel
     have hForce (c : ℕ) (hc : c ∈ ({959512447, 1289301463} : Finset ℕ)) (hNo : c ∉ P) : p ∈ P := by
       by_contra hpNo
       obtain ⟨branch, hb⟩ := hCases c hc p hp
@@ -433,7 +437,7 @@ theorem at_least_three_close_sources_of_balance {m e : ℕ} {P : Finset ℕ}
   obtain ⟨hbIn, hbOut⟩ := Finset.mem_sdiff.mp hb
   have hCases : ∀ a ∈ closeSources, ∀ b ∈ closeSources, a ≠ b →
       ∀ d ∈ ({959512447, 1289301463} : Finset ℕ),
-        ∃ branch : Fin 20, excludedPrimes branch ⊆ {a, b, d} := by decide +kernel
+        ∃ branch : Fin 24, excludedPrimes branch ⊆ {a, b, d} := by decide +kernel
   have hForce (d : ℕ) (hd : d ∈ ({959512447, 1289301463} : Finset ℕ)) (hNot : d ∉ P) : False := by
     obtain ⟨branch, hSub⟩ := hCases a haIn b hbIn hab d hd
     apply impossible_when_excluded branch hP E hm4 he4 hC h779 h870 h453 _ hFar
@@ -457,5 +461,24 @@ theorem required_pair_of_balance {m e : ℕ} {P : Finset ℕ}
     (hFar : ∀ p ∈ P, p ∉ coreWith738 → 738197504 ≤ p) :
     959512447 ∈ P ∧ 1289301463 ∈ P :=
   (impossible_of_balance hP E hm4 he4 hC h779 h870 h453 hNo907 hFar).elim
+
+def nextWithout1714871047 : Finset ℕ := {2147477503, 2147483647, 2618044087, 3429742051}
+
+/-- If 1714871047 is absent after the fourth divisor, its four alternatives are all required. -/
+theorem required_if_1714871047_absent_of_balance {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
+    (h779 : 77948683 ∈ P) (h870 : 87093247 ∈ P) (h453 : 453519571 ∈ P)
+    (hFar : ∀ p ∈ P, p ∉ coreWith738 → 738197504 ≤ p)
+    (hNo : 1714871047 ∉ P) : nextWithout1714871047 ⊆ P := by
+  intro p hp
+  by_contra hpNo
+  have hCases : ∀ p ∈ nextWithout1714871047,
+      ∃ branch : Fin 24, ∀ q ∈ excludedPrimes branch, q = 1714871047 ∨ q = p := by decide +kernel
+  obtain ⟨branch, hb⟩ := hCases p hp
+  exact impossible_when_excluded branch hP E hm4 he4 hC h779 h870 h453
+    (fun q hq => (hb q hq).elim (fun eq => eq.symm ▸ hNo) (fun eq => eq.symm ▸ hpNo)) hFar
 
 end OMA.Erdos1052Z11RequiredAfter738197503
