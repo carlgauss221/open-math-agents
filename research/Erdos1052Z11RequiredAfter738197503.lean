@@ -32,7 +32,7 @@ open private W B weight_one from Erdos1052Z11Without240283
 open private sixty_one_dvd_eleven_pow_add_one from Erdos1052Z11Branch223Support
 
 set_option maxRecDepth 20000
-set_option maxHeartbeats 4500000
+set_option maxHeartbeats 9000000
 
 open private extraWeightTwo refinedExtras specialCore omissions
   from Erdos1052Z11RequiredPairAfter907039141
@@ -41,8 +41,21 @@ open OMA.Erdos1052Z11SieveAfter738197503 (coreWith738)
 open private combinedSourceWeight from Erdos1052Z11NextUpperAfter1289301463
 open private abundance_bound_from_steps_with_weights leafCapForWeights from Erdos1052Z11RequiredPairAfter1714871047
 
-private def exteriorWeight : ℕ → ℚ
-  | 453519571 => W 453519571 * B 232202020351
+private def excludedPrimes (branch : Fin 8) : Finset ℕ :=
+  match branch.val with
+  | 0 => {907039141}
+  | 1 => {959512447, 1289301463}
+  | 2 => {959512447, 1714871047}
+  | 3 => {959512447, 2147477503}
+  | 4 => {959512447, 2147483647}
+  | 5 => {1289301463, 1714871047}
+  | 6 => {1289301463, 2147477503}
+  | _ => {1289301463, 2147483647}
+
+private def exteriorWeight (branch : Fin 8) : ℕ → ℚ
+  | 453519571 =>
+      if 907039141 ∈ excludedPrimes branch then W 453519571 * B 232202020351
+      else extraWeightTwo 453519571
   | 738197503 => W 738197503 * B 2078764168447
   | 2147483647 => W 2147483647 * B 519691042573
   | 16240345087 => W 16240345087 * (W 32480690173 * B 2128654511177727)
@@ -50,67 +63,73 @@ private def exteriorWeight : ℕ → ℚ
   | 27437936767 => W 27437936767 * B 146079575347507
   | p => extraWeightTwo p
 
-private def sourceWeight : ℕ → ℚ
+private def sourceWeight (branch : Fin 8) : ℕ → ℚ
   | 228223 => B 104171475457
   | 493567 => B 42044011327
-  | 10307263 => exteriorWeight 453519571
+  | 10307263 => exteriorWeight branch 453519571
+  | 7496191 =>
+      if 959512447 ∈ excludedPrimes branch then B 7256312887 else extraWeightTwo 959512447
+  | 1331923 =>
+      if 1289301463 ∈ excludedPrimes branch then B 43644452863 else extraWeightTwo 1289301463
+  | 1048573 =>
+      if 2147477503 ∈ excludedPrimes branch then B 68719280127 else extraWeightTwo 2147477503
   | c => combinedSourceWeight c
 
 private def boundedPrimes : Finset ℕ :=
   insert 16240345087 (insert 32480690173 (insert 27437936767 refinedExtras))
 
-private def weight (p : ℕ) : ℚ :=
-  if p ∈ boundedPrimes then exteriorWeight p
+private def weight (branch : Fin 8) (p : ℕ) : ℚ :=
+  if p ∈ boundedPrimes then exteriorWeight branch p
   else if p ∈ coreWith103 then
     ((chain p).map W).prod *
-      if (chain p).getLastD 0 ∈ remainingSources then sourceWeight ((chain p).getLastD 0) else 1
+      if (chain p).getLastD 0 ∈ remainingSources then sourceWeight branch ((chain p).getLastD 0) else 1
   else B p
 
-private def CheckedWeights : Prop :=
-  (∀ p ∈ coreWith103 ∪ boundedPrimes, W p ≤ weight p ∧ weight p ≤ B p) ∧
+private def CheckedWeights (branch : Fin 8) : Prop :=
+  (∀ p ∈ coreWith103 ∪ boundedPrimes, W p ≤ weight branch p ∧ weight branch p ≤ B p) ∧
   (∀ c ∈ coreWith103, c ∉ specialCore →
     c = 5 ∨ c = 61 ∨
     (fixedSupplier c ∈ coreWith103 ∧ c ∣ fixedSupplier c + 1 ∧
-      W c * weight (fixedSupplier c) ≤ weight c))
+      W c * weight branch (fixedSupplier c) ≤ weight branch c))
 
-private theorem checked_weights : CheckedWeights := by
+private theorem checked_weights (branch : Fin 8) : CheckedWeights branch := by
   unfold CheckedWeights
-  decide +kernel
+  fin_cases branch <;> decide +kernel
 
-private theorem weight_bounds {p : ℕ} (hp : 2 ≤ p) :
-    W p ≤ weight p ∧ weight p ≤ B p := by
+private theorem weight_bounds (branch : Fin 8) {p : ℕ} (hp : 2 ≤ p) :
+    W p ≤ weight branch p ∧ weight branch p ≤ B p := by
   by_cases ht : p ∈ boundedPrimes
-  · exact checked_weights.1 p (Finset.mem_union_right _ ht)
+  · exact (checked_weights branch).1 p (Finset.mem_union_right _ ht)
   · by_cases hcore : p ∈ coreWith103
-    · exact checked_weights.1 p (Finset.mem_union_left _ hcore)
+    · exact (checked_weights branch).1 p (Finset.mem_union_left _ hcore)
     · rw [weight, if_neg ht, if_neg hcore]
       exact ⟨one_add_le_B hp, le_rfl⟩
 
-private theorem far {p c N : ℕ} (hN : 2 ≤ N) (hp : N ≤ p)
-    (hcap : W c * B N ≤ weight c) : W c * weight p ≤ weight c :=
-  (mul_le_mul_of_nonneg_left ((weight_bounds (hN.trans hp)).2.trans (B_anti hN hp))
+private theorem far {branch : Fin 8} {p c N : ℕ} (hN : 2 ≤ N) (hp : N ≤ p)
+    (hcap : W c * B N ≤ weight branch c) : W c * weight branch p ≤ weight branch c :=
+  (mul_le_mul_of_nonneg_left ((weight_bounds branch (hN.trans hp)).2.trans (B_anti hN hp))
     (zero_le_one.trans (weight_one c))).trans hcap
 
 private def leafOmissions : Finset ℕ := omissions.erase 738197503
 
-private def leafWeight (p : ℕ) : ℚ :=
-  if p ∈ leafOmissions then 1 else weight p
+private def leafWeight (branch : Fin 8) (p : ℕ) : ℚ :=
+  if p ∈ leafOmissions ∪ excludedPrimes branch then 1 else weight branch p
 
-private theorem leafWeight_one {p : ℕ} (hp : 2 ≤ p) :
-    1 ≤ leafWeight p := by
+private theorem leafWeight_one (branch : Fin 8) {p : ℕ} (hp : 2 ≤ p) :
+    1 ≤ leafWeight branch p := by
   unfold leafWeight
   split_ifs
   · exact le_rfl
-  · exact (weight_one p).trans (weight_bounds hp).1
+  · exact (weight_one p).trans (weight_bounds branch hp).1
 
-/-- The continuation with 738197503 fourth and 907039141 absent contradicts the balance. -/
-theorem impossible_of_balance {m e : ℕ} {P : Finset ℕ}
+/-- Each listed exclusion gives an abundance bound below two. -/
+private theorem impossible_when_excluded {m e : ℕ} {P : Finset ℕ} (branch : Fin 8)
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
     (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
     (h779 : 77948683 ∈ P) (h870 : 87093247 ∈ P) (h453 : 453519571 ∈ P)
-    (hNo907 : 907039141 ∉ P)
+    (hExcluded : ∀ q ∈ excludedPrimes branch, q ∉ P)
     (hFar : ∀ p ∈ P, p ∉ coreWith738 → 738197504 ≤ p) : False := by
   have hFixed : ∀ p ∈ coreWith738, p ∉ coreWith103 → 77948683 ≤ p := by decide
   have hLeast (p : ℕ) (hp : p ∈ P) (hout : p ∉ coreWith103) : 77948683 ≤ p := by
@@ -134,27 +153,27 @@ theorem impossible_of_balance {m e : ℕ} {P : Finset ℕ}
     have h3 := (setup5 hP (by decide : Nat.Prime 11) (by decide) E hm4).2.2.2
     exact (by decide : (11 : ℕ) ≠ 5) (h3 11 hp (by decide))
   have hsubset := Finset.prod_dvd_prod_of_subset _ _ (fun q : ℕ => q + 1) hC
-  have hTwo : 2 ^ 99 ∣ ∏ q ∈ coreWith103, (q + 1) := by decide +kernel
-  have hEleven : 11 ^ 19 ∣ ∏ q ∈ coreWith103, (q + 1) := by decide +kernel
+  have hTwo : 2 ^ 99 ∣ ∏ q ∈ coreWith103, (q + 1) := by fin_cases branch <;> decide +kernel
+  have hEleven : 11 ^ 19 ∣ ∏ q ∈ coreWith103, (q + 1) := by fin_cases branch <;> decide +kernel
   obtain ⟨hm, he⟩ := valuation_lower_bounds_of_balance hP E h11
     (hTwo.trans hsubset) (hEleven.trans hsubset)
-  have hBound (p : ℕ) (hp : p ∈ P) : W p ≤ weight p ∧ weight p ≤ B p :=
-    weight_bounds (hP p hp).1.two_le
+  have hBound (p : ℕ) (hp : p ∈ P) : W p ≤ weight branch p ∧ weight branch p ≤ B p :=
+    weight_bounds branch (hP p hp).1.two_le
   have hStep : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
       (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({11} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
-      weight c ≠ B c → W c * weight p ≤ weight c := by
+      weight branch c ≠ B c → W c * weight branch p ≤ weight branch c := by
     intro p hp c hc hd hmin hne
     by_cases hc1714871047 : c = 1714871047
     · subst c
       rcases OMA.Erdos1052Z11WideAssignedSourcesAt907039141.assigned_source1714871047_cases
           (hP p hp).1 (hP p hp).2 hd hmin with rfl | hlo
-      · decide +kernel
-      · exact far (by decide) hlo (by decide +kernel)
+      · fin_cases branch <;> decide +kernel
+      · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc3429742093 : c = 3429742093
     · subst c
       exact far (by decide)
         (OMA.Erdos1052Z11WideAssignedSourcesAt907039141.assigned_source3429742093_ge (hP p hp).1 (hP p hp).2 hd hmin)
-        (by decide +kernel)
+        (by fin_cases branch <;> decide +kernel)
     by_cases hc77948683 : c = 77948683
     · subst c
       obtain ⟨r, ⟨hr, hdr, hcase⟩, _⟩ :=
@@ -166,16 +185,16 @@ theorem impossible_of_balance {m e : ℕ} {P : Finset ℕ}
       rcases hcase with hsmall | hlo
       · simp only [Finset.mem_singleton] at hsmall
         rw [hsmall]
-        decide +kernel
-      · exact far (by decide) hlo (by decide +kernel)
+        fin_cases branch <;> decide +kernel
+      · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc2618044087 : c = 2618044087
     · subst c
       exact far (by decide) (assigned_source2618044087_ge (hP p hp).1 (hP p hp).2 hd hmin)
-        (by decide +kernel)
+        (by fin_cases branch <;> decide +kernel)
     by_cases hc3429742051 : c = 3429742051
     · subst c
       exact far (by decide) (assigned_source3429742051_ge (hP p hp).1 (hP p hp).2 hd hmin)
-        (by decide +kernel)
+        (by fin_cases branch <;> decide +kernel)
     by_cases hc87093247 : c = 87093247
     · subst c
       obtain ⟨r, ⟨hr, hdr, hcase⟩, _⟩ :=
@@ -187,117 +206,117 @@ theorem impossible_of_balance {m e : ℕ} {P : Finset ℕ}
       rcases hcase with hsmall | hlo
       · simp only [Finset.mem_insert, Finset.mem_singleton] at hsmall
         rcases hsmall with rfl | rfl
-        · decide +kernel
-        · exact far (by decide) (le_rfl : 21076565773 ≤ 21076565773) (by decide +kernel)
-      · exact far (by decide) hlo (by decide +kernel)
+        · fin_cases branch <;> decide +kernel
+        · exact far (by decide) (le_rfl : 21076565773 ≤ 21076565773) (by fin_cases branch <;> decide +kernel)
+      · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc3832102867 : c = 3832102867
     · subst c
       exact far (by decide) (assigned_source3832102867_ge (hP p hp).1 (hP p hp).2 hd hmin)
-        (by decide +kernel)
+        (by fin_cases branch <;> decide +kernel)
     by_cases hc1319329663 : c = 1319329663
     · subst c
       exact far (by decide) (assigned_source1319329663_ge (hP p hp).1 (hP p hp).2 hd hmin)
-        (by decide +kernel)
+        (by fin_cases branch <;> decide +kernel)
     by_cases hc907039141 : c = 907039141
     · subst c
-      exact far (by decide) (assigned_source907039141_ge (hP p hp).1 (hP p hp).2 hd hmin) (by decide +kernel)
+      exact far (by decide) (assigned_source907039141_ge (hP p hp).1 (hP p hp).2 hd hmin) (by fin_cases branch <;> decide +kernel)
     by_cases hc1289301463 : c = 1289301463
     · subst c
-      exact far (by decide) (assigned_source1289301463_ge (hP p hp).1 (hP p hp).2 hd hmin) (by decide +kernel)
+      exact far (by decide) (assigned_source1289301463_ge (hP p hp).1 (hP p hp).2 hd hmin) (by fin_cases branch <;> decide +kernel)
     by_cases hc959512447 : c = 959512447
     · subst c
-      exact far (by decide) (assigned_source959512447_ge (hP p hp).1 (hP p hp).2 hd hmin) (by decide +kernel)
+      exact far (by decide) (assigned_source959512447_ge (hP p hp).1 (hP p hp).2 hd hmin) (by fin_cases branch <;> decide +kernel)
     by_cases hc453519571 : c = 453519571
     · subst c
       rcases assigned_source453519571_cases (hP p hp).1 (hP p hp).2 hd hmin with rfl | hlo
-      · exact (hNo907 hp).elim
-      · exact far (by decide) hlo (by decide +kernel)
+      · fin_cases branch <;> first | exact (hExcluded _ (by decide) hp).elim | decide +kernel
+      · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc1933 : c = 1933
     · subst c
       have eq := F3 1933 (hP 1933 hc).1 (by decide) (by decide) p hp 87093247 h870 hd
         (by decide)
       rw [eq]
-      decide +kernel
+      fin_cases branch <;> decide +kernel
     by_cases hc10307263 : c = 10307263
     · subst c
       have eq := F3 10307263 (hP 10307263 hc).1 (by decide) (by decide) p hp
         453519571 h453 hd (by decide)
       rw [eq]
-      decide +kernel
+      fin_cases branch <;> decide +kernel
     by_cases hc1331923 : c = 1331923
     · subst c
       rcases OMA.Erdos1052Z11WideAssignedSource1331923.assigned_source1331923_cases
           (hP p hp).1 (hP p hp).2 hd hmin with rfl | hlo
-      · decide +kernel
-      · exact far (by decide) hlo (by decide +kernel)
+      · fin_cases branch <;> first | exact (hExcluded _ (by decide) hp).elim | decide +kernel
+      · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc7496191 : c = 7496191
     · subst c
       rcases OMA.Erdos1052Z11WideAssignedSourcesAt907039141.assigned_source7496191_cases
           (hP p hp).1 (hP p hp).2 hd hmin with rfl | hlo
-      · decide +kernel
-      · exact far (by decide) hlo (by decide +kernel)
+      · fin_cases branch <;> first | exact (hExcluded _ (by decide) hp).elim | decide +kernel
+      · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc2704591 : c = 2704591
     · subst c
       rcases assigned_source2704591_cases (hP p hp).1 (hP p hp).2 hd hmin with rfl | rfl | rfl | hlo
       · exact ((by decide : ¬ 738197504 ≤ 5409181) (hFar 5409181 hp (by decide))).elim
       · exact ((by decide : ¬ 738197504 ≤ 119002003)
           (hFar 119002003 hp (by decide))).elim
-      · decide +kernel
-      · exact far (by decide) hlo (by decide +kernel)
+      · fin_cases branch <;> decide +kernel
+      · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc252706303 : c = 252706303
     · subst c
       exact far (by decide) (source252_ge hP E hm4 he4 hC hc hp hd)
-        (by decide +kernel)
+        (by fin_cases branch <;> decide +kernel)
     by_cases hc253755391 : c = 253755391
     · subst c
       exact far (by decide) (source253_ge hP E hm4 he4 hC hc hp hd)
-        (by decide +kernel)
+        (by fin_cases branch <;> decide +kernel)
     by_cases hc428717761 : c = 428717761
     · subst c
       exact far (by decide) (assigned_source428717761_ge (hP p hp).1 (hP p hp).2 hd hmin)
-        (by decide +kernel)
+        (by fin_cases branch <;> decide +kernel)
     by_cases hc738197503 : c = 738197503
     · subst c
       exact far (by decide) (OMA.Erdos1052Z11WideAssignedSourceCutsExterior.assigned_source738197503_ge (hP p hp).1 (hP p hp).2 hd hmin)
-        (by decide +kernel)
+        (by fin_cases branch <;> decide +kernel)
     by_cases hc2147477503 : c = 2147477503
     · subst c
       exact far (by decide)
         (OMA.Erdos1052Z11WideAssignedSourcesAt907039141.assigned_source2147477503_ge (hP p hp).1 (hP p hp).2 hd hmin)
-        (by decide +kernel)
+        (by fin_cases branch <;> decide +kernel)
     by_cases hc2147483647 : c = 2147483647
     · subst c
       exact far (by decide) (OMA.Erdos1052Z11WideAssignedSourceCutsExterior.assigned_source2147483647_ge (hP p hp).1 (hP p hp).2 hd hmin)
-        (by decide +kernel)
+        (by fin_cases branch <;> decide +kernel)
     by_cases hc228223 : c = 228223
     · subst c
       rcases OMA.Erdos1052Z11WideSourceCuts228223And493567.assigned_source228223_cases (hP p hp).1 (hP p hp).2 hd hmin with rfl | hlo
       · exact ((by decide : ¬ 77948683 ≤ 29212543) (hLeast 29212543 hp (by decide))).elim
-      · exact far (by decide) hlo (by decide +kernel)
+      · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc1048573 : c = 1048573
     · subst c
       rcases assigned_source1048573_cases (hP p hp).1 (hP p hp).2 hd hmin with rfl | rfl | hlo
       · exact ((by decide : ¬ 77948683 ≤ 46137211) (hLeast 46137211 hp (by decide))).elim
-      · decide +kernel
-      · exact far (by decide) hlo (by decide +kernel)
+      · fin_cases branch <;> first | exact (hExcluded _ (by decide) hp).elim | decide +kernel
+      · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc493567 : c = 493567
     · subst c
       rcases OMA.Erdos1052Z11WideSourceCuts228223And493567.assigned_source493567_cases (hP p hp).1 (hP p hp).2 hd hmin with rfl | hlo
       · exact (hNo252 hp).elim
-      · exact far (by decide) hlo (by decide +kernel)
+      · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc16240345087 : c = 16240345087
     · subst c
       rcases assigned_source16240345087_cases (hP p hp).1 (hP p hp).2 hd hmin with rfl | hlo
-      · decide +kernel
-      · exact far (by decide) hlo (by decide +kernel)
+      · fin_cases branch <;> decide +kernel
+      · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc32480690173 : c = 32480690173
     · subst c
       exact far (by decide) (assigned_source32480690173_ge (hP p hp).1 (hP p hp).2 hd hmin)
-        (by decide +kernel)
+        (by fin_cases branch <;> decide +kernel)
     by_cases hc27437936767 : c = 27437936767
     · subst c
       exact far (by decide) (assigned_source27437936767_ge (hP p hp).1 (hP p hp).2 hd hmin)
-        (by decide +kernel)
+        (by fin_cases branch <;> decide +kernel)
     have hExtra : c ∉ boundedPrimes := by
       simp [boundedPrimes, refinedExtras, weightedExtras, hc16240345087, hc32480690173, hc27437936767, hc1714871047, hc3429742093, hc77948683, hc2618044087, hc3429742051, hc87093247, hc3832102867, hc1319329663,
         hc2147477503, hc2147483647, hc453519571, hc907039141, hc1289301463,
@@ -310,7 +329,7 @@ theorem impossible_of_balance {m e : ℕ} {P : Finset ℕ}
       exact h11 (Finset.mem_singleton.mp hh ▸ hc)
     have hSpecial : c ∉ specialCore := by
       simp [specialCore, hc1933, hc2704591, hc10307263, hc1331923, hc7496191, hc493567, hc228223, hc1048573]
-    rcases checked_weights.2 c hcCore hSpecial with
+    rcases (checked_weights branch).2 c hcCore hSpecial with
       rfl | rfl | ⟨hs, hsd, hcap⟩
     · exact (F4 5 (by decide) (by decide) (by decide) h5d p hp hd).elim
     · exact (F8 61 (by decide) (by decide) (by decide) h61d p hp hd).elim
@@ -321,14 +340,57 @@ theorem impossible_of_balance {m e : ℕ} {P : Finset ℕ}
     intro h
     obtain ⟨hlt, hout⟩ := hOmit p h
     exact (not_le_of_gt hlt) (hFar p hp hout)
-  have hLower := abundance_bound_from_steps_with_weights hP E hm he weight
-    leafWeight hBound hStep
-    (fun p hp => by simp only [leafWeight, if_neg (hNotSmall p hp)])
-    (fun _ hp => leafWeight_one hp) weighted (by decide) tailBound (by decide +kernel) (@leaf_product)
+  have hLower := abundance_bound_from_steps_with_weights hP E hm he (weight branch)
+    (leafWeight branch) hBound hStep
+    (fun p hp => by
+      have hNo : p ∉ leafOmissions ∪ excludedPrimes branch := by
+        intro h
+        exact (Finset.mem_union.mp h).elim (hNotSmall p hp) (fun he => hExcluded p he hp)
+      simp only [leafWeight, if_neg hNo])
+    (fun _ hp => leafWeight_one branch hp) weighted (by decide) tailBound (by decide +kernel) (@leaf_product)
   have hCap : (1 + 1 / (2 : ℚ) ^ 99) * (1 + 1 / (11 : ℚ) ^ 19) *
-      leafCapForWeights weighted leafWeight tailBound < (199999999997 : ℚ) / 100000000000 := by
-    decide +kernel
+      leafCapForWeights weighted (leafWeight branch) tailBound < (199999999997 : ℚ) / 100000000000 := by
+    fin_cases branch <;> decide +kernel
   exact (not_lt_of_ge hLower) (hCap.trans (by norm_num))
+
+theorem impossible_of_balance {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
+    (h779 : 77948683 ∈ P) (h870 : 87093247 ∈ P) (h453 : 453519571 ∈ P)
+    (hNo907 : 907039141 ∉ P)
+    (hFar : ∀ p ∈ P, p ∉ coreWith738 → 738197504 ≤ p) : False :=
+  impossible_when_excluded 0 hP E hm4 he4 hC h779 h870 h453
+    (fun _q hq hp => hNo907 ((Finset.mem_singleton.mp hq) ▸ hp)) hFar
+
+def nextIfOneAbsent : Finset ℕ := {1714871047, 2147477503, 2147483647}
+
+/-- The sixth prime comes from the indicated pair, and the absence of either member forces three further divisors. -/
+theorem sixth_and_required_primes_of_balance {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
+    (h779 : 77948683 ∈ P) (h870 : 87093247 ∈ P) (h453 : 453519571 ∈ P)
+    (hFar : ∀ p ∈ P, p ∉ coreWith738 → 738197504 ≤ p) :
+    (959512447 ∈ P ∨ 1289301463 ∈ P) ∧
+      ((959512447 ∉ P ∨ 1289301463 ∉ P) →
+        ∀ p ∈ nextIfOneAbsent, p ∈ P) := by
+  constructor
+  · by_contra! h
+    have hCases : ∀ q ∈ excludedPrimes (1 : Fin 8), q = 959512447 ∨ q = 1289301463 := by decide
+    exact impossible_when_excluded 1 hP E hm4 he4 hC h779 h870 h453
+      (fun q hq => (hCases q hq).elim (fun eq => eq.symm ▸ h.1) (fun eq => eq.symm ▸ h.2)) hFar
+  · intro hEither p hp
+    have hCases : ∀ c ∈ ({959512447, 1289301463} : Finset ℕ), ∀ p ∈ nextIfOneAbsent,
+        ∃ branch : Fin 8, ∀ q ∈ excludedPrimes branch, q = c ∨ q = p := by decide +kernel
+    have hForce (c : ℕ) (hc : c ∈ ({959512447, 1289301463} : Finset ℕ)) (hNo : c ∉ P) : p ∈ P := by
+      by_contra hpNo
+      obtain ⟨branch, hb⟩ := hCases c hc p hp
+      exact impossible_when_excluded branch hP E hm4 he4 hC h779 h870 h453
+        (fun q hq => (hb q hq).elim (fun eq => eq.symm ▸ hNo) (fun eq => eq.symm ▸ hpNo)) hFar
+    exact hEither.elim (hForce 959512447 (by decide)) (hForce 1289301463 (by decide))
 
 /-- The narrower pair requirement also follows from the contradiction. -/
 theorem required_pair_of_balance {m e : ℕ} {P : Finset ℕ}
