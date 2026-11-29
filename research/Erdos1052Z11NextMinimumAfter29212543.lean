@@ -82,39 +82,41 @@ private theorem no_leaf_in_range {p : ℕ} (hPrime : p.Prime)
 private theorem smaller_successor_factor {q p : ℕ} (hq : 2 ≤ q) (h : 2 * q ≤ p + 1) :
     q < p := by omega
 
-/-- Once 29212543 is least outside the core with 7496191, the next least
-additional prime is 29938303 or the forced divisor 46137211. -/
-theorem least_further_cases_of_balance {m e : ℕ} {P : Finset ℕ}
+private theorem least_further_cases_aux {m e b : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ p ∈ P, p)
     (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (h13 : 13 ∉ P)
     (hC : core ⊆ P) (h2704591 : 2704591 ∈ P) (hNo5409181 : 5409181 ∉ P)
-    (h29212543 : 29212543 ∈ P) (hNo10307263 : 10307263 ∉ P)
-    (hNext : ∀ q ∈ P, q ∉ coreWith749 → 29212543 ≤ q)
+    (hb : b ∈ P) (hbLo : 29212543 ≤ b) (hbHi : b ≤ 29938303) (hNo10307263 : 10307263 ∉ P)
+    (hNext : ∀ q ∈ P, q ∉ coreWith749 → b ≤ q)
     (hThird : ∀ p ∈ P, p ∉ OMA.Erdos1052Z11SourceCutsAt30271Minimum.core →
       p ≠ 228223 → 493567 ≤ p) :
-    ∃ p ∈ P, p ∉ coreWith292 ∧ p ∈ candidates ∧ ∀ q ∈ P, q ∉ coreWith292 → p ≤ q := by
+    ∃ p ∈ P, p ∉ insert b coreWith749 ∧ p ∈ candidates ∧ ∀ q ∈ P, q ∉ insert b coreWith749 → p ≤ q := by
   classical
   have h133 := required_1331923_of_balance hP E hm4 he4 h13 hC hThird
   have h749 := required_7496191_without_5409181_of_balance hP E hm4 he4 h13 hC
     h2704591 hNo5409181 hThird
   have hC20 : coreWith749 ⊆ P := Finset.insert_subset h749
     (Finset.insert_subset h2704591 (Finset.insert_subset h133 hC))
-  have hC21 : coreWith292 ⊆ P := Finset.insert_subset h29212543 hC20
+  have hC21 : (insert b coreWith749) ⊆ P := Finset.insert_subset hb hC20
   have h461 := required_46137211_of_balance hP E hm4 he4 h13 hC h2704591 hNo5409181
     hNo10307263 hThird
-  have h461Out : 46137211 ∉ coreWith292 := by decide
-  have existsOutside : ∃ p, p ∈ P ∧ p ∉ coreWith292 := ⟨46137211, h461, h461Out⟩
-  have hLeastExists : ∃ p : ℕ, (p ∈ P ∧ p ∉ coreWith292) ∧
-      ∀ q ∈ P, q ∉ coreWith292 → p ≤ q :=
+  have h461Out : 46137211 ∉ insert b coreWith749 := by
+    intro hp
+    rcases Finset.mem_insert.mp hp with heq | hCore
+    · omega
+    · exact (by decide : 46137211 ∉ coreWith749) hCore
+  have existsOutside : ∃ p, p ∈ P ∧ p ∉ insert b coreWith749 := ⟨46137211, h461, h461Out⟩
+  have hLeastExists : ∃ p : ℕ, (p ∈ P ∧ p ∉ insert b coreWith749) ∧
+      ∀ q ∈ P, q ∉ insert b coreWith749 → p ≤ q :=
     ⟨Nat.find existsOutside, Nat.find_spec existsOutside,
       fun q hq hout => Nat.find_min' existsOutside ⟨hq, hout⟩⟩
   obtain ⟨p, ⟨hp, hpOut⟩, hMin⟩ := hLeastExists
   have hpHi : p < 46137212 := (hMin 46137211 h461 h461Out).trans_lt (by decide)
   have hpOutside : p ∉ coreWith749 := fun h => hpOut (Finset.mem_insert_of_mem h)
-  have hpNe : p ≠ 29212543 := fun h => hpOut (h.symm ▸ (by decide : 29212543 ∈ coreWith292))
-  have hpLo : 29212543 < p := lt_of_le_of_ne (hNext p hp hpOutside) hpNe.symm
+  have hpNe : p ≠ b := fun h => hpOut (h.symm ▸ Finset.mem_insert_self b coreWith749)
+  have hpLo : 29212543 < p := hbLo.trans_lt (lt_of_le_of_ne (hNext p hp hpOutside) hpNe.symm)
   refine ⟨p, hp, hpOut, ?_, hMin⟩
   by_cases hfactors : ∃ c : ℕ, c.Prime ∧ c ≠ 2 ∧ c ≠ 11 ∧ c ∣ p + 1
   · have hLeastFactor : ∃ c : ℕ, (c.Prime ∧ c ≠ 2 ∧ c ≠ 11 ∧ c ∣ p + 1) ∧
@@ -128,21 +130,23 @@ theorem least_further_cases_of_balance {m e : ℕ} {P : Finset ℕ}
     obtain ⟨F1, _, F3, _, _, _, _, F8⟩ := facts hP hK E
     obtain ⟨_, _, h5, h3⟩ := setup5 hP (by decide : Nat.Prime 11) (by decide) E hm4
     have hcP := F1 c hcPrime hc2 (by simpa using hc11) p hp hcDvd
-    have hcLt := smaller_successor_factor hcPrime.two_le
-      (two_mul_le hcPrime hc2 (hP p hp).1 (hP p hp).2 hcDvd)
-    have hcCore : c ∈ coreWith292 := by
+    have hcTwice := two_mul_le hcPrime hc2 (hP p hp).1 (hP p hp).2 hcDvd
+    have hcLt := smaller_successor_factor hcPrime.two_le hcTwice
+    have hcCore : c ∈ (insert b coreWith749) := by
       by_contra hcOut
       exact (not_lt_of_ge (hMin c hcP hcOut)) hcLt
-    have used (q : ℕ) (hq : q ∈ coreWith292) (hqd : c ∣ q + 1) : False :=
-      hpOut (F3 c hcPrime hc2 (by simpa using hc11) p hp q (hC21 hq) hcDvd hqd ▸ hq)
-    change c ∈ coreWith292 at hcCore
-    simp only [coreWith292, coreWith749, core2704591, extendedCore, core, OMA.Erdos1052Z11After493567Third.core,
+    have used (q : ℕ) (hq : q ∈ coreWith749) (hqd : c ∣ q + 1) : False := by
+      have hq' : q ∈ insert b coreWith749 := Finset.mem_insert_of_mem hq
+      exact hpOut (F3 c hcPrime hc2 (by simpa using hc11) p hp q (hC21 hq') hcDvd hqd ▸ hq')
+    have hcCore20 : c ∈ coreWith749 := by
+      rcases Finset.mem_insert.mp hcCore with rfl | hc
+      · omega
+      · exact hc
+    simp only [coreWith749, core2704591, extendedCore, core, OMA.Erdos1052Z11After493567Third.core,
       OMA.Erdos1052Z11SourceCutsAt30271Minimum.core, OMA.Erdos1052Z11Without240283.core,
-      Finset.mem_insert, Finset.mem_singleton] at hcCore
-    rcases hcCore with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ((by decide : ¬ 5141407567 < 46137212)
-        ((assigned_source29212543_ge (hP p hp).1 (hP p hp).2 hcDvd hmin).trans_lt hpHi)).elim
+      Finset.mem_insert, Finset.mem_singleton] at hcCore20
+    rcases hcCore20 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact ((by decide : ¬ 959512447 < 46137212)
         ((assigned_source7496191_ge (hP p hp).1 (hP p hp).2 hcDvd hmin).trans_lt hpHi)).elim
     · rcases assigned_source2704591_cases (hP p hp).1 (hP p hp).2 hcDvd hmin with rfl | rfl | hlo
@@ -158,9 +162,11 @@ theorem least_further_cases_of_balance {m e : ℕ} {P : Finset ℕ}
     · rcases assigned_source493567_cases (hP p hp).1 (hP p hp).2 hcDvd hmin with rfl | hlo
       · exact ((by decide : ¬ 252706303 < 46137212) hpHi).elim
       · exact ((by decide : ¬ 2021650431 < 46137212) (hlo.trans_lt hpHi)).elim
-    · exact (used 29212543 (by decide) (by decide)).elim
+    · rcases assigned_source228223_cases (hP p hp).1 (hP p hp).2 hcDvd hmin with rfl | hlo
+      · exact (lt_irrefl _ hpLo).elim
+      · exact ((by decide : ¬ 233700351 < 46137212) (hlo.trans_lt hpHi)).elim
     · exact (used 1331923 (by decide) (by decide)).elim
-    · exact (hpOut (h3 p hp hcDvd ▸ (by decide : 5 ∈ coreWith292))).elim
+    · exact (hpOut (h3 p hp hcDvd ▸ (Finset.mem_insert_of_mem (by decide : 5 ∈ coreWith749)))).elim
     · exact (h5 p hp hcDvd).elim
     · exact (used 223 (by decide) (by decide)).elim
     · exact (used 61 (by decide) (by decide)).elim
@@ -179,5 +185,44 @@ theorem least_further_cases_of_balance {m e : ℕ} {P : Finset ℕ}
       by_contra hn
       exact hfactors ⟨q, hq, hq2, hn, hqd⟩
     exact (no_leaf_in_range (hP p hp).1 hpLo hpHi hOnly).elim
+
+/-- Once 29212543 is least outside the core with 7496191, the next least
+additional prime is 29938303 or the forced divisor 46137211. -/
+theorem least_further_cases_of_balance {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (h13 : 13 ∉ P)
+    (hC : core ⊆ P) (h2704591 : 2704591 ∈ P) (hNo5409181 : 5409181 ∉ P)
+    (h29212543 : 29212543 ∈ P) (hNo10307263 : 10307263 ∉ P)
+    (hNext : ∀ q ∈ P, q ∉ coreWith749 → 29212543 ≤ q)
+    (hThird : ∀ p ∈ P, p ∉ OMA.Erdos1052Z11SourceCutsAt30271Minimum.core →
+      p ≠ 228223 → 493567 ≤ p) :
+    ∃ p ∈ P, p ∉ coreWith292 ∧ p ∈ candidates ∧ ∀ q ∈ P, q ∉ coreWith292 → p ≤ q :=
+  least_further_cases_aux hP E hm4 he4 h13 hC h2704591 hNo5409181 h29212543
+    (by decide) (by decide) hNo10307263 hNext hThird
+
+/-- When 29938303 is least outside the core with 7496191, the next least
+simple prime is exactly 46137211. -/
+theorem least_further_after_29938303_of_balance {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (h13 : 13 ∉ P)
+    (hC : core ⊆ P) (h2704591 : 2704591 ∈ P) (hNo5409181 : 5409181 ∉ P)
+    (h29938303 : 29938303 ∈ P)
+    (hNext : ∀ q ∈ P, q ∉ coreWith749 → 29938303 ≤ q)
+    (hThird : ∀ p ∈ P, p ∉ OMA.Erdos1052Z11SourceCutsAt30271Minimum.core →
+      p ≠ 228223 → 493567 ≤ p) :
+    46137211 ∈ P ∧ ∀ q ∈ P, q ∉ insert 29938303 coreWith749 → 46137211 ≤ q := by
+  have hNo103 : 10307263 ∉ P := fun h =>
+    (by decide : ¬ 29938303 ≤ 10307263) (hNext 10307263 h (by decide))
+  obtain ⟨p, hp, hout, hc, hmin⟩ :=
+    least_further_cases_aux hP E hm4 he4 h13 hC h2704591 hNo5409181 h29938303
+      (by decide) (by decide) hNo103 hNext hThird
+  simp only [candidates, Finset.mem_insert, Finset.mem_singleton] at hc
+  rcases hc with rfl | rfl
+  · exact (hout (Finset.mem_insert_self _ _)).elim
+  · exact ⟨hp, hmin⟩
 
 end OMA.Erdos1052Z11NextMinimumAfter29212543
