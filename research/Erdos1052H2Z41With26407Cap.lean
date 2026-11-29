@@ -1041,6 +1041,43 @@ private theorem form_supplier_131071 {i j : ℕ} (hij : 2 ^ i * 41 ^ j < 256)
   all_goals norm_num at hp
   all_goals norm_num
 
+private theorem small_cofactor_of_8191_or_131071 {m e p q r : ℕ} {P : Finset ℕ}
+    (hP : ∀ c ∈ P, c.Prime ∧ c ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 41 ^ e) * ∏ c ∈ P, (c + 1) =
+      2 ^ (m + 1) * 41 ^ e * ∏ c ∈ P, c)
+    (hm4 : m % 4 = 2) (hS : coreWith131071 ⊆ P) (hp : p ∈ P)
+    (hq : q = 8191 ∨ q = 131071) (hd : q ∣ p + 1)
+    (hr : r.Prime) (hr2 : r ≠ 2) (hrd : r ∣ p + 1) (hrsmall : r < 1681) : r = 41 := by
+  by_contra hr41
+  have hcut := additional_prime_bound_with_131071 hP E hS
+  have hz : Nat.Prime 41 := by norm_num
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 41 ^ e → c ∈ ({41} : Finset ℕ) :=
+    fun c hc hce => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hce))
+  obtain ⟨_, _, h5no, h3src⟩ := setup5 hP hz (by decide) E hm4
+  obtain ⟨F1, _, F3, _, _, _, _, _⟩ := facts hP hK E
+  have hrP := F1 r hr hr2 (Finset.notMem_singleton.mpr hr41) p hp hrd
+  have hrS : r ∈ coreWith131071 := by
+    by_contra hn
+    exact (by omega : ¬ 272717 ≤ r) (hcut r hrP hn)
+  have hrsmall' : r = 3 ∨ r = 5 ∨ r = 7 ∨ r = 13 ∨ r = 127 ∨ r = 163 ∨ r = 1303 := by
+    simp only [coreWith131071, Finset.mem_insert, Finset.mem_singleton] at hrS
+    clear * - hrsmall hrS
+    omega
+  rcases hrsmall' with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · rw [h3src p hp hrd] at hd
+    rcases hq with rfl | rfl <;> norm_num at hd
+  · exact h5no p hp hrd
+  · rw [F3 7 hr hr2 (by decide) p hp 13 (hS (by decide)) hrd (by decide)] at hd
+    rcases hq with rfl | rfl <;> norm_num at hd
+  · rw [F3 13 hr hr2 (by decide) p hp 3301 (hS (by decide)) hrd (by decide)] at hd
+    rcases hq with rfl | rfl <;> norm_num at hd
+  · rw [F3 127 hr hr2 (by decide) p hp 3301 (hS (by decide)) hrd (by decide)] at hd
+    rcases hq with rfl | rfl <;> norm_num at hd
+  · rw [F3 163 hr hr2 (by decide) p hp 1303 (hS (by decide)) hrd (by decide)] at hd
+    rcases hq with rfl | rfl <;> norm_num at hd
+  · rw [F3 1303 hr hr2 (by decide) p hp 166783 (hS (by decide)) hrd (by decide)] at hd
+    rcases hq with rfl | rfl <;> norm_num at hd
+
 /-- The simple source of 131071 is 4194271 or is at least 67108351. -/
 theorem supplier_bound_in_131071_branch {m e p : ℕ} {P : Finset ℕ}
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
@@ -1051,39 +1088,13 @@ theorem supplier_bound_in_131071_branch {m e p : ℕ} {P : Finset ℕ}
   by_cases hfar : 67108351 ≤ p
   · exact Or.inr hfar
   left
-  have hcut := additional_prime_bound_with_131071 hP E hS
-  have hz : Nat.Prime 41 := by norm_num
-  have hK : ∀ c : ℕ, c.Prime → c ∣ 41 ^ e → c ∈ ({41} : Finset ℕ) :=
-    fun c hc hce => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hce))
-  obtain ⟨_, _, h5no, h3src⟩ := setup5 hP hz (by decide) E hm4
-  obtain ⟨F1, _, F3, _, _, _, _, _⟩ := facts hP hK E
   obtain ⟨t, htpos, ht⟩ := supplier_even_multiplier (hP p hp).1 (hP p hp).2 (by decide) hd
   have htlt : t < 256 := by clear * - ht hfar; omega
   have hcofactor : ∀ r : ℕ, r.Prime → r ≠ 2 → r ∣ t → r = 41 := by
     intro r hr hr2 hrt
-    by_contra hr41
     have hrd : r ∣ p + 1 := by rw [ht]; exact hrt.mul_left _
-    have hrP := F1 r hr hr2 (Finset.notMem_singleton.mpr hr41) p hp hrd
-    have hrsmall : r < 256 := (Nat.le_of_dvd htpos hrt).trans_lt htlt
-    have hrS : r ∈ coreWith131071 := by
-      by_contra hn
-      exact (by omega : ¬ 272717 ≤ r) (hcut r hrP hn)
-    have hrsmall' : r = 3 ∨ r = 5 ∨ r = 7 ∨ r = 13 ∨ r = 127 ∨ r = 163 := by
-      simp only [coreWith131071, Finset.mem_insert, Finset.mem_singleton] at hrS
-      clear * - hrsmall hrS
-      omega
-    rcases hrsmall' with rfl | rfl | rfl | rfl | rfl | rfl
-    · rw [h3src p hp hrd] at hd
-      norm_num at hd
-    · exact h5no p hp hrd
-    · rw [F3 7 hr hr2 (by decide) p hp 13 (hS (by decide)) hrd (by decide)] at hd
-      norm_num at hd
-    · rw [F3 13 hr hr2 (by decide) p hp 3301 (hS (by decide)) hrd (by decide)] at hd
-      norm_num at hd
-    · rw [F3 127 hr hr2 (by decide) p hp 3301 (hS (by decide)) hrd (by decide)] at hd
-      norm_num at hd
-    · rw [F3 163 hr hr2 (by decide) p hp 1303 (hS (by decide)) hrd (by decide)] at hd
-      norm_num at hd
+    have hrsmall : r < 1681 := (Nat.le_of_dvd htpos hrt).trans_lt (by omega)
+    exact small_cofactor_of_8191_or_131071 hP E hm4 hS hp (Or.inr rfl) hd hr hr2 hrd hrsmall
   obtain ⟨i, j, htform⟩ := two_pow_mul_pow_of_odd_primes_eq htpos.ne' hcofactor
   have hpEq : p = 2 * 131071 * (2 ^ i * 41 ^ j) - 1 := by rw [← htform, ← ht, Nat.add_sub_cancel]
   exact hpEq.trans (form_supplier_131071 (htform ▸ htlt) (hpEq ▸ (hP p hp).1))
@@ -1106,12 +1117,79 @@ theorem source_of_131071 {m e : ℕ} {P : Finset ℕ}
 #print axioms additional_prime_bound_with_131071
 #print axioms source_of_131071
 
+private theorem form_supplier_8191_with_131071 {i j : ℕ} (hij : 2 ^ i * 41 ^ j < 1681)
+    (hp : (2 * 8191 * (2 ^ i * 41 ^ j) - 1).Prime) :
+    2 * 8191 * (2 ^ i * 41 ^ j) - 1 = 16381 ∨
+      2 * 8191 * (2 ^ i * 41 ^ j) - 1 = 262111 ∨
+      2 * 8191 * (2 ^ i * 41 ^ j) - 1 = 1048447 := by
+  have hi : i < 11 := by
+    by_contra! hi
+    have hpow := Nat.pow_le_pow_right (by decide : 0 < 2) hi
+    have hmul : 2 ^ i ≤ 2 ^ i * 41 ^ j := Nat.le_mul_of_pos_right _ (by positivity)
+    norm_num at hpow
+    omega
+  have hj : j < 2 := by
+    by_contra! hj
+    have hpow := Nat.pow_le_pow_right (by decide : 0 < 41) hj
+    have hmul : 41 ^ j ≤ 2 ^ i * 41 ^ j := Nat.le_mul_of_pos_left _ (by positivity)
+    norm_num at hpow
+    omega
+  interval_cases j <;> interval_cases i <;> norm_num at hij
+  all_goals norm_num at hp
+  all_goals norm_num
+
+/-- A simple source of 8191 is 1048447 or at least 27538141 in this branch. -/
+theorem supplier_8191_bound_with_131071 {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 41 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 41 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (hS : coreWith131071 ⊆ P) (hp : p ∈ P) (hd : 8191 ∣ p + 1) :
+    p = 1048447 ∨ 27538141 ≤ p := by
+  by_cases hfar : 27538141 ≤ p
+  · exact Or.inr hfar
+  left
+  have hcut := additional_prime_bound_with_131071 hP E hS
+  obtain ⟨t, htpos, ht⟩ := supplier_even_multiplier (hP p hp).1 (hP p hp).2 (by decide) hd
+  have htlt : t < 1681 := by clear * - ht hfar; omega
+  have hcofactor : ∀ r : ℕ, r.Prime → r ≠ 2 → r ∣ t → r = 41 := by
+    intro r hr hr2 hrt
+    have hrd : r ∣ p + 1 := by rw [ht]; exact hrt.mul_left _
+    have hrsmall := (Nat.le_of_dvd htpos hrt).trans_lt htlt
+    exact small_cofactor_of_8191_or_131071 hP E hm4 hS hp (Or.inl rfl) hd hr hr2 hrd hrsmall
+  obtain ⟨i, j, htform⟩ := two_pow_mul_pow_of_odd_primes_eq htpos.ne' hcofactor
+  have hpEq : p = 2 * 8191 * (2 ^ i * 41 ^ j) - 1 := by rw [← htform, ← ht, Nat.add_sub_cancel]
+  have hcases : p = 16381 ∨ p = 262111 ∨ p = 1048447 :=
+    hpEq.symm ▸ form_supplier_8191_with_131071 (htform ▸ htlt) (hpEq ▸ (hP p hp).1)
+  rcases hcases with rfl | rfl | hp
+  · exact ((by decide : ¬ 272717 ≤ 16381) (hcut _ hp (by decide))).elim
+  · exact ((by decide : ¬ 272717 ≤ 262111) (hcut _ hp (by decide))).elim
+  · exact hp
+
+/-- The simple source of 8191 is unique and satisfies the sharpened bound. -/
+theorem source_of_8191_with_131071 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 41 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 41 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (heven : 2 ∣ e) (hS : coreWith131071 ⊆ P) :
+    ∃! p : ℕ, p ∈ P ∧ 8191 ∣ p + 1 ∧ (p = 1048447 ∨ 27538141 ≤ p) := by
+  have h8191 : 8191 ∈ P := hS (by decide)
+  have hmeven : 2 ∣ m := by omega
+  have htwo : ¬ 8191 ∣ 2 ^ m + 1 := no_even_root166783 (hP 8191 h8191).1 (by decide) hmeven
+  have hfortyone : ¬ 8191 ∣ 1 + 41 ^ e := by
+    rw [Nat.add_comm]
+    exact no_even_root166783 (hP 8191 h8191).1 (by decide) heven
+  exact source_of_no_roots hP E h8191 (by decide) htwo hfortyone
+    (fun _ hp hd => supplier_8191_bound_with_131071 hP E hm4 hS hp hd)
+
+#print axioms source_of_8191_with_131071
+
 private inductive CapCase where
   | no262111
   | no524287
   | no671743
   | closedNear
   | mersenne
+  | mersenneFar
   deriving DecidableEq
 
 private theorem no262111_ne_no524287 : CapCase.no262111 ≠ .no524287 := by decide
@@ -1136,13 +1214,24 @@ private theorem mersenne_ne_no524287 : CapCase.mersenne ≠ .no524287 := by deci
 private theorem mersenne_ne_no671743 : CapCase.mersenne ≠ .no671743 := by decide
 private theorem mersenne_ne_closedNear : CapCase.mersenne ≠ .closedNear := by decide
 
+private theorem no262111_ne_mersenneFar : CapCase.no262111 ≠ .mersenneFar := by decide
+private theorem no524287_ne_mersenneFar : CapCase.no524287 ≠ .mersenneFar := by decide
+private theorem no671743_ne_mersenneFar : CapCase.no671743 ≠ .mersenneFar := by decide
+private theorem closedNear_ne_mersenneFar : CapCase.closedNear ≠ .mersenneFar := by decide
+private theorem mersenne_ne_mersenneFar : CapCase.mersenne ≠ .mersenneFar := by decide
+private theorem mersenneFar_ne_no262111 : CapCase.mersenneFar ≠ .no262111 := by decide
+private theorem mersenneFar_ne_no524287 : CapCase.mersenneFar ≠ .no524287 := by decide
+private theorem mersenneFar_ne_no671743 : CapCase.mersenneFar ≠ .no671743 := by decide
+private theorem mersenneFar_ne_closedNear : CapCase.mersenneFar ≠ .closedNear := by decide
+private theorem mersenneFar_ne_mersenne : CapCase.mersenneFar ≠ .mersenne := by decide
 attribute [local simp]
   no262111_ne_no524287 no262111_ne_no671743 no262111_ne_closedNear no524287_ne_no262111 no524287_ne_no671743 no524287_ne_closedNear no671743_ne_no262111 no671743_ne_no524287 no671743_ne_closedNear closedNear_ne_no262111 closedNear_ne_no524287 closedNear_ne_no671743
   no262111_ne_mersenne no524287_ne_mersenne no671743_ne_mersenne closedNear_ne_mersenne mersenne_ne_no262111 mersenne_ne_no524287 mersenne_ne_no671743 mersenne_ne_closedNear
+  no262111_ne_mersenneFar no524287_ne_mersenneFar no671743_ne_mersenneFar closedNear_ne_mersenneFar mersenne_ne_mersenneFar mersenneFar_ne_no262111 mersenneFar_ne_no524287 mersenneFar_ne_no671743 mersenneFar_ne_closedNear mersenneFar_ne_mersenne
 
 private abbrev omitWeight (mode : CapCase) (p : ℕ) : Prop :=
   (p = 524287 ∧ (mode = .no524287 ∨ mode = .mersenne)) ∨
-    (p = 671743 ∧ (mode = .no671743 ∨ mode = .mersenne))
+    (p = 671743 ∧ (mode = .no671743 ∨ mode = .mersenne ∨ mode = .mersenneFar))
 
 private def capPremises (mode : CapCase) (P : Finset ℕ) : Prop :=
   match mode with
@@ -1151,12 +1240,15 @@ private def capPremises (mode : CapCase) (P : Finset ℕ) : Prop :=
   | .no671743 => 262111 ∈ P ∧ 671743 ∉ P
   | .closedNear => 262111 ∈ P
   | .mersenne => 262111 ∉ P ∧ 524287 ∉ P ∧ 671743 ∉ P
+  | .mersenneFar => 262111 ∉ P ∧ 671743 ∉ P ∧ 1048573 ∉ P ∧ 1048447 ∉ P
 
 private def capMersenne (mode : CapCase) (P : Finset ℕ) : Prop :=
   match mode with
-  | .mersenne => 131071 ∈ P
+  | .mersenne | .mersenneFar => 131071 ∈ P
   | _ => 131071 ∉ P
 
+private def b8191VeryFar : ℚ := (8192 / 8191) * ratio 27538141
+private def b524287Far : ℚ := (524288 / 524287) * ratio 16777183
 private def b131071WithSource : ℚ := (131072 / 131071) * ratio 4194271
 
 private def b166783 : ℚ := (166784 / 166783) * ratio 12341941
@@ -1171,35 +1263,39 @@ private def b1048573 : ℚ := (1048574 / 1048573) * ratio 46137211
 private def b524287 : ℚ := (524288 / 524287) * b1048573
 private def weight166783 (mode : CapCase) (p : ℕ) : ℚ :=
   if omitWeight mode p then 1 else
-  if p = 131071 ∧ mode = .mersenne then b131071WithSource else
+  if p = 131071 ∧ (mode = .mersenne ∨ mode = .mersenneFar) then b131071WithSource else
+  if p = 524287 ∧ mode = .mersenneFar then b524287Far else
   if p = 524287 ∧ (mode = .no671743 ∨ mode = .closedNear) then b524287 else
   if p = 1048573 ∧ (mode = .no671743 ∨ mode = .closedNear) then b1048573 else
   if p = 671743 ∧ mode = .closedNear then b671743 else
   if p = 163 then b163Near else if p = 1303 then b1303Near else
   if p = 166783 then b166783 else
-  if p = 8191 then (if mode = .no262111 ∨ mode = .mersenne then b8191Far else b8191Near) else
+  if p = 8191 then
+    (if mode = .mersenneFar then b8191VeryFar else
+      if mode = .no262111 ∨ mode = .mersenne ∨ mode = .mersenneFar then b8191Far else b8191Near) else
   if p = 262111 then b262111 else if p = 524221 then b524221 else weight p
 
 private theorem weight166783_bounds (mode : CapCase) {p : ℕ} (hp : 2 ≤ p)
-    (hn : p ∈ excluded → p = 131071 ∧ mode = .mersenne)
+    (hn : p ∈ excluded → p = 131071 ∧ (mode = .mersenne ∨ mode = .mersenneFar))
     (hskip : ¬ omitWeight mode p) :
     1 + 1 / (p : ℚ) ≤ weight166783 mode p ∧ weight166783 mode p ≤ ratio p := by
   rcases eq_or_ne p 131071 with rfl | h131071
-  · have heq := (hn (by decide)).2
-    subst mode
-    norm_num [weight166783, omitWeight, b131071WithSource, ratio]
+  · rcases (hn (by decide)).2 with rfl | rfl <;>
+      norm_num [weight166783, omitWeight, b131071WithSource, ratio]
   rcases eq_or_ne p 524287 with rfl | h524287
   · cases mode with
     | no262111 => norm_num [weight166783, omitWeight, weight, excluded, ratio]
     | no524287 => exact (hskip (Or.inl ⟨rfl, Or.inl rfl⟩)).elim
     | mersenne => exact (hskip (Or.inl ⟨rfl, Or.inr rfl⟩)).elim
     | no671743 | closedNear => norm_num [weight166783, omitWeight, b524287, b1048573, ratio]
+    | mersenneFar => norm_num [weight166783, omitWeight, b524287Far, ratio]
   rcases eq_or_ne p 1048573 with rfl | h1048573
   · cases mode <;> norm_num [weight166783, omitWeight, weight, excluded, b1048573, ratio]
   rcases eq_or_ne p 671743 with rfl | h671743
   · cases mode with
     | no671743 => exact (hskip (Or.inr ⟨rfl, Or.inl rfl⟩)).elim
-    | mersenne => exact (hskip (Or.inr ⟨rfl, Or.inr rfl⟩)).elim
+    | mersenne => exact (hskip (Or.inr ⟨rfl, Or.inr (Or.inl rfl)⟩)).elim
+    | mersenneFar => exact (hskip (Or.inr ⟨rfl, Or.inr (Or.inr rfl)⟩)).elim
     | _ => norm_num [weight166783, omitWeight, b671743, weight, excluded, ratio]
   rcases eq_or_ne p 163 with rfl | h163
   · norm_num [weight166783, omitWeight, b163Near, b1303Near, b166783, ratio]
@@ -1208,7 +1304,7 @@ private theorem weight166783_bounds (mode : CapCase) {p : ℕ} (hp : 2 ≤ p)
   rcases eq_or_ne p 166783 with rfl | h166783
   · norm_num [weight166783, omitWeight, b166783, ratio]
   rcases eq_or_ne p 8191 with rfl | h8191
-  · cases mode <;> norm_num [weight166783, omitWeight, b8191Far, b8191Near, b262111, b524221, ratio]
+  · cases mode <;> norm_num [weight166783, omitWeight, b8191Far, b8191VeryFar, b524287Far, b8191Near, b262111, b524221, ratio]
   rcases eq_or_ne p 262111 with rfl | h262111
   · norm_num [weight166783, omitWeight, b262111, b524221, ratio]
   rcases eq_or_ne p 524221 with rfl | h524221
@@ -1241,7 +1337,7 @@ private theorem cap_certificate166783 (mode : CapCase) :
     (1 + 1 / (2 : ℚ) ^ 22) * (((1 + 41 ^ 32 : ℕ) : ℚ) / ((41 ^ 32 : ℕ) : ℚ)) *
       (mersenneCap166783 mode * leafCap166783 mode) < 2 := by
   cases mode <;> norm_num [mersenneCap166783, leafCap166783, leafTail, mersenneExceptions, leafExceptions, weight166783, omitWeight, weight, excluded,
-    Finset.prod_insert, Finset.prod_singleton, ratio, b131071WithSource, b7, b13, b3301, b26407, b163Near, b1303Near, b166783, b3361, b8191Far, b8191Near, b262111, b524221, b524287, b1048573, b671743]
+    Finset.prod_insert, Finset.prod_singleton, ratio, b131071WithSource, b7, b13, b3301, b26407, b163Near, b1303Near, b166783, b3361, b8191Far, b8191VeryFar, b524287Far, b8191Near, b262111, b524221, b524287, b1048573, b671743]
 
 set_option maxHeartbeats 1500000 in
 /-- Contradictions from the product bounds for the three missing-prime cases. -/
@@ -1255,20 +1351,22 @@ private theorem close_166783_cases {m e : ℕ} {P : Finset ℕ} (mode : CapCase)
     (hmersenne : capMersenne mode P) (hmode : capPremises mode P) : False := by
   classical
   have hskip (p : ℕ) (hp : p ∈ P) : ¬ omitWeight mode p := by
-    rintro (⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl⟩)
+    rintro (⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl | rfl⟩)
     · exact (show 262111 ∈ P ∧ 524287 ∉ P from hmode).2 hp
     · exact (show 262111 ∉ P ∧ 524287 ∉ P ∧ 671743 ∉ P from hmode).2.1 hp
     · exact (show 262111 ∈ P ∧ 671743 ∉ P from hmode).2 hp
     · exact (show 262111 ∉ P ∧ 524287 ∉ P ∧ 671743 ∉ P from hmode).2.2 hp
-  have hnear (hne : ¬ (mode = .no262111 ∨ mode = .mersenne)) : 262111 ∈ P := by
+    · exact (show 262111 ∉ P ∧ 671743 ∉ P ∧ 1048573 ∉ P ∧ 1048447 ∉ P from hmode).2.1 hp
+  have hnear (hne : ¬ (mode = .no262111 ∨ mode = .mersenne ∨ mode = .mersenneFar)) : 262111 ∈ P := by
     cases mode with
     | no262111 => exact (hne (Or.inl rfl)).elim
     | no524287 => exact (show 262111 ∈ P ∧ 524287 ∉ P from hmode).1
     | no671743 => exact (show 262111 ∈ P ∧ 671743 ∉ P from hmode).1
     | closedNear => exact hmode
-    | mersenne => exact (hne (Or.inr rfl)).elim
-  have hmode_of_131071 (hp : 131071 ∈ P) : mode = .mersenne := by
-    cases mode <;> first | rfl | exact (hmersenne hp).elim
+    | mersenne => exact (hne (Or.inr (Or.inl rfl))).elim
+    | mersenneFar => exact (hne (Or.inr (Or.inr rfl))).elim
+  have hmode_of_131071 (hp : 131071 ∈ P) : mode = .mersenne ∨ mode = .mersenneFar := by
+    cases mode <;> first | exact Or.inl rfl | exact Or.inr rfl | exact (hmersenne hp).elim
   have hz : Nat.Prime 41 := by norm_num
   have h1303 := OMA.Erdos1052Z41Requires1303.requires_1303 hP hzP E hm4 hm he h127 h163 hn103
   obtain ⟨h3, h5, h5no, h3src⟩ := setup5 hP hz (by decide) E hm4
@@ -1337,6 +1435,14 @@ private theorem close_166783_cases {m e : ℕ} {P : Finset ℕ} (mode : CapCase)
         (by norm_num [weight166783, omitWeight, weight, b3361, ratio])
     by_cases hc8191 : c = 8191
     · subst c
+      by_cases hveryFar : mode = .mersenneFar
+      · subst mode
+        have hCore := core_with_131071_subset hP hzP E hm4 hm he h127 h163 hn103 hn2131
+          h3361 h3301 h26407 h166783 hmersenne
+        have hmin := (supplier_8191_bound_with_131071 hP E hm4 hCore hp hd).resolve_left
+          (fun eq => (show 262111 ∉ P ∧ 671743 ∉ P ∧ 1048573 ∉ P ∧ 1048447 ∉ P from hmode).2.2.2 (eq ▸ hp))
+        exact far_step (c := 8191) (N := 27538141) (by decide) hmin hwp
+          (by norm_num [weight166783, omitWeight, b8191VeryFar, ratio])
       by_cases hfar : mode = .no262111 ∨ mode = .mersenne
       · have hn262111 : 262111 ∉ P := by
           rcases hfar with rfl | rfl
@@ -1345,19 +1451,19 @@ private theorem close_166783_cases {m e : ℕ} {P : Finset ℕ} (mode : CapCase)
         have hf := (other_supplier_bounds hP hzP E hm4 hm he h127 h163 hn103 hn2131 h3361 h3301 h26407 hp).2 hd
         have hmin : 1048447 ≤ p := hf.resolve_left (fun eq => hn262111 (eq ▸ hp))
         exact far_step (c := 8191) (N := 1048447) (by decide) hmin hwp
-          (by norm_num [weight166783, omitWeight, b8191Far, ratio, hfar])
-      · rw [F3 8191 (by norm_num) (by decide) (by decide) p hp 262111 (hnear hfar) hd (by decide)]
-        norm_num [weight166783, omitWeight, b8191Near, b262111, b524221, ratio, hfar]
+          (by norm_num [weight166783, omitWeight, b8191Far, ratio, hfar, hveryFar])
+      · have h262111 := hnear (by simpa [hveryFar] using hfar)
+        rw [F3 8191 (by norm_num) (by decide) (by decide) p hp 262111 h262111 hd (by decide)]
+        norm_num [weight166783, omitWeight, b8191Near, b262111, b524221, ratio, hfar, hveryFar]
     by_cases hc131071 : c = 131071
     · subst c
       have hcase := hmode_of_131071 hc
-      subst mode
       have hCore := core_with_131071_subset hP hzP E hm4 hm he h127 h163 hn103 hn2131
         h3361 h3301 h26407 h166783 hc
       have hb := supplier_bound_in_131071_branch hP E hm4 hCore hp hd
       have hmin : 4194271 ≤ p := by rcases hb with rfl | hb <;> omega
       exact far_step (c := 131071) (N := 4194271) (by decide) hmin hwp
-        (by norm_num [weight166783, omitWeight, b131071WithSource, ratio])
+        (by norm_num [weight166783, omitWeight, b131071WithSource, ratio, hcase])
     by_cases hc262111 : c = 262111
     · subst c
       rcases supplier_bound_262111 hP E hm4 h3301 hp hd with rfl | hfar
@@ -1375,6 +1481,11 @@ private theorem close_166783_cases {m e : ℕ} {P : Finset ℕ} (mode : CapCase)
       | no262111 => exact (hn (by norm_num [weight166783, omitWeight, weight, excluded])).elim
       | no524287 => exact ((show 262111 ∈ P ∧ 524287 ∉ P from hmode).2 hc).elim
       | mersenne => exact ((show 262111 ∉ P ∧ 524287 ∉ P ∧ 671743 ∉ P from hmode).2.1 hc).elim
+      | mersenneFar =>
+        have hmin := (supplier_bound_524287 hP E hm4 hp hd).resolve_left
+          (fun eq => (show 262111 ∉ P ∧ 671743 ∉ P ∧ 1048573 ∉ P ∧ 1048447 ∉ P from hmode).2.2.1 (eq ▸ hp))
+        exact far_step (c := 524287) (N := 16777183) (by decide) hmin hwp
+          (by norm_num [weight166783, omitWeight, b524287Far, ratio])
       | no671743 | closedNear =>
         rcases supplier_bound_524287 hP E hm4 hp hd with rfl | hfar
         · norm_num [weight166783, omitWeight, b524287, b1048573, ratio]
@@ -1383,7 +1494,7 @@ private theorem close_166783_cases {m e : ℕ} {P : Finset ℕ} (mode : CapCase)
     by_cases hc1048573 : c = 1048573
     · subst c
       cases mode with
-      | no262111 | no524287 | mersenne =>
+      | no262111 | no524287 | mersenne | mersenneFar =>
         exact (hn (by norm_num [weight166783, omitWeight, weight, excluded])).elim
       | no671743 | closedNear =>
         exact far_step (c := 1048573) (N := 46137211) (by decide)
@@ -1453,9 +1564,9 @@ private theorem close_166783_cases {m e : ℕ} {P : Finset ℕ} (mode : CapCase)
     · intro x hx
       simp only [mersenneExceptions, Finset.mem_insert, Finset.mem_singleton] at hx
       rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases mode <;>
-        norm_num [weight166783, omitWeight, weight, excluded, ratio, b131071WithSource, b7, b13, b3301, b26407, b8191Far, b8191Near, b262111, b524221, b524287, b1048573, b671743]
+        norm_num [weight166783, omitWeight, weight, excluded, ratio, b131071WithSource, b7, b13, b3301, b26407, b8191Far, b8191VeryFar, b524287Far, b8191Near, b262111, b524221, b524287, b1048573, b671743]
   have hM0 : 0 ≤ mersenneCap166783 mode := by
-    cases mode <;> norm_num [mersenneCap166783, mersenneExceptions, weight166783, omitWeight, weight, excluded, ratio, b131071WithSource, b7, b13, b3301, b26407, b8191Far, b8191Near, b262111, b524221, b524287, b1048573,
+    cases mode <;> norm_num [mersenneCap166783, mersenneExceptions, weight166783, omitWeight, weight, excluded, ratio, b131071WithSource, b7, b13, b3301, b26407, b8191Far, b8191VeryFar, b524287Far, b8191Near, b262111, b524221, b524287, b1048573,
       Finset.prod_insert, Finset.prod_singleton]
   have hZ0 : 0 ≤ leafCap166783 mode := by
     cases mode <;> norm_num [leafCap166783, leafTail, leafExceptions, weight166783, omitWeight, weight, excluded, ratio, b163Near, b1303Near, b166783, b3361, b671743,
@@ -1737,47 +1848,7 @@ theorem divisor_131071_of_166783_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryP
   · exact h.1
   · exact (excludes_262111_of_large_h2 h hS he h4 ha hn2131 hd3361 hd26407 hd166783 hpair.1).elim
 
-/-- The large branch with 166783 requires 524287 or 671743 as an additional divisor. -/
-theorem further_divisors_of_166783_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
-    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 41)
-    (he : n.factorization 41 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
-    (ha : 21 < padicValNat 2 n) (hn2131 : ¬ 2131 ∣ n) (hd3361 : 3361 ∣ n) (hd26407 : 26407 ∣ n)
-    (hd166783 : 166783 ∣ n) : 524287 ∣ n ∨ 671743 ∣ n := by
-  have hd3301 := OMA.Erdos1052Z41TwoAlternatives.divisor_3301_of_3361_of_large_h2 h hS he h4 ha hn2131 hd3361
-  have hd163 := OMA.Erdos1052Z41Further.divisor_163_of_large_h2 h hS he h4 ha
-  obtain ⟨hd127, hd103⟩ := OMA.Erdos1052Z41.divisor_127_of_large_h2 h hS he h4 ha
-  have hd131071 := divisor_131071_of_166783_of_large_h2 h hS he h4 ha hn2131 hd3361 hd26407 hd166783
-  have hz : Nat.Prime 41 := by norm_num
-  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
-  have hzpf := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
-  obtain ⟨hP, E⟩ := kernel_balance_one h hzpf (by decide) hs
-  rw [Nat.factorization_def n Nat.prime_two] at E
-  let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({41} : Finset ℕ))
-  have hzP : 41 ∉ P := fun hp => (Finset.mem_filter.mp hp).2 (Finset.mem_singleton_self 41)
-  have dvd_of_mem (p : ℕ) (hp : p ∈ P) : p ∣ n :=
-    (Nat.mem_primeFactors.mp (Finset.mem_of_mem_erase (Finset.mem_filter.mp hp).1)).2.1
-  have mem_of_dvd (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hp41 : p ≠ 41) (hd : p ∣ n) : p ∈ P :=
-    Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hp2, Nat.mem_primeFactors.mpr ⟨hp, hd, h.2.ne'⟩⟩,
-      fun heq => hp41 (Finset.mem_singleton.mp heq)⟩
-  have he2 : 2 ≤ n.factorization 41 :=
-    (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS 41).mpr rfl).2.2
-  have hedvd : 32 ∣ n.factorization 41 := Nat.dvd_of_mod_eq_zero he
-  have he32 := Nat.le_of_dvd (Nat.lt_of_lt_of_le (by decide : 0 < 2) he2) hedvd
-  have h127 := mem_of_dvd 127 (by norm_num) (by decide) (by decide) hd127
-  have h163 := mem_of_dvd 163 (by norm_num) (by decide) (by decide) hd163
-  have hn103 : 103 ∉ P := fun hp => hd103 (dvd_of_mem 103 hp)
-  have hn2131' : 2131 ∉ P := fun hp => hn2131 (dvd_of_mem 2131 hp)
-  have h3361 := mem_of_dvd 3361 (by norm_num) (by decide) (by decide) hd3361
-  have h3301 := mem_of_dvd 3301 (by norm_num) (by decide) (by decide) hd3301
-  have h26407 := mem_of_dvd 26407 (by norm_num) (by decide) (by decide) hd26407
-  have h166783 := mem_of_dvd 166783 (by norm_num) (by decide) (by decide) hd166783
-  have h131071 := mem_of_dvd 131071 (by norm_num) (by decide) (by decide) hd131071
-  exact Or.imp (dvd_of_mem 524287) (dvd_of_mem 671743) (requires_524287_or_671743_of_131071
-    hP hzP E h4 (Nat.succ_le_of_lt ha) he32 hedvd h127 h163 hn103 hn2131'
-    h3361 h3301 h26407 h166783 h131071)
-
 #print axioms divisor_131071_of_166783_of_large_h2
-#print axioms further_divisors_of_166783_of_large_h2
 
 /-- If 524287 and 671743 both occur, every new simple prime is at least 3692799. -/
 theorem additional_prime_bound_with_524287_and_671743 {m e : ℕ} {P : Finset ℕ}
@@ -1827,5 +1898,121 @@ theorem additional_prime_bound_with_three_suppliers {m e : ℕ} {P : Finset ℕ}
 #print axioms additional_prime_bound_with_524287_and_671743
 #print axioms source_of_524287_with_671743
 #print axioms additional_prime_bound_with_three_suppliers
+
+
+/-- Without 671743, the branch with 166783 needs one of the two small suppliers. -/
+theorem requires_1048573_or_1048447_without_671743 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 41 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 41 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 41 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e) (hedvd : 32 ∣ e)
+    (h127 : 127 ∈ P) (h163 : 163 ∈ P) (hn103 : 103 ∉ P) (hn2131 : 2131 ∉ P)
+    (h3361 : 3361 ∈ P) (h3301 : 3301 ∈ P) (h26407 : 26407 ∈ P)
+    (h166783 : 166783 ∈ P) (h131071 : 131071 ∈ P) (hn671743 : 671743 ∉ P) :
+    1048573 ∈ P ∨ 1048447 ∈ P := by
+  by_contra! hn
+  have hn262111 : 262111 ∉ P := fun hp =>
+    excludes_262111 hP hzP E hm4 hm he hedvd h127 h163 hn103 hn2131 h3361 h3301 h26407 h166783 hp
+  exact close_166783_cases .mersenneFar hP hzP E hm4 hm he hedvd h127 h163 hn103 hn2131
+    h3361 h3301 h26407 h166783 h131071 ⟨hn262111, hn671743, hn.1, hn.2⟩
+
+/-- The two small suppliers cannot coexist with 524287 and the forced set. -/
+theorem small_suppliers_are_incompatible {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 41 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 41 ^ e * ∏ p ∈ P, p)
+    (hS : coreWith131071 ⊆ P) (h524287 : 524287 ∈ P)
+    (h1048573 : 1048573 ∈ P) : 1048447 ∉ P := by
+  intro hp
+  apply OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1.lower_kill
+    hP (by norm_num) E
+    (Finset.insert_subset hp (Finset.insert_subset h1048573 (Finset.insert_subset h524287 hS)))
+  norm_num [coreWith131071, Finset.prod_insert, Finset.prod_singleton]
+
+#print axioms requires_1048573_or_1048447_without_671743
+#print axioms small_suppliers_are_incompatible
+
+
+/-- Without 671743, precisely one small supplier accompanies 524287. -/
+theorem exact_small_suppliers_without_671743 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 41 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 41 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 41 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e) (hedvd : 32 ∣ e)
+    (h127 : 127 ∈ P) (h163 : 163 ∈ P) (hn103 : 103 ∉ P) (hn2131 : 2131 ∉ P)
+    (h3361 : 3361 ∈ P) (h3301 : 3301 ∈ P) (h26407 : 26407 ∈ P)
+    (h166783 : 166783 ∈ P) (h131071 : 131071 ∈ P) (hn671743 : 671743 ∉ P) :
+    524287 ∈ P ∧ ((1048573 ∈ P ∧ 1048447 ∉ P) ∨ (1048447 ∈ P ∧ 1048573 ∉ P)) := by
+  have h524287 := (requires_524287_or_671743_of_131071 hP hzP E hm4 hm he hedvd
+    h127 h163 hn103 hn2131 h3361 h3301 h26407 h166783 h131071).resolve_right hn671743
+  have hS := core_with_131071_subset hP hzP E hm4 hm he h127 h163 hn103 hn2131
+    h3361 h3301 h26407 h166783 h131071
+  refine ⟨h524287, ?_⟩
+  rcases requires_1048573_or_1048447_without_671743 hP hzP E hm4 hm he hedvd
+    h127 h163 hn103 hn2131 h3361 h3301 h26407 h166783 h131071 hn671743 with hp | hp
+  · exact Or.inl ⟨hp, small_suppliers_are_incompatible hP E hS h524287 hp⟩
+  · exact Or.inr ⟨hp, fun hq => small_suppliers_are_incompatible hP E hS h524287 hq hp⟩
+
+/-- The necessary divisors and exact small-supplier alternatives in the branch with 166783. -/
+theorem further_patterns_of_166783_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 41)
+    (he : n.factorization 41 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (hn2131 : ¬ 2131 ∣ n) (hd3361 : 3361 ∣ n) (hd26407 : 26407 ∣ n)
+    (hd166783 : 166783 ∣ n) :
+    (524287 ∣ n ∨ 671743 ∣ n) ∧
+      (¬ 671743 ∣ n → 524287 ∣ n ∧
+        ((1048573 ∣ n ∧ ¬ 1048447 ∣ n) ∨ (1048447 ∣ n ∧ ¬ 1048573 ∣ n))) := by
+  have hd3301 := OMA.Erdos1052Z41TwoAlternatives.divisor_3301_of_3361_of_large_h2 h hS he h4 ha hn2131 hd3361
+  have hd163 := OMA.Erdos1052Z41Further.divisor_163_of_large_h2 h hS he h4 ha
+  obtain ⟨hd127, hd103⟩ := OMA.Erdos1052Z41.divisor_127_of_large_h2 h hS he h4 ha
+  have hd131071 := divisor_131071_of_166783_of_large_h2 h hS he h4 ha hn2131 hd3361 hd26407 hd166783
+  have hz : Nat.Prime 41 := by norm_num
+  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
+  have hzpf := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
+  obtain ⟨hP, E⟩ := kernel_balance_one h hzpf (by decide) hs
+  rw [Nat.factorization_def n Nat.prime_two] at E
+  let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({41} : Finset ℕ))
+  have hzP : 41 ∉ P := fun hp => (Finset.mem_filter.mp hp).2 (Finset.mem_singleton_self 41)
+  have dvd_of_mem (p : ℕ) (hp : p ∈ P) : p ∣ n :=
+    (Nat.mem_primeFactors.mp (Finset.mem_of_mem_erase (Finset.mem_filter.mp hp).1)).2.1
+  have mem_of_dvd (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hp41 : p ≠ 41) (hd : p ∣ n) : p ∈ P :=
+    Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hp2, Nat.mem_primeFactors.mpr ⟨hp, hd, h.2.ne'⟩⟩,
+      fun heq => hp41 (Finset.mem_singleton.mp heq)⟩
+  have he2 : 2 ≤ n.factorization 41 :=
+    (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS 41).mpr rfl).2.2
+  have hedvd : 32 ∣ n.factorization 41 := Nat.dvd_of_mod_eq_zero he
+  have he32 := Nat.le_of_dvd (Nat.lt_of_lt_of_le (by decide : 0 < 2) he2) hedvd
+  have h127 := mem_of_dvd 127 (by norm_num) (by decide) (by decide) hd127
+  have h163 := mem_of_dvd 163 (by norm_num) (by decide) (by decide) hd163
+  have hn103 : 103 ∉ P := fun hp => hd103 (dvd_of_mem 103 hp)
+  have hn2131' : 2131 ∉ P := fun hp => hn2131 (dvd_of_mem 2131 hp)
+  have h3361 := mem_of_dvd 3361 (by norm_num) (by decide) (by decide) hd3361
+  have h3301 := mem_of_dvd 3301 (by norm_num) (by decide) (by decide) hd3301
+  have h26407 := mem_of_dvd 26407 (by norm_num) (by decide) (by decide) hd26407
+  have h166783 := mem_of_dvd 166783 (by norm_num) (by decide) (by decide) hd166783
+  have h131071 := mem_of_dvd 131071 (by norm_num) (by decide) (by decide) hd131071
+  have hdivs := requires_524287_or_671743_of_131071 hP hzP E h4 (Nat.succ_le_of_lt ha) he32 hedvd
+    h127 h163 hn103 hn2131' h3361 h3301 h26407 h166783 h131071
+  refine ⟨Or.imp (dvd_of_mem 524287) (dvd_of_mem 671743) hdivs, ?_⟩
+  intro hn671743
+  obtain ⟨h524287, hsup⟩ := exact_small_suppliers_without_671743 hP hzP E h4
+    (Nat.succ_le_of_lt ha) he32 hedvd h127 h163 hn103 hn2131' h3361 h3301 h26407 h166783
+    h131071 (fun hp => hn671743 (dvd_of_mem _ hp))
+  refine ⟨dvd_of_mem _ h524287, ?_⟩
+  rcases hsup with ⟨hp, hq⟩ | ⟨hp, hq⟩
+  · exact Or.inl ⟨dvd_of_mem _ hp, fun hd => hq (mem_of_dvd _ (by norm_num) (by decide) (by decide) hd)⟩
+  · exact Or.inr ⟨dvd_of_mem _ hp, fun hd => hq (mem_of_dvd _ (by norm_num) (by decide) (by decide) hd)⟩
+
+/-- The large branch with 166783 requires 524287 or 671743 as an additional divisor. -/
+theorem further_divisors_of_166783_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 41)
+    (he : n.factorization 41 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (hn2131 : ¬ 2131 ∣ n) (hd3361 : 3361 ∣ n) (hd26407 : 26407 ∣ n)
+    (hd166783 : 166783 ∣ n) : 524287 ∣ n ∨ 671743 ∣ n :=
+  (further_patterns_of_166783_of_large_h2 h hS he h4 ha hn2131 hd3361 hd26407 hd166783).1
+
+#print axioms further_divisors_of_166783_of_large_h2
+#print axioms exact_small_suppliers_without_671743
+#print axioms further_patterns_of_166783_of_large_h2
 
 end OMA.Erdos1052Z41With26407
