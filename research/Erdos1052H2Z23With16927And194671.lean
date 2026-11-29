@@ -70,12 +70,13 @@ theorem exponent_ge_46 {m e : ℕ} {P : Finset ℕ}
   · obtain ⟨p, hp, hdiv⟩ := (Prime.dvd_finsetProd_iff Nat.prime_two.prime _).mp hprod
     exact (hP p hp).2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two (hP p hp).1).mp hdiv).symm
 
+set_option maxHeartbeats 1200000 in
 private theorem small_odd_factor {m e p q k : ℕ} {P : Finset ℕ}
     (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
     (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
       2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
     (hm : m % 4 = 2) (hS : core ⊆ P) (hp : p ∈ P) (hpbig : 8461 < p)
-    (hk : p + 1 = q * k) (hklt : k < 6000) :
+    (hk : p + 1 = q * k) (hklt : k < 15000) (hke : 2 ∣ k) :
     ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ k → c = 23 ∨ c = 733 ∨ c = 823 := by
   intro c hc hc2 hck
   by_cases hc23 : c = 23
@@ -99,10 +100,18 @@ private theorem small_odd_factor {m e p q k : ℕ} {P : Finset ℕ}
     omega
   simp only [core, doubleCore, largeCasePrimes, Finset.mem_insert, Finset.mem_singleton] at hcmem
   rcases hcmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · omega
-  · omega
-  · omega
-  · omega
+  · clear * - hcle hklt
+    omega
+  · clear * - hcle hklt
+    omega
+  · have hmin := Nat.le_of_dvd hkpos
+      (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide : Nat.Coprime 2 8191) hke hck)
+    clear * - hmin hklt
+    omega
+  · have hmin := Nat.le_of_dvd hkpos
+      (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide : Nat.Coprime 2 8461) hke hck)
+    clear * - hmin hklt
+    omega
   · have hpEq := h3src p hp hd
     omega
   · exact (h5no p hp hd).elim
@@ -120,11 +129,17 @@ private theorem small_odd_factor {m e p q k : ℕ} {P : Finset ℕ}
     omega
 
 private theorem small_pure_8191 {i j : ℕ}
-    (hk : 2 ^ i * 23 ^ j < 2048)
+    (hk : 2 ^ i * 23 ^ j < 15000) (hke : 2 ∣ 2 ^ i * 23 ^ j)
     (hpr : (8191 * (2 ^ i * 23 ^ j) - 1).Prime)
     (hlo : 1048447 ≤ 8191 * (2 ^ i * 23 ^ j) - 1) :
     8191 * (2 ^ i * 23 ^ j) - 1 = 1048447 := by
-  have hi : i < 11 := by
+  have hi1 : 1 ≤ i := by
+    by_contra! hn
+    have heq : i = 0 := by omega
+    subst i
+    simp only [pow_zero, one_mul] at hke
+    exact (by decide : ¬ 2 ∣ 23) (Nat.prime_two.dvd_of_dvd_pow hke)
+  have hi : i < 14 := by
     by_contra! hn
     have h := Nat.mul_le_mul (Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hn)
       (Nat.succ_le_of_lt (pow_pos (by decide : 0 < (23 : ℕ)) j))
@@ -133,7 +148,7 @@ private theorem small_pure_8191 {i j : ℕ}
     omega
   have hj : j < 3 := by
     by_contra! hn
-    have h := Nat.mul_le_mul (Nat.succ_le_of_lt (pow_pos (by decide : 0 < (2 : ℕ)) i))
+    have h := Nat.mul_le_mul (Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hi1)
       (Nat.pow_le_pow_right (by decide : 0 < (23 : ℕ)) hn)
     norm_num at h
     clear * - h hk
@@ -141,18 +156,34 @@ private theorem small_pure_8191 {i j : ℕ}
   interval_cases i <;> interval_cases j
   all_goals norm_num at hk
   all_goals norm_num at hlo
-  all_goals norm_num at hpr
-  all_goals decide
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 7 ∣ 8666077) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 17332155) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 1507143) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 11 ∣ 34664311) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 17 ∣ 3014287) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 69328623) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 6028575) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 769 ∣ 12057151) (by decide) (by decide)) hpr).elim
+  · decide
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 24114303) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 2096895) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 7 ∣ 48228607) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 7 ∣ 4193791) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 96457215) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 8387583) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 1531 ∣ 16775167) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 33550335) (by decide) (by decide)) hpr).elim
+  · exact ((Nat.not_prime_of_dvd_of_lt (by decide : 11 ∣ 67100671) (by decide) (by decide)) hpr).elim
 
 set_option maxHeartbeats 1500000 in
-/-- A simple supplier of 8191 is 1048447 or at least 16775167. -/
-theorem supplier_8191_sharp {m e p : ℕ} {P : Finset ℕ}
+/-- A simple supplier of 8191 is 1048447 or at least 122864999. -/
+theorem supplier_8191_very_large {m e p : ℕ} {P : Finset ℕ}
     (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
     (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
       2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
     (hm : m % 4 = 2) (hS : core ⊆ P) (hp : p ∈ P) (hdiv : 8191 ∣ p + 1) :
-    p = 1048447 ∨ 16775167 ≤ p := by
-  by_cases hlarge : 16775167 ≤ p
+    p = 1048447 ∨ 122864999 ≤ p := by
+  by_cases hlarge : 122864999 ≤ p
   · exact Or.inr hlarge
   left
   have hlo : 1048447 ≤ p := by
@@ -163,35 +194,68 @@ theorem supplier_8191_sharp {m e p : ℕ} {P : Finset ℕ}
       exact ((by decide : ¬ 365726 ≤ 262111) (extra_prime_cutoff hP E hS _ hp (by decide))).elim
     · exact h
   obtain ⟨k, hk⟩ := hdiv
-  have hklt : k < 2048 := by clear * - hk hlarge; omega
+  have hklt : k < 15000 := by clear * - hk hlarge; omega
   have hk0 : k ≠ 0 := by rintro rfl; simp at hk
   have hpEq : p = 8191 * k - 1 := by rw [← hk, Nat.add_sub_cancel]
   have hodd := (hP p hp).1.eq_two_or_odd.resolve_left (hP p hp).2
   have htwo : 2 ∣ p + 1 := by clear * - hodd; omega
   have hke : 2 ∣ k := (Nat.prime_two.dvd_mul.mp (hk ▸ htwo)).resolve_left (by decide)
+  have hpbig : 8461 < p := lt_of_lt_of_le (by decide) hlo
   have hn733 : ¬ 733 ∣ k := by
     intro hh
     obtain ⟨l, hl⟩ := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide : Nat.Coprime 2 733) hke hh
-    have hc : l = 1 := by clear * - hklt hk0 hl; omega
+    have hl1 : 1 ≤ l := by clear * - hk0 hl; omega
+    have hlu : l ≤ 10 := by clear * - hklt hl; omega
     have hpr := (hP p hp).1
-    rw [hpEq, hl, hc] at hpr
-    exact (Nat.not_prime_of_dvd_of_lt (by decide : 5 ∣ 12008005) (by decide) (by decide)) hpr
+    rw [hpEq, hl] at hpr
+    interval_cases l
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 5 ∣ 12008005) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 24016011) (by decide) (by decide)) hpr
+    · have hd3 : 3 ∣ k := by rw [hl]; decide
+      have hc := small_odd_factor hP E hm hS hp hpbig hk hklt hke 3 Nat.prime_three (by decide) hd3
+      omega
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 13 ∣ 48032023) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 60040029) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 5 ∣ 72048035) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 17 ∣ 84056041) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 96064047) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 61 ∣ 108072053) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 11 ∣ 120080059) (by decide) (by decide)) hpr
   have hn823 : ¬ 823 ∣ k := by
     intro hh
     obtain ⟨l, hl⟩ := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide : Nat.Coprime 2 823) hke hh
-    have hc : l = 1 := by clear * - hklt hk0 hl; omega
+    have hl1 : 1 ≤ l := by clear * - hk0 hl; omega
+    have hlu : l ≤ 9 := by clear * - hklt hl; omega
     have hpr := (hP p hp).1
-    rw [hpEq, hl, hc] at hpr
-    exact (Nat.not_prime_of_dvd_of_lt (by decide : 5 ∣ 13482385) (by decide) (by decide)) hpr
-  have hpbig : 8461 < p := lt_of_lt_of_le (by decide) hlo
-  have hks : k < 6000 := hklt.trans (by decide)
+    rw [hpEq, hl] at hpr
+    interval_cases l
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 5 ∣ 13482385) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 26964771) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 31 ∣ 40447157) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 19 ∣ 53929543) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 67411929) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 5 ∣ 80894315) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 29 ∣ 94376701) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 3 ∣ 107859087) (by decide) (by decide)) hpr
+    · exact (Nat.not_prime_of_dvd_of_lt (by decide : 11 ∣ 121341473) (by decide) (by decide)) hpr
   obtain ⟨i, j, hkj⟩ := two_pow_mul_pow_of_odd_primes_eq hk0 (fun c hc hc2 hck =>
-    (small_odd_factor hP E hm hS hp hpbig hk hks c hc hc2 hck).elim id
+    (small_odd_factor hP E hm hS hp hpbig hk hklt hke c hc hc2 hck).elim id
       (fun h => h.elim (fun heq => (hn733 (heq ▸ hck)).elim) (fun heq => (hn823 (heq ▸ hck)).elim)))
   have hpr := (hP p hp).1
   rw [hpEq, hkj] at hpr hlo ⊢
-  rw [hkj] at hklt
-  exact small_pure_8191 hklt hpr hlo
+  rw [hkj] at hklt hke
+  exact small_pure_8191 hklt hke hpr hlo
+
+/-- A simple supplier of 8191 is 1048447 or at least 16775167. -/
+theorem supplier_8191_sharp {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hS : core ⊆ P) (hp : p ∈ P) (hdiv : 8191 ∣ p + 1) :
+    p = 1048447 ∨ 16775167 ≤ p := by
+  rcases supplier_8191_very_large hP E hm hS hp hdiv with h | h
+  · exact Or.inl h
+  · exact Or.inr ((by decide : 16775167 ≤ 122864999).trans h)
 
 private theorem small_pure_823 {i j : ℕ}
     (hk : 2 ^ i * 23 ^ j < 5864)
@@ -255,9 +319,9 @@ theorem supplier_823_sharp {m e p : ℕ} {P : Finset ℕ}
     rw [hk]
     exact Nat.mul_dvd_mul_left 823 hh
   have hpbig : 8461 < p := lt_of_lt_of_le (by decide) hlo
-  have hks : k < 6000 := hklt.trans (by decide)
+  have hks : k < 15000 := hklt.trans (by decide)
   obtain ⟨i, j, hkj⟩ := two_pow_mul_pow_of_odd_primes_eq hk0 (fun c hc hc2 hck =>
-    (small_odd_factor hP E hm hS hp hpbig hk hks c hc hc2 hck).elim id
+    (small_odd_factor hP E hm hS hp hpbig hk hks hke c hc hc2 hck).elim id
       (fun h => h.elim (fun heq => (hn733 (heq ▸ hck)).elim) (fun heq => (hn823 (heq ▸ hck)).elim)))
   have hpr := (hP p hp).1
   have hbase : 1685503 ≤ p := (by decide : 1685503 ≤ 3371007).trans hlo
