@@ -1147,4 +1147,237 @@ theorem large_h2_3391_requires_6781_or_8191 {n : ℕ} (h : Erdos1052.IsUnitaryPe
   exact (mem_6781_or_8191_of_mem_3391 hP hzP E h4 (by omega) (by omega) h127 h421 h3391).imp
     dvd_of_mem_prime_filter dvd_of_mem_prime_filter
 
+set_option maxHeartbeats 2000000 in
+/-- A simple supplier of 16381 in the large 8191 branch is at least 3472771. -/
+theorem supplier_16381_ge_3472771 {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ r ∈ P, r)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 3 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h8191 : 8191 ∈ P)
+    (hp : p ∈ P) (hd : 16381 ∣ p + 1) : 3472771 ≤ p := by
+  by_contra! hbig
+  obtain ⟨k, hk⟩ := hd
+  have hlim : k < 212 := by clear * - hk hbig; omega
+  obtain ⟨i, j, a, b, hi1, hi9, hj1, ha1, hb1, rfl⟩ :=
+    small_multiplier_shape hP hzP E hm4 hm he h127 h421 h3391 h8191 hp
+      (by decide) (by decide) hk (by omega)
+  have hpEq : p = 16381 * (2 ^ i * 53 ^ j * 13 ^ a * 127 ^ b) - 1 := by omega
+  have hpPr := (hP p hp).1
+  rw [hpEq] at hpPr
+  clear * - hpPr hlim hi1 hi9 hj1 ha1 hb1
+  interval_cases i <;> interval_cases j <;> interval_cases a <;> interval_cases b
+  all_goals norm_num at hlim
+  · exact not_prime_of_factor (d := 181) (by decide) (by decide) (by decide) hpPr
+  · exact not_prime_of_factor (d := 5) (by decide) (by decide) (by decide) hpPr
+  · exact not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hpPr
+  · exact not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hpPr
+  · exact not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hpPr
+  · exact not_prime_of_factor (d := 7) (by decide) (by decide) (by decide) hpPr
+  · exact not_prime_of_factor (d := 509) (by decide) (by decide) (by decide) hpPr
+  · exact not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hpPr
+  · exact not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hpPr
+  · exact not_prime_of_factor (d := 19) (by decide) (by decide) (by decide) hpPr
+  · exact not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hpPr
+  · exact not_prime_of_factor (d := 233) (by decide) (by decide) (by decide) hpPr
+
+private def b13Three : ℚ := 14 / 13
+private def b7Three : ℚ := (8 / 7) * b13Three
+private def b16381 : ℚ := (16382 / 16381) * ratio 3472771
+private def b8191Three : ℚ := (8192 / 8191) * b16381
+private def b3391Three : ℚ := (3392 / 3391) * ratio 1736191
+
+private def weightThree (p : ℕ) : ℚ :=
+  if p = 13 then b13Three else if p = 7 then b7Three else
+    if p = 16381 then b16381 else if p = 8191 then b8191Three else
+    if p = 3391 then b3391Three else if p = 421 then b421Min else
+    if p = 211 then b211Min else weight p
+
+private theorem weightThree_bounds {p : ℕ} (hp : 2 ≤ p) (h31 : p ≠ 31)
+    (h13567 : p ≠ 13567) :
+    1 + 1 / (p : ℚ) ≤ weightThree p ∧ weightThree p ≤ ratio p := by
+  by_cases h13 : p = 13
+  · subst p; norm_num [weightThree, ratio, b13Three]
+  by_cases h7 : p = 7
+  · subst p; norm_num [weightThree, ratio, b7Three, b13Three]
+  by_cases h16381 : p = 16381
+  · subst p; norm_num [weightThree, ratio, b16381]
+  by_cases h8191 : p = 8191
+  · subst p; norm_num [weightThree, ratio, b8191Three, b16381]
+  by_cases h3391 : p = 3391
+  · subst p; norm_num [weightThree, ratio, b3391Three]
+  by_cases h421 : p = 421
+  · subst p; norm_num [weightThree, ratio, b421Min]
+  by_cases h211 : p = 211
+  · subst p; norm_num [weightThree, ratio, b211Min, b421Min]
+  simpa only [weightThree, if_neg h13, if_neg h7, if_neg h16381, if_neg h8191, if_neg h3391,
+    if_neg h421, if_neg h211] using weight_bounds hp h31 h13567
+
+set_option maxHeartbeats 3500000 in
+/-- If 3 divides the odd half of the 2-exponent, the large 8191 branch without 13567 requires 27127. -/
+theorem mem_27127_of_mem_8191_of_three_dvd_half {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 4 ≤ e)
+    (h127P : 127 ∈ P) (h421P : 421 ∈ P) (h3391P : 3391 ∈ P)
+    (h8191P : 8191 ∈ P) (hn13567 : 13567 ∉ P) (hmThree : 3 ∣ m / 2) : 27127 ∈ P := by
+  classical
+  by_contra hn27127
+  have hdiv := mem_13567_or_16381_or_27127_of_mem_8191 hP hzP E hm4 hm he
+    h127P h421P h3391P h8191P
+  have h16381P := Or.resolve_right (hdiv.resolve_left hn13567) hn27127
+  have he3 : 3 ≤ e := by omega
+  have hn3301 : 3301 ∉ P := fun h =>
+    Required3301Or3391.not_both_3301_and_3391 hP hzP E hm4 hm he3 h127P h421P h h3391P
+  have hz : Nat.Prime 53 := by norm_num
+  obtain ⟨_, _, h5no, h3src⟩ := setup5 hP hz (by decide) E hm4
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) := fun c hc hd =>
+    Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨_, _, F3, _, _, F6, _, _⟩ := facts hP hK E
+  have h13P := OMA.Erdos1052H2Frontier.thirteen_mem_of_large_balance
+    (Or.inr (Or.inr rfl)) hP hzP E hm4 hm he3
+  have hn31 : 31 ∉ P := fun h =>
+    (by decide : ¬ 1784 ≤ (31 : ℕ))
+      ((additional_simple_prime_bounds hP hzP E hm4 hm he3 h127P h421P).1 31 h (by decide))
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ weightThree p ∧ weightThree p ≤ ratio p :=
+    fun p hp => weightThree_bounds (hP p hp).1.two_le
+      (fun h => hn31 (h ▸ hp)) (fun h => hn13567 (h ▸ hp))
+  have hstep : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
+      (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({53} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
+      weightThree c ≠ ratio c →
+      (1 + 1 / (c : ℚ)) * weightThree p ≤ weightThree c := by
+    intro p hp c hc hd hmin hne
+    have hwp := (hBd p hp).2
+    have hpPrime := (hP p hp).1
+    by_cases h3 : c = 3
+    · subst c
+      rw [h3src p hp hd]
+      norm_num [weightThree, weight]
+    by_cases h5 : c = 5
+    · subst c
+      exact (h5no p hp hd).elim
+    by_cases h7 : c = 7
+    · subst c
+      rw [F3 7 (by decide) (by decide) (by decide) p hp 13 h13P hd (by decide)]
+      norm_num [weightThree, b7Three, b13Three]
+    by_cases h13 : c = 13
+    · subst c
+      exact (BranchAbundanceLower.three_not_dvd_half_of_supplier_13 hP E hm4 hp hd hmThree).elim
+    by_cases h127 : c = 127
+    · subst c
+      rcases supplier_127_eq_or_large_fast hP hzP E hm4 hm he3 h127P h421P hp hd with rfl | hfar
+      · exact (hn3301 hp).elim
+      · exact far_step (c := 127) (N := 430783) (by decide) hfar hwp
+          (by norm_num [weightThree, weight, b127, ratio])
+    by_cases h211 : c = 211
+    · subst c
+      rw [F3 211 (by norm_num) (by decide) (by decide) p hp 421 h421P hd (by decide)]
+      norm_num [weightThree, weight, b211Min, b421Min]
+    by_cases h421 : c = 421
+    · subst c
+      have hfar : 53887 ≤ p := by
+        rcases supplier_421_eq_or_large hP hzP E hm4 hm he3 h127P h421P hp hd with rfl | hfar
+        · exact ((by decide : ¬ (421 : ℕ) ≤ 13)
+            (hmin 13 (by norm_num) (by decide) (by decide) (by decide))).elim
+        · exact hfar
+      exact far_step (c := 421) (N := 53887) (by decide) hfar hwp
+        (by norm_num [weightThree, b421Min, ratio])
+    by_cases h3391 : c = 3391
+    · subst c
+      rcases supplier_3391_eq_or_ge_1736191 hP hzP E hm4 hm he3 h127P h421P h3391P h8191P hp hd with rfl | hfar
+      · exact (hn27127 hp).elim
+      · exact far_step (c := 3391) (N := 1736191) (by decide) hfar hwp
+          (by norm_num [weightThree, b3391Three, ratio])
+    by_cases h8191 : c = 8191
+    · subst c
+      rw [F3 8191 (by norm_num) (by decide) (by decide) p hp 16381 h16381P hd (by decide)]
+      norm_num [weightThree, b8191Three, b16381]
+    by_cases h16381 : c = 16381
+    · subst c
+      have hfar := supplier_16381_ge_3472771 hP hzP E hm4 hm he3 h127P h421P h3391P h8191P hp hd
+      exact far_step (c := 16381) (N := 3472771) (by decide) hfar hwp
+        (by norm_num [weightThree, b16381, ratio])
+    have h31 : c ≠ 31 := fun h => hn31 (h ▸ hc)
+    have h13567 : c ≠ 13567 := fun h => hn13567 (h ▸ hc)
+    exact (hne (by simp [weightThree, weight, h8191, h16381, h3391, h421, h211, h13567,
+      h3, h5, h7, h13, h31, h127])).elim
+  obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E weightThree hBd hstep
+  have hL := fun x hx => hP x (hLP hx)
+  have hf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 53 :=
+    fun x hx c hc h2 hd => Finset.mem_singleton.mp (hLleaf x hx c hc h2 hd)
+  have hβ : ∀ x ∈ L, 1 ≤ weightThree x ∧ weightThree x ≤ ratio x := by
+    intro x hx
+    obtain ⟨h1,h2⟩ := hBd x (hLP hx)
+    refine ⟨?_, h2⟩
+    have hp : (0 : ℚ) ≤ 1 / (x : ℚ) := by positivity
+    linarith
+  let C := (∏ p ∈ mersenneExceptions, weightThree p) * (536870912 / 536870911)
+  let D := (∏ p ∈ leafExceptions, weightThree p) * leafTail
+  have hM : ∏ x ∈ L.filter (fun x => ¬ 53 ∣ x + 1), weightThree x ≤ C := by
+    apply mersenne_product_sharp weightThree
+    · intro x hx; exact (hL x (Finset.mem_filter.mp hx).1).1
+    · intro x hx
+      obtain ⟨hLx, hnx⟩ := Finset.mem_filter.mp hx
+      exact two_pow_of_no_odd_prime (fun c hc h2 hd => hnx (hf x hLx c hc h2 hd ▸ hd))
+    · intro x hx; exact hβ x (Finset.mem_filter.mp hx).1
+    · intro x hx
+      simp only [mersenneExceptions, Finset.mem_insert, Finset.mem_singleton] at hx
+      rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        norm_num [weightThree, weight, ratio, b7Three, b13Three, b127, b8191Three, b16381]
+  have hZ : ∏ x ∈ L.filter (fun x => 53 ∣ x + 1), weightThree x ≤ D := by
+    apply leaf_cap_for_weight
+    · intro x hx; exact hL x (Finset.mem_filter.mp hx).1
+    · intro x hx
+      obtain ⟨hxL, hxd⟩ := Finset.mem_filter.mp hx
+      exact ⟨hxd, hf x hxL⟩
+    · intro x hx; exact hβ x (Finset.mem_filter.mp hx).1
+    · intro x hx
+      simp only [leafExceptions, Finset.mem_insert, Finset.mem_singleton] at hx
+      rcases hx with rfl | rfl | rfl | rfl <;>
+        norm_num [weightThree, weight, ratio, b211Min, b421Min, b3391Three]
+  have hC0 : 0 ≤ C := by
+    norm_num [C, mersenneExceptions, Finset.prod_insert, weightThree, weight, ratio, b7Three, b13Three, b127, b8191Three, b16381]
+  have hD0 : 0 ≤ D := by
+    norm_num [D, leafExceptions, Finset.prod_insert, weightThree, weight, ratio,
+      b211Min, b421Min, b3391Three, leafTail]
+  have hX : ∏ x ∈ L, weightThree x ≤ C * D := by
+    rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => 53 ∣ x + 1), mul_comm]
+    exact mul_le_mul hM hZ (Finset.prod_nonneg fun x hx =>
+      zero_le_one.trans (hβ x (Finset.mem_filter.mp hx).1).1) hC0
+  have hnum : (1 + 1 / (2 : ℚ) ^ 22) * (((1 + 53 ^ 4 : ℕ) : ℚ) / ((53 ^ 4 : ℕ) : ℚ)) *
+      (C * D) < 2 := by
+    norm_num [C, D, mersenneExceptions, leafExceptions, Finset.prod_insert, weightThree, weight,
+      ratio, b7Three, b13Three, b127, b8191Three, b16381, b211Min, b421Min, b3391Three, leafTail]
+  apply table_close hm ?_ (by positivity) (kk_le (by decide : 1 ≤ (53 : ℕ)) (le_refl 53) he)
+    hC0 hD0 (le_refl D) hnum
+  exact hmain.trans (mul_le_mul_of_nonneg_left hX (by positivity))
+
+/-- If the odd half of the 2-exponent is divisible by 3, 27127 divides the 8191 branch without 13567. -/
+theorem large_h2_8191_requires_27127_of_three_dvd_half {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53)
+    (he : n.factorization 53 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (hd3391 : 3391 ∣ n) (hd8191 : 8191 ∣ n)
+    (hn13567 : ¬ 13567 ∣ n) (hmThree : 3 ∣ padicValNat 2 n / 2) : 27127 ∣ n := by
+  have hz : Nat.Prime 53 := by norm_num
+  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
+  have hzpf := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
+  obtain ⟨hP, E⟩ := kernel_balance_one h hzpf (by decide) hs
+  rw [Nat.factorization_def n Nat.prime_two] at E
+  let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({53} : Finset ℕ))
+  have hzP : 53 ∉ P := fun hm => (Finset.mem_filter.mp hm).2 (Finset.mem_singleton_self 53)
+  have mem_of_dvd (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hp53 : p ≠ 53) (hpd : p ∣ n) :
+      p ∈ P := mem_prime_filter_of_dvd h.2.ne' hp hp2 hp53 hpd
+  have h127 := mem_of_dvd 127 (by norm_num) (by decide) (by decide)
+    (OMA.Erdos1052Z53.divisor_127_of_large_h2 h hS he h4 ha).1
+  have h421 := mem_of_dvd 421 (by norm_num) (by decide) (by decide)
+    (divisors_of_large_h2 h hS he h4 ha).1
+  have h3391 := mem_of_dvd 3391 (by norm_num) (by decide) (by decide) hd3391
+  have he2 : 2 ≤ n.factorization 53 :=
+    (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS 53).mpr rfl).2.2
+  have h8191 := mem_of_dvd 8191 (by norm_num) (by decide) (by decide) hd8191
+  exact dvd_of_mem_prime_filter (mem_27127_of_mem_8191_of_three_dvd_half
+    hP hzP E h4 (by omega) (by omega) h127 h421 h3391 h8191
+    (fun hp => hn13567 (dvd_of_mem_prime_filter hp)) hmThree)
+
 end OMA.Erdos1052Z53With421.Branch8191
