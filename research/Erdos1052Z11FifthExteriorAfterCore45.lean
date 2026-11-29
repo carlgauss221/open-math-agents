@@ -12,7 +12,6 @@ open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith21797
 open OMA.Erdos1052Z11SecondCoreSieve (secondCandidates)
 open OMA.Erdos1052Z11WeightedSecondExteriorAfterCore45 (weightedSecondPairs)
 open OMA.Erdos1052Z11ThirdExteriorCaps (second_data)
-open OMA.Erdos1052Z11FourthExteriorCaps (third_data)
 open OMA.Erdos1052Z11ShortFourthExterior (shortFourthCandidates far_fourth_short_cases)
 open OMA.Erdos1052Z11FourthPrefixGapSieve (fourth_prefix_gap)
 open OMA.Erdos1052Z11FourthPrefixGapBands (fourth_prefix_gap_of_band prefix_gap_tail_cap)
@@ -56,33 +55,21 @@ private theorem core_prod_lt_two {m e : ℕ} {P C : Finset ℕ}
     _ ≤ seedRatio m e * (∏ x ∈ P, W x) := mul_le_mul_of_nonneg_left hProdLe (seedRatio_nonneg _ _)
     _ = 2 := abundance_eq_of_balance hP E
 
-/-- In either far profile the fifth exterior minimum exists below the uniform cutoff,
-with its successor supported by the core enlarged by the first four minima. -/
-theorem far_fifth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
-    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
-    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
-    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
-    let C := coreWith2179742219647188991 b
-    let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
-    ∃ p ∈ P \ C, ∃ q ∈ P \ insert p C, ∃ r ∈ P \ insert q (insert p C),
-      ∃ s ∈ P \ insert r (insert q (insert p C)),
-      ∃ t ∈ P \ insert s (insert r (insert q (insert p C))),
-      (p, q) ∈ weightedSecondPairs b ∧ r ∈ secondCandidates b ∧ s ∈ shortFourthCandidates b ∧
-      p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < 1200000000000000000000000 ∧
-      (∀ x ∈ P \ C, p ≤ x) ∧ (∀ x ∈ P \ insert p C, q ≤ x) ∧
-      (∀ x ∈ P \ insert q (insert p C), r ≤ x) ∧
-      (∀ x ∈ P \ insert r (insert q (insert p C)), s ≤ x) ∧
-      (∀ x ∈ P \ insert s (insert r (insert q (insert p C))), t ≤ x) ∧
-      (∀ x ∈ ({p, q, r, s} : Finset ℕ),
-        ∀ v : ℕ, v.Prime → v ≠ 2 → v ≠ 11 → v ∣ x + 1 → v ∈ C) ∧
-      (∀ v : ℕ, v.Prime → v ≠ 2 → v ≠ 11 → v ∣ t + 1 → v ∈ insert s (insert r (insert q (insert p C)))) := by
+/-- The four exterior primes leave a uniform abundance gap in the two far profiles. -/
+theorem four_prefix_weighted_gap {m e b p q r s : ℕ} {P : Finset ℕ}
+    (hP : ∀ x ∈ P, x.Prime ∧ x ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ x ∈ P, (x + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ x ∈ P, x)
+    (hb : b ∈ partners) (hCoreP : coreWith2179742219647188991 b ⊆ P)
+    (hp : p ∈ P \ coreWith2179742219647188991 b)
+    (hq : q ∈ P \ insert p (coreWith2179742219647188991 b))
+    (hr : r ∈ P \ insert q (insert p (coreWith2179742219647188991 b)))
+    (hs : s ∈ P \ insert r (insert q (insert p (coreWith2179742219647188991 b))))
+    (hPair : (p, q) ∈ weightedSecondPairs b) (hrList : r ∈ secondCandidates b)
+    (hsList : s ∈ shortFourthCandidates b) (hpq : p < q) (hqr : q < r) (hrs : r < s) :
+    seedRatio 382 78 * (∏ x ∈ insert s (insert r (insert q (insert p (coreWith2179742219647188991 b)))), W x)
+      ≤ 2 - 12 / (10 : ℚ) ^ 23 := by
   let C := coreWith2179742219647188991 b
-  let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
-  obtain ⟨p, hp, q, hq, r, hr, s, hs, hPair, hrList, hpq, hqr, hrs, hrHi, _,
-    hFirst, hSecond, hThird, hFourth, hsList, hSupport⟩ :=
-    far_fourth_short_cases h hS hm4 he4 hb hCore hAbsent
-  obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
   obtain ⟨hpP, hpOut⟩ := Finset.mem_sdiff.mp hp
   obtain ⟨hqP, hqOut⟩ := Finset.mem_sdiff.mp hq
   obtain ⟨hrP, hrOut⟩ := Finset.mem_sdiff.mp hr
@@ -91,7 +78,9 @@ theorem far_fifth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   obtain ⟨hpFar, hqList⟩ := Finset.mem_product.mp (Finset.mem_filter.mp hIndependent).1
   have hpFloor := far_floor b hb p hpFar
   obtain ⟨hqFloor, _⟩ := second_data hb hqList hqHi
-  obtain ⟨_, hrFloor⟩ := third_data hb hrList hrHi (hqFloor.trans_lt hqr)
+  have hThirdFloor : ∀ b ∈ partners, ∀ r ∈ secondCandidates b,
+      62331255119565671263 < r → 70243201813508792023 ≤ r := by decide +kernel
+  have hrFloor := hThirdFloor b hb r hrList (hqFloor.trans_lt hqr)
   let C' := insert s (insert r (insert q (insert p C)))
   have hC'P : C' ⊆ P :=
     Finset.insert_subset hsP (Finset.insert_subset hrP (Finset.insert_subset hqP (Finset.insert_subset hpP hCoreP)))
@@ -106,7 +95,7 @@ theorem far_fifth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     · push Not at hLarge
       obtain ⟨hpSmall, hqSmall, hrSmall, hsSmall⟩ := hLarge
       obtain ⟨hFree, hNoEleven, _⟩ := free_data b hb
-      have hUnique := (facts hP (supported_eleven (e := n.factorization 11)) E).2.2.1
+      have hUnique := (facts hP (supported_eleven (e := e)) E).2.2.1
       let U := ({p, q, r, s} : Finset ℕ)
       have hUP : U ⊆ P := by
         intro x hx
@@ -130,6 +119,37 @@ theorem far_fifth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     calc
       _ = seedRatio 382 78 * (∏ x ∈ C, W x) * W p * W q * W r * W s := by rw [hProd]; ring
       _ ≤ _ := hGap
+  exact hAugGap
+
+/-- In either far profile the fifth exterior minimum exists below the uniform cutoff,
+with its successor supported by the core enlarged by the first four minima. -/
+theorem far_fifth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let C := coreWith2179742219647188991 b
+    let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+    ∃ p ∈ P \ C, ∃ q ∈ P \ insert p C, ∃ r ∈ P \ insert q (insert p C),
+      ∃ s ∈ P \ insert r (insert q (insert p C)),
+      ∃ t ∈ P \ insert s (insert r (insert q (insert p C))),
+      (p, q) ∈ weightedSecondPairs b ∧ r ∈ secondCandidates b ∧ s ∈ shortFourthCandidates b ∧
+      p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < 1200000000000000000000000 ∧
+      (∀ x ∈ P \ C, p ≤ x) ∧ (∀ x ∈ P \ insert p C, q ≤ x) ∧
+      (∀ x ∈ P \ insert q (insert p C), r ≤ x) ∧
+      (∀ x ∈ P \ insert r (insert q (insert p C)), s ≤ x) ∧
+      (∀ x ∈ P \ insert s (insert r (insert q (insert p C))), t ≤ x) ∧
+      (∀ x ∈ ({p, q, r, s} : Finset ℕ),
+        ∀ v : ℕ, v.Prime → v ≠ 2 → v ≠ 11 → v ∣ x + 1 → v ∈ C) ∧
+      (∀ v : ℕ, v.Prime → v ≠ 2 → v ≠ 11 → v ∣ t + 1 → v ∈ insert s (insert r (insert q (insert p C)))) := by
+  let C := coreWith2179742219647188991 b
+  let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+  obtain ⟨p, hp, q, hq, r, hr, s, hs, hPair, hrList, hpq, hqr, hrs, _, _,
+    hFirst, hSecond, hThird, hFourth, hsList, hSupport⟩ :=
+    far_fourth_short_cases h hS hm4 he4 hb hCore hAbsent
+  obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
+  let C' := insert s (insert r (insert q (insert p C)))
+  have hAugGap := four_prefix_weighted_gap hP E hb hCoreP hp hq hr hs hPair hrList hsList hpq hqr hrs
   have hTailNonneg : 0 ≤ B 1200000000000000000000000 ^ 21 *
       extendedPureTailBound 1200000000000000000000000 :=
     mul_nonneg (pow_nonneg (B_nonneg (by decide)) _) (extended_pure_tail_nonneg _)
@@ -141,7 +161,8 @@ theorem far_fifth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     rw [available_count b hb]
   obtain ⟨hm, he⟩ := seed_exponents_ge hP E hm4 he4 hb hCoreP
   obtain ⟨t, ht, htHi, hFifth, htSupport⟩ :=
-    least_exterior_after_four_insert_lt_of_pure_cap hP E hCoreP hpP hqP hrP hsP hm he hCard
+    least_exterior_after_four_insert_lt_of_pure_cap hP E hCoreP (Finset.mem_sdiff.mp hp).1 (Finset.mem_sdiff.mp hq).1
+      (Finset.mem_sdiff.mp hr).1 (Finset.mem_sdiff.mp hs).1 hm he hCard
       (by decide) (extended_pure_prod_le (by decide)) hCap
   have hts : s < t := by
     obtain ⟨htP, htOut⟩ := Finset.mem_sdiff.mp ht
