@@ -349,4 +349,127 @@ theorem factor3947_dvd : factor3947 ∣ 4 ^ (3947 : ℕ) + 1 := by
   rw [Nat.add_mod, ← hmod]
   decide
 
+/- Prime witnesses used by the index sieve from 4096 to 6144. -/
+set_option maxRecDepth 4096 in
+private theorem prime_witness_631357 : (631357 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 2) (fuel := 20) (by decide)
+    [2, 2, 3, 11, 4783] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+private theorem prime_witness_10631 : (10631 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 11) (fuel := 14) (by decide)
+    [2, 5, 1063] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+private theorem prime_witness_3635803 : (3635803 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 2) (fuel := 22) (by decide)
+    [2, 3, 3, 19, 10631] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact prime_witness_10631 | norm_num
+
+set_option maxRecDepth 4096 in
+theorem prime_witness_686388140561423737 : (686388140561423737 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 11) (fuel := 60) (by decide)
+    [2, 2, 2, 3, 3, 4153, 631357, 3635803] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact prime_witness_631357 | exact prime_witness_3635803 | norm_num
+
+set_option maxRecDepth 4096 in
+theorem prime_witness_34074497 : (34074497 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 3) (fuel := 26) (by decide)
+    [2, 2, 2, 2, 2, 2, 2, 509, 523] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+theorem prime_witness_11780101 : (11780101 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 6) (fuel := 24) (by decide)
+    [2, 2, 3, 3, 3, 5, 5, 4363] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+theorem prime_witness_5890051 : (5890051 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 3) (fuel := 23) (by decide)
+    [2, 3, 3, 3, 5, 5, 4363] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+theorem prime_witness_17438233 : (17438233 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 11) (fuel := 25) (by decide)
+    [2, 2, 2, 3, 7, 23, 4513] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+theorem prime_witness_6638773 : (6638773 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 6) (fuel := 23) (by decide)
+    [2, 2, 3, 7, 17, 4649] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+theorem prime_witness_19991989 : (19991989 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 6) (fuel := 25) (by decide)
+    [2, 2, 3, 3, 3, 37, 5003] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+theorem prime_witness_4176217 : (4176217 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 7) (fuel := 22) (by decide)
+    [2, 2, 2, 3, 3, 11, 5273] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+theorem prime_witness_2088109 : (2088109 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 2) (fuel := 21) (by decide)
+    [2, 2, 3, 3, 11, 5273] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+theorem prime_witness_12144313 : (12144313 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 5) (fuel := 24) (by decide)
+    [2, 2, 2, 3, 3, 31, 5441] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+theorem prime_witness_12752653 : (12752653 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 5) (fuel := 24) (by decide)
+    [2, 2, 3, 11, 17, 5683] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 4096 in
+theorem prime_witness_7163017 : (7163017 : ℕ).Prime := by
+  apply prime_of_lucas_list (a := 5) (fuel := 23) (by decide)
+    [2, 2, 2, 3, 7, 7, 6091] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
 end OMA.Erdos1052.Proth283
