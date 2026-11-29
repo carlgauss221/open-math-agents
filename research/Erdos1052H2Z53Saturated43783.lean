@@ -372,12 +372,149 @@ theorem exponent_ge_302 {m e : ℕ} {P : Finset ℕ}
   have hle := Nat.minFac_le hpos
   omega
 
-/-- For the original integer n, the extended branch forces an exponent of at least 302. -/
-theorem large_h2_exponent_ge_302_of_43783 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+private theorem modular_factor_forbids_index {m e d a : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hS : extendedCore ⊆ P)
+    (ha : a ∣ 4 ^ d + 1) (ha3 : a % 3 = 2)
+    (ha2 : ¬ 2 ∣ a) (ha5 : ¬ 5 ∣ a) (ha53 : ¬ 53 ∣ a) : ¬ d ∣ m / 2 := by
+  intro hd
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
+    fun c hc hce => Finset.mem_singleton.mpr
+      ((Nat.prime_dvd_prime_iff_eq hc (by norm_num)).mp (hc.dvd_of_dvd_pow hce))
+  obtain ⟨_, F2, F3, _, _, _, _, _⟩ := facts hP hK E
+  have h5 : 5 ∈ P := hS (by decide)
+  have hp3 : ∀ p ∈ a.primeFactorsList, p % 3 = 1 := by
+    intro p hp
+    have hprime := Nat.prime_of_mem_primeFactorsList hp
+    have hpa := Nat.dvd_of_mem_primeFactorsList hp
+    have hp2 : p ≠ 2 := fun h => ha2 (h ▸ hpa)
+    have hp53 : p ∉ ({53} : Finset ℕ) := fun h => ha53 (Finset.mem_singleton.mp h ▸ hpa)
+    have hpP := F2 p hprime hp2 hp53 (hpa.trans (ha.trans (pow_add_one_dvd_of_dvd_half hm4 hd)))
+    have hne0 : p % 3 ≠ 0 := by
+      intro h
+      have hmod := Nat.mod_eq_zero_of_dvd ((Nat.dvd_of_mod_eq_zero h).trans hpa)
+      omega
+    have hne2 : p % 3 ≠ 2 := by
+      intro h
+      have h3p : 3 ∣ p + 1 := Nat.dvd_of_mod_eq_zero (by omega)
+      have hp5 := F3 3 Nat.prime_three (by decide) (by decide) p hpP 5 h5 h3p (by decide)
+      exact ha5 (hp5 ▸ hpa)
+    omega
+  have mod_prod (L : List ℕ) (hL : ∀ p ∈ L, p % 3 = 1) : L.prod % 3 = 1 := by
+    induction L with
+    | nil => decide
+    | cons p L ih =>
+      have hp := hL p (List.mem_cons_self ..)
+      have htail := ih (fun q hq => hL q (List.mem_cons_of_mem p hq))
+      rw [List.prod_cons, Nat.mul_mod, hp, htail]
+  have h := mod_prod a.primeFactorsList hp3
+  rw [Nat.prod_primeFactorsList (by omega : a ≠ 0)] at h
+  omega
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 10000000 in
+set_option exponentiation.threshold 300 in
+/-- Every prime index from 151 through 269 is excluded in the extended branch. -/
+theorem excluded_indices_151_through_269 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hS : extendedCore ⊆ P) :
+    ∀ d ∈ ({151,157,163,167,173,179,181,191,193,197,199,211,223,227,
+      229,233,239,241,251,257,263,269} : Finset ℕ), ¬ d ∣ m / 2 := by
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
+    fun c hc hd => Finset.mem_singleton.mpr
+      ((Nat.prime_dvd_prime_iff_eq hc (by norm_num)).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨F1, F2, _, _, _, _, _, _⟩ := facts hP hK E
+  have hcut := additional_prime_bound_extended hP E hS
+  have root_mem (d p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hp53 : p ∉ ({53} : Finset ℕ))
+      (hdp : p ∣ 4 ^ d + 1) (hd : d ∣ m / 2) : p ∈ P :=
+    F2 p hp hp2 hp53 (hdp.trans (pow_add_one_dvd_of_dvd_half hm4 hd))
+  have forbid (d p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hp53 : p ∉ ({53} : Finset ℕ))
+      (hdp : p ∣ 4 ^ d + 1) (hout : p ∉ extendedCore) (hlt : p < 196926) : ¬ d ∣ m / 2 :=
+    fun hd => (not_lt_of_ge (hcut p (root_mem d p hp hp2 hp53 hdp hd) hout)) hlt
+  have forbid_next (d p q : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hp53 : p ∉ ({53} : Finset ℕ))
+      (hdp : p ∣ 4 ^ d + 1) (hq : q.Prime) (hq2 : q ≠ 2) (hq53 : q ∉ ({53} : Finset ℕ))
+      (hdq : q ∣ p + 1) (hout : q ∉ extendedCore) (hlt : q < 196926) : ¬ d ∣ m / 2 := by
+    intro hd
+    have hqP := F1 q hq hq2 hq53 p (root_mem d p hp hp2 hp53 hdp hd) hdq
+    exact (not_lt_of_ge (hcut q hqP hout)) hlt
+  intro d hd
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hd
+  -- The two factor witnesses for 151 and 239 are checked with exact arithmetic.
+  -- https://factordb.com/index.php?id=1000000000012150326
+  -- https://factordb.com/index.php?id=1000000000012150502
+  rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact modular_factor_forbids_index hP E hm4 hS (a := 130530323901899210670077)
+      (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid_next 157 2790467761 1493 (by norm_num) (by decide) (by decide) (by decide)
+      (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid 163 653 (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid_next 167 75005713 23 (by norm_num) (by decide) (by decide) (by decide)
+      (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact modular_factor_forbids_index hP E hm4 hS (a := 13625405957)
+      (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact modular_factor_forbids_index hP E hm4 hS (a := 31815461)
+      (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid 181 9413 (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid 191 3821 (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid 193 773 (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid 197 4729 (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid 199 797 (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact modular_factor_forbids_index hP E hm4 hS (a := 95110361)
+      (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid 223 11597 (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid 227 5449 (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid 229 2749 (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid 233 30757 (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact modular_factor_forbids_index hP E hm4 hS (a := 77852679293)
+      (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact modular_factor_forbids_index hP E hm4 hS (a := 15594629)
+      (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid 251 5021 (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact modular_factor_forbids_index hP E hm4 hS (a := 360197837)
+      (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid 263 119929 (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact forbid 269 2153 (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+
+set_option maxRecDepth 16384 in
+/-- Half the exponent has no prime factor below 271 in the extended branch. -/
+theorem prime_index_ge_271 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hS : extendedCore ⊆ P) (h43783 : 43783 ∈ P)
+    {d : ℕ} (hd : d.Prime) (hdm : d ∣ m / 2) : 271 ≤ d := by
+  by_contra! hsmall
+  have hlo := prime_index_ge_151 hP E hm4 hS h43783 hd hdm
+  have cover : ∀ j : Fin 271, 151 ≤ (j : ℕ) → (j : ℕ).Prime →
+      (j : ℕ) ∈ ({151,157,163,167,173,179,181,191,193,197,199,211,223,227,
+        229,233,239,241,251,257,263,269} : Finset ℕ) := by decide
+  exact excluded_indices_151_through_269 hP E hm4 hS d (cover ⟨d, hsmall⟩ hlo hd) hdm
+
+/-- The extended branch forces an exponent of at least 542. -/
+theorem exponent_ge_542 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hS : extendedCore ⊆ P) (h43783 : 43783 ∈ P) : 542 ≤ m := by
+  have h302 := exponent_ge_302 hP E hm4 hS h43783
+  have hne1 : m / 2 ≠ 1 := by omega
+  have hpos : 0 < m / 2 := by omega
+  have hmin := prime_index_ge_271 hP E hm4 hS h43783
+    (Nat.minFac_prime hne1) (Nat.minFac_dvd (m / 2))
+  have hle := Nat.minFac_le hpos
+  omega
+
+/-- For the original integer n, the extended branch forces an exponent of at least 542. -/
+theorem large_h2_exponent_ge_542_of_43783 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53)
     (he : n.factorization 53 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
     (ha : 21 < padicValNat 2 n) (hd3391 : 3391 ∣ n) (hd6781 : 6781 ∣ n)
-    (hd43783 : 43783 ∣ n) : 302 ≤ padicValNat 2 n := by
+    (hd43783 : 43783 ∣ n) : 542 ≤ padicValNat 2 n := by
   have hz : Nat.Prime 53 := by norm_num
   obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
   have hzpf := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
@@ -400,8 +537,16 @@ theorem large_h2_exponent_ge_302_of_43783 {n : ℕ} (h : Erdos1052.IsUnitaryPerf
   have h3391 := mem_of_dvd 3391 (by norm_num) (by decide) (by decide) hd3391
   have h6781 := mem_of_dvd 6781 (by norm_num) (by decide) (by decide) hd6781
   have h43783 := mem_of_dvd 43783 (by norm_num) (by decide) (by decide) hd43783
-  exact exponent_ge_302 hP E h4
+  exact exponent_ge_542 hP E h4
     (extended_core_subset hP hzP E h4 ha22 he4 h127 h421 h3391 h6781 h43783) h43783
+
+/-- For the original integer n, the extended branch also gives the earlier bound of 302. -/
+theorem large_h2_exponent_ge_302_of_43783 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53)
+    (he : n.factorization 53 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (hd3391 : 3391 ∣ n) (hd6781 : 6781 ∣ n)
+    (hd43783 : 43783 ∣ n) : 302 ≤ padicValNat 2 n :=
+  le_trans (by decide) (large_h2_exponent_ge_542_of_43783 h hS he h4 ha hd3391 hd6781 hd43783)
 
 /-- For the original integer n, the extended branch also gives the earlier bound of 158. -/
 theorem large_h2_exponent_ge_158_of_43783 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
