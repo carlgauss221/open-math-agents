@@ -124,7 +124,8 @@ theorem large_h2_exponent_ge_58_of_43783 {n : ℕ} (h : Erdos1052.IsUnitaryPerfe
   exact exponent_ge_58 hP E h4 (core_subset hP hzP E h4 ha22 he4 h127 h421 h3391 h6781 h43783)
 
 
-open Branch6781 (mem_433981_of_mem_43783 mem_524287_of_mem_43783)
+open Branch6781 (mem_433981_of_mem_43783 mem_524287_of_mem_43783
+  mem_430783_of_mem_43783 mem_1048573_of_mem_43783)
 
 /-- The saturated core after adjoining the divisors 433981 and 524287. -/
 def extendedCore : Finset ℕ := insert 433981 (insert 524287 core)
@@ -168,6 +169,35 @@ theorem additional_prime_bound_extended_with_430783 {m e : ℕ} {P : Finset ℕ}
     norm_num [extendedCore, core, Finset.prod_insert, Finset.prod_singleton]
   intro p hp hn
   exact Nat.succ_le_of_lt (OMA.Erdos1052Z83.lower_prod_cutoff hP (by norm_num) E hU hcut p hp hn)
+
+/-- The known forced primes after including 430783 and 1048573. -/
+def coreWith1048573 : Finset ℕ := insert 1048573 (insert 430783 extendedCore)
+
+/-- The full known set is forced in this branch when the repeated exponent is at least 32. -/
+theorem core_with_1048573_subset {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h43783 : 43783 ∈ P) : coreWith1048573 ⊆ P :=
+  Finset.insert_subset
+    (mem_1048573_of_mem_43783 hP hzP E hm4 hm he h127 h421 h3391 h6781 h43783)
+    (Finset.insert_subset
+      (mem_430783_of_mem_43783 hP hzP E hm4 hm he h127 h421 h3391 h6781 h43783)
+      (extended_core_subset hP hzP E hm4 hm (le_trans (by decide) he) h127 h421 h3391 h6781 h43783))
+
+/-- Every simple prime outside the known forced set is at least 554627. -/
+theorem additional_prime_bound_with_1048573 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hS : coreWith1048573 ⊆ P) : ∀ p ∈ P, p ∉ coreWith1048573 → 554627 ≤ p := by
+  have hcut : (2 : ℚ) ≤ (1 + 1 / (554626 : ℚ)) *
+      ∏ p ∈ coreWith1048573, (1 + 1 / (p : ℚ)) := by
+    norm_num [coreWith1048573, extendedCore, core, Finset.prod_insert, Finset.prod_singleton]
+  intro p hp hn
+  exact Nat.succ_le_of_lt (OMA.Erdos1052Z83.lower_prod_cutoff hP (by norm_num) E hS hcut p hp hn)
 
 /-- The extended core contributes 77 factors of two through its successors. -/
 theorem exponent_ge_78 {m e : ℕ} {P : Finset ℕ}
