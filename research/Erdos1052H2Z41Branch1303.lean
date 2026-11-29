@@ -875,7 +875,7 @@ private def allowed (P : Finset ℕ) : ProductCase → Prop
   | .far13 => 3361 ∈ P ∧ 3301 ∉ P ∧ 8527 ∉ P
   | .no17053 => 3361 ∈ P ∧ 8527 ∈ P ∧ 17053 ∉ P
   | .completion missing => 3361 ∈ P ∧ 8527 ∈ P ∧ 17053 ∈ P ∧
-      missing ∈ ({16381, 41983, 53791, 131071} : Finset ℕ) ∧ missing ∉ P
+      missing ∈ ({0, 16381, 41983, 53791, 131071} : Finset ℕ) ∧ missing ∉ P
 
 private def b52813 : ℚ := (52814 / 52813) * (400001 / 399999)
 private def b26407 : ℚ := (26408 / 26407) * b52813
@@ -893,7 +893,14 @@ private def b13 (primeCase : ProductCase) (uses3301 : Bool) : ℚ :=
     | .far13 => if uses3301 then b3301 else 13001 / 12999
     | _ => if uses3301 then b3301 else 7001 / 6999)
 private def b7 (primeCase : ProductCase) (uses3301 : Bool) : ℚ := (8 / 7) * b13 primeCase uses3301
-private def b127 (uses3301 : Bool) : ℚ := (128 / 127) * (if uses3301 then 1 else 83312 / 83310)
+private def b83311 : ℚ := (83312 / 83311) * (499866 / 499864)
+private def b127 (primeCase : ProductCase) (uses3301 : Bool) : ℚ :=
+  (128 / 127) * (if uses3301 then 1 else match primeCase with
+    | .completion _ => b83311
+    | _ => 83312 / 83310)
+private def b131071 : ProductCase → ℚ
+  | .completion _ => (131072 / 131071) * (4194272 / 4194270)
+  | _ => 131072 / 131070
 private def b1303 : ℚ := (1304 / 1303) * (166784 / 166782)
 private def b163 : ℚ := (164 / 163) * b1303
 private def b3361 : ProductCase → ℚ
@@ -915,17 +922,19 @@ private def leafCap (primeCase : ProductCase) : ℚ :=
 
 private def weight (primeCase : ProductCase) (uses3301 : Bool) (p : ℕ) : ℚ :=
   if p = 3 then 8 / 5 else if p = 5 then 6 / 5 else if p = 7 then b7 primeCase uses3301 else
-  if p = 13 then b13 primeCase uses3301 else if p = 31 then 1 else if p = 127 then b127 uses3301 else
+  if p = 13 then b13 primeCase uses3301 else if p = 31 then 1 else if p = 127 then b127 primeCase uses3301 else
   if p = 163 then b163 else if p = 1303 then b1303 else if p = 3301 then b3301 else
   if p = 3361 then b3361 primeCase else if p = 8191 then b8191 primeCase else if p = 8527 then b8527 primeCase else if p = 16381 then b16381 else if p = 26407 then b26407 else
   if p = 17053 then (match primeCase with | .completion _ => b17053 | _ => 17054 / 17052) else if p = 41983 then b41983 else if p = 52813 then b52813 else
+  if p = 83311 then (match primeCase with | .completion _ => b83311 | _ => 83312 / 83310) else
+  if p = 131071 then b131071 primeCase else
     ((p : ℚ) + 1) / ((p : ℚ) - 1)
 
 private def cappedWeight (primeCase : ProductCase) (uses3301 : Bool) (p : ℕ) : ℚ :=
   omitWeight p primeCase (weight primeCase uses3301 p)
 
 private def mersenneTail (primeCase : ProductCase) : ℚ :=
-  omitWeight 131071 primeCase (131072 / 131070) * (131072 / 131071)
+  omitWeight 131071 primeCase (b131071 primeCase) * (131072 / 131071)
 
 private theorem weight_bounds {p : ℕ} (primeCase : ProductCase) (uses3301 : Bool) (hp : 2 ≤ p) (h31 : p ≠ 31)
     (h8191 : primeCase = .no8191 → p ≠ 8191) (h3361 : primeCase = .no3361 → p ≠ 3361) :
@@ -940,7 +949,7 @@ private theorem weight_bounds {p : ℕ} (primeCase : ProductCase) (uses3301 : Bo
   rcases eq_or_ne p 13 with rfl | h13
   · cases uses3301 <;> cases primeCase <;> norm_num [weight, b13, b3301, b26407, b52813, b8527, b17053]
   rcases eq_or_ne p 127 with rfl | h127
-  · cases uses3301 <;> norm_num [weight, b127]
+  · cases uses3301 <;> cases primeCase <;> norm_num [weight, b127, b83311]
   rcases eq_or_ne p 163 with rfl | h163
   · norm_num [weight, b163, b1303]
   rcases eq_or_ne p 1303 with rfl | h1303
@@ -974,9 +983,13 @@ private theorem weight_bounds {p : ℕ} (primeCase : ProductCase) (uses3301 : Bo
   · norm_num [weight, b41983]
   rcases eq_or_ne p 52813 with rfl | h52813
   · norm_num [weight, b52813]
+  rcases eq_or_ne p 83311 with rfl | h83311
+  · cases primeCase <;> norm_num [weight, b83311]
+  rcases eq_or_ne p 131071 with rfl | h131071
+  · cases primeCase <;> norm_num [weight, b131071]
   simp only [weight, if_neg h3, if_neg h5, if_neg h7, if_neg h13, if_neg h31, if_neg h127,
     if_neg h163, if_neg h1303, if_neg h3301, if_neg h3361', if_neg h8191', if_neg h8527, if_neg h16381, if_neg h17053, if_neg h26407,
-    if_neg h41983, if_neg h52813]
+    if_neg h41983, if_neg h52813, if_neg h83311, if_neg h131071]
   exact ⟨one_add_le_B hp, le_rfl⟩
 
 private theorem kept_parent_cases {p c N : ℕ} {near : Finset ℕ}
@@ -1036,6 +1049,36 @@ private theorem parent_forms {c N i0 i1 : ℕ} {near : Finset ℕ}
   have hzj : (41 : ℕ) ^ 2 ≤ 41 ^ j := Nat.pow_le_pow_right (by decide) (by omega)
   have h := hN2.trans (Nat.mul_le_mul_left c (Nat.mul_le_mul h2i hzj))
   omega
+
+private theorem forms127_refined : ∀ i j : ℕ, (127 * (2 ^ i * 41 ^ j) - 1).Prime →
+    127 * (2 ^ i * 41 ^ j) - 1 ∈ ({83311} : Finset ℕ) ∨
+      125000 ≤ 127 * (2 ^ i * 41 ^ j) - 1 := by
+  apply parent_forms (i0 := 10) (i1 := 5) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · intro i hi hp
+    interval_cases i <;> norm_num at hp
+  · intro i hi hp
+    interval_cases i <;> first | decide | norm_num at hp
+
+private theorem forms131071 : ∀ i j : ℕ, (131071 * (2 ^ i * 41 ^ j) - 1).Prime →
+    131071 * (2 ^ i * 41 ^ j) - 1 ∈ (∅ : Finset ℕ) ∨
+      4194271 ≤ 131071 * (2 ^ i * 41 ^ j) - 1 := by
+  apply parent_forms (i0 := 5) (i1 := 0) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · intro i hi hp
+    interval_cases i <;> norm_num at hp
+  · intro i hi hp
+    omega
+
+private theorem supplier83311_bound {p : ℕ} (hp : p.Prime) (hodd : p % 2 = 1)
+    (hd : 83311 ∣ p + 1) : 499865 ≤ p := by
+  by_contra! hsmall
+  have heven : 2 ∣ p + 1 := Nat.dvd_of_mod_eq_zero (by clear * - hodd; omega)
+  have hc : Nat.Coprime 2 83311 := Nat.prime_two.coprime_iff_not_dvd.mpr (by decide)
+  obtain ⟨k, hk⟩ := hc.mul_dvd_of_dvd_of_dvd heven hd
+  have hp' : p = 166621 ∨ p = 333243 := by
+    norm_num at hk
+    clear * - hk hsmall
+    omega
+  rcases hp' with rfl | rfl <;> norm_num at hp
 
 private theorem forms127 : ∀ i j : ℕ, (127 * (2 ^ i * 41 ^ j) - 1).Prime →
     127 * (2 ^ i * 41 ^ j) - 1 ∈ (∅ : Finset ℕ) ∨
@@ -1456,7 +1499,7 @@ private theorem mersenne_bound {U : Finset ℕ} (primeCase : ProductCase) (uses3
     simp only [T, Finset.mem_insert, Finset.mem_singleton] at hpT
     rcases hpT with rfl | rfl | rfl | rfl | rfl | rfl <;>
       cases uses3301 <;> cases primeCase <;>
-        norm_num [weight, b7, b13, b127, b3301, b26407, b52813, b8191, b16381, b8527, b17053]
+        norm_num [weight, b7, b13, b127, b83311, b131071, b3301, b26407, b52813, b8191, b16381, b8527, b17053]
     all_goals split <;> norm_num
   have hsame (p : ℕ) (hpU : p ∈ U) : cappedWeight primeCase uses3301 p = weight primeCase uses3301 p := by
     exact if_neg (fun (eq : p = omitted primeCase) => hOmitted (eq ▸ hpU))
@@ -1472,14 +1515,14 @@ private theorem mersenne_bound {U : Finset ℕ} (primeCase : ProductCase) (uses3
   have htprod : ∏ p ∈ T, cappedWeight primeCase uses3301 p =
       (weight primeCase uses3301 3 * weight primeCase uses3301 7 * weight primeCase uses3301 31 *
         weight primeCase uses3301 127 * weight primeCase uses3301 8191) *
-        omitWeight 131071 primeCase (131072 / 131070) := by
+        omitWeight 131071 primeCase (b131071 primeCase) := by
     dsimp only [T]
     rw [Finset.prod_insert (by decide), Finset.prod_insert (by decide),
       Finset.prod_insert (by decide), Finset.prod_insert (by decide),
       Finset.prod_insert (by decide), Finset.prod_singleton]
     simp only [cappedWeight, omitWeight, if_neg (Ne.symm hO3), if_neg (Ne.symm hO7),
       if_neg (Ne.symm hO31), if_neg (Ne.symm hO127), if_neg (Ne.symm hO8191),
-      show weight primeCase uses3301 131071 = (131072 / 131070 : ℚ) by norm_num [weight]]
+      show weight primeCase uses3301 131071 = b131071 primeCase by norm_num [weight]]
     ring
   have h0 : 0 ≤ ∏ p ∈ T, cappedWeight primeCase uses3301 p := Finset.prod_nonneg (fun p hpT => zero_le_one.trans (hT p hpT))
   exact hprod.trans ((mul_le_mul_of_nonneg_left htail h0).trans (le_of_eq (by rw [htprod, mul_assoc, mersenneTail])))
@@ -1583,12 +1626,12 @@ private theorem excludes_configuration {m e : ℕ} {P : Finset ℕ}
   have hNo17053 (hf : primeCase = .no17053) : 3361 ∈ P ∧ 8527 ∈ P ∧ 17053 ∉ P := by
     simpa [hf, allowed] using hprimes
   have hComp {q : ℕ} (hc : primeCase = .completion q) : 3361 ∈ P ∧ 8527 ∈ P ∧ 17053 ∈ P ∧
-      q ∈ ({16381, 41983, 53791, 131071} : Finset ℕ) ∧ q ∉ P := by
+      q ∈ ({0, 16381, 41983, 53791, 131071} : Finset ℕ) ∧ q ∉ P := by
     simpa [hc, allowed] using hprimes
   have hOmitted : omitted primeCase ∉ P := by
     cases primeCase
     all_goals first | exact (hComp rfl).2.2.2.2 | exact fun hp => (by decide : ¬ Nat.Prime 0) (hP 0 hp).1
-  have hOmitNe (j : ℕ) (hj : j ≠ 0) (hj' : j ∉ ({16381, 41983, 53791, 131071} : Finset ℕ)) :
+  have hOmitNe (j : ℕ) (hj : j ≠ 0) (hj' : j ∉ ({0, 16381, 41983, 53791, 131071} : Finset ℕ)) :
       omitted primeCase ≠ j := by
     cases primeCase
     all_goals first | exact fun heq => hj' (heq ▸ (hComp rfl).2.2.2.1) | exact Ne.symm hj
@@ -1703,14 +1746,40 @@ private theorem excludes_configuration {m e : ℕ} {P : Finset ℕ}
     by_cases h127' : c = 127
     · subst c
       cases uses3301
-      · have hfar := supplier127_bound hpp hodd hd
+      · by_cases hComplete : ∃ q, primeCase = .completion q
+        · obtain ⟨q, rfl⟩ := hComplete
+          have hother (r : ℕ) (hpr : r.Prime) (hr2 : r ≠ 2) (hr41 : r ≠ 41) (hr127 : r ≠ 127)
+              (hrd : r ∣ p + 1) : 493 ≤ r := by
+            by_contra! hrsm
+            have hrlo := hl r hpr hr2 (Finset.notMem_singleton.mpr hr41) hrd
+            have hrP := F1 r hpr hr2 (Finset.notMem_singleton.mpr hr41) p hp hrd
+            by_cases hr163 : r = 163
+            · subst r
+              rw [F3 163 (by norm_num) (by decide) (by decide) p hp 1303 h1303 hrd (by decide)] at hd
+              exact (by decide : ¬ 127 ∣ 1303 + 1) hd
+            have hrS : r ∉ S := by simp [S]; omega
+            have hrBound := hcut r hrP hrS
+            exact (not_lt_of_ge (show r ≤ 1285 by clear * - hrsm; omega)) hrBound
+          rcases kept_parent_form_above (N := 493) (by norm_num : Nat.Prime 127) (by decide) hd
+              (hsq (by norm_num) (by decide) (by decide)) hodd hother with ⟨i, j, hEq⟩ | hbound
+          · have hnum : p = 127 * (2 ^ i * 41 ^ j) - 1 := by rw [← hEq, Nat.add_sub_cancel]
+            rcases forms127_refined i j (hnum ▸ hpp) with hnear | hfar
+            · have hpEq : p = 83311 := hnum.trans (Finset.mem_singleton.mp hnear)
+              rw [hpEq]
+              norm_num [weight, b127]
+            · exact far_step (c := 127) (N := 125000) (by decide) (hnum ▸ hfar) hwp
+                (by norm_num [weight, b127, b83311])
+          · have hfar : 125000 ≤ p := by clear * - hbound; omega
+            exact far_step (c := 127) (N := 125000) (by decide) hfar hwp (by norm_num [weight, b127, b83311])
+        have hfar := supplier127_bound hpp hodd hd
           (hsq (by norm_num) (by decide) (by decide)) hl (by
             intro r hpr hlow hhigh hr163 hrd
             have hrP := F1 r hpr (by omega) (Finset.notMem_singleton.mpr (by omega)) p hp hrd
             have hrBound := hcut r hrP (by simp [S]; omega)
             have hs : r ≤ 1285 := by clear * - hhigh; omega
             exact (not_lt_of_ge hs) hrBound)
-        exact far_step (c := 127) (N := 83311) (by decide) hfar hwp (by norm_num [weight, b127])
+        exact far_step (c := 127) (N := 83311) (by decide) hfar hwp (by
+          cases primeCase <;> first | exact (hComplete ⟨_, rfl⟩).elim | norm_num [weight, b127])
       · have heq := F3 127 (by norm_num) (by decide) (by decide) p hp 3301 (hNear rfl) hd (by decide)
         subst p
         exact ((by decide : ¬ (127 : ℕ) ≤ 13) (hl 13 (by norm_num) (by decide) (by decide) (by decide))).elim
@@ -1787,6 +1856,22 @@ private theorem excludes_configuration {m e : ℕ} {P : Finset ℕ}
           (hsq (by norm_num) (by decide) (by decide)) hl (by decide) forms52813 with hnear | hfar
       · simp at hnear
       · exact far_step (c := 52813) (N := 400000) (by decide) hfar hwp (by norm_num [weight, b52813])
+    by_cases h83311' : c = 83311
+    · subst c
+      by_cases hComplete : ∃ q, primeCase = .completion q
+      · obtain ⟨q, rfl⟩ := hComplete
+        exact far_step (c := 83311) (N := 499865) (by decide) (supplier83311_bound hpp hodd hd) hwp
+          (by norm_num [weight, b83311])
+      exact (hne (by cases primeCase <;> first | exact (hComplete ⟨_, rfl⟩).elim | norm_num [weight])).elim
+    by_cases h131071' : c = 131071
+    · subst c
+      by_cases hComplete : ∃ q, primeCase = .completion q
+      · obtain ⟨q, rfl⟩ := hComplete
+        have hfar : 4194271 ≤ p :=
+          (kept_parent_cases hpp hodd (by norm_num) (by decide) hd
+            (hsq (by norm_num) (by decide) (by decide)) hl (by decide) forms131071).resolve_left (by simp)
+        exact far_step (c := 131071) (N := 4194271) (by decide) hfar hwp (by norm_num [weight, b131071])
+      exact (hne (by cases primeCase <;> first | exact (hComplete ⟨_, rfl⟩).elim | norm_num [weight, b131071])).elim
     have h31 : c ≠ 31 := fun eq => hn31 (eq ▸ hc)
     by_cases h8191 : c = 8191
     · subst c
@@ -1819,7 +1904,7 @@ private theorem excludes_configuration {m e : ℕ} {P : Finset ℕ}
         · exact far_step (c := 8191) (N := 262111) (by decide) hfar hwp
             (by norm_num [weight, b8191, b16381, hq])
     exact (hne (by simp [weight, h3', h5', h7', h13', h31, h127', h163', h1303', h3301', h3361',
-      h8191, h8527', h16381', h17053', h26407', h41983', h52813'])).elim
+      h8191, h8527', h16381', h17053', h26407', h41983', h52813', h83311', h131071'])).elim
   obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E (weight primeCase uses3301) hBd h4
   have hL := fun x hx => hP x (hLP hx)
   have hf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 41 :=
@@ -1846,7 +1931,7 @@ private theorem excludes_configuration {m e : ℕ} {P : Finset ℕ}
       (hOmitNe _ (by decide) (by decide)) (hOmitNe _ (by decide) (by decide)) hf hβ
   have hC0 : 0 ≤ C := by
     cases uses3301 <;> cases primeCase <;>
-      norm_num [C, weight, b7, b13, b3301, b26407, b52813, b127, b8191, b16381, b8527, b17053,
+      norm_num [C, weight, b7, b13, b3301, b26407, b52813, b127, b83311, b131071, b8191, b16381, b8527, b17053,
         mersenneTail, omitWeight, omitted]
     all_goals split <;> split <;> norm_num
   have hX : ∏ x ∈ L, weight primeCase uses3301 x ≤ C * leafCap primeCase := by
@@ -1859,10 +1944,10 @@ private theorem excludes_configuration {m e : ℕ} {P : Finset ℕ}
     | exact ((hFar13 rfl).2.1 (hNear rfl)).elim
     | (have hq := (hComp rfl).2.2.2.1
        simp only [Finset.mem_insert, Finset.mem_singleton] at hq
-       rcases hq with rfl | rfl | rfl | rfl <;>
-         norm_num [C, weight, b7, b13, b3301, b26407, b52813, b127, leafCap, leafTail, b163,
+       rcases hq with rfl | rfl | rfl | rfl | rfl <;>
+         norm_num [C, weight, b7, b13, b3301, b26407, b52813, b127, b83311, b131071, leafCap, leafTail, b163,
            b1303, b3361, b41983, b8191, b16381, b8527, b17053, mersenneTail, omitWeight, omitted])
-    | norm_num [C, weight, b7, b13, b3301, b26407, b52813, b127, leafCap, leafTail, b163,
+    | norm_num [C, weight, b7, b13, b3301, b26407, b52813, b127, b83311, b131071, leafCap, leafTail, b163,
         b1303, b3361, b41983, b8191, b16381, b8527, b17053, mersenneTail, omitWeight, omitted]
   apply table_close hm ?_ (by positivity) (kk_le (by decide : 1 ≤ (41 : ℕ)) (le_refl 41) he) hC0
     (by unfold leafCap omitWeight
@@ -2097,9 +2182,9 @@ theorem additional_divisors_of_17053 {m e : ℕ} {P : Finset ℕ}
   by_contra hqP
   by_cases h3301 : 3301 ∈ P
   · exact excludes_configuration hP hzP E hm4 hm he h127 h163 hn103 h1303 hn2131 (.completion q) true
-      ⟨h3361, h8527, h17053, hq, hqP⟩ h3301
+      ⟨h3361, h8527, h17053, Finset.mem_insert_of_mem hq, hqP⟩ h3301
   · exact excludes_configuration hP hzP E hm4 hm he h127 h163 hn103 h1303 hn2131 (.completion q) false
-      ⟨h3361, h8527, h17053, hq, hqP⟩ h3301
+      ⟨h3361, h8527, h17053, Finset.mem_insert_of_mem hq, hqP⟩ h3301
 
 #print axioms additional_divisors_of_17053
 
@@ -2140,6 +2225,70 @@ theorem four_divisors_of_8527_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerf
     dvd_of_mem 53791 (hAll (by decide)), dvd_of_mem 131071 (hAll (by decide))⟩
 
 #print axioms four_divisors_of_8527_of_large_h2
+
+/-- The large balance with 3361 present and 2131 absent excludes 8527. -/
+theorem no_8527_of_3361 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 41 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 41 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 41 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h163 : 163 ∈ P) (hn103 : 103 ∉ P) (hn2131 : 2131 ∉ P)
+    (h3361 : 3361 ∈ P) : 8527 ∉ P := by
+  intro h8527
+  have h17053 := requires_17053_of_8527 hP hzP E hm4 hm he h127 h163 hn103 hn2131 h3361 h8527
+  have h1303 := OMA.Erdos1052Z41Requires1303.requires_1303 hP hzP E hm4 hm he h127 h163 hn103
+  have h0 : 0 ∉ P := fun h0 => (by decide : ¬ Nat.Prime 0) (hP 0 h0).1
+  by_cases h3301 : 3301 ∈ P
+  · exact excludes_configuration hP hzP E hm4 hm he h127 h163 hn103 h1303 hn2131 (.completion 0) true
+      ⟨h3361, h8527, h17053, by decide, h0⟩ h3301
+  · exact excludes_configuration hP hzP E hm4 hm he h127 h163 hn103 h1303 hn2131 (.completion 0) false
+      ⟨h3361, h8527, h17053, by decide, h0⟩ h3301
+
+set_option maxHeartbeats 1500000 in
+/-- If 2131 is absent and 3361 divides n, the 8527 branch is impossible. -/
+theorem no_8527_of_3361_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 41)
+    (he : n.factorization 41 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (hn2131 : ¬ 2131 ∣ n) (hd3361 : 3361 ∣ n) :
+    ¬ 8527 ∣ n := by
+  intro hd8527
+  have hd163 := OMA.Erdos1052Z41Further.divisor_163_of_large_h2 h hS he h4 ha
+  obtain ⟨hd127, hd103⟩ := OMA.Erdos1052Z41.divisor_127_of_large_h2 h hS he h4 ha
+  have hz : Nat.Prime 41 := by norm_num
+  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
+  have hzpf := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
+  obtain ⟨hP, E⟩ := kernel_balance_one h hzpf (by decide) hs
+  rw [Nat.factorization_def n Nat.prime_two] at E
+  let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({41} : Finset ℕ))
+  have hzP : 41 ∉ P := fun hp => (Finset.mem_filter.mp hp).2 (Finset.mem_singleton_self 41)
+  have dvd_of_mem (p : ℕ) (hp : p ∈ P) : p ∣ n :=
+    (Nat.mem_primeFactors.mp (Finset.mem_of_mem_erase (Finset.mem_filter.mp hp).1)).2.1
+  have mem_of_dvd (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hp41 : p ≠ 41) (hd : p ∣ n) : p ∈ P :=
+    Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hp2, Nat.mem_primeFactors.mpr ⟨hp, hd, h.2.ne'⟩⟩,
+      fun hpz => hp41 (Finset.mem_singleton.mp hpz)⟩
+  have he2 : 2 ≤ n.factorization 41 :=
+    (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS 41).mpr rfl).2.2
+  have he32 : 32 ≤ n.factorization 41 :=
+    Nat.le_of_dvd (Nat.lt_of_lt_of_le (by decide : 0 < 2) he2) (Nat.dvd_of_mod_eq_zero he)
+  exact no_8527_of_3361 hP hzP E h4 (Nat.succ_le_of_lt ha) he32
+    (mem_of_dvd 127 (by norm_num) (by decide) (by decide) hd127)
+    (mem_of_dvd 163 (by norm_num) (by decide) (by decide) hd163)
+    (fun hp => hd103 (dvd_of_mem 103 hp)) (fun hp => hn2131 (dvd_of_mem 2131 hp))
+    (mem_of_dvd 3361 (by norm_num) (by decide) (by decide) hd3361)
+    (mem_of_dvd 8527 (by norm_num) (by decide) (by decide) hd8527)
+
+/-- If 2131 is absent and 3361 divides n, then 3301 also divides n. -/
+theorem divisor_3301_of_3361_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 41)
+    (he : n.factorization 41 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (hn2131 : ¬ 2131 ∣ n) (hd3361 : 3361 ∣ n) :
+    3301 ∣ n :=
+  (divisors_3301_or_8527_of_3361 h hS he h4 ha hn2131 hd3361).resolve_right
+    (no_8527_of_3361_of_large_h2 h hS he h4 ha hn2131 hd3361)
+
+#print axioms no_8527_of_3361
+#print axioms no_8527_of_3361_of_large_h2
+#print axioms divisor_3301_of_3361_of_large_h2
 
 end OMA.Erdos1052Z41TwoAlternatives
 
