@@ -4,7 +4,8 @@ import Batteries.Tactic.OpenPrivate
 namespace OMA.Erdos1052Z53With421.Branch6781
 
 open scoped BigOperators
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts kernel_balance_one)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5)
 
 open private core_with_430783_subset from Erdos1052H2Z53CutoffWith430783
@@ -70,7 +71,6 @@ private theorem checked_cofactors :
       ∃ c : Fin 7, cofactorChoice c = ∏ r ∈ D, r := by
   decide
 
-set_option maxHeartbeats 1800000 in
 private theorem small_supplier_cases {m e p : ℕ} {P : Finset ℕ}
     (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
     (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ r ∈ P, (r + 1) =
@@ -254,5 +254,58 @@ theorem simple_supplier_of_5779718143 {m e : ℕ} {P : Finset ℕ}
   exact Source53887.supply_of_balance hP E hq (by decide)
     (not_dvd_even_power_add_one_5779718143 hqPrime (by omega))
     (not_dvd_even_power_add_one_5779718143 hqPrime he2)
+
+/-- The small supplier of 176383 itself has a unique simple supplier in the original integer. -/
+theorem large_h2_supplier_of_5779718143 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53)
+    (he : n.factorization 53 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (hd3391 : 3391 ∣ n) (hd6781 : 6781 ∣ n)
+    (hn107773 : ¬ 107773 ∣ n) (hn1048573 : ¬ 1048573 ∣ n)
+    (hq : 5779718143 ∈ n.primeFactors) :
+    ∃! p : ℕ, p ∈ n.primeFactors ∧ ¬ p ^ 2 ∣ n ∧ 5779718143 ∣ p + 1 ∧
+      (p ∈ ({739803922303, 78419215764223, 156826872092161, 2491613372574727} : Finset ℕ) ∨
+        8439394159736881 ≤ p) := by
+  have hz : Nat.Prime 53 := by norm_num
+  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
+  have hzpf := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
+  obtain ⟨hP, E⟩ := kernel_balance_one h hzpf (by decide) hs
+  rw [Nat.factorization_def n Nat.prime_two] at E
+  let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({53} : Finset ℕ))
+  have hzP : 53 ∉ P := fun h => (Finset.mem_filter.mp h).2 (Finset.mem_singleton_self 53)
+  have prime_factor_of_mem {p : ℕ} (hp : p ∈ P) : p ∈ n.primeFactors :=
+    Finset.mem_of_mem_erase (Finset.mem_filter.mp hp).1
+  have dvd_of_mem {p : ℕ} (hp : p ∈ P) : p ∣ n :=
+    (Nat.mem_primeFactors.mp (prime_factor_of_mem hp)).2.1
+  have mem_of_prime_factor {p : ℕ} (hp : p ∈ n.primeFactors) (hp2 : p ≠ 2)
+      (hp53 : p ≠ 53) : p ∈ P :=
+    Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hp2, hp⟩, Finset.notMem_singleton.mpr hp53⟩
+  have mem_of_dvd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp53 : p ≠ 53) (hpd : p ∣ n) :
+      p ∈ P := mem_of_prime_factor (Nat.mem_primeFactors.mpr ⟨hp, hpd, h.2.ne'⟩) hp2 hp53
+  have h127 := mem_of_dvd (by norm_num) (by decide) (by decide)
+    (OMA.Erdos1052Z53.divisor_127_of_large_h2 h hS he h4 ha).1
+  have h421 := mem_of_dvd (by norm_num) (by decide) (by decide)
+    (OMA.Erdos1052Z53With421.divisors_of_large_h2 h hS he h4 ha).1
+  have h3391 := mem_of_dvd (by norm_num) (by decide) (by decide) hd3391
+  have h6781 := mem_of_dvd (by norm_num) (by decide) (by decide) hd6781
+  have h53887 := mem_of_dvd (by norm_num) (by decide) (by decide)
+    (large_h2_divisor_53887_of_mem_6781 h hS he h4 ha hd3391 hd6781)
+  have hePos : 2 ≤ n.factorization 53 :=
+    (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS 53).mpr rfl).2.2
+  have he32 : 32 ≤ n.factorization 53 :=
+    Nat.le_of_dvd ((by decide : 0 < 2).trans_le hePos) (Nat.dvd_of_mod_eq_zero he)
+  have he2 : n.factorization 53 % 2 = 0 := by clear * - he; omega
+  have hqP := mem_of_prime_factor hq (by decide) (by decide)
+  obtain ⟨p, ⟨hp, hd⟩, hunique⟩ := simple_supplier_of_5779718143 hP E h4 he2 hqP
+  have hp53 : p ≠ 53 := fun heq => hzP (heq ▸ hp)
+  refine ⟨p, ⟨prime_factor_of_mem hp, ?_, hd, ?_⟩, ?_⟩
+  · intro hd2
+    exact hp53 ((hS p).mp ⟨(hP p hp).1, (hP p hp).2, hd2⟩)
+  · exact supplier_5779718143_cases hP hzP E h4 (Nat.succ_le_of_lt ha) he32
+      h127 h421 h3391 h6781 h53887 (fun hr => hn107773 (dvd_of_mem hr))
+      (fun hr => hn1048573 (dvd_of_mem hr)) hqP hp hd
+  · rintro r ⟨hr, _, hrd, _⟩
+    have hr2 : r ≠ 2 := fun hm => (by decide : ¬ 5779718143 ∣ 2 + 1) (hm ▸ hrd)
+    have hr53 : r ≠ 53 := fun hm => (by decide : ¬ 5779718143 ∣ 53 + 1) (hm ▸ hrd)
+    exact hunique r ⟨mem_of_prime_factor hr hr2 hr53, hrd⟩
 
 end OMA.Erdos1052Z53With421.Branch6781
