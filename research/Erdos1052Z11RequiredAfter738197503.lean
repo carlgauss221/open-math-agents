@@ -32,7 +32,7 @@ open private W B weight_one from Erdos1052Z11Without240283
 open private sixty_one_dvd_eleven_pow_add_one from Erdos1052Z11Branch223Support
 
 set_option maxRecDepth 20000
-set_option maxHeartbeats 9000000
+set_option maxHeartbeats 16000000
 
 open private extraWeightTwo refinedExtras specialCore omissions
   from Erdos1052Z11RequiredPairAfter907039141
@@ -41,7 +41,13 @@ open OMA.Erdos1052Z11SieveAfter738197503 (coreWith738)
 open private combinedSourceWeight from Erdos1052Z11NextUpperAfter1289301463
 open private abundance_bound_from_steps_with_weights leafCapForWeights from Erdos1052Z11RequiredPairAfter1714871047
 
-private def excludedPrimes (branch : Fin 8) : Finset ℕ :=
+def closeSources : Finset ℕ := {2618044087, 3429742051, 3429742093, 3832102867}
+
+private def sourcePairs : List (Finset ℕ) :=
+  [{2618044087, 3429742051}, {2618044087, 3429742093}, {2618044087, 3832102867},
+    {3429742051, 3429742093}, {3429742051, 3832102867}, {3429742093, 3832102867}]
+
+private def excludedPrimes (branch : Fin 20) : Finset ℕ :=
   match branch.val with
   | 0 => {907039141}
   | 1 => {959512447, 1289301463}
@@ -50,9 +56,12 @@ private def excludedPrimes (branch : Fin 8) : Finset ℕ :=
   | 4 => {959512447, 2147483647}
   | 5 => {1289301463, 1714871047}
   | 6 => {1289301463, 2147477503}
-  | _ => {1289301463, 2147483647}
+  | 7 => {1289301463, 2147483647}
+  | k + 8 =>
+      if k < 6 then insert 959512447 (sourcePairs[k]?.getD ∅)
+      else insert 1289301463 (sourcePairs[k - 6]?.getD ∅)
 
-private def exteriorWeight (branch : Fin 8) : ℕ → ℚ
+private def exteriorWeight (branch : Fin 20) : ℕ → ℚ
   | 453519571 =>
       if 907039141 ∈ excludedPrimes branch then W 453519571 * B 232202020351
       else extraWeightTwo 453519571
@@ -61,9 +70,18 @@ private def exteriorWeight (branch : Fin 8) : ℕ → ℚ
   | 16240345087 => W 16240345087 * (W 32480690173 * B 2128654511177727)
   | 32480690173 => W 32480690173 * B 2128654511177727
   | 27437936767 => W 27437936767 * B 146079575347507
+  | 1714871047 =>
+      if 3429742093 ∈ excludedPrimes branch then W 1714871047 * B 219503494015
+      else extraWeightTwo 1714871047
+  | 77948683 =>
+      if 3429742051 ∈ excludedPrimes branch then W 77948683 * B 159638902783
+      else extraWeightTwo 77948683
+  | 87093247 =>
+      if 3832102867 ∈ excludedPrimes branch then W 87093247 * B 21076565773
+      else extraWeightTwo 87093247
   | p => extraWeightTwo p
 
-private def sourceWeight (branch : Fin 8) : ℕ → ℚ
+private def sourceWeight (branch : Fin 20) : ℕ → ℚ
   | 228223 => B 104171475457
   | 493567 => B 42044011327
   | 10307263 => exteriorWeight branch 453519571
@@ -73,30 +91,33 @@ private def sourceWeight (branch : Fin 8) : ℕ → ℚ
       if 1289301463 ∈ excludedPrimes branch then B 43644452863 else extraWeightTwo 1289301463
   | 1048573 =>
       if 2147477503 ∈ excludedPrimes branch then B 68719280127 else extraWeightTwo 2147477503
+  | 2704591 =>
+      if 2618044087 ∈ excludedPrimes branch then B 22156009471 else extraWeightTwo 2618044087
+  | 1933 => exteriorWeight branch 87093247
   | c => combinedSourceWeight c
 
 private def boundedPrimes : Finset ℕ :=
   insert 16240345087 (insert 32480690173 (insert 27437936767 refinedExtras))
 
-private def weight (branch : Fin 8) (p : ℕ) : ℚ :=
+private def weight (branch : Fin 20) (p : ℕ) : ℚ :=
   if p ∈ boundedPrimes then exteriorWeight branch p
   else if p ∈ coreWith103 then
     ((chain p).map W).prod *
       if (chain p).getLastD 0 ∈ remainingSources then sourceWeight branch ((chain p).getLastD 0) else 1
   else B p
 
-private def CheckedWeights (branch : Fin 8) : Prop :=
+private def CheckedWeights (branch : Fin 20) : Prop :=
   (∀ p ∈ coreWith103 ∪ boundedPrimes, W p ≤ weight branch p ∧ weight branch p ≤ B p) ∧
   (∀ c ∈ coreWith103, c ∉ specialCore →
     c = 5 ∨ c = 61 ∨
     (fixedSupplier c ∈ coreWith103 ∧ c ∣ fixedSupplier c + 1 ∧
       W c * weight branch (fixedSupplier c) ≤ weight branch c))
 
-private theorem checked_weights (branch : Fin 8) : CheckedWeights branch := by
+private theorem checked_weights (branch : Fin 20) : CheckedWeights branch := by
   unfold CheckedWeights
   fin_cases branch <;> decide +kernel
 
-private theorem weight_bounds (branch : Fin 8) {p : ℕ} (hp : 2 ≤ p) :
+private theorem weight_bounds (branch : Fin 20) {p : ℕ} (hp : 2 ≤ p) :
     W p ≤ weight branch p ∧ weight branch p ≤ B p := by
   by_cases ht : p ∈ boundedPrimes
   · exact (checked_weights branch).1 p (Finset.mem_union_right _ ht)
@@ -105,17 +126,17 @@ private theorem weight_bounds (branch : Fin 8) {p : ℕ} (hp : 2 ≤ p) :
     · rw [weight, if_neg ht, if_neg hcore]
       exact ⟨one_add_le_B hp, le_rfl⟩
 
-private theorem far {branch : Fin 8} {p c N : ℕ} (hN : 2 ≤ N) (hp : N ≤ p)
+private theorem far {branch : Fin 20} {p c N : ℕ} (hN : 2 ≤ N) (hp : N ≤ p)
     (hcap : W c * B N ≤ weight branch c) : W c * weight branch p ≤ weight branch c :=
   (mul_le_mul_of_nonneg_left ((weight_bounds branch (hN.trans hp)).2.trans (B_anti hN hp))
     (zero_le_one.trans (weight_one c))).trans hcap
 
 private def leafOmissions : Finset ℕ := omissions.erase 738197503
 
-private def leafWeight (branch : Fin 8) (p : ℕ) : ℚ :=
+private def leafWeight (branch : Fin 20) (p : ℕ) : ℚ :=
   if p ∈ leafOmissions ∪ excludedPrimes branch then 1 else weight branch p
 
-private theorem leafWeight_one (branch : Fin 8) {p : ℕ} (hp : 2 ≤ p) :
+private theorem leafWeight_one (branch : Fin 20) {p : ℕ} (hp : 2 ≤ p) :
     1 ≤ leafWeight branch p := by
   unfold leafWeight
   split_ifs
@@ -123,7 +144,7 @@ private theorem leafWeight_one (branch : Fin 8) {p : ℕ} (hp : 2 ≤ p) :
   · exact (weight_one p).trans (weight_bounds branch hp).1
 
 /-- Each listed exclusion gives an abundance bound below two. -/
-private theorem impossible_when_excluded {m e : ℕ} {P : Finset ℕ} (branch : Fin 8)
+private theorem impossible_when_excluded {m e : ℕ} {P : Finset ℕ} (branch : Fin 20)
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
@@ -167,7 +188,7 @@ private theorem impossible_when_excluded {m e : ℕ} {P : Finset ℕ} (branch : 
     · subst c
       rcases OMA.Erdos1052Z11WideAssignedSourcesAt907039141.assigned_source1714871047_cases
           (hP p hp).1 (hP p hp).2 hd hmin with rfl | hlo
-      · fin_cases branch <;> decide +kernel
+      · fin_cases branch <;> first | exact (hExcluded _ (by decide) hp).elim | decide +kernel
       · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc3429742093 : c = 3429742093
     · subst c
@@ -185,7 +206,8 @@ private theorem impossible_when_excluded {m e : ℕ} {P : Finset ℕ} (branch : 
       rcases hcase with hsmall | hlo
       · simp only [Finset.mem_singleton] at hsmall
         rw [hsmall]
-        fin_cases branch <;> decide +kernel
+        have hrExact : 3429742051 ∈ P := hsmall ▸ hr
+        fin_cases branch <;> first | exact (hExcluded _ (by decide) hrExact).elim | decide +kernel
       · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc2618044087 : c = 2618044087
     · subst c
@@ -206,7 +228,7 @@ private theorem impossible_when_excluded {m e : ℕ} {P : Finset ℕ} (branch : 
       rcases hcase with hsmall | hlo
       · simp only [Finset.mem_insert, Finset.mem_singleton] at hsmall
         rcases hsmall with rfl | rfl
-        · fin_cases branch <;> decide +kernel
+        · fin_cases branch <;> first | exact (hExcluded _ (by decide) hr).elim | decide +kernel
         · exact far (by decide) (le_rfl : 21076565773 ≤ 21076565773) (by fin_cases branch <;> decide +kernel)
       · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc3832102867 : c = 3832102867
@@ -261,7 +283,7 @@ private theorem impossible_when_excluded {m e : ℕ} {P : Finset ℕ} (branch : 
       · exact ((by decide : ¬ 738197504 ≤ 5409181) (hFar 5409181 hp (by decide))).elim
       · exact ((by decide : ¬ 738197504 ≤ 119002003)
           (hFar 119002003 hp (by decide))).elim
-      · fin_cases branch <;> decide +kernel
+      · fin_cases branch <;> first | exact (hExcluded _ (by decide) hp).elim | decide +kernel
       · exact far (by decide) hlo (by fin_cases branch <;> decide +kernel)
     by_cases hc252706303 : c = 252706303
     · subst c
@@ -379,18 +401,50 @@ theorem sixth_and_required_primes_of_balance {m e : ℕ} {P : Finset ℕ}
         ∀ p ∈ nextIfOneAbsent, p ∈ P) := by
   constructor
   · by_contra! h
-    have hCases : ∀ q ∈ excludedPrimes (1 : Fin 8), q = 959512447 ∨ q = 1289301463 := by decide
+    have hCases : ∀ q ∈ excludedPrimes (1 : Fin 20), q = 959512447 ∨ q = 1289301463 := by decide
     exact impossible_when_excluded 1 hP E hm4 he4 hC h779 h870 h453
       (fun q hq => (hCases q hq).elim (fun eq => eq.symm ▸ h.1) (fun eq => eq.symm ▸ h.2)) hFar
   · intro hEither p hp
     have hCases : ∀ c ∈ ({959512447, 1289301463} : Finset ℕ), ∀ p ∈ nextIfOneAbsent,
-        ∃ branch : Fin 8, ∀ q ∈ excludedPrimes branch, q = c ∨ q = p := by decide +kernel
+        ∃ branch : Fin 20, ∀ q ∈ excludedPrimes branch, q = c ∨ q = p := by decide +kernel
     have hForce (c : ℕ) (hc : c ∈ ({959512447, 1289301463} : Finset ℕ)) (hNo : c ∉ P) : p ∈ P := by
       by_contra hpNo
       obtain ⟨branch, hb⟩ := hCases c hc p hp
       exact impossible_when_excluded branch hP E hm4 he4 hC h779 h870 h453
         (fun q hq => (hb q hq).elim (fun eq => eq.symm ▸ hNo) (fun eq => eq.symm ▸ hpNo)) hFar
     exact hEither.elim (hForce 959512447 (by decide)) (hForce 1289301463 (by decide))
+
+/-- With either sixth candidate absent, at least three of the four listed sources occur. -/
+theorem at_least_three_close_sources_of_balance {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
+    (h779 : 77948683 ∈ P) (h870 : 87093247 ∈ P) (h453 : 453519571 ∈ P)
+    (hFar : ∀ p ∈ P, p ∉ coreWith738 → 738197504 ≤ p) 
+    (hEither : 959512447 ∉ P ∨ 1289301463 ∉ P) : 3 ≤ (closeSources ∩ P).card := by
+  classical
+  by_contra! hfew
+  have hCard := Finset.card_sdiff_add_card_inter closeSources P
+  have hFour : closeSources.card = 4 := by decide
+  have hTwo : 1 < (closeSources \ P).card := by omega
+  obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp hTwo
+  obtain ⟨haIn, haOut⟩ := Finset.mem_sdiff.mp ha
+  obtain ⟨hbIn, hbOut⟩ := Finset.mem_sdiff.mp hb
+  have hCases : ∀ a ∈ closeSources, ∀ b ∈ closeSources, a ≠ b →
+      ∀ d ∈ ({959512447, 1289301463} : Finset ℕ),
+        ∃ branch : Fin 20, excludedPrimes branch ⊆ {a, b, d} := by decide +kernel
+  have hForce (d : ℕ) (hd : d ∈ ({959512447, 1289301463} : Finset ℕ)) (hNot : d ∉ P) : False := by
+    obtain ⟨branch, hSub⟩ := hCases a haIn b hbIn hab d hd
+    apply impossible_when_excluded branch hP E hm4 he4 hC h779 h870 h453 _ hFar
+    intro q hq
+    have hPoss : q = a ∨ q = b ∨ q = d := by
+      simpa only [Finset.mem_insert, Finset.mem_singleton] using hSub hq
+    rcases hPoss with rfl | rfl | rfl
+    · exact haOut
+    · exact hbOut
+    · exact hNot
+  exact hEither.elim (hForce 959512447 (by decide)) (hForce 1289301463 (by decide))
 
 /-- The narrower pair requirement also follows from the contradiction. -/
 theorem required_pair_of_balance {m e : ℕ} {P : Finset ℕ}
