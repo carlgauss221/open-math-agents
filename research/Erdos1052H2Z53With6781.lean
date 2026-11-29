@@ -6547,4 +6547,236 @@ theorem mem_433981_of_53887_supplier_bounds {m e : ℕ} {P : Finset ℕ}
       b127With53887, b430783With53887, b524287With53887, b1048573With53887, b211Remote53887, b421Remote53887, b53887Remote, b3391Without433981, b6781Without433981, b216991Far, b13567, b1438207With53887, b131071Near53887, b4194271Near53887]
   exact close_53887_weight_balance hP hK E hm39 he β hBd h4 hMC hLD hnum
 
+private def b3471847Remote : ℚ := (3471848 / 3471847) * ratio 90268021
+private def b433981Chained : ℚ := (433982 / 433981) * b3471847Remote
+private def b216991Chained : ℚ := (216992 / 216991) * b433981Chained
+private def b6781Chained : ℚ := (6782 / 6781) * b216991Chained
+private def b3391Chained : ℚ := (3392 / 3391) * b6781Chained
+private def b127NoSmall : ℚ := (128 / 127) * ratio 1500000
+private def b524287NoSmall : ℚ := (524288 / 524287) * ratio 16777183
+
+private def weightWith433981NoSmall (p : ℕ) : ℚ :=
+  if p = 3471847 then b3471847Remote else if p = 433981 then b433981Chained else
+  if p = 216991 then b216991Chained else if p = 6781 then b6781Chained else
+  if p = 3391 then b3391Chained else if p = 127 then b127NoSmall else
+  if p = 524287 then b524287NoSmall else weightWithout433981With53887 p
+
+private theorem weight_with_433981_no_small_bounds {p : ℕ} (hp : 2 ≤ p)
+    (h31 : p ≠ 31) (h8191 : p ≠ 8191) :
+    1 + 1 / (p : ℚ) ≤ weightWith433981NoSmall p ∧ weightWith433981NoSmall p ≤ ratio p := by
+  by_cases h3471847 : p = 3471847
+  · subst p
+    norm_num [weightWith433981NoSmall, b3471847Remote, ratio]
+  by_cases h433981 : p = 433981
+  · subst p
+    norm_num [weightWith433981NoSmall, b433981Chained, b3471847Remote, ratio]
+  by_cases h216991 : p = 216991
+  · subst p
+    norm_num [weightWith433981NoSmall, b216991Chained, b433981Chained, b3471847Remote, ratio]
+  by_cases h6781 : p = 6781
+  · subst p
+    norm_num [weightWith433981NoSmall, b6781Chained, b216991Chained, b433981Chained,
+      b3471847Remote, ratio]
+  by_cases h3391 : p = 3391
+  · subst p
+    norm_num [weightWith433981NoSmall, b3391Chained, b6781Chained, b216991Chained,
+      b433981Chained, b3471847Remote, ratio]
+  by_cases h127 : p = 127
+  · subst p
+    norm_num [weightWith433981NoSmall, b127NoSmall, ratio]
+  by_cases h524287 : p = 524287
+  · subst p
+    norm_num [weightWith433981NoSmall, b524287NoSmall, ratio]
+  simpa only [weightWith433981NoSmall, if_neg h3471847, if_neg h433981,
+    if_neg h216991, if_neg h6781, if_neg h3391, if_neg h127, if_neg h524287] using
+    weight_without_433981_with_53887_bounds hp h31 h8191 h433981
+
+/-- The product balance with 433981 forces one of the two small suppliers. -/
+theorem mem_430783_or_1048573_of_53887_supplier_bounds {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127P : 127 ∈ P) (h421P : 421 ∈ P) (h3391P : 3391 ∈ P) (h6781P : 6781 ∈ P)
+    (h53887P : 53887 ∈ P) (h216991P : 216991 ∈ P) (h433981P : 433981 ∈ P)
+    (hm39 : 39 ≤ m)
+    (source13 : ∀ p ∈ P, 13 ∣ p + 1 → p = 176383 ∨ 350000 ≤ p)
+    (source53887 : ∀ p ∈ P, 53887 ∣ p + 1 → 55180287 ≤ p)
+    (source131071 : ∀ p ∈ P, 131071 ∣ p + 1 → p = 4194271 ∨ 13631383 ≤ p)
+    (source4194271 : ∀ p ∈ P, 4194271 ∣ p + 1 → 33554167 ≤ p)
+    (source127 : ∀ p ∈ P, 127 ∣ p + 1 → p = 430783 ∨ 1500000 ≤ p)
+    (source524287 : ∀ p ∈ P, 524287 ∣ p + 1 → p = 1048573 ∨ 16777183 ≤ p)
+    (source433981 : ∀ p ∈ P, 433981 ∣ p + 1 → p = 3471847 ∨ 222198271 ≤ p)
+    (source3471847 : ∀ p ∈ P, 3471847 ∣ p + 1 → 90268021 ≤ p)
+    (source1438207 : ∀ p ∈ P, 1438207 ∣ p + 1 → 37393381 ≤ p) :
+    430783 ∈ P ∨ 1048573 ∈ P := by
+  classical
+  by_contra! hAbsent
+  obtain ⟨hn430783, hn1048573⟩ := hAbsent
+  have he3 : 3 ≤ e := by omega
+  have hn8191 : 8191 ∉ P :=
+    Branch3391.not_both_6781_and_8191_of_mem_3391 hP hzP E hm4 hm he3 h127P h421P h3391P h6781P
+  have hz : Nat.Prime 53 := by norm_num
+  obtain ⟨_, _, h5no, h3src⟩ := setup5 hP hz (by decide) E hm4
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
+    fun c hc hd => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨_, _, F3, _, _, F6, _, _⟩ := facts hP hK E
+  have h13P := OMA.Erdos1052H2Frontier.thirteen_mem_of_large_balance
+    (Or.inr (Or.inr rfl)) hP hzP E hm4 hm he3
+  have hn31 : 31 ∉ P := fun h =>
+    (by decide : ¬ 1784 ≤ (31 : ℕ))
+      ((additional_simple_prime_bounds hP hzP E hm4 hm he3 h127P h421P).1 31 h (by decide))
+  let β := weightWith433981NoSmall
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ratio p :=
+    fun p hp => weight_with_433981_no_small_bounds (hP p hp).1.two_le
+      (fun h => hn31 (h ▸ hp)) (fun h => hn8191 (h ▸ hp))
+  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
+      (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({53} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
+      β c ≠ ratio c → (1 + 1 / (c : ℚ)) * β p ≤ β c := by
+    intro p hp c hc hd hmin hne
+    have hwp := (hBd p hp).2
+    by_cases hc3 : c = 3
+    · subst c
+      rw [h3src p hp hd]
+      norm_num [β, weightWith433981NoSmall, weightWithout433981With53887,
+        weightWithout524287With53887, weightWithout216991, weightWithout131071, weightThird, weight]
+    by_cases h5 : c = 5
+    · subst c
+      exact (h5no p hp hd).elim
+    by_cases h7 : c = 7
+    · subst c
+      rw [F3 7 (by decide) (by decide) (by decide) p hp 13 h13P hd (by decide)]
+      norm_num [β, weightWith433981NoSmall, weightWithout433981With53887,
+        weightWithout524287With53887, weightWithout216991, weightWithout131071,
+        b7Without131071, b13Without131071, b176383]
+    by_cases h13 : c = 13
+    · subst c
+      rcases source13 p hp hd with rfl | hfar
+      · norm_num [β, weightWith433981NoSmall, weightWithout433981With53887,
+          weightWithout524287With53887, weightWithout216991, weightWithout131071, b13Without131071, b176383]
+      · exact far_step (c := 13) (N := 350000) (by decide) hfar hwp
+          (by norm_num [β, weightWith433981NoSmall, weightWithout433981With53887,
+            weightWithout524287With53887, weightWithout216991, weightWithout131071,
+            b13Without131071, b176383, ratio])
+    by_cases h176383 : c = 176383
+    · subst c
+      exact far_step (c := 176383) (N := 3174893) (by decide)
+        (supplier_176383_lower (hP p hp).1 (hP p hp).2 hd) hwp
+        (by norm_num [β, weightWith433981NoSmall, weightWithout433981With53887,
+          weightWithout524287With53887, weightWithout216991, weightWithout131071, b176383, ratio])
+    by_cases h127 : c = 127
+    · subst c
+      have hfar := (source127 p hp hd).resolve_left (fun h => hn430783 (h ▸ hp))
+      exact far_step (c := 127) (N := 1500000) (by decide) hfar hwp
+        (by norm_num [β, weightWith433981NoSmall, b127NoSmall, ratio])
+    by_cases h430783 : c = 430783
+    · subst c
+      exact (hn430783 hc).elim
+    by_cases h1438207 : c = 1438207
+    · subst c
+      exact far_step (c := 1438207) (N := 37393381) (by decide) (source1438207 p hp hd) hwp
+        (by norm_num [β, weightWith433981NoSmall, weightWithout433981With53887,
+          weightWithout524287With53887, b1438207With53887, ratio])
+    by_cases h211 : c = 211
+    · subst c
+      rw [F3 211 (by norm_num) (by decide) (by decide) p hp 421 h421P hd (by decide)]
+      norm_num [β, weightWith433981NoSmall, weightWithout433981With53887,
+        weightWithout524287With53887, weightWithout216991, weightWithout131071,
+        b211Remote53887, b421Remote53887, b53887Remote, ratio]
+    by_cases h421 : c = 421
+    · subst c
+      rw [F3 421 (by norm_num) (by decide) (by decide) p hp 53887 h53887P hd (by decide)]
+      norm_num [β, weightWith433981NoSmall, weightWithout433981With53887,
+        weightWithout524287With53887, weightWithout216991, weightWithout131071,
+        b421Remote53887, b53887Remote, ratio]
+    by_cases h53887 : c = 53887
+    · subst c
+      exact far_step (c := 53887) (N := 55180287) (by decide) (source53887 p hp hd) hwp
+        (by norm_num [β, weightWith433981NoSmall, weightWithout433981With53887,
+          weightWithout524287With53887, weightWithout216991, weightWithout131071, b53887Remote, ratio])
+    by_cases h13567 : c = 13567
+    · subst c
+      have hfar := supplier_13567_lower (hP p hp).1
+        (Nat.odd_iff.mp ((hP p hp).1.odd_of_ne_two (hP p hp).2)) hd
+        (F6 13567 (by norm_num) (by decide) (by decide) p hp) hmin
+      exact far_step (c := 13567) (N := 46019263) (by decide) hfar hwp
+        (by norm_num [β, weightWith433981NoSmall, weightWithout433981With53887,
+          weightWithout524287With53887, weightWithout216991, weightWithout131071, weightThird, b13567, ratio])
+    by_cases h131071 : c = 131071
+    · subst c
+      rcases source131071 p hp hd with rfl | hfar
+      · norm_num [β, weightWith433981NoSmall, weightWithout433981With53887,
+          weightWithout524287With53887, weightWithout216991, b131071Near53887, b4194271Near53887, ratio]
+      · exact far_step (c := 131071) (N := 13631383) (by decide) hfar hwp
+          (by norm_num [β, weightWith433981NoSmall, weightWithout433981With53887,
+            weightWithout524287With53887, weightWithout216991, b131071Near53887, b4194271Near53887, ratio])
+    by_cases h4194271 : c = 4194271
+    · subst c
+      exact far_step (c := 4194271) (N := 33554167) (by decide) (source4194271 p hp hd) hwp
+        (by norm_num [β, weightWith433981NoSmall, weightWithout433981With53887,
+          weightWithout524287With53887, weightWithout216991, b4194271Near53887, ratio])
+    by_cases h3391 : c = 3391
+    · subst c
+      rw [F3 3391 (by norm_num) (by decide) (by decide) p hp 6781 h6781P hd (by decide)]
+      norm_num [β, weightWith433981NoSmall, b3391Chained, b6781Chained,
+        b216991Chained, b433981Chained, b3471847Remote, ratio]
+    by_cases h6781 : c = 6781
+    · subst c
+      rw [F3 6781 (by norm_num) (by decide) (by decide) p hp 216991 h216991P hd (by decide)]
+      norm_num [β, weightWith433981NoSmall, b6781Chained, b216991Chained, b433981Chained, b3471847Remote, ratio]
+    by_cases h216991 : c = 216991
+    · subst c
+      rw [F3 216991 (hP _ h216991P).1 (by decide) (by decide) p hp 433981 h433981P hd (by decide)]
+      norm_num [β, weightWith433981NoSmall, b216991Chained, b433981Chained, b3471847Remote, ratio]
+    by_cases h433981 : c = 433981
+    · subst c
+      rcases source433981 p hp hd with rfl | hfar
+      · norm_num [β, weightWith433981NoSmall, b433981Chained, b3471847Remote, ratio]
+      · exact far_step (c := 433981) (N := 222198271) (by decide) hfar hwp
+          (by norm_num [β, weightWith433981NoSmall, b433981Chained, b3471847Remote, ratio])
+    by_cases h3471847 : c = 3471847
+    · subst c
+      exact far_step (c := 3471847) (N := 90268021) (by decide) (source3471847 p hp hd) hwp
+        (by norm_num [β, weightWith433981NoSmall, b3471847Remote, ratio])
+    by_cases h524287 : c = 524287
+    · subst c
+      have hfar := (source524287 p hp hd).resolve_left (fun h => hn1048573 (h ▸ hp))
+      exact far_step (c := 524287) (N := 16777183) (by decide) hfar hwp
+        (by norm_num [β, weightWith433981NoSmall, b524287NoSmall, ratio])
+    by_cases h1048573 : c = 1048573
+    · subst c
+      exact (hn1048573 hc).elim
+    have h31 : c ≠ 31 := fun h => hn31 (h ▸ hc)
+    have h8191 : c ≠ 8191 := fun h => hn8191 (h ▸ hc)
+    exact (hne (by simp [β, weightWith433981NoSmall, weightWithout433981With53887,
+      weightWithout524287With53887, weightWithout216991, weightWithout131071, weightThird, weight, ratio,
+      hc3, h5, h7, h13, h31, h127, h211, h421, h3391, h6781, h8191, h13567, h53887, h176383,
+      h131071, h4194271, h216991, h430783, h1438207, h524287, h1048573, h433981, h3471847])).elim
+  let C := (∏ p ∈ mersenneExceptions, β p) * (536870912 / 536870911)
+  let D := (∏ p ∈ leafExceptions, β p) * leafTailSharp
+  have hMC : ∀ p ∈ mersenneExceptions, 1 ≤ β p := by
+    intro p hp
+    simp only [mersenneExceptions, Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      norm_num [β, weightWith433981NoSmall, weightWithout433981With53887, weightWithout524287With53887,
+        weightWithout216991, weightWithout131071, weightThird, weight, ratio, b7Without131071,
+        b13Without131071, b176383, b127NoSmall, b524287NoSmall, b131071Near53887, b4194271Near53887]
+  have hLD : ∀ p ∈ leafExceptions, 1 ≤ β p := by
+    intro p hp
+    simp only [leafExceptions, Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl | rfl <;>
+      norm_num [β, weightWith433981NoSmall, weightWithout433981With53887, weightWithout524287With53887,
+        weightWithout216991, weightWithout131071, weightThird, weight, ratio, b211Remote53887,
+        b421Remote53887, b53887Remote, b3391Chained, b6781Chained, b216991Chained, b433981Chained,
+        b3471847Remote, b13567, b1438207With53887]
+  have hnum : (1 + 1 / (2 : ℚ) ^ 39) * (((1 + 53 ^ 32 : ℕ) : ℚ) / ((53 ^ 32 : ℕ) : ℚ)) *
+      (C * D) < 2 := by
+    norm_num [C, D, mersenneExceptions, leafExceptions, leafTailSharp, Finset.prod_insert, β,
+      weightWith433981NoSmall, weightWithout433981With53887, weightWithout524287With53887,
+      weightWithout216991, weightWithout131071, weightThird, weight, ratio, b7Without131071,
+      b13Without131071, b176383, b127NoSmall, b524287NoSmall, b211Remote53887, b421Remote53887,
+      b53887Remote, b3391Chained, b6781Chained, b216991Chained, b433981Chained, b3471847Remote,
+      b13567, b1438207With53887, b131071Near53887, b4194271Near53887]
+  exact close_53887_weight_balance hP hK E hm39 he β hBd h4 hMC hLD hnum
+
 end OMA.Erdos1052Z53With421.Branch6781
