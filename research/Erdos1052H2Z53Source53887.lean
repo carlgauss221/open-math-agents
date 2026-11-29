@@ -26,7 +26,7 @@ private theorem no_geometric_divisor_of_odd_period {q a k t : ℕ}
   exact (not_le_of_gt hq) (Nat.le_of_dvd (by decide)
     ((ZMod.natCast_eq_zero_iff 2 q).mp htwo))
 
-private theorem supply_of_balance {m e q : ℕ} {P : Finset ℕ}
+theorem supply_of_balance {m e q : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
