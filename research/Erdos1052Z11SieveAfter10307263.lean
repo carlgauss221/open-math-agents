@@ -404,14 +404,14 @@ theorem exists_least_cases_of_balance {m e N : ℕ} {P : Finset ℕ}
   have hpc := least_mem_candidates_of_balance hP E hm4 he4 hC hNo461 hp.1 hp.2 hmin (hpN.trans_le hN)
   exact ⟨p, Finset.mem_filter.mpr ⟨hpc, hpN⟩, hp.1, hp.2, hmin⟩
 
-/-- If 253755391 is the least additional prime, 348372991 is the only simple
+/-- If all additional primes are at least 87093248, 348372991 is the only simple
 source of 1933 below 2100000000. -/
-theorem source1933_cases_of_balance {m e p : ℕ} {P : Finset ℕ}
+theorem source1933_cases_above_87093247_of_balance {m e p : ℕ} {P : Finset ℕ}
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
     (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
-    (hFar : ∀ q ∈ P, q ∉ coreWith103 → 253755391 ≤ q)
+    (hFar : ∀ q ∈ P, q ∉ coreWith103 → 87093248 ≤ q)
     (hp : p ∈ P) (hSrc : 1933 ∣ p + 1) : p = 348372991 ∨ 2100000000 ≤ p := by
   by_cases hHi : p < 2100000000
   · left
@@ -437,13 +437,25 @@ theorem source1933_cases_of_balance {m e p : ℕ} {P : Finset ℕ}
         · exact hc1933 ((Nat.prime_dvd_prime_iff_eq hc (by decide : Nat.Prime 1933)).mp h)
       have hck := (hc.dvd_mul.mp (hk ▸ hcd)).resolve_left hNotBase
       exact (not_le_of_gt ((Nat.le_of_dvd hkPos hck).trans_lt
-        (hkSmall.trans (by decide : 600000 < 253755391)))) (hFar c hcP hcOut)
+        (hkSmall.trans (by decide : 600000 < 87093248)))) (hFar c hcP hcOut)
     have hmem := supported_interval_cases hP E hm4 he4 hC hp hpOut hFactors
-      ((by decide : 30523381 ≤ 253755391).trans hpLo) hHi
+      ((by decide : 30523381 ≤ 87093248).trans hpLo) hHi
     have hcheck : ∀ q ∈ insert 46137211 candidates,
-        253755391 ≤ q → 1933 ∣ q + 1 → q = 348372991 := by decide +kernel
+        87093248 ≤ q → 1933 ∣ q + 1 → q = 348372991 := by decide +kernel
     exact hcheck p hmem hpLo hSrc
   · exact Or.inr (Nat.le_of_not_gt hHi)
+
+/-- If 253755391 is the least additional prime, 348372991 is the only simple
+source of 1933 below 2100000000. -/
+theorem source1933_cases_of_balance {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
+    (hFar : ∀ q ∈ P, q ∉ coreWith103 → 253755391 ≤ q)
+    (hp : p ∈ P) (hSrc : 1933 ∣ p + 1) : p = 348372991 ∨ 2100000000 ≤ p :=
+  source1933_cases_above_87093247_of_balance hP E hm4 he4 hC
+    (fun q hq hout => (by decide : 87093248 ≤ 253755391).trans (hFar q hq hout)) hp hSrc
 
 /-- If the least outside prime is 253755391, every other outside prime
 is at least 348372991. -/
