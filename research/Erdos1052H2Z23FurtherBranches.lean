@@ -7,6 +7,123 @@ The product bound uses the larger simple suppliers of 1083007 and 8461.
 The branch with 16921 has separate bounds for its simple suppliers.
 -/
 
+namespace OMA.Erdos1052Z23SupplierCutoffs
+
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1
+  (kept_parent_form)
+
+private theorem supplier_775513_minimum {p : ℕ}
+    (hpp : p.Prime) (hp2 : p ≠ 2) (hd : 775513 ∣ p + 1) : 6204103 ≤ p := by
+  by_contra! h
+  obtain ⟨k, hk⟩ := hd
+  have hodd := hpp.eq_two_or_odd.resolve_left hp2
+  have hEven : 2 ∣ p + 1 := by clear * - hodd; omega
+  have hkEven := (Nat.prime_two.dvd_mul.mp (hk ▸ hEven)).resolve_left (by decide)
+  have hkpos : 0 < k := by
+    by_contra! hn
+    simp [Nat.eq_zero_of_le_zero hn] at hk
+  have hmul : 775513 * k < 775513 * 8 := by
+    rw [← hk]
+    exact Nat.succ_lt_succ h
+  have hklt := Nat.lt_of_mul_lt_mul_left hmul
+  have hs : k = 2 ∨ k = 4 ∨ k = 6 := by clear * - hkEven hklt hkpos; omega
+  rcases hs with rfl | rfl | rfl
+  · have hp : p = 1551025 := Nat.succ.inj hk
+    subst p
+    norm_num at hpp
+  · have hp : p = 3102051 := Nat.succ.inj hk
+    subst p
+    norm_num at hpp
+  · have hp : p = 4653077 := Nat.succ.inj hk
+    subst p
+    norm_num at hpp
+
+private theorem not_prime_of_factor {p d : ℕ}
+    (hd1 : 1 < d) (hdp : d < p) (hd : d ∣ p) : ¬ p.Prime := by
+  intro hp
+  rcases (Nat.dvd_prime hp).mp hd with h | h
+  · exact (ne_of_gt hd1) h
+  · exact (ne_of_lt hdp) h
+
+private theorem numeric_733 {i j : ℕ} (hi : 1 ≤ i) (hi11 : i < 11) (hj3 : j < 3)
+    (hk : 2 ^ i * 23 ^ j < 1468) (hp : (733 * (2 ^ i * 23 ^ j) - 1).Prime) :
+    2 ^ i * 23 ^ j = 1058 := by
+  interval_cases j <;> interval_cases i
+  · exact (not_prime_of_factor (d := 5) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 11) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 5) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 17) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 5) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 5) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 19) (by decide) (by decide) (by decide) hp).elim
+  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
+  · exact (by decide : ¬ 1472 < 1468) hk |>.elim
+  · exact (by decide : ¬ 2944 < 1468) hk |>.elim
+  · exact (by decide : ¬ 5888 < 1468) hk |>.elim
+  · exact (by decide : ¬ 11776 < 1468) hk |>.elim
+  · exact (by decide : ¬ 23552 < 1468) hk |>.elim
+  · decide
+  · exact (by decide : ¬ 2116 < 1468) hk |>.elim
+  · exact (by decide : ¬ 4232 < 1468) hk |>.elim
+  · exact (by decide : ¬ 8464 < 1468) hk |>.elim
+  · exact (by decide : ¬ 16928 < 1468) hk |>.elim
+  · exact (by decide : ¬ 33856 < 1468) hk |>.elim
+  · exact (by decide : ¬ 67712 < 1468) hk |>.elim
+  · exact (by decide : ¬ 135424 < 1468) hk |>.elim
+  · exact (by decide : ¬ 270848 < 1468) hk |>.elim
+  · exact (by decide : ¬ 541696 < 1468) hk |>.elim
+
+private theorem smallest_733_supplier {p : ℕ} (hpp : p.Prime) (hp2 : p ≠ 2)
+    (hd : 733 ∣ p + 1) (hsq : ¬ 733 * 733 ∣ p + 1)
+    (hmin : ∀ q, q.Prime → q ≠ 2 → q ∉ ({23} : Finset ℕ) → q ∣ p + 1 → 733 ≤ q) :
+    p = 775513 ∨ 1076043 ≤ p := by
+  by_cases hb : 1076043 ≤ p
+  · exact Or.inr hb
+  have hodd := hpp.eq_two_or_odd.resolve_left hp2
+  rcases kept_parent_form (z := 23) (c := 733) (by norm_num) (by decide) hd hsq hodd hmin with
+    ⟨i, j, he⟩ | hfar
+  · have hmul : 733 * (2 ^ i * 23 ^ j) < 733 * 1468 := by
+      rw [← he]
+      exact Nat.succ_lt_succ (lt_of_not_ge hb)
+    have hklt := Nat.lt_of_mul_lt_mul_left hmul
+    have hi1 : 1 ≤ i := by
+      by_contra! hn
+      have hi0 : i = 0 := by omega
+      rw [hi0, pow_zero, one_mul] at he
+      have h23odd : (23 ^ j : ℕ) % 2 = 1 := by rw [Nat.pow_mod]; norm_num
+      have hm := congrArg (fun x : ℕ => x % 2) he
+      have hpEven : (p + 1) % 2 = 0 := by clear * - hodd; omega
+      rw [hpEven, Nat.mul_mod] at hm
+      norm_num [h23odd] at hm
+    have h2pos : 1 ≤ (2 : ℕ) ^ i := Nat.succ_le_of_lt (pow_pos (by decide) _)
+    have h23pos : 1 ≤ (23 : ℕ) ^ j := Nat.succ_le_of_lt (pow_pos (by decide) _)
+    have hi11 : i < 11 := by
+      by_contra! h
+      have hh := Nat.mul_le_mul (Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) h) h23pos
+      norm_num at hh
+      clear * - hh hklt
+      omega
+    have hj3 : j < 3 := by
+      by_contra! h
+      have hh := Nat.mul_le_mul h2pos (Nat.pow_le_pow_right (by decide : 0 < (23 : ℕ)) h)
+      norm_num at hh
+      clear * - hh hklt
+      omega
+    have hpp' : (733 * (2 ^ i * 23 ^ j) - 1).Prime := by simpa [← he] using hpp
+    have hs := numeric_733 hi1 hi11 hj3 hklt hpp'
+    rw [hs] at he
+    exact Or.inl (Nat.succ.inj he)
+  · exact Or.inr (by omega)
+
+end OMA.Erdos1052Z23SupplierCutoffs
+
 namespace OMA.Erdos1052Z23With16381
 
 open scoped BigOperators
@@ -15,11 +132,14 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5 f
 open OMA.Erdos1052Z23Requires4231 (largeCasePrimes)
 open OMA.Erdos1052Z23Suppliers
   (lower_bounds_for_simple_suppliers next_supplier_lower_bounds supplier_8461_next_cases supplier_1083007_lower)
+open OMA.Erdos1052Z23SupplierCutoffs (smallest_733_supplier supplier_775513_minimum not_prime_of_factor)
 open OMA.Erdos1052Z23BothExtensions
   (additional_prime_bounds_after_branches mersenneExceptions leafExceptions leafTail
     mersenne_product_sharp zleaf_product_sharp)
 
-private def b733 : ℚ := (734 / 733) * (775514 / 775512)
+private def b775513 : ℚ := (775514 / 775513) * (6204104 / 6204102)
+private def b733 : ℚ := (734 / 733) * (1076044 / 1076042)
+private def b1083391 : ℚ := (1083392 / 1083391) * (13000692 / 13000690)
 private def b823 : ℚ := (824 / 823) * (1685504 / 1685502)
 private def b103 : ℚ := (104 / 103) * b823
 private def b13 : ℚ := (14 / 13) * b103
@@ -32,14 +152,15 @@ private def b8461 : ℚ := (8462 / 8461) * b1083007
 private def b4231 : ℚ := (4232 / 4231) * b8461
 
 private def excluded : Finset ℕ :=
-  {31, 127, 1471, 16921, 16927, 94207, 131071, 194671, 524287, 1083391}
+  {31, 127, 1471, 16921, 16927, 94207, 131071, 194671, 524287}
 
 private def weight (p : ℕ) : ℚ :=
   if p ∈ excluded then 1 else if p = 3 then 8 / 5 else if p = 5 then 6 / 5 else
   if p = 7 then b7 else if p = 13 then b13 else if p = 103 then b103 else
   if p = 367 then b367 else if p = 733 then b733 else if p = 823 then b823 else
   if p = 4231 then b4231 else if p = 8461 then b8461 else if p = 8191 then b8191 else
-  if p = 16381 then b16381 else if p = 1083007 then b1083007 else ((p : ℚ) + 1) / ((p : ℚ) - 1)
+  if p = 16381 then b16381 else if p = 1083007 then b1083007 else
+  if p = 775513 then b775513 else if p = 1083391 then b1083391 else ((p : ℚ) + 1) / ((p : ℚ) - 1)
 
 private theorem weight_bounds {p : ℕ} (hp : 2 ≤ p) (he : p ∉ excluded) :
     1 + 1 / (p : ℚ) ≤ weight p ∧ weight p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
@@ -82,41 +203,78 @@ private theorem weight_bounds {p : ℕ} (hp : 2 ≤ p) (he : p ∉ excluded) :
   by_cases h1083007 : p = 1083007
   · subst p
     norm_num [weight, excluded, b1083007]
-  simp only [weight, if_neg he, if_neg h3, if_neg h5, if_neg h7, if_neg h13, if_neg h103, if_neg h367, if_neg h733, if_neg h823, if_neg h4231, if_neg h8461, if_neg h8191, if_neg h16381, if_neg h1083007]
+  by_cases h775513 : p = 775513
+  · subst p
+    norm_num [weight, excluded, b775513]
+  by_cases h1083391 : p = 1083391
+  · subst p
+    norm_num [weight, excluded, b1083391]
+  simp only [weight, if_neg he, if_neg h3, if_neg h5, if_neg h7, if_neg h13, if_neg h103, if_neg h367, if_neg h733, if_neg h823, if_neg h4231, if_neg h8461, if_neg h8191, if_neg h16381, if_neg h1083007, if_neg h775513, if_neg h1083391]
   exact ⟨one_add_le_B hp, le_rfl⟩
 
 private def mersenneCap : ℚ := (∏ p ∈ mersenneExceptions, weight p) * (536870912 / 536870911)
 private def leafCap : ℚ := (∏ p ∈ leafExceptions, weight p) * leafTail
 
 private theorem cap_certificate :
-    (1 + 1 / (2 : ℚ) ^ 22) * (((1 + 23 ^ 32 : ℕ) : ℚ) / ((23 ^ 32 : ℕ) : ℚ)) *
+    (1 + 1 / (2 : ℚ) ^ 26) * (((1 + 23 ^ 32 : ℕ) : ℚ) / ((23 ^ 32 : ℕ) : ℚ)) *
       (mersenneCap * leafCap) < 2 := by
   norm_num [mersenneCap, leafCap, mersenneExceptions, leafExceptions, Finset.prod_insert,
     Finset.prod_singleton, leafTail, weight, excluded, b7, b13, b103, b823, b367, b733, b4231,
-    b8461, b8191, b16381, b1083007]
+    b8461, b8191, b16381, b1083007, b1083391]
 
-set_option maxHeartbeats 1250000 in
-/-- When 16381 occurs in the double-extension branch, another small prime is forced. -/
-theorem requires_one_more_divisor {m e : ℕ} {P : Finset ℕ}
+/-- Every odd prime supplying 1083391 is at least 13000691. -/
+theorem supplier_1083391_lower {p : ℕ} (hpp : p.Prime) (hp2 : p ≠ 2)
+    (hd : 1083391 ∣ p + 1) : 13000691 ≤ p := by
+  by_contra! hlt
+  obtain ⟨k, hk⟩ := hd
+  have hpodd := hpp.eq_two_or_odd.resolve_left hp2
+  have hpEven : 2 ∣ p + 1 := by clear * - hpodd; omega
+  have hkEven := (Nat.prime_two.dvd_mul.mp (hk ▸ hpEven)).resolve_left (by decide)
+  have hkpos : 0 < k := by
+    by_contra! h0
+    simp [Nat.eq_zero_of_le_zero h0] at hk
+  have hmul : 1083391 * k < 1083391 * 12 := by
+    rw [← hk]
+    exact Nat.succ_lt_succ hlt
+  have hklt := Nat.lt_of_mul_lt_mul_left hmul
+  have hkcases : k = 2 ∨ k = 4 ∨ k = 6 ∨ k = 8 ∨ k = 10 := by
+    clear * - hkEven hkpos hklt
+    omega
+  have hpp' : (1083391 * k - 1).Prime := by simpa [← hk] using hpp
+  rcases hkcases with rfl | rfl | rfl | rfl | rfl
+  · exact not_prime_of_factor (d := 61) (by decide) (by decide) (by decide) hpp'
+  · exact not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hpp'
+  · exact not_prime_of_factor (d := 5) (by decide) (by decide) (by decide) hpp'
+  · exact not_prime_of_factor (d := 7) (by decide) (by decide) (by decide) hpp'
+  · exact not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hpp'
+
+set_option maxHeartbeats 2500000 in
+/-- When 16381 occurs in the double-extension branch, 194671 or 524287 is forced. -/
+theorem requires_194671_or_524287 {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
     (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e) (hS : largeCasePrimes ⊆ P)
     (h8191P : 8191 ∈ P) (h8461P : 8461 ∈ P) (h16381P : 16381 ∈ P) :
-    194671 ∈ P ∨ 524287 ∈ P ∨ 1083391 ∈ P := by
+    194671 ∈ P ∨ 524287 ∈ P := by
   classical
   by_contra! hn
-  obtain ⟨hn194671, hn524287, hn1083391⟩ := hn
+  obtain ⟨hn194671, hn524287⟩ := hn
   have hz : Nat.Prime 23 := by norm_num
   obtain ⟨_, _, h5no, h3src⟩ := setup5 hP hz (by decide) E hm4
   have hK : ∀ c : ℕ, c.Prime → c ∣ 23 ^ e → c ∈ ({23} : Finset ℕ) := fun c hc hd =>
     Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
-  obtain ⟨_, _, F3, _, _, _, _, _⟩ := facts hP hK E
+  obtain ⟨_, F2, F3, _, _, F6, _, _⟩ := facts hP hK E
   have hcut := (additional_prime_bounds_after_branches hP E hS h8191P h8461P).1 h16381P
+  have hm26 : 26 ≤ m := by
+    by_contra! hlt
+    have h22 : m = 22 := by omega
+    have h397 : 397 ∈ P := F2 397 (by norm_num) (by decide) (by decide) (h22 ▸ (by decide : 397 ∣ 2 ^ 22 + 1))
+    exact (by decide : ¬ 169430 ≤ 397) (hcut 397 h397 (by decide))
   have hEx : ∀ p ∈ P, p ∉ excluded := by
     intro p hp hex
     simp only [excluded, Finset.mem_insert, Finset.mem_singleton] at hex
-    rcases hex with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rcases hex with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact (by decide : ¬ 169430 ≤ 31) (hcut 31 hp (by decide))
     · exact (by decide : ¬ 169430 ≤ 127) (hcut 127 hp (by decide))
     · exact (by decide : ¬ 169430 ≤ 1471) (hcut 1471 hp (by decide))
@@ -126,7 +284,6 @@ theorem requires_one_more_divisor {m e : ℕ} {P : Finset ℕ}
     · exact (by decide : ¬ 169430 ≤ 131071) (hcut 131071 hp (by decide))
     · exact hn194671 hp
     · exact hn524287 hp
-    · exact hn1083391 hp
   have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ weight p ∧
       weight p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) :=
     fun p hp => weight_bounds (hP p hp).1.two_le (hEx p hp)
@@ -134,7 +291,7 @@ theorem requires_one_more_divisor {m e : ℕ} {P : Finset ℕ}
       (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({23} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
       weight c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) →
       (1 + 1 / (c : ℚ)) * weight p ≤ weight c := by
-    intro p hp c hc hd _ hne
+    intro p hp c hc hd hmin hne
     have hwp := (hBd p hp).2
     by_cases h3 : c = 3
     · subst c
@@ -161,8 +318,16 @@ theorem requires_one_more_divisor {m e : ℕ} {P : Finset ℕ}
       norm_num [weight, excluded, b367]
     by_cases h733 : c = 733
     · subst c
-      have hfar := (lower_bounds_for_simple_suppliers hP E hm4 hS hp (by decide) hd).1 rfl
-      exact far_step (c := 733) (N := 775513) (by decide) hfar hwp (by norm_num [weight, excluded, b733])
+      have hsq := F6 733 (by norm_num) (by decide) (by decide) p hp
+      rcases smallest_733_supplier (hP p hp).1 (hP p hp).2 hd hsq hmin with rfl | hfar
+      · norm_num [weight, excluded, b733, b775513]
+      · exact far_step (c := 733) (N := 1076043) (by decide) hfar hwp
+          (by norm_num [weight, excluded, b733])
+    by_cases h775513 : c = 775513
+    · subst c
+      have hfar := supplier_775513_minimum (hP p hp).1 (hP p hp).2 hd
+      exact far_step (c := 775513) (N := 6204103) (by decide) hfar hwp
+        (by norm_num [weight, excluded, b775513])
     by_cases h823 : c = 823
     · subst c
       have hfar := (lower_bounds_for_simple_suppliers hP E hm4 hS hp (by decide) hd).2.1 rfl
@@ -193,8 +358,13 @@ theorem requires_one_more_divisor {m e : ℕ} {P : Finset ℕ}
     · subst c
       have hlow := supplier_1083007_lower (hP p hp).1 (hP p hp).2 hd
       exact far_step (c := 1083007) (N := 19494125) (by decide) hlow hwp (by norm_num [weight, excluded, b1083007])
+    by_cases h1083391 : c = 1083391
+    · subst c
+      have hfar := supplier_1083391_lower (hP p hp).1 (hP p hp).2 hd
+      exact far_step (c := 1083391) (N := 13000691) (by decide) hfar hwp
+        (by norm_num [weight, excluded, b1083391])
     exact (hne (by simp [weight, hEx c hc, h3, h5, h7, h13, h103, h367, h733,
-      h823, h4231, h8461, h8191, h16381, h1083007])).elim
+      h823, h4231, h8461, h8191, h16381, h1083007, h775513, h1083391])).elim
   obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E weight hBd h4
   have hL := fun x hx => hP x (hLP hx)
   have hf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 23 :=
@@ -213,7 +383,7 @@ theorem requires_one_more_divisor {m e : ℕ} {P : Finset ℕ}
     intro x hx
     simp only [leafExceptions, Finset.mem_insert, Finset.mem_singleton] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      norm_num [weight, excluded, b367, b733, b4231, b8461, b1083007]
+      norm_num [weight, excluded, b367, b733, b4231, b8461, b1083007, b1083391]
   have hM : ∏ x ∈ L.filter (fun x => ¬ 23 ∣ x + 1), weight x ≤ mersenneCap := by
     apply mersenne_product_sharp
     · intro x hx
@@ -242,9 +412,21 @@ theorem requires_one_more_divisor {m e : ℕ} {P : Finset ℕ}
     rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => 23 ∣ x + 1), mul_comm]
     exact mul_le_mul hM hZ (Finset.prod_nonneg fun x hx =>
       zero_le_one.trans (hβ x (Finset.mem_filter.mp hx).1).1) hM0
-  exact table_close (C := mersenneCap) (Z := leafCap) hm
+  exact table_close (C := mersenneCap) (Z := leafCap) hm26
     (hmain.trans (mul_le_mul_of_nonneg_left hX (by positivity))) (by positivity)
     (kk_le (by decide : 1 ≤ (23 : ℕ)) (le_refl 23) he) hM0 hZ0 (le_refl _) cap_certificate
+
+/-- The original three-candidate consequence follows from the sharper two-candidate bound. -/
+theorem requires_one_more_divisor {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e) (hS : largeCasePrimes ⊆ P)
+    (h8191P : 8191 ∈ P) (h8461P : 8461 ∈ P) (h16381P : 16381 ∈ P) :
+    194671 ∈ P ∨ 524287 ∈ P ∨ 1083391 ∈ P := by
+  rcases requires_194671_or_524287 hP E hm4 hm he hS h8191P h8461P h16381P with hq | hr
+  · exact Or.inl hq
+  · exact Or.inr (Or.inl hr)
 
 end OMA.Erdos1052Z23With16381
 
@@ -635,12 +817,12 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
 open OMA.Erdos1052Z23Requires4231 (largeCasePrimes)
 
-/-- A further divisor is required in the large H2 branch containing 16381. -/
-theorem next_divisors_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+/-- Either 194671 or 524287 divides the large H2 solution containing 16381. -/
+theorem divides_194671_or_524287_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 23)
     (he : n.factorization 23 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
     (ha : 21 < padicValNat 2 n) (h16381 : 16381 ∣ n) :
-    194671 ∣ n ∨ 524287 ∣ n ∨ 1083391 ∣ n := by
+    194671 ∣ n ∨ 524287 ∣ n := by
   have hz : Nat.Prime 23 := by norm_num
   obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
   have hzpf := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
@@ -684,14 +866,23 @@ theorem next_divisors_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     omega
   have hm22 : 22 ≤ padicValNat 2 n := Nat.succ_le_of_lt ha
   obtain ⟨h8191, h8461⟩ := OMA.Erdos1052Z23SingleExtensions.both_extensions_divide_of_large_h2 h hS he h4 ha
-  have hx := requires_one_more_divisor hP E h4 hm22 he32 hCore
+  have hx := requires_194671_or_524287 hP E h4 hm22 he32 hCore
     (memP 8191 (by norm_num) (by decide) (by decide) h8191)
     (memP 8461 (by norm_num) (by decide) (by decide) h8461)
     (memP 16381 (by norm_num) (by decide) (by decide) h16381)
-  rcases hx with hp | hp | hp
+  rcases hx with hp | hp
   · exact Or.inl (dvd_of_mem _ hp)
-  · exact Or.inr (Or.inl (dvd_of_mem _ hp))
-  · exact Or.inr (Or.inr (dvd_of_mem _ hp))
+  · exact Or.inr (dvd_of_mem _ hp)
+
+/-- The previous three-candidate statement is an immediate consequence. -/
+theorem next_divisors_of_large_h2 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 23)
+    (he : n.factorization 23 % 32 = 0) (h4 : padicValNat 2 n % 4 = 2)
+    (ha : 21 < padicValNat 2 n) (h16381 : 16381 ∣ n) :
+    194671 ∣ n ∨ 524287 ∣ n ∨ 1083391 ∣ n := by
+  rcases divides_194671_or_524287_of_large_h2 h hS he h4 ha h16381 with hq | hr
+  · exact Or.inl hq
+  · exact Or.inr (Or.inl hr)
 
 end OMA.Erdos1052Z23With16381
 
@@ -711,118 +902,9 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1
 open OMA.Erdos1052Z23Requires4231 (largeCasePrimes additional_prime_bounds extension_prime_bounds)
 open OMA.Erdos1052Z23Suppliers (lower_bounds_for_simple_suppliers)
 open OMA.Erdos1052Z23With16921 (supplier_16921_sharp supplier_8191_sharp)
+open OMA.Erdos1052Z23SupplierCutoffs (smallest_733_supplier supplier_775513_minimum)
 open OMA.Erdos1052Z23BothExtensions (mersenneExceptions leafExceptions leafTail
   mersenne_product_sharp zleaf_product_sharp)
-
-private theorem supplier_775513_minimum {p : ℕ}
-    (hpp : p.Prime) (hp2 : p ≠ 2) (hd : 775513 ∣ p + 1) : 6204103 ≤ p := by
-  by_contra! h
-  obtain ⟨k, hk⟩ := hd
-  have hodd := hpp.eq_two_or_odd.resolve_left hp2
-  have hEven : 2 ∣ p + 1 := by clear * - hodd; omega
-  have hkEven := (Nat.prime_two.dvd_mul.mp (hk ▸ hEven)).resolve_left (by decide)
-  have hkpos : 0 < k := by
-    by_contra! hn
-    simp [Nat.eq_zero_of_le_zero hn] at hk
-  have hmul : 775513 * k < 775513 * 8 := by
-    rw [← hk]
-    exact Nat.succ_lt_succ h
-  have hklt := Nat.lt_of_mul_lt_mul_left hmul
-  have hs : k = 2 ∨ k = 4 ∨ k = 6 := by clear * - hkEven hklt hkpos; omega
-  rcases hs with rfl | rfl | rfl
-  · have hp : p = 1551025 := Nat.succ.inj hk
-    subst p
-    norm_num at hpp
-  · have hp : p = 3102051 := Nat.succ.inj hk
-    subst p
-    norm_num at hpp
-  · have hp : p = 4653077 := Nat.succ.inj hk
-    subst p
-    norm_num at hpp
-
-private theorem not_prime_of_factor {p d : ℕ}
-    (hd1 : 1 < d) (hdp : d < p) (hd : d ∣ p) : ¬ p.Prime := by
-  intro hp
-  rcases (Nat.dvd_prime hp).mp hd with h | h
-  · exact (ne_of_gt hd1) h
-  · exact (ne_of_lt hdp) h
-
-private theorem numeric_733 {i j : ℕ} (hi : 1 ≤ i) (hi11 : i < 11) (hj3 : j < 3)
-    (hk : 2 ^ i * 23 ^ j < 1468) (hp : (733 * (2 ^ i * 23 ^ j) - 1).Prime) :
-    2 ^ i * 23 ^ j = 1058 := by
-  interval_cases j <;> interval_cases i
-  · exact (not_prime_of_factor (d := 5) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 11) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 5) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 17) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 5) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 5) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 19) (by decide) (by decide) (by decide) hp).elim
-  · exact (not_prime_of_factor (d := 3) (by decide) (by decide) (by decide) hp).elim
-  · exact (by decide : ¬ 1472 < 1468) hk |>.elim
-  · exact (by decide : ¬ 2944 < 1468) hk |>.elim
-  · exact (by decide : ¬ 5888 < 1468) hk |>.elim
-  · exact (by decide : ¬ 11776 < 1468) hk |>.elim
-  · exact (by decide : ¬ 23552 < 1468) hk |>.elim
-  · decide
-  · exact (by decide : ¬ 2116 < 1468) hk |>.elim
-  · exact (by decide : ¬ 4232 < 1468) hk |>.elim
-  · exact (by decide : ¬ 8464 < 1468) hk |>.elim
-  · exact (by decide : ¬ 16928 < 1468) hk |>.elim
-  · exact (by decide : ¬ 33856 < 1468) hk |>.elim
-  · exact (by decide : ¬ 67712 < 1468) hk |>.elim
-  · exact (by decide : ¬ 135424 < 1468) hk |>.elim
-  · exact (by decide : ¬ 270848 < 1468) hk |>.elim
-  · exact (by decide : ¬ 541696 < 1468) hk |>.elim
-
-private theorem smallest_733_supplier {p : ℕ} (hpp : p.Prime) (hp2 : p ≠ 2)
-    (hd : 733 ∣ p + 1) (hsq : ¬ 733 * 733 ∣ p + 1)
-    (hmin : ∀ q, q.Prime → q ≠ 2 → q ∉ ({23} : Finset ℕ) → q ∣ p + 1 → 733 ≤ q) :
-    p = 775513 ∨ 1076043 ≤ p := by
-  by_cases hb : 1076043 ≤ p
-  · exact Or.inr hb
-  have hodd := hpp.eq_two_or_odd.resolve_left hp2
-  rcases kept_parent_form (z := 23) (c := 733) (by norm_num) (by decide) hd hsq hodd hmin with
-    ⟨i, j, he⟩ | hfar
-  · have hmul : 733 * (2 ^ i * 23 ^ j) < 733 * 1468 := by
-      rw [← he]
-      exact Nat.succ_lt_succ (lt_of_not_ge hb)
-    have hklt := Nat.lt_of_mul_lt_mul_left hmul
-    have hi1 : 1 ≤ i := by
-      by_contra! hn
-      have hi0 : i = 0 := by omega
-      rw [hi0, pow_zero, one_mul] at he
-      have h23odd : (23 ^ j : ℕ) % 2 = 1 := by rw [Nat.pow_mod]; norm_num
-      have hm := congrArg (fun x : ℕ => x % 2) he
-      have hpEven : (p + 1) % 2 = 0 := by clear * - hodd; omega
-      rw [hpEven, Nat.mul_mod] at hm
-      norm_num [h23odd] at hm
-    have h2pos : 1 ≤ (2 : ℕ) ^ i := Nat.succ_le_of_lt (pow_pos (by decide) _)
-    have h23pos : 1 ≤ (23 : ℕ) ^ j := Nat.succ_le_of_lt (pow_pos (by decide) _)
-    have hi11 : i < 11 := by
-      by_contra! h
-      have hh := Nat.mul_le_mul (Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) h) h23pos
-      norm_num at hh
-      clear * - hh hklt
-      omega
-    have hj3 : j < 3 := by
-      by_contra! h
-      have hh := Nat.mul_le_mul h2pos (Nat.pow_le_pow_right (by decide : 0 < (23 : ℕ)) h)
-      norm_num at hh
-      clear * - hh hklt
-      omega
-    have hpp' : (733 * (2 ^ i * 23 ^ j) - 1).Prime := by simpa [← he] using hpp
-    have hs := numeric_733 hi1 hi11 hj3 hklt hpp'
-    rw [hs] at he
-    exact Or.inl (Nat.succ.inj he)
-  · exact Or.inr (by omega)
 
 private def ratio (p : ℕ) : ℚ := ((p : ℚ) + 1) / ((p : ℚ) - 1)
 
