@@ -62,4 +62,267 @@ theorem large_h2_divisor_131071_of_no_107773 {n : ℕ} (h : Erdos1052.IsUnitaryP
     (mem_131071_of_no_107773 hP hzP E h4 ha22 he32 h127 h421 h3391 h6781 h53887
       (fun hp => hn107773 (dvd_of_mem 107773 hp)))
 
+
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts two_pow_mul_pow_of_odd_primes_eq)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5)
+
+/-- The forced simple primes after adjoining 131071 in the 53887 branch. -/
+def coreWith53887And131071 : Finset ℕ := insert 131071 (insert 53887 core6781)
+
+/-- Any simple prime outside the enlarged core is at least 55004. -/
+theorem additional_prime_bound_of_no_107773 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) :
+    ∀ p ∈ P, p ∉ coreWith53887And131071 → 55004 ≤ p := by
+  have hz : Nat.Prime 53 := by norm_num
+  obtain ⟨h3, h5, _, _⟩ := setup5 hP hz (by decide) E hm4
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
+    fun c hc hd => Finset.mem_singleton.mpr
+      ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨F1, _, _, _, _, _, _, _⟩ := facts hP hK E
+  have h13 := OMA.Erdos1052H2Frontier.thirteen_mem_of_large_balance
+    (Or.inr (Or.inr rfl)) hP hzP E hm4 hm (by omega)
+  have h7 := F1 7 (by decide) (by decide) (by decide) 13 h13 (by decide)
+  have h211 := F1 211 (by norm_num) (by decide) (by decide) 421 h421 (by decide)
+  have h13567 := mem_13567_of_mem_6781 hP hzP E hm4 hm (by omega) h127 h421 h3391 h6781
+  have h131071 := mem_131071_of_no_107773 hP hzP E hm4 hm he h127 h421 h3391 h6781 h53887 hn107773
+  have hcore : core6781 ⊆ P := by
+    intro p hp
+    simp only [core6781, Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
+  have hS : coreWith53887And131071 ⊆ P :=
+    Finset.insert_subset h131071 (Finset.insert_subset h53887 hcore)
+  have hcut : (2 : ℚ) ≤ (1 + 1 / (55003 : ℚ)) *
+      ∏ p ∈ coreWith53887And131071, (1 + 1 / (p : ℚ)) := by
+    norm_num [coreWith53887And131071, core6781, Finset.prod_insert, Finset.prod_singleton]
+  intro p hp hn
+  exact Nat.succ_le_of_lt (OMA.Erdos1052Z83.lower_prod_cutoff hP hz E hS hcut p hp hn)
+
+/-- A simple prime supplying 131071 is 4194271 or at least 13631383. -/
+theorem supplier_131071_cutoff_of_mem_6781 {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 4 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (hp : p ∈ P) (hd : 131071 ∣ p + 1) : p = 4194271 ∨ 13631383 ≤ p := by
+  by_cases hfar : 13631383 ≤ p
+  · exact Or.inr hfar
+  left
+  obtain ⟨k, hk⟩ := hd
+  have hlim : k < 104 := by clear * - hk hfar; omega
+  have hkpos : 0 < k := by clear * - hk; omega
+  have hodd := (hP p hp).1.odd_of_ne_two (hP p hp).2
+  have htwo : 2 ∣ p + 1 := by
+    have ho := Nat.odd_iff.mp hodd
+    clear * - ho
+    omega
+  have hkEven : 2 ∣ k := (Nat.prime_two.dvd_mul.mp (hk ▸ htwo)).resolve_left (by decide)
+  have hz : Nat.Prime 53 := by norm_num
+  obtain ⟨_, _, h5no, h3src⟩ := setup5 hP hz (by decide) E hm4
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
+    fun c hc hd => Finset.mem_singleton.mpr
+      ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨F1, _, F3, _, _, _, _, _⟩ := facts hP hK E
+  have h13 := OMA.Erdos1052H2Frontier.thirteen_mem_of_large_balance
+    (Or.inr (Or.inr rfl)) hP hzP E hm4 hm (by omega)
+  have hFactors : ∀ q : ℕ, q.Prime → q ≠ 2 → q ∣ k → q = 13 := by
+    intro q hq hq2 hqk
+    have h2q := (hq.odd_of_ne_two hq2).coprime_two_left.mul_dvd_of_dvd_of_dvd hkEven hqk
+    have hqle := Nat.le_of_dvd hkpos h2q
+    have hq53 : q ≠ 53 := by clear * - hqle hlim; omega
+    have hqd : q ∣ p + 1 := hk.symm ▸ hqk.mul_left 131071
+    have hqP := F1 q hq hq2 (Finset.notMem_singleton.mpr hq53) p hp hqd
+    have hqCore : q ∈ core6781 := by
+      by_contra hout
+      have hcut := additional_simple_prime_bound hP hzP E hm4 hm he h127 h421 h3391 h6781
+        q hqP hout
+      clear * - hcut hqle hlim
+      omega
+    have hqEq : q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 13 := by
+      simp only [core6781, Finset.mem_insert, Finset.mem_singleton] at hqCore
+      clear * - hqCore hqle hlim
+      omega
+    have hdp : 131071 ∣ p + 1 := ⟨k, hk⟩
+    rcases hqEq with rfl | rfl | rfl | rfl
+    · exact ((by decide : ¬ 131071 ∣ 5 + 1) ((h3src p hp hqd) ▸ hdp)).elim
+    · exact (h5no p hp hqd).elim
+    · have hEq := F3 7 (by decide) (by decide) (by decide) p hp 13 h13 hqd (by decide)
+      exact ((by decide : ¬ 131071 ∣ 13 + 1) (hEq ▸ hdp)).elim
+    · rfl
+  obtain ⟨i, j, hform⟩ := two_pow_mul_pow_of_odd_primes_eq (Nat.ne_of_gt hkpos) hFactors
+  have hi : i ≤ 6 := by
+    by_contra! hi
+    have hpow := Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hi
+    exact (Nat.not_le.mpr hlim) ((by decide : 104 ≤ 2 ^ 7).trans
+      (hform ▸ hpow.trans (Nat.le_mul_of_pos_right _ (by positivity))))
+  have hj : j ≤ 1 := by
+    by_contra! hj
+    have hpow := Nat.pow_le_pow_right (by decide : 0 < (13 : ℕ)) hj
+    have hbig := hpow.trans (Nat.le_mul_of_pos_left _ (by positivity : 0 < 2 ^ i))
+    exact (Nat.not_le.mpr hlim) ((by decide : 104 ≤ 13 ^ 2).trans (hform ▸ hbig))
+  have hpEq : p = 131071 * (2 ^ i * 13 ^ j) - 1 := by
+    rw [← hform, ← hk, Nat.add_sub_cancel]
+  have hpPrime := (hP p hp).1
+  rw [hform] at hlim hkEven
+  rw [hpEq] at hpPrime ⊢
+  clear * - hi hj hlim hkEven hpPrime
+  interval_cases i <;> interval_cases j
+  all_goals norm_num at hlim
+  all_goals norm_num at hkEven
+  all_goals norm_num at hpPrime
+  all_goals decide
+
+
+private theorem no_divisor_from_odd_period {q a k t : ℕ}
+    (hq : 2 < q) (ht : Odd t) (hperiod : a ^ t ≡ 1 [MOD q]) :
+    ¬ q ∣ a ^ k + 1 := by
+  intro hd
+  have hpow := hd.trans (Odd.nat_add_dvd_pow_add_pow (a ^ k) 1 ht)
+  rw [one_pow, ← pow_mul, Nat.mul_comm k t, pow_mul] at hpow
+  have hmod := ((hperiod.pow k).add_right 1).symm.trans hpow.modEq_zero_nat
+  rw [one_pow] at hmod
+  exact (not_le_of_gt hq) (Nat.le_of_dvd (by decide)
+    (Nat.modEq_zero_iff_dvd.mp hmod))
+
+/-- In the 6781 branch, 131071 has a unique simple source for even e. -/
+theorem simple_supplier_of_131071_of_mem_6781 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 4 ≤ e) (heven : e % 2 = 0)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h131071 : 131071 ∈ P) :
+    ∃! p : ℕ, p ∈ P ∧ 131071 ∣ p + 1 ∧ (p = 4194271 ∨ 13631383 ≤ p) := by
+  have htwo := no_divisor_from_odd_period (q := 131071) (a := 2) (k := m) (t := 17)
+    (by decide) (by decide) (by decide)
+  have hother := no_divisor_from_odd_period (q := 131071) (a := 53 ^ 2)
+    (k := e / 2) (t := 4369) (by decide) (by decide) (by decide +kernel)
+  have heq : 2 * (e / 2) = e := by omega
+  rw [← pow_mul, heq] at hother
+  have hq : Nat.Prime 131071 := by norm_num
+  have hd := (Finset.dvd_prod_of_mem (fun p : ℕ => p) h131071).mul_left (2 ^ (m + 1) * 53 ^ e)
+  rw [← E] at hd
+  obtain hgeom | hprod := hq.dvd_mul.mp hd
+  · obtain h | h := hq.dvd_mul.mp hgeom
+    · exact (htwo h).elim
+    · exact (hother (by simpa only [Nat.add_comm] using h)).elim
+  · obtain ⟨p, hp, hdp⟩ := (Prime.dvd_finsetProd_iff hq.prime _).mp hprod
+    have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
+      fun c hc hd => Finset.mem_singleton.mpr
+        ((Nat.prime_dvd_prime_iff_eq hc (by norm_num)).mp (hc.dvd_of_dvd_pow hd))
+    obtain ⟨_, _, F3, _, _, _, _, _⟩ := facts hP hK E
+    refine ⟨p, ⟨hp, hdp, supplier_131071_cutoff_of_mem_6781 hP hzP E hm4 hm he
+      h127 h421 h3391 h6781 hp hdp⟩, ?_⟩
+    exact fun r hr => F3 131071 hq (by decide) (by decide) r hr.1 p hp hr.2.1 hdp
+
+/-- A prime supplying the small source of 131071 is at least 33554167. -/
+theorem supplier_4194271_lower {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (hd : 4194271 ∣ p + 1) : 33554167 ≤ p := by
+  by_contra! hfar
+  obtain ⟨k, hk⟩ := hd
+  have hkpos : 0 < k := by clear * - hk; omega
+  have hklim : k < 8 := by clear * - hk hfar; omega
+  have hodd := Nat.odd_iff.mp (hp.odd_of_ne_two hp2)
+  have htwo : 2 ∣ p + 1 := by clear * - hodd; omega
+  have hkEven : 2 ∣ k := (Nat.prime_two.dvd_mul.mp (hk ▸ htwo)).resolve_left (by decide)
+  have hpEq : p = 4194271 * k - 1 := by rw [← hk, Nat.add_sub_cancel]
+  rw [hpEq] at hp
+  clear * - hp hkpos hklim hkEven
+  interval_cases k
+  all_goals norm_num at hkEven
+  all_goals norm_num at hp
+
+/-- A simple prime supplying 6781 is 216991 or at least 1722373. -/
+theorem supplier_6781_next_of_mem_3391 {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 4 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (hp : p ∈ P) (hd : 6781 ∣ p + 1) : p = 216991 ∨ 1722373 ≤ p := by
+  by_cases hfar : 1722373 ≤ p
+  · exact Or.inr hfar
+  left
+  obtain ⟨k, hk⟩ := hd
+  have hlim : k < 254 := by clear * - hk hfar; omega
+  have hkpos : 0 < k := by clear * - hk; omega
+  have hodd := (hP p hp).1.odd_of_ne_two (hP p hp).2
+  have htwo : 2 ∣ p + 1 := by
+    have ho := Nat.odd_iff.mp hodd
+    clear * - ho
+    omega
+  have hkEven : 2 ∣ k := (Nat.prime_two.dvd_mul.mp (hk ▸ htwo)).resolve_left (by decide)
+  by_cases hd53 : 53 ∣ k
+  · obtain ⟨a, ha⟩ := hd53
+    have haeven : 2 ∣ a := (Nat.prime_two.dvd_mul.mp (ha ▸ hkEven)).resolve_left (by decide)
+    have ha0 : 0 < a := by clear * - ha hkpos; omega
+    have halim : a < 5 := by clear * - ha hlim; omega
+    have hpEq : p = 6781 * (53 * a) - 1 := by
+      rw [← ha, ← hk, Nat.add_sub_cancel]
+    have hpPr := hpEq ▸ (hP p hp).1
+    clear * - ha0 halim haeven hpPr
+    interval_cases a
+    all_goals norm_num at haeven
+    all_goals norm_num at hpPr
+  have hz : Nat.Prime 53 := by norm_num
+  obtain ⟨_, _, h5no, h3src⟩ := setup5 hP hz (by decide) E hm4
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
+    fun c hc hd => Finset.mem_singleton.mpr
+      ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨F1, _, F3, _, _, _, _, _⟩ := facts hP hK E
+  have h13 := OMA.Erdos1052H2Frontier.thirteen_mem_of_large_balance
+    (Or.inr (Or.inr rfl)) hP hzP E hm4 hm (by omega)
+  have hFactors : ∀ q : ℕ, q.Prime → q ≠ 2 → q ∣ k → q = 13 := by
+    intro q hq hq2 hqk
+    have hq53 : q ≠ 53 := fun h => hd53 (h ▸ hqk)
+    have h2q := (hq.odd_of_ne_two hq2).coprime_two_left.mul_dvd_of_dvd_of_dvd hkEven hqk
+    have hqle := Nat.le_of_dvd hkpos h2q
+    have hqd : q ∣ p + 1 := hk.symm ▸ hqk.mul_left 6781
+    have hqP := F1 q hq hq2 (Finset.notMem_singleton.mpr hq53) p hp hqd
+    have hqCore : q ∈ core6781 := by
+      by_contra hout
+      have hcut := additional_simple_prime_bound hP hzP E hm4 hm he h127 h421 h3391 h6781
+        q hqP hout
+      clear * - hcut hqle hlim
+      omega
+    have hqEq : q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 13 := by
+      simp only [core6781, Finset.mem_insert, Finset.mem_singleton] at hqCore
+      clear * - hqCore hqle hlim
+      omega
+    have hdp : 6781 ∣ p + 1 := ⟨k, hk⟩
+    rcases hqEq with rfl | rfl | rfl | rfl
+    · exact ((by decide : ¬ 6781 ∣ 5 + 1) ((h3src p hp hqd) ▸ hdp)).elim
+    · exact (h5no p hp hqd).elim
+    · have hEq := F3 7 (by decide) (by decide) (by decide) p hp 13 h13 hqd (by decide)
+      exact ((by decide : ¬ 6781 ∣ 13 + 1) (hEq ▸ hdp)).elim
+    · rfl
+  obtain ⟨i, j, hform⟩ := two_pow_mul_pow_of_odd_primes_eq (Nat.ne_of_gt hkpos) hFactors
+  have hi : i ≤ 7 := by
+    by_contra! hi
+    have hpow := Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hi
+    exact (Nat.not_le.mpr hlim) ((by decide : 254 ≤ 2 ^ 8).trans
+      (hform ▸ hpow.trans (Nat.le_mul_of_pos_right _ (by positivity))))
+  have hj : j ≤ 2 := by
+    by_contra! hj
+    have hpow := Nat.pow_le_pow_right (by decide : 0 < (13 : ℕ)) hj
+    have hbig := hpow.trans (Nat.le_mul_of_pos_left _ (by positivity : 0 < 2 ^ i))
+    exact (Nat.not_le.mpr hlim) ((by decide : 254 ≤ 13 ^ 3).trans (hform ▸ hbig))
+  have hpEq : p = 6781 * (2 ^ i * 13 ^ j) - 1 := by
+    rw [← hform, ← hk, Nat.add_sub_cancel]
+  have hpPrime := (hP p hp).1
+  rw [hform] at hlim hkEven
+  rw [hpEq] at hpPrime ⊢
+  clear * - hi hj hlim hkEven hpPrime
+  interval_cases i <;> interval_cases j
+  all_goals norm_num at hlim
+  all_goals norm_num at hkEven
+  all_goals norm_num at hpPrime
+  all_goals decide
+
+
 end OMA.Erdos1052Z53With421.Branch6781
