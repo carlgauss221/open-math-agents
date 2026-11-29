@@ -36,16 +36,14 @@ theorem sixty_four_dvd_pred_of_repeated_factor {p z e : ℕ}
   rw [show (64 : ℕ) = 2 ^ (5 + 1 : ℕ) by decide, ← horder]
   exact ZMod.orderOf_dvd_card_sub_one hu0
 
-/-- A small prime divisor away from the binary and repeated-prime terms has
-exactly one simple source. -/
-theorem existsUnique_simple_source_below_binary_cutoff {n z p : ℕ}
-    (h : Erdos1052.IsUnitaryPerfect n) (hZ : z = 23 ∨ z = 41 ∨ z = 53)
+/-- If an odd prime divisor is excluded from the binary term and is
+not one modulo 64, it has a unique simple source. -/
+theorem existsUnique_simple_source_of_not_dvd_binary {n z p : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ t, t.Prime ∧ t ≠ 2 ∧ t ^ 2 ∣ n ↔ t = z)
-    (h4 : padicValNat 2 n % 4 = 2) (hm : 6 < padicValNat 2 n)
-    (h3 : 3 ∣ padicValNat 2 n) (hlt : padicValNat 2 n < 122880)
     (he : 32 ∣ n.factorization z)
     (hp : p.Prime) (hp2 : p ≠ 2) (hpz : p ≠ z) (hpn : p ∣ n)
-    (hp5 : p ≠ 5) (hp13 : p ≠ 13) (hpLt : p < 10207256677) (hp64 : p % 64 ≠ 1) :
+    (hp64 : p % 64 ≠ 1) (hBin : ¬ p ∣ 2 ^ padicValNat 2 n + 1) :
     ∃! q : ℕ, q.Prime ∧ q ≠ 2 ∧ q ≠ z ∧ q ∣ n ∧ p ∣ q + 1 := by
   have hn : n ≠ 0 := h.2.ne'
   obtain ⟨hzn, hs⟩ := simple_of_unique_repeated hn hS
@@ -63,12 +61,6 @@ theorem existsUnique_simple_source_below_binary_cutoff {n z p : ℕ}
     fun c hc hd => Finset.mem_singleton.mpr
       ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
   obtain ⟨_, _, F3, _, _, _, _, _⟩ := facts hP hK E
-  have hBin : ¬ p ∣ 2 ^ padicValNat 2 n + 1 := by
-    intro hd
-    rcases binary_prime_cutoff_of_three_dvd_lt_122880 h hZ hS h4 hm h3 hlt hp hd with h | h | h
-    · exact hp5 h
-    · exact hp13 h
-    · omega
   have hRep : ¬ p ∣ 1 + z ^ n.factorization z := by
     intro hd
     have := sixty_four_dvd_pred_of_repeated_factor hp hp2 he hd
@@ -86,5 +78,23 @@ theorem existsUnique_simple_source_below_binary_cutoff {n z p : ℕ}
   intro r hr
   exact F3 p hp hp2 (by simpa using hpz) r
     ((hmem r).mpr ⟨hr.1, hr.2.1, hr.2.2.1, hr.2.2.2.1⟩) q hq hr.2.2.2.2 hdiv
+
+/-- A small prime divisor away from the binary and repeated-prime terms has
+exactly one simple source. -/
+theorem existsUnique_simple_source_below_binary_cutoff {n z p : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n) (hZ : z = 23 ∨ z = 41 ∨ z = 53)
+    (hS : ∀ t, t.Prime ∧ t ≠ 2 ∧ t ^ 2 ∣ n ↔ t = z)
+    (h4 : padicValNat 2 n % 4 = 2) (hm : 6 < padicValNat 2 n)
+    (h3 : 3 ∣ padicValNat 2 n) (hlt : padicValNat 2 n < 122880)
+    (he : 32 ∣ n.factorization z)
+    (hp : p.Prime) (hp2 : p ≠ 2) (hpz : p ≠ z) (hpn : p ∣ n)
+    (hp5 : p ≠ 5) (hp13 : p ≠ 13) (hpLt : p < 10207256677) (hp64 : p % 64 ≠ 1) :
+    ∃! q : ℕ, q.Prime ∧ q ≠ 2 ∧ q ≠ z ∧ q ∣ n ∧ p ∣ q + 1 := by
+  apply existsUnique_simple_source_of_not_dvd_binary h hS he hp hp2 hpz hpn hp64
+  intro hd
+  rcases binary_prime_cutoff_of_three_dvd_lt_122880 h hZ hS h4 hm h3 hlt hp hd with h5 | h13 | hge
+  · exact hp5 h5
+  · exact hp13 h13
+  · omega
 
 end OMA.Erdos1052H2SmallDivisorSimpleSource
