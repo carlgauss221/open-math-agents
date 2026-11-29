@@ -91,4 +91,59 @@ theorem three_near_suppliers_incompatible {m e : ℕ} {P : Finset ℕ}
   exact (by decide : ¬ 1206827 < 1083007)
     (lower_prod_cutoff hP (by norm_num : Nat.Prime 23) E hsub hcut 1083007 hp (by decide))
 
+/-- In the extension by 524287, the presence of all three further primes
+is equivalent to the absence of 1083007. -/
+theorem triple_iff_no_1083007 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (hS : core16381 ⊆ P) (h524287 : 524287 ∈ P) :
+    1083007 ∉ P ↔ 775513 ∈ P ∧ 1083391 ∈ P ∧ 1048573 ∈ P := by
+  constructor
+  · exact requires_triple_without_1083007 hP E hm4 hm he
+      ((by decide : largeCasePrimes ⊆ core16381).trans hS)
+      (hS (by decide)) (hS (by decide)) (hS (by decide)) h524287
+  · rintro ⟨h775513, h1083391, h1048573⟩
+    exact three_near_suppliers_incompatible hP E hS h524287 h1083391 h775513 h1048573
+
+/-- The core in the branch containing the three further primes. -/
+def coreWithTriple : Finset ℕ :=
+  insert 1048573 (insert 775513 (insert 524287 (insert 1083391 core16381)))
+
+/-- Additional simple primes in the triple branch satisfy the indicated product cutoffs. -/
+theorem cutoffs_with_triple {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ p ∈ P, p)
+    (hS : coreWithTriple ⊆ P) :
+    (∀ p ∈ P, p ∉ coreWithTriple → 1206828 ≤ p) ∧
+    (1685503 ∈ P → ∀ p ∈ P, p ∉ insert 1685503 coreWithTriple → 4249455 ≤ p) ∧
+    (3113647 ∈ P → ∀ p ∈ P, p ∉ insert 3113647 coreWithTriple → 1970629 ≤ p) ∧
+    (1685503 ∈ P → 6204103 ∈ P →
+      ∀ p ∈ P, p ∉ insert 6204103 (insert 1685503 coreWithTriple) → 13487879 ≤ p) := by
+  have hz : Nat.Prime 23 := by norm_num
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro p hp hnot
+    have hc : (2 : ℚ) ≤ (1 + 1 / (1206827 : ℚ)) *
+        ∏ q ∈ coreWithTriple, (1 + 1 / (q : ℚ)) := by
+      norm_num [coreWithTriple, core16381, doubleCore, largeCasePrimes, Finset.prod_insert, Finset.prod_singleton]
+    exact Nat.succ_le_of_lt (lower_prod_cutoff hP hz E hS hc p hp hnot)
+  · intro h1685503 p hp hnot
+    have hc : (2 : ℚ) ≤ (1 + 1 / (4249454 : ℚ)) *
+        ∏ q ∈ insert 1685503 coreWithTriple, (1 + 1 / (q : ℚ)) := by
+      norm_num [coreWithTriple, core16381, doubleCore, largeCasePrimes, Finset.prod_insert, Finset.prod_singleton]
+    exact Nat.succ_le_of_lt (lower_prod_cutoff hP hz E (Finset.insert_subset h1685503 hS) hc p hp hnot)
+  · intro h3113647 p hp hnot
+    have hc : (2 : ℚ) ≤ (1 + 1 / (1970628 : ℚ)) *
+        ∏ q ∈ insert 3113647 coreWithTriple, (1 + 1 / (q : ℚ)) := by
+      norm_num [coreWithTriple, core16381, doubleCore, largeCasePrimes, Finset.prod_insert, Finset.prod_singleton]
+    exact Nat.succ_le_of_lt (lower_prod_cutoff hP hz E (Finset.insert_subset h3113647 hS) hc p hp hnot)
+  · intro h1685503 h6204103 p hp hnot
+    have hc : (2 : ℚ) ≤ (1 + 1 / (13487878 : ℚ)) *
+        ∏ q ∈ insert 6204103 (insert 1685503 coreWithTriple), (1 + 1 / (q : ℚ)) := by
+      norm_num [coreWithTriple, core16381, doubleCore, largeCasePrimes, Finset.prod_insert, Finset.prod_singleton]
+    exact Nat.succ_le_of_lt
+      (lower_prod_cutoff hP hz E (Finset.insert_subset h6204103 (Finset.insert_subset h1685503 hS)) hc p hp hnot)
+
 end OMA.Erdos1052Z23With16381
