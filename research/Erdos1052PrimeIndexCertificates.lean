@@ -293,4 +293,60 @@ theorem factor2267_dvd : factor2267 ∣ 4 ^ (2267 : ℕ) + 1 := by
 
 theorem successor2393_dvd : 2393 ∣ factor2267 + 1 := by decide
 
+/-- A prime factor of the index 3361 power with a forbidden successor factor. -/
+def factor3361 : ℕ := 148784749
+
+set_option maxRecDepth 4096 in
+theorem prime_factor3361 : factor3361.Prime := by
+  apply prime_of_lucas_list (a := 10) (fuel := 28) (by decide)
+    [2, 2, 3, 7, 17, 31, 3361] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+theorem factor3361_dvd : factor3361 ∣ 4 ^ (3361 : ℕ) + 1 := by
+  have hmod := squarePower_modEq factor3361 4 12 3361 (by decide)
+  change _ % factor3361 = _ % factor3361 at hmod
+  apply Nat.dvd_of_mod_eq_zero
+  rw [Nat.add_mod, ← hmod]
+  decide
+
+theorem successor595139_dvd : 595139 ∣ factor3361 + 1 := by decide
+
+/-- A prime factor used in the certificate for index 3089. -/
+def factor3089 : ℕ := 17273689
+
+set_option maxRecDepth 4096 in
+theorem prime_factor3089 : factor3089.Prime := by
+  apply prime_of_lucas_list (a := 17) (fuel := 25) (by decide)
+    [2, 2, 2, 3, 233, 3089] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+theorem factor3089_dvd : factor3089 ∣ 4 ^ (3089 : ℕ) + 1 := by
+  have hmod := squarePower_modEq factor3089 4 12 3089 (by decide)
+  change _ % factor3089 = _ % factor3089 at hmod
+  apply Nat.dvd_of_mod_eq_zero
+  rw [Nat.add_mod, ← hmod]
+  decide
+
+/-- A prime factor used in the certificate for index 3947. -/
+def factor3947 : ℕ := 170368309
+
+set_option maxRecDepth 4096 in
+theorem prime_factor3947 : factor3947.Prime := by
+  apply prime_of_lucas_list (a := 10) (fuel := 28) (by decide)
+    [2, 2, 3, 3, 11, 109, 3947] (by decide) _ (by decide) (by decide)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+theorem factor3947_dvd : factor3947 ∣ 4 ^ (3947 : ℕ) + 1 := by
+  have hmod := squarePower_modEq factor3947 4 12 3947 (by decide)
+  change _ % factor3947 = _ % factor3947 at hmod
+  apply Nat.dvd_of_mod_eq_zero
+  rw [Nat.add_mod, ← hmod]
+  decide
+
 end OMA.Erdos1052.Proth283
