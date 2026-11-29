@@ -2,6 +2,7 @@ import Erdos1052H2Z53Complete524287Sources
 import Erdos1052H2Z53Complete8191Source3391
 import Erdos1052H2Z53Complete8191Source430783
 import Erdos1052H2Z53Complete8191Source1048573
+import Erdos1052H2Z53Complete8191FurtherSourceGaps
 import Erdos1052H2Z53Without107773
 import Erdos1052H2Z53RefinedLeafCap
 import Batteries.Tactic.OpenPrivate
@@ -27,11 +28,17 @@ private inductive MissingSources
   | missing430783
   | missing862207
   | missing1724413
+  | missing16777183
   deriving DecidableEq
 
+private def minimumExponent (missing : MissingSources) : ℕ :=
+  if missing = .missing16777183 then 5 else 4
+
 private def b13567 : ℚ := (13568 / 13567) * ratio 46019263
+private def b1724413 : ℚ := (1724414 / 1724413) * ratio 1462302223
 private def b862207 (missing : MissingSources) : ℚ :=
-  if missing = .missing1724413 then (862208 / 862207) * ratio 219000577 else ratio 862207
+  if missing = .missing1724413 then (862208 / 862207) * ratio 219000577 else
+  if missing = .missing16777183 then (862208 / 862207) * b1724413 else ratio 862207
 private def b421 (missing : MissingSources) : ℚ :=
   (422 / 421) * (if missing = .missing862207 then ratio 2855221 else b862207 missing)
 private def b211 (missing : MissingSources) : ℚ := (212 / 211) * b421 missing
@@ -42,7 +49,8 @@ private def b1736191 : ℚ := (1736192 / 1736191) * ratio 222232447
 private def b3391Large : ℚ := (3392 / 3391) * b1736191
 private def b1048573 : ℚ := (1048574 / 1048573) * ratio 2147477503
 private def b524 (missing : MissingSources) : ℚ :=
-  (524288 / 524287) * (if missing = .missing862207 then b1048573 else ratio 16777183)
+  (524288 / 524287) * (if missing = .missing862207 then b1048573 else
+    if missing = .missing16777183 then ratio 1778381503 else ratio 16777183)
 
 private def completeWeight (missing : MissingSources) (p : ℕ) : ℚ :=
   if p = 3 then 8 / 5 else if p = 5 then 6 / 5 else if p = 7 then b7Three else
@@ -51,7 +59,8 @@ private def completeWeight (missing : MissingSources) (p : ℕ) : ℚ :=
   if p = 3391 then b3391Large else if p = 8191 then b8191Three else
   if p = 13567 then b13567 else if p = 16381 then b16381 else
   if p = 430783 then b430783 else if p = 862207 then b862207 missing else
-  if p = 1048573 then b1048573 else if p = 1736191 then b1736191 else
+  if p = 1048573 then b1048573 else if p = 1724413 then b1724413 else
+  if p = 1736191 then b1736191 else
   if p = 131071 then 1 else if p = 524287 then b524 missing else ratio p
 
 private theorem completeWeight_bounds (missing : MissingSources) {p : ℕ}
@@ -68,9 +77,9 @@ private theorem completeWeight_bounds (missing : MissingSources) {p : ℕ}
   by_cases h127 : p = 127
   · subst p; cases missing <;> norm_num [completeWeight, ratio, b127, b430783] <;> simp <;> norm_num
   by_cases h211 : p = 211
-  · subst p; cases missing <;> norm_num [completeWeight, ratio, b211, b421, b862207] <;> simp <;> norm_num
+  · subst p; cases missing <;> norm_num [completeWeight, ratio, b211, b421, b862207, b1724413] <;> simp <;> norm_num
   by_cases h421 : p = 421
-  · subst p; cases missing <;> norm_num [completeWeight, ratio, b421, b862207] <;> simp <;> norm_num
+  · subst p; cases missing <;> norm_num [completeWeight, ratio, b421, b862207, b1724413] <;> simp <;> norm_num
   by_cases h3391 : p = 3391
   · subst p; norm_num [completeWeight, ratio, b3391Large, b1736191]
   by_cases h8191 : p = 8191
@@ -82,9 +91,11 @@ private theorem completeWeight_bounds (missing : MissingSources) {p : ℕ}
   by_cases h430783 : p = 430783
   · subst p; norm_num [completeWeight, ratio, b430783]
   by_cases h862207 : p = 862207
-  · subst p; cases missing <;> norm_num [completeWeight, ratio, b862207] <;> simp <;> norm_num
+  · subst p; cases missing <;> norm_num [completeWeight, ratio, b862207, b1724413] <;> simp <;> norm_num
   by_cases h1048573 : p = 1048573
   · subst p; norm_num [completeWeight, ratio, b1048573]
+  by_cases h1724413 : p = 1724413
+  · subst p; norm_num [completeWeight, ratio, b1724413]
   by_cases h1736191 : p = 1736191
   · subst p; norm_num [completeWeight, ratio, b1736191]
   by_cases h524287 : p = 524287
@@ -92,7 +103,7 @@ private theorem completeWeight_bounds (missing : MissingSources) {p : ℕ}
   simp only [completeWeight, if_neg h3, if_neg h5, if_neg h7, if_neg h13, if_neg h31,
     if_neg h127, if_neg h211, if_neg h421, if_neg h3391, if_neg h8191,
     if_neg h13567, if_neg h16381, if_neg h430783, if_neg h862207, if_neg h1048573,
-    if_neg h1736191, if_neg h131071, if_neg h524287]
+    if_neg h1724413, if_neg h1736191, if_neg h131071, if_neg h524287]
   exact ⟨one_add_le_B hp, le_rfl⟩
 
 private theorem complete_mersenne_weights (missing : MissingSources) :
@@ -107,15 +118,15 @@ private theorem complete_leaf_weights (missing : MissingSources) :
   intro p hp
   simp only [refinedLeafExceptions, leafExceptions, Finset.mem_insert, Finset.mem_singleton] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases missing <;>
-    norm_num [completeWeight, ratio, b211, b421, b862207, b3391Large, b1736191, b13567] <;> simp <;> norm_num
+    norm_num [completeWeight, ratio, b211, b421, b862207, b1724413, b3391Large, b1736191, b13567] <;> simp <;> norm_num
 
 private theorem complete_products_lt_two (missing : MissingSources) :
-    (1 + 1 / (2 : ℚ) ^ 30) * (((1 + 53 ^ 4 : ℕ) : ℚ) / ((53 ^ 4 : ℕ) : ℚ)) *
+    (1 + 1 / (2 : ℚ) ^ 30) * (((1 + 53 ^ minimumExponent missing : ℕ) : ℚ) / ((53 ^ minimumExponent missing : ℕ) : ℚ)) *
       (((∏ p ∈ mersenneExceptions, completeWeight missing p) * (536870912 / 536870911)) *
         ((∏ p ∈ refinedLeafExceptions, completeWeight missing p) * refinedLeafTail)) < 2 := by
   cases missing <;> norm_num [mersenneExceptions, refinedLeafExceptions, leafExceptions,
     Finset.prod_insert, completeWeight, ratio, b7Three, b13Three, b127, b430783,
-    b8191Three, b16381, b211, b421, b862207, b3391Large, b1736191, b13567, b524, b1048573, refinedLeafTail] <;> simp <;> norm_num
+    b8191Three, b16381, b211, b421, b862207, b1724413, b3391Large, b1736191, b13567, b524, b1048573, minimumExponent, refinedLeafTail] <;> simp <;> norm_num
 
 set_option maxHeartbeats 3500000 in
 private theorem complete524287_balance_impossible {m e : ℕ} {P : Finset ℕ}
@@ -129,7 +140,9 @@ private theorem complete524287_balance_impossible {m e : ℕ} {P : Finset ℕ}
     (hn1048573 : missing ≠ .missing862207 → 1048573 ∉ P)
     (hn430783 : missing = .missing430783 → 430783 ∉ P)
     (hn862207 : missing = .missing862207 → 862207 ∉ P)
-    (hn1724413 : missing = .missing1724413 → 1724413 ∉ P) : False := by
+    (hn1724413 : missing = .missing1724413 → 1724413 ∉ P)
+    (hn16777183 : missing = .missing16777183 → 16777183 ∉ P)
+    (he5 : missing = .missing16777183 → 5 ≤ e) : False := by
   classical
   have he3 : 3 ≤ e := by omega
   have hm30 : 30 ≤ m := by
@@ -198,7 +211,7 @@ private theorem complete524287_balance_impossible {m e : ℕ} {P : Finset ℕ}
       · rcases hs with rfl | hfar
         · norm_num [completeWeight, b421, hb]
         · exact far_step (c := 421) (N := 2855221) (by decide) hfar hwp
-            (by cases missing <;> norm_num [completeWeight, b421, b862207, ratio] <;> simp <;> norm_num)
+            (by cases missing <;> norm_num [completeWeight, b421, b862207, b1724413, ratio] <;> simp <;> norm_num)
     by_cases h3391 : c = 3391
     · subst c
       rcases supplier_3391_cases_with_13567_16381_and_three hP hzP E hm4 hm he3 h3div
@@ -230,19 +243,30 @@ private theorem complete524287_balance_impossible {m e : ℕ} {P : Finset ℕ}
         (by norm_num [completeWeight, b430783, ratio])
     by_cases h862207 : c = 862207
     · subst c
+      have hs := supplier_862207_cases_with_three hP hzP E hm4 hm he3 h3div
+        h127P h421P h3391P h8191P h13567P hc hp hd
       by_cases hb : missing = .missing1724413
-      · have hfar := (supplier_862207_cases_with_three hP hzP E hm4 hm he3 h3div
-          h127P h421P h3391P h8191P h13567P hc hp hd).resolve_left
-          (fun h => hn1724413 hb (h ▸ hp))
+      · have hfar := hs.resolve_left (fun h => hn1724413 hb (h ▸ hp))
         exact far_step (c := 862207) (N := 219000577) (by decide) hfar hwp
           (by norm_num [completeWeight, b862207, ratio, hb])
-      · exact (hne (by norm_num [completeWeight, b862207, hb])).elim
+      · by_cases hb167 : missing = .missing16777183
+        · rcases hs with rfl | hfar
+          · norm_num [completeWeight, b862207, hb, hb167] <;> simp
+          · exact far_step (c := 862207) (N := 219000577) (by decide) hfar hwp
+              (by norm_num [completeWeight, b862207, b1724413, ratio, hb, hb167] <;> simp <;> norm_num)
+        · exact (hne (by norm_num [completeWeight, b862207, hb, hb167] <;> simp)).elim
     by_cases h1048573 : c = 1048573
     · subst c
       have hfar := supplier_1048573_ge_2147477503_complete_8191 hP hzP E hm4 hm he3 h3div
         h127P h421P h3391P h8191P h13567P hc hp hd
       exact far_step (c := 1048573) (N := 2147477503) (by decide) hfar hwp
         (by norm_num [completeWeight, b1048573, ratio])
+    by_cases h1724413 : c = 1724413
+    · subst c
+      have hfar := supplier_1724413_ge_1462302223_complete_8191 hP hzP E hm4 hm he3 h3div
+        h127P h421P h3391P h8191P h13567P hc hp hd
+      exact far_step (c := 1724413) (N := 1462302223) (by decide) hfar hwp
+        (by norm_num [completeWeight, b1724413, ratio])
     by_cases h1736191 : c = 1736191
     · subst c
       have hfar := supplier_1736191_ge_222232447_with_three hP hzP E hm4 hm he3 h3div
@@ -257,13 +281,20 @@ private theorem complete524287_balance_impossible {m e : ℕ} {P : Finset ℕ}
         · norm_num [completeWeight, b524, hb]
         · exact far_step (c := 524287) (N := 16777183) (by decide) hfar hwp
             (by norm_num [completeWeight, b524, b1048573, ratio, hb])
-      · have hfar := hs.resolve_left (fun h => hn1048573 hb (h ▸ hp))
-        exact far_step (c := 524287) (N := 16777183) (by decide) hfar hwp
-          (by norm_num [completeWeight, b524, ratio, hb])
+      · by_cases hb167 : missing = .missing16777183
+        · have hg := supplier_524287_two_small_sources_complete_8191 hP hzP E hm4 hm he3 h3div
+            h127P h421P h3391P h8191P h13567P hc hp hd
+          have hfar := (hg.resolve_left (fun h => hn1048573 hb (h ▸ hp))).resolve_left
+            (fun h => hn16777183 hb167 (h ▸ hp))
+          exact far_step (c := 524287) (N := 1778381503) (by decide) hfar hwp
+            (by norm_num [completeWeight, b524, ratio, hb, hb167] <;> simp)
+        · have hfar := hs.resolve_left (fun h => hn1048573 hb (h ▸ hp))
+          exact far_step (c := 524287) (N := 16777183) (by decide) hfar hwp
+            (by norm_num [completeWeight, b524, ratio, hb, hb167] <;> simp)
     have h31 : c ≠ 31 := fun h => hn31 (h ▸ hc)
     have h131071 : c ≠ 131071 := fun h => hn131071 (h ▸ hc)
     exact (hne (by simp [completeWeight, h3, h5, h7, h13, h31, h127, h211, h421, h3391,
-      h8191, h13567, h16381, h430783, h862207, h1048573, h1736191, h131071, h524287])).elim
+      h8191, h13567, h16381, h430783, h862207, h1048573, h1724413, h1736191, h131071, h524287])).elim
   obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E (completeWeight missing) hBd hstep
   have hL := fun x hx => hP x (hLP hx)
   have hf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 53 :=
@@ -302,7 +333,11 @@ private theorem complete524287_balance_impossible {m e : ℕ} {P : Finset ℕ}
     rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => 53 ∣ x + 1), mul_comm]
     exact mul_le_mul hM hZ (Finset.prod_nonneg fun x hx =>
       zero_le_one.trans (hβ x (Finset.mem_filter.mp hx).1).1) hC0
-  apply table_close hm30 ?_ (by positivity) (kk_le (by decide : 1 ≤ (53 : ℕ)) (le_refl 53) he)
+  have hMin : minimumExponent missing ≤ e := by
+    by_cases hs : missing = .missing16777183
+    · simpa [minimumExponent, hs] using he5 hs
+    · simpa [minimumExponent, hs] using he
+  apply table_close hm30 ?_ (by positivity) (kk_le (by decide : 1 ≤ (53 : ℕ)) (le_refl 53) hMin)
     hC0 hD0 (le_refl D) ((complete_products_lt_two missing))
   exact hmain.trans (mul_le_mul_of_nonneg_left hX (by positivity))
 
@@ -320,6 +355,7 @@ theorem mem_862207_of_complete_524287 {m e : ℕ} {P : Finset ℕ}
   exact complete524287_balance_impossible hP hzP E hm4 hm he h3div h127P h421P h3391P
     h8191P h13567P h16381P h524287P .missing862207 (fun hf => (hf rfl).elim)
     (fun hf => nomatch hf) (fun _ => h) (fun hf => nomatch hf)
+    (fun hf => nomatch hf) (fun hf => nomatch hf)
 
 /-- If the simple source 1048573 of 524287 is absent, the source
 1724413 of 862207 is required in the complete 8191 core. -/
@@ -336,6 +372,7 @@ theorem mem_1724413_of_complete_524287_without_1048573 {m e : ℕ} {P : Finset �
   exact complete524287_balance_impossible hP hzP E hm4 hm he h3div h127P h421P h3391P
     h8191P h13567P h16381P h524287P .missing1724413 (fun _ => hn1048573)
     (fun hf => nomatch hf) (fun hf => nomatch hf) (fun _ => h)
+    (fun hf => nomatch hf) (fun hf => nomatch hf)
 
 /-- When Mersenne prime 524287 has no source 1048573 in P, the balance
 forces the small sources of 127 and 421 simultaneously. -/
@@ -354,6 +391,24 @@ theorem mem_430783_and_862207_of_524287_without_1048573 {m e : ℕ} {P : Finset 
   exact complete524287_balance_impossible hP hzP E hm4 hm he h3div h127P h421P h3391P
     h8191P h13567P h16381P h524287P .missing430783 (fun _ => hn1048573)
     (fun _ => h) (fun hf => nomatch hf) (fun hf => nomatch hf)
+    (fun hf => nomatch hf) (fun hf => nomatch hf)
+
+/-- When 1048573 is absent and e is at least five, the other
+small source 16777183 of 524287 is forced in the complete 8191 core. -/
+theorem mem_16777183_of_complete_524287_without_1048573 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 4 ≤ e) (h3div : 3 ∣ m / 2)
+    (h127P : 127 ∈ P) (h421P : 421 ∈ P) (h3391P : 3391 ∈ P) (h8191P : 8191 ∈ P)
+    (h13567P : 13567 ∈ P) (h16381P : 16381 ∈ P) (h524287P : 524287 ∈ P)
+    (hn1048573 : 1048573 ∉ P) (he5 : 5 ≤ e) : 16777183 ∈ P := by
+  classical
+  by_contra h
+  exact complete524287_balance_impossible hP hzP E hm4 hm he h3div h127P h421P h3391P
+    h8191P h13567P h16381P h524287P .missing16777183 (fun _ => hn1048573)
+    (fun hf => nomatch hf) (fun hf => nomatch hf) (fun hf => nomatch hf) (fun _ => h)
+    (fun _ => he5)
 
 /-- The complete 524287 alternative always contains one of the two
 small suppliers 430783 and 862207. -/
