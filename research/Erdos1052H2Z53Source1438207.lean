@@ -9,11 +9,12 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (setup5)
 
 open private core_with_430783_subset from Erdos1052H2Z53CutoffWith430783
 
-private def suppliedPrime : Fin 6 → ℕ := ![1438207, 131071, 53887, 4194271, 3471847, 524287]
+private def suppliedPrime : Fin 7 → ℕ := ![1438207, 131071, 53887, 4194271, 3471847, 524287, 16777183]
 
-private def smallSources : Fin 6 → Finset ℕ := ![
+private def smallSources : Fin 7 → Finset ℕ := ![
   {304899883}, {4194271, 67108351}, {107773, 1210948663},
-  {33554167}, {111099103}, {1048573, 16777183, 1778381503, 11781777463}]
+  {33554167}, {111099103}, {1048573, 16777183, 1778381503, 11781777463},
+  {14227051183, 227632818943}]
 
 private def divisorRow (t j : ℕ) : Array ℕ :=
   match t, j with
@@ -35,9 +36,12 @@ private def divisorRow (t j : ℕ) : Array ℕ :=
   | 5, 0 => #[0, 0, 3, 5, 3, 0, 3, 5, 3, 7, 3, 5, 3, 59, 3]
   | 5, 1 => #[0, 3, 13, 3, 5, 3, 0, 3, 5]
   | 5, 2 => #[0, 5, 3, 0]
+  | 6, 0 => #[0, 5, 3, 19, 3, 5, 3, 17, 3, 5, 3, 33773, 3, 5, 3]
+  | 6, 1 => #[0, 3, 5, 3, 0, 3, 5, 3, 0]
+  | 6, 2 => #[0, 13, 3, 5]
   | _, _ => #[]
 
-private def checkedSuccessor (t : Fin 6) (i : Fin 15) (j : Fin 3) : Bool :=
+private def checkedSuccessor (t : Fin 7) (i : Fin 15) (j : Fin 3) : Bool :=
   let k := 2 ^ (i : ℕ) * 53 ^ (j : ℕ)
   let p := suppliedPrime t * k - 1
   let d := (divisorRow t j).getD i 0
@@ -45,13 +49,13 @@ private def checkedSuccessor (t : Fin 6) (i : Fin 15) (j : Fin 3) : Bool :=
     decide (1 < d ∧ d < p ∧ d ∣ p)
   else true
 
-private def checkedRow (t : Fin 6) (j : Fin 3) : Bool :=
+private def checkedRow (t : Fin 7) (j : Fin 3) : Bool :=
   (List.finRange 15).all fun i => checkedSuccessor t i j
 
-private theorem checked_rows (t : Fin 6) (j : Fin 3) : checkedRow t j = true := by
+private theorem checked_rows (t : Fin 7) (j : Fin 3) : checkedRow t j = true := by
   fin_cases t <;> fin_cases j <;> rfl
 
-private theorem small_successor_cases (t : Fin 6) {i j : ℕ}
+private theorem small_successor_cases (t : Fin 7) {i j : ℕ}
     (hi0 : 0 < i) (hi : i < 15) (hj : j < 3) (hlim : 2 ^ i * 53 ^ j < 27134)
     (hp : (suppliedPrime t * (2 ^ i * 53 ^ j) - 1).Prime) :
     suppliedPrime t * (2 ^ i * 53 ^ j) - 1 ∈ smallSources t := by
@@ -65,7 +69,7 @@ private theorem small_successor_cases (t : Fin 6) {i j : ℕ}
   simp only [checkedSuccessor, if_pos hguard, decide_eq_true_eq] at hc
   exact Nat.not_prime_of_dvd_of_lt hc.2.2 hc.1 hc.2.1 hp
 
-private theorem supplier_cases_of_no_1048573 (t : Fin 6) {m e p : ℕ} {P : Finset ℕ}
+private theorem supplier_cases_of_no_1048573 (t : Fin 7) {m e p : ℕ} {P : Finset ℕ}
     (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2) (hzP : 53 ∉ P)
     (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ r ∈ P, (r + 1) =
       2 ^ (m + 1) * 53 ^ e * ∏ r ∈ P, r)
@@ -169,7 +173,7 @@ theorem supplier_1438207_cases_of_no_1048573 {m e p : ℕ} {P : Finset ℕ}
   have hbig : 433981 < p := by
     exact (by decide : 433981 < 37393381).trans_le
       (supplier_1438207_lower_of_mem_6781 hP hzP E hm4 hm ((by decide : 3 ≤ 32).trans he) hp hd)
-  have hcases := supplier_cases_of_no_1048573 (0 : Fin 6) hP hzP E hm4 hm he
+  have hcases := supplier_cases_of_no_1048573 (0 : Fin 7) hP hzP E hm4 hm he
     h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hbig hd
   simpa [smallSources, suppliedPrime] using hcases
 
@@ -187,7 +191,7 @@ theorem supplier_131071_cases_of_no_1048573 {m e p : ℕ} {P : Finset ℕ}
       ((by decide : 4 ≤ 32).trans he) h127 h421 h3391 h6781 hp hd with rfl | hfar
     · decide
     · exact (by decide : 433981 < 13631383).trans_le hfar
-  have hcases := supplier_cases_of_no_1048573 (1 : Fin 6) hP hzP E hm4 hm he
+  have hcases := supplier_cases_of_no_1048573 (1 : Fin 7) hP hzP E hm4 hm he
     h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hbig hd
   simpa [smallSources, suppliedPrime, or_assoc] using hcases
 
@@ -204,7 +208,7 @@ theorem supplier_53887_cases_of_no_1048573 {m e p : ℕ} {P : Finset ℕ}
     exact (by decide : 433981 < 55180287).trans_le
       (Source53887.supplier_53887_far_of_no_107773 hP hzP E hm4 hm
         ((by decide : 4 ≤ 32).trans he) h127 h421 h3391 h6781 h53887 hn107773 hp hd)
-  have hcases := supplier_cases_of_no_1048573 (2 : Fin 6) hP hzP E hm4 hm he
+  have hcases := supplier_cases_of_no_1048573 (2 : Fin 7) hP hzP E hm4 hm he
     h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hbig hd
   rcases hcases with hnear | hfar
   · have hcases : p = 107773 ∨ p = 1210948663 := by simpa [smallSources] using hnear
@@ -222,7 +226,7 @@ theorem supplier_4194271_cases_of_no_1048573 {m e p : ℕ} {P : Finset ℕ}
     (hp : p ∈ P) (hd : 4194271 ∣ p + 1) : p = 33554167 ∨ 113807349313 ≤ p := by
   have hbig : 433981 < p :=
     (by decide : 433981 < 33554167).trans_le (supplier_4194271_lower (hP p hp).1 (hP p hp).2 hd)
-  have hcases := supplier_cases_of_no_1048573 (3 : Fin 6) hP hzP E hm4 hm he
+  have hcases := supplier_cases_of_no_1048573 (3 : Fin 7) hP hzP E hm4 hm he
     h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hbig hd
   simpa [smallSources, suppliedPrime] using hcases
 
@@ -238,7 +242,7 @@ theorem supplier_3471847_cases_of_no_1048573 {m e p : ℕ} {P : Finset ℕ}
   have hbig : 433981 < p :=
     (by decide : 433981 < 90268021).trans_le
       (supplier_3471847_arithmetic_lower (hP p hp).1 (hP p hp).2 hd)
-  have hcases := supplier_cases_of_no_1048573 (4 : Fin 6) hP hzP E hm4 hm he
+  have hcases := supplier_cases_of_no_1048573 (4 : Fin 7) hP hzP E hm4 hm he
     h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hbig hd
   simpa [smallSources, suppliedPrime] using hcases
 
@@ -254,7 +258,7 @@ theorem supplier_524287_cases_of_no_1048573 {m e p : ℕ} {P : Finset ℕ}
   have hpLower := (supplier_524287_cutoff hP E hm4 hp hd).resolve_left
     (fun heq => hn1048573 (heq ▸ hp))
   have hbig : 433981 < p := (by decide : 433981 < 16777183).trans_le hpLower
-  have hcases := supplier_cases_of_no_1048573 (5 : Fin 6) hP hzP E hm4 hm he
+  have hcases := supplier_cases_of_no_1048573 (5 : Fin 7) hP hzP E hm4 hm he
     h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hbig hd
   rcases hcases with hnear | hfar
   · have hnear : p = 1048573 ∨ p = 16777183 ∨ p = 1778381503 ∨ p = 11781777463 := by
@@ -264,5 +268,64 @@ theorem supplier_524287_cases_of_no_1048573 {m e p : ℕ} {P : Finset ℕ}
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr (Or.inl h))
   · exact Or.inr (Or.inr (Or.inr hfar))
+
+/-- The simple suppliers of 16777183 below 455232083521 in the 6781 branch. -/
+theorem supplier_16777183_cases_of_no_1048573 {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ r ∈ P, r)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P)
+    (hp : p ∈ P) (hd : 16777183 ∣ p + 1) :
+    p = 14227051183 ∨ p = 227632818943 ∨ 455232083521 ≤ p := by
+  obtain ⟨k, hk⟩ := hd
+  have hkpos : 0 < k := by clear * - hk; omega
+  have hbig : 433981 < p := by clear * - hk hkpos; omega
+  have hcases := supplier_cases_of_no_1048573 (6 : Fin 7) hP hzP E hm4 hm he
+    h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hbig ⟨k, hk⟩
+  simpa [smallSources, suppliedPrime, or_assoc] using hcases
+
+private theorem not_dvd_even_power_add_one_16777183 {a k : ℕ}
+    (hq : Nat.Prime 16777183) (hk : k % 2 = 0) : ¬ 16777183 ∣ a ^ k + 1 := by
+  intro hd
+  let hPrime : Fact (Nat.Prime 16777183) := ⟨hq⟩
+  have hmod := (ZMod.natCast_eq_zero_iff (a ^ k + 1) 16777183).mpr hd
+  push_cast at hmod
+  have hneg : (a : ZMod 16777183) ^ k = -1 := eq_neg_of_add_eq_zero_left hmod
+  let u : ZMod 16777183 := (a : ZMod 16777183) ^ (k / 2)
+  have hsq : u ^ 2 = -1 := by
+    dsimp [u]
+    rw [← pow_mul, Nat.mul_comm, show 2 * (k / 2) = k by omega]
+    exact hneg
+  have hn : u ≠ 0 := by
+    intro hu
+    simp [hu] at hsq
+  have hfull : u ^ 16777182 = 1 := ZMod.pow_card_sub_one_eq_one hn
+  have hhalf : (u ^ 2) ^ 8388591 = 1 := by rw [← pow_mul]; exact hfull
+  rw [hsq, (show Odd (8388591 : ℕ) by decide).neg_one_pow] at hhalf
+  have htwo : ((2 : ℕ) : ZMod 16777183) = 0 := calc
+    ((2 : ℕ) : ZMod 16777183) = 1 + 1 := by norm_num
+    _ = -1 + 1 := by rw [hhalf]
+    _ = 0 := neg_add_cancel _
+  exact (by decide : ¬ 16777183 ∣ (2 : ℕ)) ((ZMod.natCast_eq_zero_iff 2 16777183).mp htwo)
+
+/-- When 16777183 occurs and e is even, the simple supplier is unique. -/
+theorem simple_supplier_16777183_cases_of_no_1048573 {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ r ∈ P, r)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 32 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h6781 : 6781 ∈ P)
+    (h53887 : 53887 ∈ P) (hn107773 : 107773 ∉ P) (hn1048573 : 1048573 ∉ P)
+    (he2 : e % 2 = 0) (hq : 16777183 ∈ P) :
+    ∃! p : ℕ, p ∈ P ∧ 16777183 ∣ p + 1 ∧
+      (p = 14227051183 ∨ p = 227632818943 ∨ 455232083521 ≤ p) := by
+  have hqPrime := (hP _ hq).1
+  obtain ⟨p, ⟨hp, hd⟩, hu⟩ := Source53887.supply_of_balance hP E hq (by decide)
+    (not_dvd_even_power_add_one_16777183 hqPrime (by omega))
+    (not_dvd_even_power_add_one_16777183 hqPrime he2)
+  exact ⟨p, ⟨hp, hd, supplier_16777183_cases_of_no_1048573 hP hzP E hm4 hm he
+      h127 h421 h3391 h6781 h53887 hn107773 hn1048573 hp hd⟩, fun r hr => hu r ⟨hr.1, hr.2.1⟩⟩
 
 end OMA.Erdos1052Z53With421.Branch6781
