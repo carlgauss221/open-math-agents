@@ -11,7 +11,10 @@ open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAt10307263 (coreWith103)
 open OMA.Erdos1052Z11CompatibilityAfter10307263 (coreWithTwo)
 open OMA.Erdos1052Z11NextUpperAfter453519571 (coreWith453)
-open OMA.Erdos1052Z11SieveAfterFifth907039141 (coreWithFifth coreWithSixth small_cases_of_balance)
+open OMA.Erdos1052Z11SieveAfter738197503 (coreWith738)
+open OMA.Erdos1052Z11SieveAfterFifth907039141
+  (coreWithFifth coreWithSixth coreWithBothCandidates small_cases_of_balance
+    small_cases_above_1289301463_of_balance)
 open OMA.Erdos1052Z11SixthAfterFifth907039141 (coreWithSeventh coreWithEighth continuation_of_balance)
 open OMA.Erdos1052Z11RequiredAfter738197503 (closeSources)
 open OMA.Erdos1052Z11CloseSourcesAfterSixth (at_least_three_close_sources)
@@ -39,32 +42,26 @@ def coreWithNinth (r : ℕ) : Finset ℕ := insert 2147483647 (coreWithEighth r)
 private def largeFactors : Finset ℕ := {738197503, 907039141, 959512447, 1289301463}
 private def closeTargets : Finset ℕ := {77948683, 87093247}
 
-/-- The four close source primes exhaust this interval beyond the ninth prime. -/
-theorem small_cases_after_ninth_of_balance {m e p r : ℕ} {P : Finset ℕ}
+private def allowedFactors : Finset ℕ := insert 1714871047 coreWithBothCandidates
+
+private theorem factor_cutoff {c : ℕ} (h : 2 * c ≤ 3832102868) : c ≤ 1916051434 := by omega
+
+/-- The four close source primes exhaust the interval above 2147483647. -/
+theorem small_cases_above_2147483647_of_balance {m e p : ℕ} {P : Finset ℕ}
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
     (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
     (h779 : 77948683 ∈ P) (h870 : 87093247 ∈ P) (h453 : 453519571 ∈ P)
     (hFourth : ∀ q ∈ P, q ∉ coreWith453 → 738197503 ≤ q) (h907 : 907039141 ∈ P)
-    (hProfile : (r = 959512447 ∧ 1289301463 ∉ P) ∨ (r = 1289301463 ∧ 959512447 ∉ P))
-    (hp : p ∈ P) (hpOut : p ∉ coreWithNinth r) (hpHi : p ≤ 3832102867) :
+    (hp : p ∈ P) (hpLo : 2147483647 < p) (hp738 : p ∉ coreWith738)
+    (hp907 : p ≠ 907039141) (hpHi : p ≤ 3832102867) :
     p ∈ closeSources := by
-  have hLo (q : ℕ) (hq : q ∈ P) (hout : q ∉ coreWithNinth r) : 2147483647 < q := by
-    by_contra! hlo
-    have hout6 : q ∉ coreWithSixth r := fun h =>
-      hout (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h)))
-    rcases small_cases_of_balance hP E hm4 he4 hC h779 h870 h453 hFourth h907 hProfile
-        hq hout6 hlo with rfl | rfl | rfl <;>
-      exact hout (by simp [coreWithNinth, coreWithEighth, coreWithSeventh])
-  have hr : r ∈ ({959512447, 1289301463} : Finset ℕ) := by
-    rcases hProfile with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> decide
-  have hIncluded : ∀ r ∈ ({959512447, 1289301463} : Finset ℕ),
-      coreWith103 ⊆ coreWithNinth r := by decide
-  have hpCore : p ∉ coreWith103 := fun h => hpOut (hIncluded r hr h)
-  have hRem : ∀ r ∈ ({959512447, 1289301463} : Finset ℕ), ∀ c ∈ coreWithNinth r,
-      c ∉ coreWith103 → c ∉ largeFactors → c ∉ closeTargets →
-      c = 453519571 ∨ c = 1714871047 ∨ c = 2147477503 ∨ c = 2147483647 := by decide
+  have hpCore : p ∉ coreWith103 :=
+    fun h => hp738 ((by decide : coreWith103 ⊆ coreWith738) h)
+  have hRem : ∀ c ∈ allowedFactors,
+      c ∉ coreWith103 → c ∉ largeFactors → c ∉ closeTargets → c = 453519571 ∨ c = 1714871047 := by
+    decide
   have hTargetSources : ∀ c ∈ closeTargets,
       c ∈ targets ∧ c ∉ ({11} : Finset ℕ) ∧
       (∀ q ∈ smallSources c, q ∈ closeSources ∨ 3832102867 < q) ∧
@@ -76,10 +73,21 @@ theorem small_cases_after_ninth_of_balance {m e p r : ℕ} {P : Finset ℕ}
     have hcNot11 : c ∉ ({11} : Finset ℕ) := by simpa using hc11
     have hcP := hF.1 c hc hc2 hcNot11 p hp hd
     have hcSize := two_mul_le hc hc2 (hP p hp).1 (hP p hp).2 hd
-    have hcCore : c ∈ coreWithNinth r := by
-      by_contra hcOut
-      have hcLo := hLo c hcP hcOut
-      omega
+    have hcCap := factor_cutoff (hcSize.trans (Nat.succ_le_succ hpHi))
+    have hcCore : c ∈ allowedFactors := by
+      by_cases h738 : c ∈ coreWith738
+      · exact (by decide : coreWith738 ⊆ allowedFactors) h738
+      by_cases hSmall : c ≤ 1289301463
+      · rcases OMA.Erdos1052Z11SieveAfter738197503.small_cases_of_balance
+          hP E hm4 he4 hC h779 h870 h453 hFourth hcP h738 hSmall with rfl | rfl | rfl <;> decide
+      · have hcLo : 1289301464 ≤ c := Nat.succ_le_of_lt (Nat.lt_of_not_ge hSmall)
+        have hc907 : c ≠ 907039141 := fun h =>
+          (by decide : ¬ 1289301464 ≤ 907039141) (h ▸ hcLo)
+        rcases small_cases_above_1289301463_of_balance hP E hm4 he4 hC h779 h870 h453 hFourth h907
+            hcP h738 hc907 hcLo (hcCap.trans (by decide)) with rfl | rfl | rfl
+        · exact Finset.mem_insert_self _ _
+        · exact ((by decide : ¬ 2147477503 ≤ 1916051434) hcCap).elim
+        · exact ((by decide : ¬ 2147483647 ≤ 1916051434) hcCap).elim
     by_contra hcOut
     have hcLarge : c ∉ largeFactors := fun h =>
       not_dvd_succ (hP p hp).1 (hP p hp).2 hpHi h hd
@@ -94,22 +102,46 @@ theorem small_cases_after_ninth_of_balance {m e p r : ℕ} {P : Finset ℕ}
         · exact hpSource (heq.symm ▸ hqSource)
         · exact (not_lt_of_ge hpHi) (heq.symm ▸ hqHi)
       · exact (not_lt_of_ge hpHi) (heq.symm ▸ hLarge.trans_le hqLarge)
-    rcases hRem r hr c hcCore hcOut hcLarge hcTarget with rfl | rfl | rfl | rfl
-    · have heq := hF.2.2.1 453519571 hc hc2 hcNot11 p hp 907039141 h907 hd (by decide)
-      exact hpOut (heq.symm ▸ (by simp [coreWithNinth, coreWithEighth, coreWithSeventh,
-        coreWithSixth, coreWithFifth] : 907039141 ∈ coreWithNinth r))
+    rcases hRem c hcCore hcOut hcLarge hcTarget with rfl | rfl
+    · exact hp907 (hF.2.2.1 453519571 hc hc2 hcNot11 p hp 907039141 h907 hd (by decide))
     · obtain ⟨k, hk⟩ := (by decide : Nat.Coprime 2 1714871047).mul_dvd_of_dvd_of_dvd
         (two_dvd_succ ((hP p hp).1.odd_of_ne_two (hP p hp).2)) hd
-      have heq : p = 3429742093 := single_cofactor (by omega : p + 1 < 2 * 3429742094) hk
+      have hpCap : p + 1 < 2 * 3429742094 := (Nat.succ_le_succ hpHi).trans_lt (by decide)
+      have heq : p = 3429742093 := single_cofactor hpCap hk
       exact hpSource (heq.symm ▸ (by decide : 3429742093 ∈ closeSources))
-    · omega
-    · omega
-  rcases interval_cases_of_balance hP E hm4 he4 hC hp hpCore hFactors (hLo p hp hpOut) hpHi with rfl | rfl
+  rcases interval_cases_of_balance hP E hm4 he4 hC hp hpCore hFactors hpLo hpHi with rfl | rfl
   · exact hpSource (by decide)
   · have h1933 : 1933 ∈ P := hC (by decide)
     have heq := hF.2.2.1 1933 (hP _ h1933).1 (by decide) (by decide)
       3529240471 hp 87093247 h870 (by decide) (by decide)
     exact (by decide : (3529240471 : ℕ) ≠ 87093247) heq
+
+/-- The four close source primes exhaust this interval beyond the ninth prime. -/
+theorem small_cases_after_ninth_of_balance {m e p r : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hC : coreWith103 ⊆ P)
+    (h779 : 77948683 ∈ P) (h870 : 87093247 ∈ P) (h453 : 453519571 ∈ P)
+    (hFourth : ∀ q ∈ P, q ∉ coreWith453 → 738197503 ≤ q) (h907 : 907039141 ∈ P)
+    (hProfile : (r = 959512447 ∧ 1289301463 ∉ P) ∨ (r = 1289301463 ∧ 959512447 ∉ P))
+    (hp : p ∈ P) (hpOut : p ∉ coreWithNinth r) (hpHi : p ≤ 3832102867) :
+    p ∈ closeSources := by
+  have hpLo : 2147483647 < p := by
+    by_contra! hlo
+    have hpOut6 : p ∉ coreWithSixth r := fun h =>
+      hpOut (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h)))
+    rcases small_cases_of_balance hP E hm4 he4 hC h779 h870 h453 hFourth h907 hProfile
+        hp hpOut6 hlo with rfl | rfl | rfl <;>
+      exact hpOut (by simp [coreWithNinth, coreWithEighth, coreWithSeventh])
+  have hp738 : p ∉ coreWith738 := by
+    intro h
+    exact hpOut (by simp [coreWithNinth, coreWithEighth, coreWithSeventh, coreWithSixth, coreWithFifth, h])
+  have hp907 : p ≠ 907039141 := fun h =>
+    hpOut (h.symm ▸ (by simp [coreWithNinth, coreWithEighth, coreWithSeventh, coreWithSixth,
+      coreWithFifth] : 907039141 ∈ coreWithNinth r))
+  exact small_cases_above_2147483647_of_balance hP E hm4 he4 hC h779 h870 h453 hFourth h907
+    hp hpLo hp738 hp907 hpHi
 
 /-- The interval classification on the simple prime divisors of n. -/
 theorem further_divisor_cases {n : ℕ}

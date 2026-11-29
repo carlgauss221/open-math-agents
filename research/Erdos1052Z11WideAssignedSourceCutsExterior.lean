@@ -107,4 +107,19 @@ theorem assigned_source2147483647_ge {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (exceptions := ∅) hp hp2 (by decide) hd (by decide) (by decide) hmin (by decide +kernel)
   exact h.resolve_left (by simp)
 
+private def witness21076565773 : ℕ → ℕ
+  | 1 | 16 => 5
+  | 4 => 9433
+  | 22 | 64 => 7
+  | _ => 3
+
+/-- Exhaust the cofactors below 88 for a source assigned to 21076565773. -/
+theorem assigned_source21076565773_ge {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (hd : 21076565773 ∣ p + 1)
+    (hmin : ∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({11} : Finset ℕ) → q ∣ p + 1 → 21076565773 ≤ q) :
+    3709475576047 ≤ p := by
+  have h := smooth_source_cases (N := 88) (witness := witness21076565773)
+    (exceptions := ∅) hp hp2 (by decide) hd (by decide) (by decide) hmin (by decide +kernel)
+  exact h.resolve_left (by simp)
+
 end OMA.Erdos1052Z11WideAssignedSourceCutsExterior
