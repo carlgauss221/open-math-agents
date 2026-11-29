@@ -1314,4 +1314,78 @@ theorem supplier_733_without_775513 {m e p : ℕ} {P : Finset ℕ}
   · exact not_prime_of_proper_divisor (d := 7) (by decide) (by decide) (by decide) hpp
   · exact not_prime_of_proper_divisor (d := 79) (by decide) (by decide) (by decide) hpp
 
+/-- Beyond the two small cases, a simple supplier of 8461 is 3113647 or at least 8951737. -/
+theorem supplier_8461_sharp_cases {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P)
+    (hd : 8461 ∣ p + 1) : p = 16921 ∨ p = 1083007 ∨ p = 3113647 ∨ 8951737 ≤ p := by
+  rcases supplier_8461_next_cases hP E hm hS hp hd with rfl | rfl | hlow
+  · exact Or.inl rfl
+  · exact Or.inr (Or.inl rfl)
+  right
+  right
+  by_cases hfar : 8951737 ≤ p
+  · exact Or.inr hfar
+  obtain ⟨k, hk, hklt, hshape⟩ := short_supplier_multiplier (T := 1058) hP E hm hS hp
+    (by decide) (by decide) (by decide) (Nat.succ_lt_succ (lt_of_not_ge hfar)) hd
+  have hklo : 368 ≤ k := by clear * - hk hlow; omega
+  have hmem : k ∈ ({368, 512, 736, 1024} : Finset ℕ) := by
+    rcases hshape with ⟨i, j, hi, rfl⟩ | hs
+    · have hi' : i < 11 := by
+        by_contra! hn
+        have hh := Nat.mul_le_mul (Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hn)
+          (Nat.succ_le_of_lt (pow_pos (by decide : 0 < (23 : ℕ)) j))
+        norm_num at hh
+        clear * - hh hklt
+        omega
+      have hj' : j < 3 := by
+        by_contra! hn
+        have hh := Nat.mul_le_mul (Nat.succ_le_of_lt (pow_pos (by decide : 0 < (2 : ℕ)) i))
+          (Nat.pow_le_pow_right (by decide : 0 < (23 : ℕ)) hn)
+        norm_num at hh
+        clear * - hh hklt
+        omega
+      interval_cases j <;> interval_cases i <;> first | decide | (norm_num at hklt <;> norm_num at hklo)
+    · simp only [Finset.mem_insert, Finset.mem_singleton] at hs
+      clear * - hs hklt
+      omega
+  have hpp : (8461 * k - 1).Prime := by simpa [← hk] using (hP p hp).1
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with rfl | rfl | rfl | rfl
+  · exact Or.inl (Nat.succ.inj hk)
+  · exact (not_prime_of_proper_divisor (d := 11) (by decide) (by decide) (by decide) hpp).elim
+  · exact (not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp).elim
+  · exact (not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp).elim
+
+/-- A simple supplier of 3113647 is at least 286455523. -/
+theorem supplier_3113647_lower {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 23 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 23 ^ e * ∏ r ∈ P, r)
+    (hm : m % 4 = 2) (hS : largeCasePrimes ⊆ P) (hp : p ∈ P)
+    (hd : 3113647 ∣ p + 1) : 286455523 ≤ p := by
+  by_contra! hlt
+  obtain ⟨k, hk, hklt, hshape⟩ := short_supplier_multiplier (T := 92) hP E hm hS hp
+    (by decide) (by decide) (by decide) (Nat.succ_lt_succ hlt) hd
+  have hpp : (3113647 * k - 1).Prime := by simpa [← hk] using (hP p hp).1
+  have hmem : k ∈ ({2, 4, 8, 16, 32, 46, 64} : Finset ℕ) := by
+    rcases hshape with hform | hspecial
+    · exact multiplier_data (I := 7) (J := 2) hpp hklt (by decide) (by decide) (by
+        intro i j hi hi' hj' hlt _
+        interval_cases j <;> interval_cases i <;> first | decide | norm_num at hlt) hform
+    · simp only [Finset.mem_insert, Finset.mem_singleton] at hspecial
+      clear * - hspecial hklt
+      omega
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact not_prime_of_proper_divisor (d := 107) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 5) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 19) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+  · exact not_prime_of_proper_divisor (d := 3) (by decide) (by decide) (by decide) hpp
+
 end OMA.Erdos1052Z23Suppliers
