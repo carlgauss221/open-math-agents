@@ -86,14 +86,17 @@ private theorem leafWeight_one (missing2147 omitMersenne : Bool) {p : ℕ} (hp :
   · exact le_rfl
   · exact (weight_one p).trans (weight_bounds missing2147 hp).1
 
-private def leafCapFor (β : ℕ → ℚ) (tail : ℚ) : ℚ :=
+private def leafCapForWeights (D : Finset ℕ) (β : ℕ → ℚ) (tail : ℚ) : ℚ :=
   ((β 3 * β 7 * β 31 * β 127 * β 8191 * β 131071 * β 524287 * β 2147483647) *
-    OMA.Erdos1052Z11MersenneTail61.tailBound) * ((∏ p ∈ weighted, β p) * tail)
+    OMA.Erdos1052Z11MersenneTail61.tailBound) * ((∏ p ∈ D, β p) * tail)
+
+private def leafCapFor (β : ℕ → ℚ) (tail : ℚ) : ℚ :=
+  leafCapForWeights weighted β tail
 
 private def leafCap (missing2147 omitMersenne : Bool) (tail : ℚ) : ℚ :=
   leafCapFor (leafWeight missing2147 omitMersenne) tail
 
-private theorem abundance_bound_from_steps {m e : ℕ} {P : Finset ℕ}
+private theorem abundance_bound_from_steps_with_weights {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
@@ -105,13 +108,14 @@ private theorem abundance_bound_from_steps {m e : ℕ} {P : Finset ℕ}
       w c ≠ B c → W c * w p ≤ w c)
     (hAgree : ∀ p ∈ P, β p = w p)
     (hOne : ∀ p : ℕ, 2 ≤ p → 1 ≤ β p)
+    (D : Finset ℕ) (hD : ∀ p ∈ D, 2 ≤ p)
     (tail : ℚ) (hTailPos : 0 ≤ tail)
     (hTail : ∀ (β : ℕ → ℚ) {Z : Finset ℕ}, (∀ q ∈ Z, q.Prime ∧ q ≠ 2) →
       (∀ q ∈ Z, 11 ∣ q + 1 ∧ ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ q + 1 → c = 11) →
       (∀ q ∈ Z, 1 ≤ β q ∧ β q ≤ B q) →
       (∀ q : ℕ, 2 ≤ q → 1 ≤ β q) →
-      ∏ q ∈ Z, β q ≤ (∏ q ∈ weighted, β q) * tail) :
-    2 ≤ (1 + 1 / (2 : ℚ) ^ 99) * (1 + 1 / (11 : ℚ) ^ 19) * leafCapFor β tail := by
+      ∏ q ∈ Z, β q ≤ (∏ q ∈ D, β q) * tail) :
+    2 ≤ (1 + 1 / (2 : ℚ) ^ 99) * (1 + 1 / (11 : ℚ) ^ 19) * leafCapForWeights D β tail := by
   have hK : ∀ q : ℕ, q.Prime → q ∣ 11 ^ e → q ∈ ({11} : Finset ℕ) :=
     fun q hq hd => Finset.mem_singleton.mpr
       ((Nat.prime_dvd_prime_iff_eq hq (by decide : Nat.Prime 11)).mp (hq.dvd_of_dvd_pow hd))
@@ -146,10 +150,10 @@ private theorem abundance_bound_from_steps {m e : ℕ} {P : Finset ℕ}
       (fun p => ¬ 11 ∣ p + 1) (β)
   have hconvert : ∏ p ∈ L, w p = ∏ p ∈ L, β p :=
     Finset.prod_congr rfl (fun p hp => (hLeafEq p hp).symm)
-  have hZPos : 0 ≤ (∏ p ∈ weighted, β p) * tail :=
+  have hZPos : 0 ≤ (∏ p ∈ D, β p) * tail :=
     mul_nonneg (Finset.prod_nonneg fun p hp =>
-      zero_le_one.trans (hOne p ((by decide : ∀ q ∈ weighted, 2 ≤ q) p hp))) hTailPos
-  have htot : ∏ p ∈ L, w p ≤ leafCapFor β tail := by
+      zero_le_one.trans (hOne p (hD p hp))) hTailPos
+  have htot : ∏ p ∈ L, w p ≤ leafCapForWeights D β tail := by
     rw [hconvert, hsplit]
     have hNonnegM : 0 ≤ ∏ p ∈ M, β p :=
       Finset.prod_nonneg fun p hp => zero_le_one.trans (hβBounds p (Finset.mem_filter.mp hp).1).1
@@ -170,6 +174,28 @@ private theorem abundance_bound_from_steps {m e : ℕ} {P : Finset ℕ}
     (Finset.prod_nonneg fun p hp => zero_le_one.trans ((weight_one p).trans (hBound p (hLP hp)).1))
     (by positivity)
   exact hmain.trans hcap
+
+private theorem abundance_bound_from_steps {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm : 99 ≤ m) (he : 19 ≤ e)
+    (w β : ℕ → ℚ)
+    (hBound : ∀ q ∈ P, W q ≤ w q ∧ w q ≤ B q)
+    (hStep : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
+      (∀ q : ℕ, q.Prime → q ≠ 2 → q ∉ ({11} : Finset ℕ) → q ∣ p + 1 → c ≤ q) →
+      w c ≠ B c → W c * w p ≤ w c)
+    (hAgree : ∀ p ∈ P, β p = w p)
+    (hOne : ∀ p : ℕ, 2 ≤ p → 1 ≤ β p)
+    (tail : ℚ) (hTailPos : 0 ≤ tail)
+    (hTail : ∀ (β : ℕ → ℚ) {Z : Finset ℕ}, (∀ q ∈ Z, q.Prime ∧ q ≠ 2) →
+      (∀ q ∈ Z, 11 ∣ q + 1 ∧ ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ q + 1 → c = 11) →
+      (∀ q ∈ Z, 1 ≤ β q ∧ β q ≤ B q) →
+      (∀ q : ℕ, 2 ≤ q → 1 ≤ β q) →
+      ∏ q ∈ Z, β q ≤ (∏ q ∈ weighted, β q) * tail) :
+    2 ≤ (1 + 1 / (2 : ℚ) ^ 99) * (1 + 1 / (11 : ℚ) ^ 19) * leafCapFor β tail :=
+  abundance_bound_from_steps_with_weights hP E hm he w β hBound hStep hAgree hOne
+    weighted (by decide) tail hTailPos hTail
 
 /-- Reuse the assigned-source weights with any certified tail on these same weighted leaves. -/
 private theorem abundance_bound {m e : ℕ} {P : Finset ℕ} (missing2147 omitMersenne : Bool)
