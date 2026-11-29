@@ -86,15 +86,22 @@ private theorem leaf_tail_refined_bound {R : Finset ℕ}
   norm_num [leafTailRefined] at h ⊢
   exact h
 
-private theorem leaf_cap_refined_for_weight (β : ℕ → ℚ) {T : Finset ℕ}
+private def validLeafTail (tail : ℚ) : Prop :=
+  ∀ R : Finset ℕ, (∀ x ∈ R, x.Prime) → (∀ x ∈ R, x ∉ leafExceptions) →
+    (∀ x ∈ R, ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * 53 ^ j) →
+    ∏ x ∈ R, ratio x ≤ tail
+
+private theorem leaf_cap_for_weight (β : ℕ → ℚ) {T : Finset ℕ} {tail : ℚ}
+    (hTail : validLeafTail tail)
     (hTp : ∀ p ∈ T, p.Prime ∧ p ≠ 2)
     (hf : ∀ p ∈ T, 53 ∣ p + 1 ∧ (∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ p + 1 → c = 53))
     (hβ : ∀ p ∈ T, 1 ≤ β p ∧ β p ≤ ratio p)
     (hD : ∀ p ∈ leafExceptions, 1 ≤ β p) :
-    ∏ p ∈ T, β p ≤ (∏ p ∈ leafExceptions, β p) * leafTailRefined := by
+    ∏ p ∈ T, β p ≤ (∏ p ∈ leafExceptions, β p) * tail := by
   have hr (p : ℕ) (hp : p ∈ T.filter (fun p => p ∉ leafExceptions)) : p ∈ T :=
     (Finset.mem_filter.mp hp).1
-  have htail := leaf_tail_refined_bound (fun p hp => (hTp p (hr p hp)).1)
+  have htail := hTail (T.filter (fun p => p ∉ leafExceptions))
+    (fun p hp => (hTp p (hr p hp)).1)
     (fun _ hp => (Finset.mem_filter.mp hp).2) (fun p hp => by
     obtain ⟨k, j, he⟩ := two_pow_mul_pow_of_odd_primes_eq
       (M := p + 1) (z := 53) (by omega) (hf p (hr p hp)).2
@@ -123,7 +130,8 @@ private theorem leaf_cap_refined_for_weight (β : ℕ → ℚ) {T : Finset ℕ}
     (mul_le_mul_of_nonneg_left htail (Finset.prod_nonneg fun p hp => zero_le_one.trans (hD p hp)))
 
 
-private theorem close_53887_weight_balance_refined {m e : ℕ} {P : Finset ℕ}
+private theorem close_53887_weight_balance_with_tail {m e : ℕ} {P : Finset ℕ} {tail : ℚ}
+    (hTailNonneg : 0 ≤ tail) (hTail : validLeafTail tail)
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ))
     (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
@@ -138,7 +146,7 @@ private theorem close_53887_weight_balance_refined {m e : ℕ} {P : Finset ℕ}
     (hnum : (1 + 1 / (2 : ℚ) ^ 39) *
       (((1 + 53 ^ 32 : ℕ) : ℚ) / ((53 ^ 32 : ℕ) : ℚ)) *
       (((∏ p ∈ mersenneExceptions, β p) * (536870912 / 536870911)) *
-       ((∏ p ∈ leafExceptions, β p) * leafTailRefined)) < 2) : False := by
+       ((∏ p ∈ leafExceptions, β p) * tail)) < 2) : False := by
   obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E β hBd h4
   have hL := fun x hx => hP x (hLP hx)
   have hf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 53 :=
@@ -149,7 +157,7 @@ private theorem close_53887_weight_balance_refined {m e : ℕ} {P : Finset ℕ}
     have hpos : (0 : ℚ) ≤ 1 / (x : ℚ) := by positivity
     exact ⟨by linarith, h2⟩
   let C := (∏ p ∈ mersenneExceptions, β p) * (536870912 / 536870911)
-  let D := (∏ p ∈ leafExceptions, β p) * leafTailRefined
+  let D := (∏ p ∈ leafExceptions, β p) * tail
   have hM : ∏ x ∈ L.filter (fun x => ¬ 53 ∣ x + 1), β x ≤ C := by
     apply mersenne_product_sharp
     · intro x hx
@@ -160,7 +168,7 @@ private theorem close_53887_weight_balance_refined {m e : ℕ} {P : Finset ℕ}
     · exact fun x hx => hβ x (Finset.mem_filter.mp hx).1
     · exact hMC
   have hZ : ∏ x ∈ L.filter (fun x => 53 ∣ x + 1), β x ≤ D := by
-    apply leaf_cap_refined_for_weight
+    apply leaf_cap_for_weight _ hTail
     · exact fun x hx => hL x (Finset.mem_filter.mp hx).1
     · exact fun x hx => ⟨(Finset.mem_filter.mp hx).2, hf x (Finset.mem_filter.mp hx).1⟩
     · exact fun x hx => hβ x (Finset.mem_filter.mp hx).1
@@ -168,7 +176,7 @@ private theorem close_53887_weight_balance_refined {m e : ℕ} {P : Finset ℕ}
   have hC0 : 0 ≤ C := mul_nonneg
     (Finset.prod_nonneg fun p hp => zero_le_one.trans (hMC p hp)) (by norm_num)
   have hD0 : 0 ≤ D := mul_nonneg
-    (Finset.prod_nonneg fun p hp => zero_le_one.trans (hLD p hp)) (by norm_num [leafTailRefined])
+    (Finset.prod_nonneg fun p hp => zero_le_one.trans (hLD p hp)) hTailNonneg
   have hX : ∏ x ∈ L, β x ≤ C * D := by
     rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => 53 ∣ x + 1), mul_comm]
     exact mul_le_mul hM hZ (Finset.prod_nonneg fun x hx =>
@@ -269,7 +277,8 @@ private theorem contradiction_from_core_weights {m e : ℕ} {P Q O : Finset ℕ}
     (hMersenneWeights : ∀ p ∈ mersenneExceptions, 1 ≤ weightFor Q chain sourceFloor p)
     (hLeafWeights : ∀ p ∈ leafExceptions, 1 ≤ weightFor Q chain sourceFloor p)
     (hProduct : weightProduct (weightFor Q chain sourceFloor) < 2 ∨
-      weightProductWithTail leafTailRefined (weightFor Q chain sourceFloor) < 2) : False := by
+      ∃ tail : ℚ, 0 ≤ tail ∧ validLeafTail tail ∧
+        weightProductWithTail tail (weightFor Q chain sourceFloor) < 2) : False := by
   classical
   have hMissing : ∀ p ∈ P, ¬ (p = 31 ∨ p = 8191) := by
     intro p hp
@@ -303,11 +312,11 @@ private theorem contradiction_from_core_weights {m e : ℕ} {P Q O : Finset ℕ}
           (Finset.notMem_singleton.mpr (fun heq => hzP (heq ▸ hc))) p hp q hqP hd hqd
         exact (hpC (heq.symm ▸ hqC)).elim
     · exact (hne (by rw [weightFor, if_neg hcC, if_neg (hMissing c hc)])).elim
-  rcases hProduct with hstandard | hrefined
+  rcases hProduct with hStandard | ⟨tail, hTailNonneg, hTail, hRefined⟩
   · exact close_53887_weight_balance hP hK E hm39 he (weightFor Q chain sourceFloor)
-      hBd hWeightStep hMersenneWeights hLeafWeights hstandard
-  · exact close_53887_weight_balance_refined hP hK E hm39 he (weightFor Q chain sourceFloor)
-      hBd hWeightStep hMersenneWeights hLeafWeights hrefined
+      hBd hWeightStep hMersenneWeights hLeafWeights hStandard
+  · exact close_53887_weight_balance_with_tail hTailNonneg hTail hP hK E hm39 he
+      (weightFor Q chain sourceFloor) hBd hWeightStep hMersenneWeights hLeafWeights hRefined
 
 private theorem known_suppliers_in_P {P Q O : Finset ℕ} (hCore : Q ⊆ P)
     (hKnown : ∀ c ∈ Q, c = 5 ∨ c ∈ O ∨ ∃ p ∈ Q, c ∣ p + 1) :
@@ -957,7 +966,8 @@ theorem exists_additional_simple_prime_below_92045311 {m e : ℕ} {P : Finset �
     hfar (by decide) (by decide) (by decide +kernel) hFloor
     core_weights_with_five_largest_candidates core_edges_with_five_largest_candidates
     boundary_weights_with_five_largest_candidates (known_or_open_with_five_largest_candidates hCore)
-    (by decide +kernel) (by decide +kernel) (Or.inr (by decide +kernel))
+    (by decide +kernel) (by decide +kernel)
+    (Or.inr ⟨leafTailRefined, by decide +kernel, fun _ => leaf_tail_refined_bound, by decide +kernel⟩)
 
 /-- The least additional simple prime has one of three values. -/
 theorem least_additional_simple_prime_three_cases {m e : ℕ} {P : Finset ℕ}
@@ -1089,7 +1099,8 @@ theorem exists_additional_simple_prime_below_46019263 {m e : ℕ} {P : Finset �
     hfar (by decide) (by decide) (by decide +kernel) hFloor
     core_weights_with_six_largest_candidates core_edges_with_six_largest_candidates
     boundary_weights_with_six_largest_candidates (known_or_open_with_six_largest_candidates hCore)
-    (by decide +kernel) (by decide +kernel) (Or.inr (by decide +kernel))
+    (by decide +kernel) (by decide +kernel)
+    (Or.inr ⟨leafTailRefined, by decide +kernel, fun _ => leaf_tail_refined_bound, by decide +kernel⟩)
 
 /-- The least additional simple prime has one of two values. -/
 theorem least_additional_simple_prime_two_cases {m e : ℕ} {P : Finset ℕ}
