@@ -146,9 +146,7 @@ private theorem prime3832102867 : (3832102867 : ℕ).Prime := by
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
   rcases hq with rfl | rfl | rfl <;> first | exact prime638683811 | norm_num
 
-/-- In the profile with 959512447 sixth and all four sources present, every further
-simple prime divisor of n is at least 165319885331. -/
-theorem further_divisors_ge {n : ℕ}
+theorem core_subset_of_conditions {n : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -159,12 +157,8 @@ theorem further_divisors_ge {n : ℕ}
     (hNo1289 : ¬ 1289301463 ∣ n)
     (h2618 : 2618044087 ∣ n) (h3425 : 3429742051 ∣ n)
     (h3429 : 3429742093 ∣ n) (h3832 : 3832102867 ∣ n) :
-    ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 11 → p ∣ n → p ∉ coreWithFourSources → 165319885331 ≤ p := by
+    coreWithFourSources ⊆ (n.primeFactors.erase 2).filter (fun q => ¬ q ∈ ({11} : Finset ℕ)) := by
   have hn := h.2.ne'
-  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated hn hS
-  obtain ⟨hP, E⟩ := kernel_balance_one h
-    (Nat.mem_primeFactors.mpr ⟨by decide, hzn, hn⟩) (by decide) hs
-  rw [Nat.factorization_def n Nat.prime_two] at E
   let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
   have hmem {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp11 : p ≠ 11) (hd : p ∣ n) : p ∈ P :=
     Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hp2, Nat.mem_primeFactors.mpr ⟨hp, hd, hn⟩⟩,
@@ -197,6 +191,33 @@ theorem further_divisors_ge {n : ℕ}
       (Finset.insert_subset (hmem prime3429742093 (by decide) (by decide) h3429)
         (Finset.insert_subset (hmem prime3429742051 (by decide) (by decide) h3425)
           (Finset.insert_subset (hmem prime2618044087 (by decide) (by decide) h2618) hCNine)))
+  exact hCore
+
+/-- In the profile with 959512447 sixth and all four sources present, every further
+simple prime divisor of n is at least 165319885331. -/
+theorem further_divisors_ge {n : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hD : ∀ q ∈ coreWith103, q ∣ n) (h779 : 77948683 ∣ n) (h870 : 87093247 ∣ n)
+    (h453 : 453519571 ∣ n)
+    (hThird : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 11 → q ∣ n →
+      q ∉ coreWithTwo → 453519571 ≤ q)
+    (hNo1289 : ¬ 1289301463 ∣ n)
+    (h2618 : 2618044087 ∣ n) (h3425 : 3429742051 ∣ n)
+    (h3429 : 3429742093 ∣ n) (h3832 : 3832102867 ∣ n) :
+    ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 11 → p ∣ n → p ∉ coreWithFourSources → 165319885331 ≤ p := by
+  have hn := h.2.ne'
+  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated hn hS
+  obtain ⟨hP, E⟩ := kernel_balance_one h
+    (Nat.mem_primeFactors.mpr ⟨by decide, hzn, hn⟩) (by decide) hs
+  rw [Nat.factorization_def n Nat.prime_two] at E
+  let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
+  have hmem {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp11 : p ≠ 11) (hd : p ∣ n) : p ∈ P :=
+    Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hp2, Nat.mem_primeFactors.mpr ⟨hp, hd, hn⟩⟩,
+      by simpa using hp11⟩
+  have hCore : coreWithFourSources ⊆ P :=
+    core_subset_of_conditions h hS hm4 he4 hD h779 h870 h453 hThird hNo1289 h2618 h3425 h3429 h3832
   intro p hp hp2 hp11 hd hOut
   exact further_ge_of_balance hP E hCore (hmem hp hp2 hp11 hd) hOut
 
