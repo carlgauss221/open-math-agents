@@ -503,4 +503,122 @@ theorem large_h2_8191_further_divisors {n : ℕ} (h : Erdos1052.IsUnitaryPerfect
   have hp := mem_13567_or_16381_or_27127_of_mem_8191 hP hzP E h4 ha22 he4 h127 h421 h3391 h8191
   exact Or.imp dvd_of_mem_prime_filter (Or.imp dvd_of_mem_prime_filter dvd_of_mem_prime_filter) hp
 
+/-- Exclusions when both 13567 and 16381 occur in the branch. -/
+theorem forbidden_extensions {m e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 3 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h8191 : 8191 ∈ P)
+    (h13567 : 13567 ∈ P) (h16381 : 16381 ∈ P) :
+    27127 ∉ P ∧ 43783 ∉ P ∧ 53887 ∉ P ∧ ¬(131071 ∈ P ∧ 524287 ∈ P) := by
+  have hcut := (cutoffs_8191 hP hzP E hm4 hm he h127 h421 h3391 h8191).2.2.2
+  have hbound := hcut.1 h13567 h16381
+  exact ⟨fun h => (by decide : ¬ 114877 ≤ 27127) (hbound 27127 h (by decide)),
+    fun h => (by decide : ¬ 114877 ≤ 43783) (hbound 43783 h (by decide)),
+    fun h => (by decide : ¬ 114877 ≤ 53887) (hbound 53887 h (by decide)),
+    fun ⟨h1, h2⟩ => (by decide : ¬ 929770 ≤ 524287)
+      (hcut.2 h13567 h16381 h1 524287 h2 (by decide))⟩
+
+set_option maxHeartbeats 2000000 in
+/-- Every simple source of 3391 other than 27127 is at least 1736191 in this branch. -/
+theorem supplier_3391_eq_or_ge_1736191 {m e p : ℕ} {P : Finset ℕ}
+    (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2) (hzP : 53 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 53 ^ e) * ∏ r ∈ P, (r + 1) =
+      2 ^ (m + 1) * 53 ^ e * ∏ r ∈ P, r)
+    (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 3 ≤ e)
+    (h127 : 127 ∈ P) (h421 : 421 ∈ P) (h3391 : 3391 ∈ P) (h8191 : 8191 ∈ P)
+    (hp : p ∈ P) (hd : 3391 ∣ p + 1) : p = 27127 ∨ 1736191 ≤ p := by
+  by_cases hbig : 1736191 ≤ p
+  · exact Or.inr hbig
+  left
+  obtain ⟨k, hk⟩ := hd
+  have hk0 : k ≠ 0 := by intro h; simp [h] at hk
+  have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
+  have hlim : k < 512 := by clear * - hk hbig; omega
+  have hpodd := (hP p hp).1.odd_of_ne_two (hP p hp).2
+  have h2p : 2 ∣ p + 1 := by
+    obtain ⟨l, hl⟩ := hpodd
+    exact ⟨l + 1, by omega⟩
+  have h2 := (Nat.prime_two.dvd_mul.mp (hk ▸ h2p)).resolve_left (by decide)
+  have hz : Nat.Prime 53 := by norm_num
+  obtain ⟨_, _, h5no, h3src⟩ := setup5 hP hz (by decide) E hm4
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 53 ^ e → c ∈ ({53} : Finset ℕ) :=
+    fun c hc hd => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨F1, _, F3, _, _, F6, _, _⟩ := facts hP hK E
+  have hS := core_subset hP hzP E hm4 hm he h127 h421 h3391 h8191
+  have hcut := (cutoffs_8191 hP hzP E hm4 hm he h127 h421 h3391 h8191).1
+  have h13 := hS (by decide : 13 ∈ core8191)
+  let T : Finset ℕ := {2, 53, 13, 127}
+  have hsub : k.primeFactors ⊆ T := by
+    intro q hq
+    by_contra hqT
+    obtain ⟨hqpr, hqk, _⟩ := Nat.mem_primeFactors.mp hq
+    have hq2 : q ≠ 2 := fun h => hqT (by simp [T, h])
+    have hq53 : q ≠ 53 := fun h => hqT (by simp [T, h])
+    have hq13 : q ≠ 13 := fun h => hqT (by simp [T, h])
+    have hq127 : q ≠ 127 := fun h => hqT (by simp [T, h])
+    have hqd : q ∣ p + 1 := hk.symm ▸ hqk.mul_left 3391
+    have hqP := F1 q hqpr hq2 (Finset.notMem_singleton.mpr hq53) p hp hqd
+    have hsmall := Nat.le_of_dvd hkpos ((hqpr.odd_of_ne_two hq2).coprime_two_left.mul_dvd_of_dvd_of_dvd h2 hqk)
+    have hqS : q ∈ core8191 := by
+      by_contra! h
+      have hmin := hcut q hqP h
+      clear * - hmin hlim hsmall
+      omega
+    have hqcase : q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 211 := by
+      simp only [core8191, Finset.mem_insert, Finset.mem_singleton] at hqS
+      clear * - hqS hq13 hq127 hlim hsmall
+      omega
+    rcases hqcase with rfl | rfl | rfl | rfl
+    · have heq := h3src p hp hqd
+      exact (by decide : ¬ 3391 ∣ 5 + 1) (heq ▸ (show 3391 ∣ p + 1 from ⟨k, hk⟩))
+    · exact h5no p hp hqd
+    · have heq := F3 7 (by decide) (by decide) (by decide) p hp 13 h13 hqd (by decide)
+      exact (by decide : ¬ 3391 ∣ 13 + 1) (heq ▸ (show 3391 ∣ p + 1 from ⟨k, hk⟩))
+    · have heq := F3 211 (by norm_num) (by decide) (by decide) p hp 421 h421 hqd (by decide)
+      exact (by decide : ¬ 3391 ∣ 421 + 1) (heq ▸ (show 3391 ∣ p + 1 from ⟨k, hk⟩))
+  have fac_one (q : ℕ) (hq : q.Prime) (hq2 : q ≠ 2) (hq53 : q ≠ 53) :
+      k.factorization q ≤ 1 := by
+    by_contra! hb
+    have hpow := (hq.pow_dvd_iff_le_factorization hk0).mpr (show 2 ≤ k.factorization q by omega)
+    have hmul : q * q ∣ k := by simpa only [pow_two] using hpow
+    exact F6 q hq hq2 (Finset.notMem_singleton.mpr hq53) p hp (hk.symm ▸ hmul.mul_left 3391)
+  have hi : k.factorization 2 ≤ 8 := by
+    by_contra! hb
+    have hd := (Nat.prime_two.pow_dvd_iff_le_factorization hk0).mpr (show 9 ≤ k.factorization 2 by omega)
+    exact (not_le_of_gt hlim) (Nat.le_of_dvd hkpos hd)
+  have hj : k.factorization 53 ≤ 1 := by
+    by_contra! hb
+    have hd := (hz.pow_dvd_iff_le_factorization hk0).mpr (show 2 ≤ k.factorization 53 by omega)
+    exact (not_le_of_gt hlim) ((by decide : 512 ≤ 53 ^ 2).trans (Nat.le_of_dvd hkpos hd))
+  have hfac : ∃ i j a b : ℕ, 1 ≤ i ∧ i ≤ 8 ∧ j ≤ 1 ∧ a ≤ 1 ∧ b ≤ 1 ∧
+      k = 2 ^ i * 53 ^ j * 13 ^ a * 127 ^ b := by
+    refine ⟨k.factorization 2, k.factorization 53, k.factorization 13, k.factorization 127,
+      (Nat.prime_two.dvd_iff_one_le_factorization hk0).mp h2, hi, hj,
+      fac_one 13 (by norm_num) (by decide) (by decide),
+      fac_one 127 (by norm_num) (by decide) (by decide), ?_⟩
+    calc
+      k = ∏ q ∈ k.primeFactors, q ^ k.factorization q := Nat.prod_primeFactors_pow_factorization hk0
+      _ = ∏ q ∈ T, q ^ k.factorization q := by
+        apply Finset.prod_subset hsub
+        intro q _ hq
+        have hq0 : k.factorization q = 0 := by
+          apply Finsupp.notMem_support_iff.mp
+          simpa only [Nat.support_factorization] using hq
+        simp [hq0]
+      _ = _ := by norm_num [T, Finset.prod_insert, Finset.prod_singleton, mul_assoc]
+  have hn6781 : 6781 ∉ P := fun h =>
+    Branch3391.not_both_6781_and_8191_of_mem_3391 hP hzP E hm4 hm he h127 h421 h3391 h h8191
+  have hp6781 : p ≠ 6781 := fun h => hn6781 (h ▸ hp)
+  obtain ⟨i, j, a, b, hi1, hi8, hj1, ha1, hb1, rfl⟩ := hfac
+  have hpEq : p = 3391 * (2 ^ i * 53 ^ j * 13 ^ a * 127 ^ b) - 1 := by omega
+  have hpPr := (hP p hp).1
+  rw [hpEq] at hpPr hp6781 ⊢
+  interval_cases i <;> interval_cases j <;> interval_cases a <;> interval_cases b
+  all_goals norm_num at hlim
+  all_goals try norm_num at hpPr
+  all_goals try norm_num at hp6781
+  all_goals decide
+
 end OMA.Erdos1052Z53With421.Branch8191
