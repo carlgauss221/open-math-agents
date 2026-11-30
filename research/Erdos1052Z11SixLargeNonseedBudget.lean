@@ -22,21 +22,23 @@ open private binary_weight_le_of_bound from Erdos1052Z11LargeNonseedAtFourteen
 set_option maxRecDepth 14000
 set_option maxHeartbeats 5000000
 
-/-- A large eleven-seed prime disjoint from the binary seed gives the third
-large seed prime needed for the nonseed budget. -/
-theorem core45_six_large_nonseed_budget_of_large_eleven {n b y : ℕ}
+/-- A measured weight of the small exteriors gives the corresponding
+budget for the large primes outside both seeds. -/
+theorem core45_six_large_nonseed_budget_of_small_weight {n b y B : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
     let G := T.filter (fun p => 10 ^ 45 < p)
     let m := padicValNat 2 n
     let e := n.factorization 11
     let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
     T.card ≤ 18 → G.card ≤ 6 → y ∈ G → y ∣ 1 + 11 ^ e → (¬ y ∣ 2 ^ m + 1) →
-      N.Nonempty ∧ N.card ≤ 3 ∧ m ≤ 2172 + ∑ p ∈ N, padicValNat 2 (p + 1) := by
+      (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ B →
+      N.Nonempty ∧ N.card ≤ 3 ∧ m ≤ (379 + B + 5) + ∑ p ∈ N, padicValNat 2 (p + 1) := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
   let T := P \ C
@@ -48,8 +50,9 @@ theorem core45_six_large_nonseed_budget_of_large_eleven {n b y : ℕ}
   let F := G \ N
   let weight (p : ℕ) := padicValNat 2 (p + 1)
   change T.card ≤ 18 → G.card ≤ 6 → y ∈ G → y ∣ 1 + 11 ^ e → (¬ y ∣ 2 ^ m + 1) →
-    N.Nonempty ∧ N.card ≤ 3 ∧ m ≤ 2172 + ∑ p ∈ N, weight p
-  intro hCount hG hyG hyE hyNotB
+    (∑ p ∈ S, weight p) ≤ B →
+    N.Nonempty ∧ N.card ≤ 3 ∧ m ≤ (379 + B + 5) + ∑ p ∈ N, weight p
+  intro hCount hG hyG hyE hyNotB hSmallWeight
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
@@ -58,8 +61,6 @@ theorem core45_six_large_nonseed_budget_of_large_eleven {n b y : ℕ}
   have hGT : G ⊆ T := Finset.filter_subset _ _
   have hGP : G ⊆ P := hGT.trans Finset.sdiff_subset
   have hNG : N ⊆ G := Finset.filter_subset _ _
-  have hSmallCount : S.card ≤ 12 :=
-    (core45_small_support_product_at_eighteen h hS hm4 he4 hb hCore hCount).1
   obtain ⟨r, hr, u, hu, v, hv, _, _, hDistinct, hrBig, hrNotB, hrNotE,
     huB, hvB, _, huBig, hvBig, _⟩ :=
     core45_seed_representatives_at_eighteen h hS hm4 he4 hb hCore hCount
@@ -111,14 +112,6 @@ theorem core45_six_large_nonseed_budget_of_large_eleven {n b y : ℕ}
     _ = ∑ _p ∈ F, 1 := Finset.sum_congr rfl hFWeight
     _ = F.card := by simp
     _ ≤ 5 := hFCount
-  have hSSum : (∑ p ∈ S, weight p) ≤ 12 * 149 := calc
-    _ ≤ ∑ _p ∈ S, 149 := by
-      apply Finset.sum_le_sum
-      intro p hp
-      exact binary_weight_le_of_bound (Nat.lt_succ_of_le (Finset.mem_filter.mp hp).2)
-        (by decide +kernel : (10 : ℕ) ^ 45 + 1 < 2 ^ (149 + 1))
-    _ = S.card * 149 := by simp
-    _ ≤ _ := Nat.mul_le_mul_right _ hSmallCount
   have hSmallComplement : T \ G = S := by
     ext p
     simp only [S, G, Finset.mem_sdiff, Finset.mem_filter]
@@ -132,6 +125,40 @@ theorem core45_six_large_nonseed_budget_of_large_eleven {n b y : ℕ}
     at hTotal
   change m = (∑ p ∈ S, weight p) + ((∑ p ∈ F, weight p) + (∑ p ∈ N, weight p)) + 379 at hTotal
   exact ⟨hNNE, hNCount, by omega⟩
+
+/-- A large eleven-seed prime disjoint from the binary seed gives the third
+large seed prime needed for the nonseed budget. -/
+theorem core45_six_large_nonseed_budget_of_large_eleven {n b y : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
+    T.card ≤ 18 → G.card ≤ 6 → y ∈ G → y ∣ 1 + 11 ^ e → (¬ y ∣ 2 ^ m + 1) →
+      N.Nonempty ∧ N.card ≤ 3 ∧ m ≤ 2172 + ∑ p ∈ N, padicValNat 2 (p + 1) := by
+  dsimp only
+  intro hCount hG hyG hyE hyNotB
+  let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+  let T := P \ coreWith2179742219647188991 b
+  let S := T.filter (fun p => p ≤ 10 ^ 45)
+  let weight (p : ℕ) := padicValNat 2 (p + 1)
+  have hSmallCount : S.card ≤ 12 :=
+    (core45_small_support_product_at_eighteen h hS hm4 he4 hb hCore hCount).1
+  have hSSum : (∑ p ∈ S, weight p) ≤ 12 * 149 := calc
+    _ ≤ ∑ _p ∈ S, 149 := by
+      apply Finset.sum_le_sum
+      intro p hp
+      exact binary_weight_le_of_bound (Nat.lt_succ_of_le (Finset.mem_filter.mp hp).2)
+        (by decide +kernel : (10 : ℕ) ^ 45 + 1 < 2 ^ (149 + 1))
+    _ = S.card * 149 := by simp
+    _ ≤ _ := Nat.mul_le_mul_right _ hSmallCount
+  exact core45_six_large_nonseed_budget_of_small_weight (B := 12 * 149)
+    h hS hm4 he4 hb hCore hCount hG hyG hyE hyNotB hSSum
 
 /-- At most six large exteriors leave at most three large primes outside both
 seeds. Their successor valuations account for all but 2172 of the binary exponent. -/
@@ -168,6 +195,7 @@ theorem core45_six_large_nonseed_budget {n b : ℕ}
   exact core45_six_large_nonseed_budget_of_large_eleven
     h hS hm4 he4 hb hCore hCount hG hyG hyE hyNotB
 
+#print axioms core45_six_large_nonseed_budget_of_small_weight
 #print axioms core45_six_large_nonseed_budget_of_large_eleven
 #print axioms core45_six_large_nonseed_budget
 

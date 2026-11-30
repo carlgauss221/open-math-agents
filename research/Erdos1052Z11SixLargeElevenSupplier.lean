@@ -17,12 +17,12 @@ open OMA.Erdos1052Z11SixLargeNonseedSupplierFacts (core45_nonseed_supplier_facts
 set_option maxHeartbeats 6000000
 set_option exponentiation.threshold 1024
 
-private theorem large_eleven_supplier_of_weight_budget {m e : ℕ} {G : Finset ℕ}
-    (hm : 10000 ≤ m) :
+private theorem large_eleven_supplier_of_weight_budget_for {m e loss : ℕ} {G : Finset ℕ}
+    (hm : 12 * (loss + 6) ≤ m) :
     let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
     let w : ℕ → ℕ := fun p => padicValNat 2 (p + 1)
-    let L := m / 3 - 724
-    N.Nonempty → N.card ≤ 3 → m ≤ 2172 + ∑ p ∈ N, w p →
+    let L := m / 3 - loss
+    N.Nonempty → N.card ≤ 3 → m ≤ 3 * loss + ∑ p ∈ N, w p →
     (∀ p ∈ G, p.Prime ∧ p ≠ 2) →
     (∀ p ∈ N, ∃ q ∈ G, p + 1 ≤ q ∧ p ∣ q + 1) →
     (∀ r ∈ N, L ≤ w r → ∀ p ∈ G, r ∣ p + 1 → ¬ p ∣ 2 ^ m + 1) →
@@ -31,14 +31,14 @@ private theorem large_eleven_supplier_of_weight_budget {m e : ℕ} {G : Finset �
   classical
   let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
   let w : ℕ → ℕ := fun p => padicValNat 2 (p + 1)
-  let L := m / 3 - 724
-  change N.Nonempty → N.card ≤ 3 → m ≤ 2172 + ∑ p ∈ N, w p → _
+  let L := m / 3 - loss
+  change N.Nonempty → N.card ≤ 3 → m ≤ 3 * loss + ∑ p ∈ N, w p → _
   intro hNonempty hCount hBudget hPrime hNext hNoBinary hBinaryBound
   have hPrimeN (p : ℕ) (hp : p ∈ N) : p.Prime ∧ p ≠ 2 :=
     hPrime p (Finset.mem_filter.mp hp).1
   have hTriple {r q s : ℕ} (hr : r ∈ N) (hq : q ∈ N) (hs : s ∈ N)
       (hrq : r ≠ q) (hrs : r ≠ s) (hqs : q ≠ s) :
-      N = {r, q, s} ∧ m ≤ 2172 + (w r + w q + w s) := by
+      N = {r, q, s} ∧ m ≤ 3 * loss + (w r + w q + w s) := by
     have hSub : ({r, q, s} : Finset ℕ) ⊆ N :=
       Finset.insert_subset hr (Finset.insert_subset hq (Finset.singleton_subset_iff.mpr hs))
     have hCard : ({r, q, s} : Finset ℕ).card = 3 := by
@@ -80,7 +80,7 @@ private theorem large_eleven_supplier_of_weight_budget {m e : ℕ} {G : Finset �
           exact Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr haq))
       have hEq : N = ({r, q} : Finset ℕ) := Finset.Subset.antisymm hSub
         (Finset.insert_subset hr (Finset.singleton_subset_iff.mpr hq))
-      have hBound : m ≤ 2172 + (w r + w q) := by
+      have hBound : m ≤ 3 * loss + (w r + w q) := by
         simpa only [hEq, Finset.sum_pair hrqNe] using hBudget
       omega
     obtain ⟨hAll, hSum⟩ := hTriple hr hq ha hrqNe har.symm haq.symm
@@ -120,6 +120,20 @@ private theorem large_eleven_supplier_of_weight_budget {m e : ℕ} {G : Finset �
     (three_nonseed_chain_exceeds_bounds (hPrimeN r hr).1 (hPrimeN r hr).2
       (hPrimeN q hq).1 (hPrimeN q hq).2 hrDvd hqDvd hst (by dsimp only [w] at hSum; omega)))
 
+private theorem large_eleven_supplier_of_weight_budget {m e : ℕ} {G : Finset ℕ}
+    (hm : 10000 ≤ m) :
+    let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
+    let w : ℕ → ℕ := fun p => padicValNat 2 (p + 1)
+    let L := m / 3 - 724
+    N.Nonempty → N.card ≤ 3 → m ≤ 2172 + ∑ p ∈ N, w p →
+    (∀ p ∈ G, p.Prime ∧ p ≠ 2) →
+    (∀ p ∈ N, ∃ q ∈ G, p + 1 ≤ q ∧ p ∣ q + 1) →
+    (∀ r ∈ N, L ≤ w r → ∀ p ∈ G, r ∣ p + 1 → ¬ p ∣ 2 ^ m + 1) →
+    (∀ p ∈ G, p ∣ 2 ^ m + 1 → p ≤ 2 ^ (m / 2 + 1)) →
+    ∃ r ∈ N, ∃ y ∈ G, y ∣ 1 + 11 ^ e ∧ r < y ∧ L ≤ w r := by
+  exact large_eleven_supplier_of_weight_budget_for (m := m) (e := e) (G := G)
+    (loss := 724) (by omega)
+
 /-- With high eleven exponent and at most six large exteriors, a high-weight
 nonseed has an eleven-seed prime above it. -/
 theorem core45_eleven_supplier_at_six_large {n b : ℕ}
@@ -148,6 +162,8 @@ theorem core45_eleven_supplier_at_six_large {n b : ℕ}
   obtain ⟨hrG, hrB, hrE⟩ := Finset.mem_filter.mp hr
   exact ⟨r, hrG, y, hy, hrB, hrE, hyE, hry, (pow_dvd_pow 2 hWeight).trans pow_padicValNat_dvd⟩
 
+#print axioms large_eleven_supplier_of_weight_budget_for
+#print axioms large_eleven_supplier_of_weight_budget
 #print axioms core45_eleven_supplier_at_six_large
 
 end OMA.Erdos1052Z11SixLargeElevenSupplier
