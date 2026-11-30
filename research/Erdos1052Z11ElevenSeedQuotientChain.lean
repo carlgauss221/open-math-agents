@@ -80,6 +80,15 @@ theorem eleven_seed_quotient_chain_395 {A : List ℕ} (hA : ∀ p ∈ A, Odd p �
   eleven_seed_quotient_chain_of_floor (Q := 191) (L := 5 * 10 ^ 395)
     (by decide) (by decide +kernel) hA
 
+set_option exponentiation.threshold 806 in
+/-- The eleven seed contributes one quotient above `10 ^ 806` for each odd index
+at least 389. -/
+theorem eleven_seed_quotient_chain_806 {A : List ℕ} (hA : ∀ p ∈ A, Odd p ∧ 389 ≤ p) :
+    ∃ D : List ℕ, D.length = A.length ∧ (∀ x ∈ D, 10 ^ 806 < x) ∧
+      1 + 11 ^ (2 * A.prod) = 122 * D.prod :=
+  eleven_seed_quotient_chain_of_floor (Q := 389) (L := 10 ^ 806)
+    (by decide) (by decide +kernel) hA
+
 set_option exponentiation.threshold 964 in
 /-- The eleven seed contributes one quotient above `2 * 10 ^ 964` for each odd index
 at least 465. -/

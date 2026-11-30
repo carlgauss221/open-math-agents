@@ -115,16 +115,13 @@ theorem large_tail_abundance_factor_le {S : Finset ℕ} {m e L : ℕ}
   simpa only [show (2 : ℚ) ^ (2 + 4) - 1 = 63 by norm_num] using
     large_tail_abundance_factor_le_of_card hL hCard hTail hm he
 
-private theorem no_abundance_balance_of_small_correction {P D : Finset ℕ} {m e N L c : ℕ}
-    (hP : ∀ p ∈ P, 0 < p) (hD : D ⊆ P) (hDen : (∏ p ∈ D, p) ≤ N)
+private theorem no_abundance_balance_of_small_correction_of_ratio {P D : Finset ℕ}
+    {m e A B N L c : ℕ} (hD : D ⊆ P) (hB : 0 < B)
+    (hRatio : (∏ p ∈ D, W p) = (A : ℚ) / B) (hDen : B ≤ N)
     (hFactorBound : seedRatio m e * ∏ p ∈ P \ D, W p ≤ 1 + (c : ℚ) / (L : ℚ))
     (hScale : 2 * c * N < L) :
     seedRatio m e * ∏ p ∈ P, W p ≠ 2 := by
   intro hEq
-  let A := ∏ p ∈ D, (p + 1)
-  let B := ∏ p ∈ D, p
-  have hB : 0 < B := Finset.prod_pos fun p hp => hP p (hD hp)
-  have hRatio : ∏ p ∈ D, W p = (A : ℚ) / B := weight_product_ratio fun p hp => hP p (hD hp)
   have hTailOne : 1 ≤ ∏ p ∈ P \ D, W p := Finset.one_le_prod fun p _ => weight_one p
   have hSeedOne : 1 < seedRatio m e := by
     unfold seedRatio
@@ -142,6 +139,15 @@ private theorem no_abundance_balance_of_small_correction {P D : Finset ℕ} {m e
   exact no_two_of_small_rational_correction (c := c) hB hFactorOne hFactorBound
     ((Nat.mul_le_mul_left (2 * c) hDen).trans_lt hScale) hBalance
 
+private theorem no_abundance_balance_of_small_correction {P D : Finset ℕ} {m e N L c : ℕ}
+    (hP : ∀ p ∈ P, 0 < p) (hD : D ⊆ P) (hDen : (∏ p ∈ D, p) ≤ N)
+    (hFactorBound : seedRatio m e * ∏ p ∈ P \ D, W p ≤ 1 + (c : ℚ) / (L : ℚ))
+    (hScale : 2 * c * N < L) :
+    seedRatio m e * ∏ p ∈ P, W p ≠ 2 :=
+  no_abundance_balance_of_small_correction_of_ratio hD
+    (Finset.prod_pos fun p hp => hP p (hD hp))
+    (weight_product_ratio fun p hp => hP p (hD hp)) hDen hFactorBound hScale
+
 /-- A prefix has an integral numerator gap, which six small reciprocal corrections cannot fill. -/
 theorem no_abundance_balance_of_large_tail {P D : Finset ℕ} {m e N L : ℕ}
     (hP : ∀ p ∈ P, 0 < p) (hD : D ⊆ P) (hDen : (∏ p ∈ D, p) ≤ N)
@@ -158,6 +164,31 @@ theorem no_abundance_balance_of_large_tail_at_seven {P D : Finset ℕ} {m e N L 
     (hm : L ≤ 2 ^ m) (he : L ≤ 11 ^ e) (hScale : 1022 * N < L) :
     seedRatio m e * ∏ p ∈ P, W p ≠ 2 := by
   refine no_abundance_balance_of_small_correction (c := 511) hP hD hDen ?_ hScale
+  simpa only [Nat.cast_ofNat, show (2 : ℚ) ^ (2 + 7) - 1 = 511 by norm_num] using
+    large_tail_abundance_factor_le_of_card (show 0 < L by omega) hCard hTail hm he
+
+/-- The reduced denominator of the prefix product suffices for the integral gap. -/
+theorem no_abundance_balance_of_large_tail_at_seven_reduced {P D : Finset ℕ}
+    {m e N L : ℕ} (hP : ∀ p ∈ P, 0 < p) (hD : D ⊆ P)
+    (hDen : (∏ p ∈ D, W p).den ≤ N)
+    (hCard : (P \ D).card ≤ 7) (hTail : ∀ p ∈ P \ D, L ≤ p)
+    (hm : L ≤ 2 ^ m) (he : L ≤ 11 ^ e) (hScale : 1022 * N < L) :
+    seedRatio m e * ∏ p ∈ P, W p ≠ 2 := by
+  let R := ∏ p ∈ D, W p
+  change R.den ≤ N at hDen
+  have hR : 0 ≤ R := by
+    dsimp only [R]
+    rw [weight_product_ratio fun p hp => hP p (hD hp)]
+    positivity
+  have hNum : 0 ≤ R.num := Rat.num_nonneg.mpr hR
+  have hCast : (R.num.toNat : ℚ) = (R.num : ℚ) := by
+    simpa only [Int.cast_natCast] using
+      congrArg (fun z : ℤ => (z : ℚ)) (Int.toNat_of_nonneg hNum)
+  have hRatio : (∏ p ∈ D, W p) = (R.num.toNat : ℚ) / R.den := by
+    rw [hCast]
+    exact (Rat.num_div_den R).symm
+  refine no_abundance_balance_of_small_correction_of_ratio (c := 511)
+    hD R.den_pos hRatio hDen ?_ hScale
   simpa only [Nat.cast_ofNat, show (2 : ℚ) ^ (2 + 7) - 1 = 511 by norm_num] using
     large_tail_abundance_factor_le_of_card (show 0 < L by omega) hCard hTail hm he
 
@@ -269,6 +300,7 @@ theorem far_ten_small_with_large_tail_impossible {P U : Finset ℕ} {m e b : ℕ
 #print axioms large_tail_abundance_factor_le
 #print axioms no_abundance_balance_of_large_tail
 #print axioms no_abundance_balance_of_large_tail_at_seven
+#print axioms no_abundance_balance_of_large_tail_at_seven_reduced
 #print axioms no_abundance_balance_of_large_tail_folding_eleven
 #print axioms core45_ten_small_product_le
 #print axioms far_ten_small_with_large_tail_impossible
