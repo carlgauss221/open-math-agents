@@ -25,8 +25,9 @@ set_option maxHeartbeats 5000000
 set_option exponentiation.threshold 5100
 
 /-- Two binary suppliers, an eleven supplier and two nonseeds lie above
-the cutoff needed for the eleventh exterior minimum. -/
-theorem core45_far_short_eleven_five_large {n b : ℕ}
+the cutoff needed for the eleventh exterior minimum. The two nonseeds form
+the subset whose complement supplies one of the two seeds. -/
+theorem core45_far_short_eleven_five_large_with_partition {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -38,7 +39,8 @@ theorem core45_far_short_eleven_five_large {n b : ℕ}
     let m := padicValNat 2 n
     let e := n.factorization 11
     T.card ≤ 16 → ∃ H ⊆ T, H.card = 5 ∧ (∀ p ∈ H, 4 * 10 ^ 60 < p) ∧
-      ∃ N ⊆ H, N.card = 2 ∧ ∀ r ∈ N, ¬ r ∣ 2 ^ m + 1 ∧ ¬ r ∣ 1 + 11 ^ e := by
+      ∃ N ⊆ H, N.card = 2 ∧ (∀ r ∈ N, ¬ r ∣ 2 ^ m + 1 ∧ ¬ r ∣ 1 + 11 ^ e) ∧
+        ∀ p ∈ H \ N, p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let T := P \ coreWith2179742219647188991 b
   let m := padicValNat 2 n
@@ -136,18 +138,50 @@ theorem core45_far_short_eleven_five_large {n b : ℕ}
     change e = 382 ∨ e = 386 at heShort
     dsimp only [Y]
     rcases heShort with he | he <;> rw [he] <;> decide +kernel
-  obtain ⟨r, hr, _, hrBig⟩ :=
+  obtain ⟨r, hr, hrY, hrBig⟩ :=
     exists_large_factor_outside_prefix hT hU hTailCard hGNoY hY (hUFilter Y) (by decide) hYBig
   have hrG : r ∉ G := fun hrG => (Finset.mem_sdiff.mp hr).2 (Finset.mem_union_right U hrG)
   let H := insert r G
   refine ⟨H, Finset.insert_subset (Finset.mem_sdiff.mp hr).1 hG, ?_, ?_, N,
     (Finset.subset_insert q N).trans ((Finset.subset_insert p (insert q N)).trans
-      (Finset.subset_insert r G)), hNCard, fun a ha => (hNInfo a ha).2⟩
+      (Finset.subset_insert r G)), hNCard, (fun a ha => (hNInfo a ha).2), ?_⟩
   · change (insert r G).card = _
     rw [Finset.card_insert_of_notMem hrG, hGCard]
   · intro a ha
     rcases Finset.mem_insert.mp ha with rfl | haG
     · exact hrBig
     · exact (by decide : L₀ ≤ L).trans_lt (hGBig a haG)
+
+  · intro a ha
+    obtain ⟨haH, haN⟩ := Finset.mem_sdiff.mp ha
+    simp only [H, G, Finset.mem_insert] at haH
+    rcases haH with rfl | rfl | rfl | haN'
+    · exact Or.inr (hrY.trans hYDiv)
+    · exact Or.inl (hpX.trans hXDiv)
+    · exact Or.inl (hqX.trans hXDiv)
+    · exact (haN haN').elim
+
+/-- Five large exteriors include two nonseeds. -/
+theorem core45_far_short_eleven_five_large {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n)
+    (heShort : n.factorization 11 = 382 ∨ n.factorization 11 = 386) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    T.card ≤ 16 → ∃ H ⊆ T, H.card = 5 ∧ (∀ p ∈ H, 4 * 10 ^ 60 < p) ∧
+      ∃ N ⊆ H, N.card = 2 ∧ ∀ r ∈ N, ¬ r ∣ 2 ^ m + 1 ∧ ¬ r ∣ 1 + 11 ^ e := by
+  dsimp only
+  intro hCount
+  obtain ⟨H, hH, hHCard, hBig, N, hN, hNCard, hNoSeed, _⟩ :=
+    core45_far_short_eleven_five_large_with_partition h hS hm4 he4 hb hCore hAbsent heShort hCount
+  exact ⟨H, hH, hHCard, hBig, N, hN, hNCard, hNoSeed⟩
+
+#print axioms core45_far_short_eleven_five_large_with_partition
+#print axioms core45_far_short_eleven_five_large
 
 end OMA.Erdos1052Z11FarShortElevenFiveLarge

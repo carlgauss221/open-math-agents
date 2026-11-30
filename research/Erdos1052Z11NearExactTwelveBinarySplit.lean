@@ -13,11 +13,13 @@ open private dvd_prime_divisor_product squarefree_prime_product from Erdos1052Z1
 set_option maxRecDepth 14000
 set_option maxHeartbeats 2000000
 
-/-- The Sophie Germain factors of the binary seed are both controlled by its half-exponent. -/
-theorem binary_seed_two_factor_bounds {m : ℕ} (hm4 : m % 4 = 2) (hmLo : 6 ≤ m) :
+/-- The Sophie Germain factors satisfy the half-exponent bounds and are both
+congruent to one modulo the quarter-exponent power. -/
+theorem binary_seed_two_factor_bounds_with_mod {m : ℕ} (hm4 : m % 4 = 2) (hmLo : 6 ≤ m) :
     ∃ A B : ℕ, 2 ^ m + 1 = A * B ∧
       2 ^ (2 * (m / 4)) ≤ A ∧ 2 ^ (2 * (m / 4)) ≤ B ∧
-      A ≤ 2 ^ (m / 2 + 1) ∧ B ≤ 2 ^ (m / 2 + 1) := by
+      A ≤ 2 ^ (m / 2 + 1) ∧ B ≤ 2 ^ (m / 2 + 1) ∧
+      (∃ d : ℕ, A = 2 ^ (m / 4) * d + 1) ∧ (∃ d : ℕ, B = 2 ^ (m / 4) * d + 1) := by
   let k := m / 4
   let a := (2 : ℕ) ^ k
   let T := 2 * a ^ 2 + 1
@@ -57,8 +59,25 @@ theorem binary_seed_two_factor_bounds {m : ℕ} (hm4 : m % 4 = 2) (hmLo : 6 ≤ 
   have hBHi : T + S ≤ 4 * a ^ 2 := by dsimp only [T]; omega
   have hAHi : A ≤ T + S :=
     (Nat.sub_le T S).trans (Nat.le_add_right T S)
+  have hAMod : ∃ d : ℕ, A = a * d + 1 := by
+    refine ⟨2 * a - 2, ?_⟩
+    have hScale : a * (2 * a) = 2 * a ^ 2 := by ring
+    have hMulTwo : a * 2 = S := by dsimp only [S]; ring
+    rw [Nat.mul_sub_left_distrib, hScale, hMulTwo]
+    dsimp only [A, T]
+    omega
+  have hBMod : ∃ d : ℕ, T + S = a * d + 1 := ⟨2 * a + 2, by dsimp only [T, S]; ring⟩
   exact ⟨A, T + S, hFact, hLo ▸ hAa, hLo ▸ hBa,
-    hHi ▸ hAHi.trans hBHi, hHi ▸ hBHi⟩
+    hHi ▸ hAHi.trans hBHi, hHi ▸ hBHi, hAMod, hBMod⟩
+
+/-- The Sophie Germain factors of the binary seed are both controlled by its half-exponent. -/
+theorem binary_seed_two_factor_bounds {m : ℕ} (hm4 : m % 4 = 2) (hmLo : 6 ≤ m) :
+    ∃ A B : ℕ, 2 ^ m + 1 = A * B ∧
+      2 ^ (2 * (m / 4)) ≤ A ∧ 2 ^ (2 * (m / 4)) ≤ B ∧
+      A ≤ 2 ^ (m / 2 + 1) ∧ B ≤ 2 ^ (m / 2 + 1) := by
+  obtain ⟨A, B, hFact, hALo, hBLo, hAHi, hBHi, _, _⟩ :=
+    binary_seed_two_factor_bounds_with_mod hm4 hmLo
+  exact ⟨A, B, hFact, hALo, hBLo, hAHi, hBHi⟩
 
 /-- Removing the factor of five costs at most five in either lower bound. -/
 theorem binary_quotient_two_factor_bounds {m : ℕ} (hm4 : m % 4 = 2) (hmLo : 6 ≤ m) :
