@@ -11,6 +11,11 @@ import Batteries.Tactic.OpenPrivate
 namespace OMA.Erdos1052Z11NearFirstSixValuationBounds
 
 open scoped BigOperators
+open OMA.Erdos1052Z11NearMinimumCandidates (nearMinimumCandidates)
+open OMA.Erdos1052Z11NearSecondCandidates (nearSecondCandidates)
+open OMA.Erdos1052Z11NearThirdCandidates (nearThirdCandidates)
+open OMA.Erdos1052Z11NearFourthExterior (nearFourthCandidates)
+open OMA.Erdos1052Z11NearFifthCandidateCases (nearFifthCandidates)
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
 open OMA.Erdos1052Z11NearExteriorGapData (near_core_data)
@@ -19,7 +24,7 @@ open OMA.Erdos1052Z11NearFiveCandidateSupport
   (nearFirstFourCandidateList near_first_four_candidate_mem near_fifth_candidate_core_or_source)
 open OMA.Erdos1052Z11NearGroupedSixthSuccessorShapes
   (near_first_candidate_floor near_grouped_sixth_successor_shape)
-open OMA.Erdos1052Z11NearSevenSmallExteriorProduct (core45_near_sixth_exterior_cutoff)
+open OMA.Erdos1052Z11NearSevenSmallExteriorProduct (core45_near_sixth_exterior_cutoff_with_first_min)
 open OMA.Erdos1052Z11NearFirstFiveValuationBounds
   (core45_near_first_five_valuation_bounds near_first_five_candidates_outside_binary)
 open OMA.Erdos1052Z11NearNineBinaryIndexCatalogs
@@ -42,9 +47,8 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 8500000
 set_option exponentiation.threshold 1024
 
-/-- The close prime and the six least exteriors beyond it are small and
-do not divide the binary seed in the five-large window. -/
-theorem core45_near_seven_small_exteriors_outside_binary {n b c : ℕ}
+/-- The close prime and the first six exteriors beyond it lie outside the binary seed. -/
+theorem core45_near_six_prefix_outside_binary {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -52,16 +56,27 @@ theorem core45_near_seven_small_exteriors_outside_binary {n b c : ℕ}
     (hc : c ∈ closePrimes) (hcD : c ∣ n) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
+    let D := insert c (coreWith2179742219647188991 b)
     let S := T.filter (fun p => p ≤ 10 ^ 45)
     T.card ≤ 18 → (T.filter (fun p => 10 ^ 45 < p)).card ≤ 5 →
-      ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 7 ∧ ∀ p ∈ U, ¬ p ∣ 2 ^ padicValNat 2 n + 1 := by
+      ∃ p ∈ P \ D, ∃ q ∈ P \ insert p D, ∃ r ∈ P \ insert q (insert p D),
+        ∃ s ∈ P \ insert r (insert q (insert p D)),
+        ∃ t ∈ P \ insert s (insert r (insert q (insert p D))),
+        ∃ u ∈ P \ (D ∪ ([p, q, r, s, t] : List ℕ).toFinset),
+        p ∈ nearMinimumCandidates b c ∧ q ∈ nearSecondCandidates b c p ∧
+        r ∈ nearThirdCandidates b c p q ∧ s ∈ nearFourthCandidates b c p q r ∧
+        t ∈ nearFifthCandidates b c p q r s ∧
+        p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ t < 22 * 10 ^ 26 ∧ u < 10 ^ 29 ∧
+        (∀ x ∈ P \ D, p ≤ x) ∧
+        (∀ x ∈ P \ (D ∪ ([p,q,r,s,t] : List ℕ).toFinset), u ≤ x) ∧
+        let V := insert c (insert u ([p,q,r,s,t] : List ℕ).toFinset)
+        V ⊆ S ∧ V.card = 7 ∧ ∀ x ∈ V, ¬ x ∣ 2 ^ padicValNat 2 n + 1 := by
   dsimp only
   intro hCount hG
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
   let D := insert c C
   let S := (P \ C).filter (fun p => p ≤ 10 ^ 45)
-  change ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 7 ∧ ∀ p ∈ U, ¬ p ∣ 2 ^ padicValNat 2 n + 1
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
   obtain ⟨hcC, hc2, hc11⟩ := near_core_data hb hc
   have hcP : c ∈ P := Finset.mem_filter.mpr
@@ -69,8 +84,8 @@ theorem core45_near_seven_small_exteriors_outside_binary {n b c : ℕ}
       ⟨prime_of_mem_closePrimes hc, hcD, h.2.ne'⟩⟩, by simpa using hc11⟩
   have hDP : D ⊆ P := Finset.insert_subset hcP hCP
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, hpList, hqList, hrList, hsList, htList,
-      hpq, hqr, hrs, hst, htu, htHi, huHi, huMin⟩ :=
-    core45_near_sixth_exterior_cutoff h hS hm4 he4 hb hCore hc hcD hCount
+      hpq, hqr, hrs, hst, htu, htHi, huHi, hpMin, huMin⟩ :=
+    core45_near_sixth_exterior_cutoff_with_first_min h hS hm4 he4 hb hCore hc hcD hCount
   let xs : List ℕ := [p,q,r,s,t]
   let U := xs.toFinset
   let L : ℕ := 58922351164924629223
@@ -202,7 +217,11 @@ theorem core45_near_seven_small_exteriors_outside_binary {n b c : ℕ}
     simp [xs]
     omega
   have hUCard : U.card = 5 := List.toFinset_card_of_nodup (hOrdered.imp ne_of_lt)
-  refine ⟨insert c (insert u U), Finset.insert_subset hcSS (Finset.insert_subset huSS hUS), ?_, ?_⟩
+  refine ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, hpList, hqList, hrList, hsList, htList,
+    hpq, hqr, hrs, hst, htu, htHi, huHi, hpMin, huMin, ?_⟩
+  change (insert c (insert u U)) ⊆ S ∧ (insert c (insert u U)).card = 7 ∧
+    ∀ x ∈ insert c (insert u U), ¬ x ∣ 2 ^ padicValNat 2 n + 1
+  refine ⟨Finset.insert_subset hcSS (Finset.insert_subset huSS hUS), ?_, ?_⟩
   · rw [Finset.card_insert_of_notMem hcFresh, Finset.card_insert_of_notMem huFresh, hUCard]
   · intro x hx
     rcases Finset.mem_insert.mp hx with hxc | hx
@@ -214,6 +233,24 @@ theorem core45_near_seven_small_exteriors_outside_binary {n b c : ℕ}
     have hxP := (Finset.mem_sdiff.mp (hU hx)).1
     exact near_first_five_candidates_outside_binary hb hc hm4 hkEndpoint hpList hqList
       hrList hsList htList htHi x (List.mem_toFinset.mp hx) (hP x hxP).1
+
+/-- Seven small exteriors in the close five-large window do not divide the binary seed. -/
+theorem core45_near_seven_small_exteriors_outside_binary {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    T.card ≤ 18 → (T.filter (fun p => 10 ^ 45 < p)).card ≤ 5 →
+      ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 7 ∧ ∀ p ∈ U, ¬ p ∣ 2 ^ padicValNat 2 n + 1 := by
+  dsimp only
+  intro hCount hG
+  obtain ⟨p, _, q, _, r, _, s, _, t, _, u, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hV⟩ :=
+    core45_near_six_prefix_outside_binary h hS hm4 he4 hb hCore hc hcD hCount hG
+  exact ⟨insert c (insert u ([p,q,r,s,t] : List ℕ).toFinset), hV⟩
 
 /-- In the close five-large window the sixth exterior exclusion leaves
 seven binary half-indices. The three largest require exactly eighteen exteriors. -/
@@ -239,6 +276,7 @@ theorem core45_near_first_six_valuation_bounds {n b c : ℕ}
     h hS hm4 he4 hb hCore hc hcD hCount hG
     (core45_near_seven_small_exteriors_outside_binary h hS hm4 he4 hb hCore hc hcD hCount hG)
 
+#print axioms core45_near_six_prefix_outside_binary
 #print axioms core45_near_seven_small_exteriors_outside_binary
 #print axioms core45_near_first_six_valuation_bounds
 
