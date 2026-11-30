@@ -8,7 +8,7 @@ namespace OMA.Erdos1052Z11NearFourteenElevenSmall
 open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
-open OMA.Erdos1052Z11NearFourteenNinthCut (near_fourteen_ninth_cut_with_catalogs)
+open OMA.Erdos1052Z11NearFourteenNinthCut (NearFourteenEightCatalogs near_fourteen_ninth_cut_with_catalogs)
 open OMA.Erdos1052Z11NearFourteenTenSmallExteriors (near_prefix_in_original_exterior)
 open OMA.Erdos1052Z11NearFourteenTailCap (near_fourteen_tail_cap)
 open OMA.Erdos1052Z11NearTenPrefixBudget (near_ten_prefix_budget)
@@ -41,14 +41,46 @@ private theorem prefix_insert_union (C S : Finset ℕ) (c z : ℕ) :
   simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_singleton]
   tauto
 
-/-- The same traversal gives a raw abundance gap for every actual ninth exterior. -/
-theorem near_ten_small_with_ninth_gap {n b c : ℕ}
+/-- A raw abundance gap for a cataloged ninth exterior in the smaller ordered window. -/
+def NearOrderedNinthGap (n b c : ℕ) : Prop :=
+  ∀ {p q r s t u v w z : ℕ},
+    let P := (n.primeFactors.erase 2).filter (fun a => ¬ a ∈ ({11} : Finset ℕ))
+    let C' := insert c (coreWith2179742219647188991 b)
+    let D7 := C' ∪ ([p,q,r,s,t,u,v] : List ℕ).toFinset
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let R7 := nearPrefixProducts b c [p,q,r,s,t,u,v]
+    let R8 := extendProducts R7 w
+    (∀ a ∈ P, a.Prime ∧ a ≠ 2) →
+    ((2 ^ m + 1) * (1 + 11 ^ e) * ∏ a ∈ P, (a + 1) = 2 ^ (m + 1) * 11 ^ e * ∏ a ∈ P, a) →
+    11 ∉ P → m % 4 = 2 → e % 4 = 2 → b ∈ partners → c ∈ closePrimes → C' ⊆ P →
+    NearFourteenEightCatalogs b c p q r s t u v w →
+    (∀ a ∈ [p,q,r,s,t,u,v,w,z], a ∈ P \ C') →
+    ([p,q,r,s,t,u,v,w,z] : List ℕ).Pairwise (· < ·) →
+    w ∈ P \ D7 → (∀ a ∈ P \ D7, w ≤ a) →
+    u < 481 * 10 ^ 26 → w < 201 * 10 ^ 29 → z < 3 * 10 ^ 37 + 7 →
+    0 < R7.2 → 0 < w → R8.1 < 2 * R8.2 → w < z → lowerThreshold R8 < z →
+    w ≤ 2 * lowerThreshold R7 + 2 →
+    (1 : ℚ) / 2 ^ 232 < 2 - (((R8.1 : ℚ) / R8.2) * W z)
+
+/-- The verified profile traversal supplies the ordered-window gap. -/
+theorem near_ordered_ninth_gap_of_profile_check {n b c : ℕ}
+    (hCheck : squareProfileCheck b c = true) : NearOrderedNinthGap n b c := by
+  unfold NearOrderedNinthGap
+  intro p q r s t u v w z
+  dsimp only
+  intro _ _ _ _ _ hb hc _ hCat _ _ _ _ huHi hwHi _ hDen7 hwPos hGap8 hwz hzAbove hwOrder
+  exact square_ninth_gap_bound_of_check hDen7 hwPos hGap8 hwz hzAbove
+    (eighth_gap_check_of_catalogs hb hc hCheck hCat huHi hwHi hwOrder)
+
+/-- An ordered-window gap gives a raw abundance gap for every actual ninth exterior. -/
+theorem near_ten_small_with_ninth_gap_of_ordered_gap {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (hc : c ∈ closePrimes) (hcD : c ∣ n) (he382 : 382 ≤ n.factorization 11)
-    (hCheck : squareProfileCheck b c = true) :
+    (hOrdered : NearOrderedNinthGap n b c) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let C := coreWith2179742219647188991 b
     let T := P \ C
@@ -64,7 +96,7 @@ theorem near_ten_small_with_ninth_gap {n b c : ℕ}
   obtain ⟨hP, E, _⟩ := balance_of_n_with_core h hS hb hCore
   have hAbundance := abundance_eq_of_balance hP E
   have hC'P : C' ⊆ P := (near_fourteen_tail_cap h hS hm4 he4 hb hCore hc hcD he382 hCount).1
-  obtain ⟨p,q,r,s,t,u,v,w,z,hOuter,hOrder,hzOut,_,_,
+  obtain ⟨p,q,r,s,t,u,v,w,z,hOuter,hOrder,hzOut,hzMin,_,
     hpHi,hqHi,hrHi,hsHi,htHi,huHi,hvHi,hwHi,hzHi,hCat⟩ :=
     near_fourteen_ninth_cut_with_catalogs h hS hm4 he4 hb hCore hc hcD he382 hCount
   let xs : List ℕ := [p,q,r,s,t,u,v,w]
@@ -78,6 +110,28 @@ theorem near_ten_small_with_ninth_gap {n b c : ℕ}
   have hOuter8 (a : ℕ) (ha : a ∈ xs) : a ∈ P \ C' := hOuter a (List.mem_append_left [z] ha)
   have hNodup9 : (xs ++ [z]).Nodup := hOrder.imp ne_of_lt
   have hNodup8 := (List.nodup_append'.mp hNodup9).1
+  let U7 := ([p,q,r,s,t,u,v] : List ℕ).toFinset
+  let D7 := C' ∪ U7
+  have hDShape : D = insert w D7 := by
+    ext a
+    simp [D,D7,U7,xs,or_left_comm]
+  have hwOuter : w ∈ P \ C' := hOuter8 w (by simp [xs])
+  have hwNotU : w ∉ U7 := by
+    intro hwU
+    have hNodup7w : (([p,q,r,s,t,u,v] : List ℕ) ++ [w]).Nodup := hNodup8
+    exact List.disjoint_left.mp (List.disjoint_of_nodup_append hNodup7w)
+      (List.mem_toFinset.mp hwU) (by simp)
+  have hwOut : w ∈ P \ D7 := Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hwOuter).1,
+    fun hwD7 => (Finset.mem_union.mp hwD7).elim (Finset.mem_sdiff.mp hwOuter).2 hwNotU⟩
+  have hwMin (a : ℕ) (ha : a ∈ P \ D7) : w ≤ a := by
+    by_cases hEq : a = w
+    · rw [hEq]
+    · obtain ⟨haP, ha7⟩ := Finset.mem_sdiff.mp ha
+      have haD : a ∉ D := by
+        rw [hDShape, Finset.mem_insert]
+        exact not_or.mpr ⟨hEq, ha7⟩
+      exact hwz.le.trans (hzMin a (Finset.mem_sdiff.mpr ⟨haP, haD⟩))
+  have hNo11 : 11 ∉ P := by simp [P]
   have hDP : D ⊆ P := Finset.union_subset hC'P fun a ha =>
     (Finset.mem_sdiff.mp (hOuter8 a (List.mem_toFinset.mp ha))).1
   obtain ⟨hDen8,hWeight⟩ := near_prefix_products_data hP hb hc hC'P hNodup8 hOuter8
@@ -96,8 +150,8 @@ theorem near_ten_small_with_ninth_gap {n b c : ℕ}
     simp only [hZero, Nat.zero_mul, lt_irrefl] at hDen8
   have hNinth : (1 : ℚ) / 2 ^ 232 < 2 - (((R8.1 : ℚ) / R8.2) * W z) := by
     by_cases hWOrder : w ≤ 2 * lowerThreshold R7 + 2
-    · exact square_ninth_gap_bound_of_check hDen7 hwPos hGap8 hwz hzAbove
-        (eighth_gap_check_of_catalogs hb hc hCheck hCat huHi hwHi hWOrder)
+    · exact hOrdered hP E hNo11 hm4 he4 hb hc hC'P hCat hOuter hOrder hwOut hwMin huHi hwHi hzHi
+        hDen7 hwPos hGap8 hwz hzAbove hWOrder
     · have hGap7 : R7.1 < 2 * R7.2 := by
         apply Nat.lt_of_mul_lt_mul_right (a := w)
         change R7.1 * (w + 1) < 2 * (R7.2 * w) at hGap8
@@ -125,13 +179,13 @@ theorem near_ten_small_with_ninth_gap {n b c : ℕ}
   exact ⟨U,hU,hCard,hSmall,hVal,hProd,hW.symm ▸ hNinth⟩
 
 /-- A gap above the correction from four very large primes forces an eleventh small prime. -/
-theorem near_eleven_small_of_profile_check {n b c : ℕ}
+theorem near_eleven_small_of_ordered_gap {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (hc : c ∈ closePrimes) (hcD : c ∣ n) (he382 : 382 ≤ n.factorization 11)
-    (hCheck : squareProfileCheck b c = true) :
+    (hOrdered : NearOrderedNinthGap n b c) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     T.card ≤ 14 → ∃ V ⊆ T, V.card = 11 ∧ (∀ p ∈ V, p < 10 ^ 72) ∧
@@ -145,7 +199,7 @@ theorem near_eleven_small_of_profile_check {n b c : ℕ}
   change T.card ≤ 14 → _
   intro hCount
   obtain ⟨U,hU,hCard,hSmall,hVal,hProd,hGap⟩ :=
-    near_ten_small_with_ninth_gap h hS hm4 he4 hb hCore hc hcD he382 hCheck hCount
+    near_ten_small_with_ninth_gap_of_ordered_gap h hS hm4 he4 hb hCore hc hcD he382 hOrdered hCount
   obtain ⟨hP,E,hCP⟩ := balance_of_n_with_core h hS hb hCore
   have hAbundance := abundance_eq_of_balance hP E
   let D := C ∪ U
@@ -199,7 +253,52 @@ theorem near_eleven_small_of_profile_check {n b c : ℕ}
     rw [Finset.prod_insert hxU, show (10 : ℕ) ^ 337 = 10 ^ 72 * 10 ^ 265 from pow_add 10 72 265]
     exact Nat.mul_le_mul hxHi.le hProd
 
-/-- The traversal suffices to exclude all fourteen-exterior cases in a close profile. -/
+/-- A ninth-prime gap excludes all fourteen-exterior cases in a close profile. -/
+theorem near_fourteen_impossible_of_ordered_gap {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) (he382 : 382 ≤ n.factorization 11)
+    (hOrdered : NearOrderedNinthGap n b c) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    (P \ coreWith2179742219647188991 b).card ≤ 14 → False := by
+  dsimp only
+  intro hCount
+  exact core45_tail_impossible_of_eleven_small_exteriors h hS hm4 he4 hb hCore he382 hCount
+    (near_eleven_small_of_ordered_gap h hS hm4 he4 hb hCore hc hcD he382 hOrdered hCount)
+
+
+theorem near_ten_small_with_ninth_gap {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) (he382 : 382 ≤ n.factorization 11)
+    (hCheck : squareProfileCheck b c = true) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    T.card ≤ 14 → ∃ U ⊆ T, U.card = 10 ∧ (∀ p ∈ U, p < 10 ^ 39) ∧
+      (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 840 ∧ (∏ p ∈ U, p) ≤ 10 ^ 265 ∧
+      (1 : ℚ) / 2 ^ 232 < 2 - (∏ p ∈ C ∪ U, W p) :=
+  near_ten_small_with_ninth_gap_of_ordered_gap h hS hm4 he4 hb hCore hc hcD he382
+    (near_ordered_ninth_gap_of_profile_check hCheck)
+
+theorem near_eleven_small_of_profile_check {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) (he382 : 382 ≤ n.factorization 11)
+    (hCheck : squareProfileCheck b c = true) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    T.card ≤ 14 → ∃ V ⊆ T, V.card = 11 ∧ (∀ p ∈ V, p < 10 ^ 72) ∧
+      (∑ p ∈ V, padicValNat 2 (p + 1)) ≤ 1083 ∧ (∏ p ∈ V, p) ≤ 10 ^ 337 :=
+  near_eleven_small_of_ordered_gap h hS hm4 he4 hb hCore hc hcD he382
+    (near_ordered_ninth_gap_of_profile_check hCheck)
+
 theorem near_fourteen_impossible_of_profile_check {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
@@ -208,10 +307,8 @@ theorem near_fourteen_impossible_of_profile_check {n b c : ℕ}
     (hc : c ∈ closePrimes) (hcD : c ∣ n) (he382 : 382 ≤ n.factorization 11)
     (hCheck : squareProfileCheck b c = true) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
-    (P \ coreWith2179742219647188991 b).card ≤ 14 → False := by
-  dsimp only
-  intro hCount
-  exact core45_tail_impossible_of_eleven_small_exteriors h hS hm4 he4 hb hCore he382 hCount
-    (near_eleven_small_of_profile_check h hS hm4 he4 hb hCore hc hcD he382 hCheck hCount)
+    (P \ coreWith2179742219647188991 b).card ≤ 14 → False :=
+  near_fourteen_impossible_of_ordered_gap h hS hm4 he4 hb hCore hc hcD he382
+    (near_ordered_ninth_gap_of_profile_check hCheck)
 
 end OMA.Erdos1052Z11NearFourteenElevenSmall
