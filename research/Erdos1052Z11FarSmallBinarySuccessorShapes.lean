@@ -17,41 +17,38 @@ set_option maxRecDepth 12000
 set_option maxHeartbeats 3500000
 set_option exponentiation.threshold 512
 
-/-- A small exterior minimum congruent to one modulo four has one factor
-of two in its successor. The bounds on the other factors depend on whether
-zero, one, or two of them are earlier exteriors. -/
-theorem far_small_binary_successor_shape {m e b x : ℕ} {P U : Finset ℕ}
+/-- At a small exterior minimum with a successor of valuation one, the
+available core factors and earlier exterior primes give three possible forms. -/
+theorem small_binary_successor_shape_for_cover {m e x : ℕ} {P C K U : Finset ℕ}
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
-    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hb : b ∈ partners)
-    (hCore : coreWith2179742219647188991 b ⊆ P)
-    (hU : U ⊆ P \ coreWith2179742219647188991 b)
-    (hUFloor : ∀ d ∈ U, 58922351164924629223 ≤ d)
-    (hx : x ∈ P \ (coreWith2179742219647188991 b ∪ U))
-    (hxMin : ∀ q ∈ P \ (coreWith2179742219647188991 b ∪ U), x ≤ q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2)
+    (hCore : C ⊆ P) (hFree : K ⊆ C) (hNoEleven : 11 ∉ K)
+    (hCover : ∀ d ∈ C, d = 5 ∨ d = 61 ∨ d ∈ K ∨ ∃ q ∈ C, d ∣ q + 1)
+    (hCoreFloor : ∀ d ∈ K, 907039141 ≤ d)
+    (hU : U ⊆ P \ C) (hUFloor : ∀ d ∈ U, 58922351164924629223 ≤ d)
+    (hx : x ∈ P \ (C ∪ U)) (hxMin : ∀ q ∈ P \ (C ∪ U), x ≤ q)
     (hxHi : x + 1 ≤ 10 ^ 45) (hxFour : 4 ∣ x - 1) :
-    (∃ (j : ℕ) (F : Finset ℕ), j ≤ 42 ∧ F ⊆ free b ∧ F.card ≤ 4 ∧
+    (∃ (j : ℕ) (F : Finset ℕ), j ≤ 42 ∧ F ⊆ K ∧ F.card ≤ 4 ∧
       x + 1 = 2 * 11 ^ j * ∏ f ∈ F, f) ∨
-    (∃ d ∈ U, ∃ (j : ℕ) (F : Finset ℕ), j ≤ 23 ∧ F ⊆ free b ∧ F.card ≤ 2 ∧
+    (∃ d ∈ U, ∃ (j : ℕ) (F : Finset ℕ), j ≤ 23 ∧ F ⊆ K ∧ F.card ≤ 2 ∧
       x + 1 = 2 * 11 ^ j * d * ∏ f ∈ F, f) ∨
     (∃ d ∈ U, ∃ f ∈ U, d ≠ f ∧ ∃ j ≤ 4, x + 1 = 2 * 11 ^ j * d * f) := by
-  let C := coreWith2179742219647188991 b
   let exteriorFloor : ℕ := 58922351164924629223
   let coreFloor : ℕ := 907039141
-  obtain ⟨hFree, hNoEleven, hCover⟩ := free_data b hb
   have hUP : U ⊆ P := fun d hd => (Finset.mem_sdiff.mp (hU hd)).1
   have hAllP : C ∪ U ⊆ P := Finset.union_subset hCore hUP
-  have hAllFree : free b ∪ U ⊆ C ∪ U :=
+  have hAllFree : K ∪ U ⊆ C ∪ U :=
     Finset.union_subset_union hFree (Finset.Subset.refl U)
-  have hAllNoEleven : 11 ∉ free b ∪ U := by
+  have hAllNoEleven : 11 ∉ K ∪ U := by
     intro h
     rcases Finset.mem_union.mp h with hFreeMem | hUMem
     · exact hNoEleven hFreeMem
     · have hFloor := hUFloor 11 hUMem
       omega
   have hAllCover : ∀ d ∈ C ∪ U,
-      d = 5 ∨ d = 61 ∨ d ∈ free b ∪ U ∨ ∃ q ∈ C ∪ U, d ∣ q + 1 := by
+      d = 5 ∨ d = 61 ∨ d ∈ K ∪ U ∨ ∃ q ∈ C ∪ U, d ∣ q + 1 := by
     intro d hd
     rcases Finset.mem_union.mp hd with hdC | hdU
     · rcases hCover d hdC with hFive | hSixtyOne | hdFree | ⟨q, hq, hDiv⟩
@@ -71,14 +68,14 @@ theorem far_small_binary_successor_shape {m e b x : ℕ} {P U : Finset ℕ}
     (by simpa only [Nat.mul_assoc] using hEq)
   let D := F ∩ U
   let R := F \ U
-  have hRFree : R ⊆ free b := fun d hd =>
+  have hRFree : R ⊆ K := fun d hd =>
     (Finset.mem_union.mp (hF (Finset.mem_sdiff.mp hd).1)).resolve_right (Finset.mem_sdiff.mp hd).2
   have hDProd : exteriorFloor ^ D.card ≤ ∏ d ∈ D, d := by
     rw [← Finset.prod_const (s := D)]
     exact Finset.prod_le_prod' fun d hd => hUFloor d (Finset.mem_inter.mp hd).2
   have hRProd : coreFloor ^ R.card ≤ ∏ f ∈ R, f := by
     rw [← Finset.prod_const (s := R)]
-    exact Finset.prod_le_prod' fun f hf => free_lower b hb f (hRFree hf)
+    exact Finset.prod_le_prod' fun f hf => hCoreFloor f (hRFree hf)
   have hSplit : (∏ d ∈ D, d) * (∏ f ∈ R, f) = ∏ d ∈ F, d :=
     Finset.prod_inter_mul_prod_sdiff F U (fun d => d)
   have hShape : x + 1 = 2 * 11 ^ j * (∏ d ∈ D, d) * (∏ f ∈ R, f) := by
@@ -142,6 +139,31 @@ theorem far_small_binary_successor_shape {m e b x : ℕ} {P U : Finset ℕ}
     have hfD : f ∈ D := hPair.symm ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self f)
     refine Or.inr (Or.inr ⟨d, (Finset.mem_inter.mp hdD).2, f, (Finset.mem_inter.mp hfD).2, hNe, j, hj, ?_⟩)
     simpa only [hPair, Finset.prod_pair hNe, hREmpty, Finset.prod_empty, mul_one, Nat.mul_assoc] using hShape
+
+/-- A small exterior minimum congruent to one modulo four has one factor
+of two in its successor. The bounds on the other factors depend on whether
+zero, one, or two of them are earlier exteriors. -/
+theorem far_small_binary_successor_shape {m e b x : ℕ} {P U : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hb : b ∈ partners)
+    (hCore : coreWith2179742219647188991 b ⊆ P)
+    (hU : U ⊆ P \ coreWith2179742219647188991 b)
+    (hUFloor : ∀ d ∈ U, 58922351164924629223 ≤ d)
+    (hx : x ∈ P \ (coreWith2179742219647188991 b ∪ U))
+    (hxMin : ∀ q ∈ P \ (coreWith2179742219647188991 b ∪ U), x ≤ q)
+    (hxHi : x + 1 ≤ 10 ^ 45) (hxFour : 4 ∣ x - 1) :
+    (∃ (j : ℕ) (F : Finset ℕ), j ≤ 42 ∧ F ⊆ free b ∧ F.card ≤ 4 ∧
+      x + 1 = 2 * 11 ^ j * ∏ f ∈ F, f) ∨
+    (∃ d ∈ U, ∃ (j : ℕ) (F : Finset ℕ), j ≤ 23 ∧ F ⊆ free b ∧ F.card ≤ 2 ∧
+      x + 1 = 2 * 11 ^ j * d * ∏ f ∈ F, f) ∨
+    (∃ d ∈ U, ∃ f ∈ U, d ≠ f ∧ ∃ j ≤ 4, x + 1 = 2 * 11 ^ j * d * f) := by
+  obtain ⟨hFree, hNoEleven, hCover⟩ := free_data b hb
+  exact small_binary_successor_shape_for_cover hP E hm4 he4 hCore hFree hNoEleven hCover
+    (free_lower b hb) hU hUFloor hx hxMin hxHi hxFour
+
+#print axioms small_binary_successor_shape_for_cover
 
 #print axioms far_small_binary_successor_shape
 
