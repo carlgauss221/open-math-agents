@@ -55,7 +55,7 @@ private theorem binary_weight_fold_den_dvd {m : ℕ} {Q : Finset ℕ}
   rw [hFold]
   exact den_nat_ratio_dvd _ _
 
-private theorem binary_folded_prefix_data {n b M : ℕ} {Q : Finset ℕ}
+private theorem binary_folded_prefix_data_for_tail {n b M k : ℕ} {Q : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2)
@@ -68,8 +68,8 @@ private theorem binary_folded_prefix_data {n b M : ℕ} {Q : Finset ℕ}
     let D := (C ∪ (S \ Q)) ∪ Q
     let A := (2 : ℕ) ^ padicValNat 2 n
     Q ⊆ T → (∏ p ∈ Q, p) = (2 ^ padicValNat 2 n + 1) / 5 →
-      2 ≤ (Q.filter (fun p => 10 ^ 45 < p)).card → G.card ≤ 5 →
-      (∏ p ∈ S, p) ≤ M → (∀ p ∈ P, 0 < p) ∧ D ⊆ P ∧ (P \ D).card ≤ 3 ∧
+      2 ≤ (Q.filter (fun p => 10 ^ 45 < p)).card → G.card ≤ k + 2 →
+      (∏ p ∈ S, p) ≤ M → (∀ p ∈ P, 0 < p) ∧ D ⊆ P ∧ (P \ D).card ≤ k ∧
         (W A * ∏ p ∈ D, W p).den ≤ A * (10 ^ 194 * M) ∧
         W (11 ^ n.factorization 11) * W A * ∏ p ∈ P, W p = 2 := by
   dsimp only
@@ -83,7 +83,7 @@ private theorem binary_folded_prefix_data {n b M : ℕ} {Q : Finset ℕ}
   let A := (2 : ℕ) ^ padicValNat 2 n
   let GQ := Q.filter (fun p => 10 ^ 45 < p)
   change Q ⊆ T → (∏ p ∈ Q, p) = (A + 1) / 5 → 2 ≤ GQ.card →
-    G.card ≤ 5 → (∏ p ∈ S, p) ≤ M → (∀ p ∈ P, 0 < p) ∧ D ⊆ P ∧ (P \ D).card ≤ 3 ∧
+    G.card ≤ k + 2 → (∏ p ∈ S, p) ≤ M → (∀ p ∈ P, 0 < p) ∧ D ⊆ P ∧ (P \ D).card ≤ k ∧
         (W A * ∏ p ∈ D, W p).den ≤ A * (10 ^ 194 * M) ∧
         W (11 ^ n.factorization 11) * W A * ∏ p ∈ P, W p = 2
   intro hQT hQProd hGQ hG hSProd
@@ -103,7 +103,7 @@ private theorem binary_folded_prefix_data {n b M : ℕ} {Q : Finset ℕ}
   have hDP : D ⊆ P := Finset.union_subset
     (Finset.union_subset hCoreP (hUT.trans hTP)) (hQT.trans hTP)
   have hGQG : GQ ⊆ G := Finset.filter_subset_filter _ hQT
-  have hTail : (P \ D).card ≤ 3 := by
+  have hTail : (P \ D).card ≤ k := by
     have hSub : P \ D ⊆ G \ GQ := by
       intro p hp
       obtain ⟨hpP, hpD⟩ := Finset.mem_sdiff.mp hp
@@ -140,6 +140,25 @@ private theorem binary_folded_prefix_data {n b M : ℕ} {Q : Finset ℕ}
     rw [mul_comm (W (11 ^ n.factorization 11)) (W A)]
     simpa only [A, W, seedRatio, Nat.cast_pow, Nat.cast_ofNat] using abundance_eq_of_balance hP E
   exact ⟨hpPos, hDP, hTail, hDenD, hBalance⟩
+
+private theorem binary_folded_prefix_data {n b M : ℕ} {Q : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let D := (C ∪ (S \ Q)) ∪ Q
+    let A := (2 : ℕ) ^ padicValNat 2 n
+    Q ⊆ T → (∏ p ∈ Q, p) = (2 ^ padicValNat 2 n + 1) / 5 →
+      2 ≤ (Q.filter (fun p => 10 ^ 45 < p)).card → G.card ≤ 5 →
+      (∏ p ∈ S, p) ≤ M → (∀ p ∈ P, 0 < p) ∧ D ⊆ P ∧ (P \ D).card ≤ 3 ∧
+        (W A * ∏ p ∈ D, W p).den ≤ A * (10 ^ 194 * M) ∧
+        W (11 ^ n.factorization 11) * W A * ∏ p ∈ P, W p = 2 :=
+  binary_folded_prefix_data_for_tail (k := 3) h hS hm4 hb hCore
 
 private theorem no_balance_after_binary_fold {n b M a : ℕ} {Q : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
@@ -235,6 +254,8 @@ theorem core45_eleven_half_prime_of_five_large {n b : ℕ} (h : Erdos1052.IsUnit
       ⟨prod_eq_two_mul h, h.2⟩ hS he4 hm4 (by omega)
       (core45_thirteen_not_dvd h hS hm4 he4 hb hCore)).resolve_right (by omega)
 
+#print axioms binary_folded_prefix_data_for_tail
+#print axioms binary_folded_prefix_data
 #print axioms core45_eleven_lt_51101_of_five_large
 #print axioms core45_near_eleven_lt_42321_of_five_large
 #print axioms core45_eleven_half_prime_of_five_large
