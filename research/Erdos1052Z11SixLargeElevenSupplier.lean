@@ -17,7 +17,19 @@ open OMA.Erdos1052Z11SixLargeNonseedSupplierFacts (core45_nonseed_supplier_facts
 set_option maxHeartbeats 6000000
 set_option exponentiation.threshold 1024
 
-private theorem large_eleven_supplier_of_weight_budget_for {m e loss : ℕ} {G : Finset ℕ}
+/-- Increasing chains of at most three simple successor suppliers. -/
+def ShortSuccessorChain (r y : ℕ) : Prop :=
+  (r < y ∧ r ∣ y + 1) ∨
+    (∃ q : ℕ, r < q ∧ q < y ∧ r ∣ q + 1 ∧ q ∣ y + 1) ∨
+    (∃ q s : ℕ, r < q ∧ q < s ∧ s < y ∧ r ∣ q + 1 ∧ q ∣ s + 1 ∧ s ∣ y + 1)
+
+private theorem ShortSuccessorChain.lt {r y : ℕ} (h : ShortSuccessorChain r y) : r < y := by
+  rcases h with h | ⟨q, hrq, hqy, _⟩ | ⟨q, s, hrq, hqs, hsy, _⟩
+  · exact h.1
+  · exact hrq.trans hqy
+  · exact hrq.trans (hqs.trans hsy)
+
+private theorem large_eleven_supplier_path_of_weight_budget {m e loss : ℕ} {G : Finset ℕ}
     (hm : 12 * (loss + 6) ≤ m) :
     let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
     let w : ℕ → ℕ := fun p => padicValNat 2 (p + 1)
@@ -27,7 +39,7 @@ private theorem large_eleven_supplier_of_weight_budget_for {m e loss : ℕ} {G :
     (∀ p ∈ N, ∃ q ∈ G, p + 1 ≤ q ∧ p ∣ q + 1) →
     (∀ r ∈ N, L ≤ w r → ∀ p ∈ G, r ∣ p + 1 → ¬ p ∣ 2 ^ m + 1) →
     (∀ p ∈ G, p ∣ 2 ^ m + 1 → p ≤ 2 ^ (m / 2 + 1)) →
-    ∃ r ∈ N, ∃ y ∈ G, y ∣ 1 + 11 ^ e ∧ r < y ∧ L ≤ w r := by
+    ∃ r ∈ N, ∃ y ∈ G, y ∣ 1 + 11 ^ e ∧ ShortSuccessorChain r y ∧ L ≤ w r := by
   classical
   let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
   let w : ℕ → ℕ := fun p => padicValNat 2 (p + 1)
@@ -57,13 +69,13 @@ private theorem large_eleven_supplier_of_weight_budget_for {m e loss : ℕ} {G :
     omega
   obtain ⟨q, hqG, hrq, hrDvd⟩ := hNext r hr
   by_cases hqE : q ∣ 1 + 11 ^ e
-  · exact ⟨r, hr, q, hqG, hqE, by omega, hrL⟩
+  · exact ⟨r, hr, q, hqG, hqE, Or.inl ⟨by omega, hrDvd⟩, hrL⟩
   have hqB : ¬ q ∣ 2 ^ m + 1 := hNoBinary r hr hrL q hqG hrDvd
   have hq : q ∈ N := Finset.mem_filter.mpr ⟨hqG, hqB, hqE⟩
   have hrqNe : r ≠ q := by omega
   obtain ⟨s, hsG, hqs, hqDvd⟩ := hNext q hq
   by_cases hsE : s ∣ 1 + 11 ^ e
-  · exact ⟨r, hr, s, hsG, hsE, by omega, hrL⟩
+  · exact ⟨r, hr, s, hsG, hsE, Or.inr (Or.inl ⟨q, by omega, by omega, hrDvd, hqDvd⟩), hrL⟩
   by_cases hsB : s ∣ 2 ^ m + 1
   · have hPairBound : w r + w q ≤ m / 2 + 2 := by
       by_contra! hTooHigh
@@ -89,7 +101,7 @@ private theorem large_eleven_supplier_of_weight_budget_for {m e loss : ℕ} {G :
       omega
     obtain ⟨b, hbG, hab, haDvd⟩ := hNext a ha
     by_cases hbE : b ∣ 1 + 11 ^ e
-    · exact ⟨a, ha, b, hbG, hbE, by omega, haL⟩
+    · exact ⟨a, ha, b, hbG, hbE, Or.inl ⟨by omega, haDvd⟩, haL⟩
     have hbB : ¬ b ∣ 2 ^ m + 1 := hNoBinary a ha haL b hbG haDvd
     have hb : b ∈ N := Finset.mem_filter.mpr ⟨hbG, hbB, hbE⟩
     rw [hAll] at hb
@@ -109,7 +121,8 @@ private theorem large_eleven_supplier_of_weight_budget_for {m e loss : ℕ} {G :
   obtain ⟨hAll, hSum⟩ := hTriple hr hq hs hrqNe (by omega) (by omega)
   obtain ⟨t, htG, hst, hsDvd⟩ := hNext s hs
   by_cases htE : t ∣ 1 + 11 ^ e
-  · exact ⟨r, hr, t, htG, htE, by omega, hrL⟩
+  · refine ⟨r, hr, t, htG, htE, ?_, hrL⟩
+    exact Or.inr (Or.inr ⟨q, s, by omega, by omega, by omega, hrDvd, hqDvd, hsDvd⟩)
   have htB : t ∣ 2 ^ m + 1 := by
     by_contra hNotBin
     have ht : t ∈ N := Finset.mem_filter.mpr ⟨htG, hNotBin, htE⟩
@@ -119,6 +132,24 @@ private theorem large_eleven_supplier_of_weight_budget_for {m e loss : ℕ} {G :
   exact False.elim ((hBinaryBound t htG htB).not_gt
     (three_nonseed_chain_exceeds_bounds (hPrimeN r hr).1 (hPrimeN r hr).2
       (hPrimeN q hq).1 (hPrimeN q hq).2 hrDvd hqDvd hst (by dsimp only [w] at hSum; omega)))
+
+private theorem large_eleven_supplier_of_weight_budget_for {m e loss : ℕ} {G : Finset ℕ}
+    (hm : 12 * (loss + 6) ≤ m) :
+    let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
+    let w : ℕ → ℕ := fun p => padicValNat 2 (p + 1)
+    let L := m / 3 - loss
+    N.Nonempty → N.card ≤ 3 → m ≤ 3 * loss + ∑ p ∈ N, w p →
+    (∀ p ∈ G, p.Prime ∧ p ≠ 2) →
+    (∀ p ∈ N, ∃ q ∈ G, p + 1 ≤ q ∧ p ∣ q + 1) →
+    (∀ r ∈ N, L ≤ w r → ∀ p ∈ G, r ∣ p + 1 → ¬ p ∣ 2 ^ m + 1) →
+    (∀ p ∈ G, p ∣ 2 ^ m + 1 → p ≤ 2 ^ (m / 2 + 1)) →
+    ∃ r ∈ N, ∃ y ∈ G, y ∣ 1 + 11 ^ e ∧ r < y ∧ L ≤ w r := by
+  dsimp only
+  intro hNonempty hCount hBudget hPrime hNext hNoBinary hBinaryBound
+  obtain ⟨r, hr, y, hy, hyE, hChain, hWeight⟩ :=
+    large_eleven_supplier_path_of_weight_budget hm hNonempty hCount hBudget
+      hPrime hNext hNoBinary hBinaryBound
+  exact ⟨r, hr, y, hy, hyE, hChain.lt, hWeight⟩
 
 private theorem large_eleven_supplier_of_weight_budget {m e : ℕ} {G : Finset ℕ}
     (hm : 10000 ≤ m) :
@@ -162,6 +193,7 @@ theorem core45_eleven_supplier_at_six_large {n b : ℕ}
   obtain ⟨hrG, hrB, hrE⟩ := Finset.mem_filter.mp hr
   exact ⟨r, hrG, y, hy, hrB, hrE, hyE, hry, (pow_dvd_pow 2 hWeight).trans pow_padicValNat_dvd⟩
 
+#print axioms large_eleven_supplier_path_of_weight_budget
 #print axioms large_eleven_supplier_of_weight_budget_for
 #print axioms large_eleven_supplier_of_weight_budget
 #print axioms core45_eleven_supplier_at_six_large
