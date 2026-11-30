@@ -2,6 +2,7 @@ import Erdos1052Z11SixLargeSmallSupport
 import Erdos1052Z11SeedRepresentativesAtEighteen
 import Erdos1052Z11ExteriorBinaryBudget
 import Erdos1052Z11LargeNonseedAtFourteen
+import Erdos1052Z11FiveLargeSupportDistribution
 import Batteries.Tactic.OpenPrivate
 
 namespace OMA.Erdos1052Z11SixLargeNonseedBudget
@@ -12,6 +13,8 @@ open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (coreWith21797422196471889
 open OMA.Erdos1052Z11SeedRepresentativesAtEighteen (core45_seed_representatives_at_eighteen)
 open OMA.Erdos1052Z11SixLargeSmallSupport (core45_small_support_product_at_eighteen)
 open OMA.Erdos1052Z11ExteriorBinaryBudget (binary_weight_of_even_seed)
+open OMA.Erdos1052Z11ExteriorSeedFactors (core45_seed_quotients_dvd_exterior)
+open OMA.Erdos1052Z11FiveLargeSupportDistribution (binary_normalized_dvd_iff eleven_normalized_dvd_iff)
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
 open private exterior_binary_weight from Erdos1052Z11ExteriorBinaryBudget
 open private binary_weight_le_of_bound from Erdos1052Z11LargeNonseedAtFourteen
@@ -19,21 +22,20 @@ open private binary_weight_le_of_bound from Erdos1052Z11LargeNonseedAtFourteen
 set_option maxRecDepth 14000
 set_option maxHeartbeats 5000000
 
-/-- At most six large exteriors leave at most three large primes outside both
-seeds. Their successor valuations account for all but 2172 of the binary exponent. -/
-theorem core45_six_large_nonseed_budget {n b : ℕ}
+/-- A large eleven-seed prime disjoint from the binary seed gives the third
+large seed prime needed for the nonseed budget. -/
+theorem core45_six_large_nonseed_budget_of_large_eleven {n b y : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
-    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (heHigh : 838 ≤ n.factorization 11) :
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     let G := T.filter (fun p => 10 ^ 45 < p)
     let m := padicValNat 2 n
     let e := n.factorization 11
     let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
-    T.card ≤ 18 → G.card ≤ 6 →
+    T.card ≤ 18 → G.card ≤ 6 → y ∈ G → y ∣ 1 + 11 ^ e → (¬ y ∣ 2 ^ m + 1) →
       N.Nonempty ∧ N.card ≤ 3 ∧ m ≤ 2172 + ∑ p ∈ N, padicValNat 2 (p + 1) := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
@@ -45,9 +47,9 @@ theorem core45_six_large_nonseed_budget {n b : ℕ}
   let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
   let F := G \ N
   let weight (p : ℕ) := padicValNat 2 (p + 1)
-  change T.card ≤ 18 → G.card ≤ 6 →
+  change T.card ≤ 18 → G.card ≤ 6 → y ∈ G → y ∣ 1 + 11 ^ e → (¬ y ∣ 2 ^ m + 1) →
     N.Nonempty ∧ N.card ≤ 3 ∧ m ≤ 2172 + ∑ p ∈ N, weight p
-  intro hCount hG
+  intro hCount hG hyG hyE hyNotB
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
@@ -58,31 +60,39 @@ theorem core45_six_large_nonseed_budget {n b : ℕ}
   have hNG : N ⊆ G := Finset.filter_subset _ _
   have hSmallCount : S.card ≤ 12 :=
     (core45_small_support_product_at_eighteen h hS hm4 he4 hb hCore hCount).1
-  obtain ⟨r, hr, u, hu, v, hv, y, hy, hDistinct, hrBig, hrNotB, hrNotE,
-    huB, hvB, hyE, huBig, hvBig, hyBig⟩ :=
+  obtain ⟨r, hr, u, hu, v, hv, _, _, hDistinct, hrBig, hrNotB, hrNotE,
+    huB, hvB, _, huBig, hvBig, _⟩ :=
     core45_seed_representatives_at_eighteen h hS hm4 he4 hb hCore hCount
   have hrG : r ∈ G := Finset.mem_filter.mpr
     ⟨hr, (by decide : (10 : ℕ) ^ 45 ≤ 10 ^ 77).trans_lt hrBig⟩
   have hNNE : N.Nonempty := ⟨r, Finset.mem_filter.mpr ⟨hrG, hrNotB, hrNotE⟩⟩
   have hNPos := Finset.card_pos.mpr hNNE
-  have hSeedInF {p : ℕ} (hp : p ∈ T) (hpBig : 10 ^ 47 < p)
+  have hSeedInF {p : ℕ} (hp : p ∈ G)
       (hpSeed : p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e) : p ∈ F := by
-    refine Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr
-      ⟨hp, (by decide : (10 : ℕ) ^ 45 ≤ 10 ^ 47).trans_lt hpBig⟩, ?_⟩
+    refine Finset.mem_sdiff.mpr ⟨hp, ?_⟩
     intro hpN
     obtain ⟨_, hpNotB, hpNotE⟩ := Finset.mem_filter.mp hpN
     exact hpSeed.elim hpNotB hpNotE
   have hThreeSeeds : 3 ≤ F.card := by
+    have huv : u ≠ v := by
+      intro hEq
+      subst v
+      simp at hDistinct
+    have huy : u ≠ y := fun hEq => hyNotB (hEq ▸ huB)
+    have hvy : v ≠ y := fun hEq => hyNotB (hEq ▸ hvB)
+    have hNodup : ([u, v, y] : List ℕ).Nodup := by simp [huv, huy, hvy]
+    have hLarge (p : ℕ) (hp : p ∈ T) (hpBig : 10 ^ 47 < p) : p ∈ G :=
+      Finset.mem_filter.mpr ⟨hp, (by decide : (10 : ℕ) ^ 45 ≤ 10 ^ 47).trans_lt hpBig⟩
     have hSubset : ([u, v, y] : List ℕ).toFinset ⊆ F := by
       intro p hp
       simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hp
       rcases hp with rfl | rfl | rfl
-      · exact hSeedInF hu huBig (Or.inl huB)
-      · exact hSeedInF hv hvBig (Or.inl hvB)
-      · exact hSeedInF hy (hyBig heHigh) (Or.inr hyE)
+      · exact hSeedInF (hLarge _ hu huBig) (Or.inl huB)
+      · exact hSeedInF (hLarge _ hv hvBig) (Or.inl hvB)
+      · exact hSeedInF hyG (Or.inr hyE)
     calc
       3 = ([u, v, y] : List ℕ).toFinset.card :=
-        (List.toFinset_card_of_nodup (List.nodup_cons.mp hDistinct).2).symm
+        (List.toFinset_card_of_nodup hNodup).symm
       _ ≤ F.card := Finset.card_le_card hSubset
   have hLargePartition : F.card + N.card = G.card := Finset.card_sdiff_add_card_eq_card hNG
   have hNCount : N.card ≤ 3 := by omega
@@ -123,6 +133,42 @@ theorem core45_six_large_nonseed_budget {n b : ℕ}
   change m = (∑ p ∈ S, weight p) + ((∑ p ∈ F, weight p) + (∑ p ∈ N, weight p)) + 379 at hTotal
   exact ⟨hNNE, hNCount, by omega⟩
 
+/-- At most six large exteriors leave at most three large primes outside both
+seeds. Their successor valuations account for all but 2172 of the binary exponent. -/
+theorem core45_six_large_nonseed_budget {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (heHigh : 838 ≤ n.factorization 11) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
+    T.card ≤ 18 → G.card ≤ 6 →
+      N.Nonempty ∧ N.card ≤ 3 ∧ m ≤ 2172 + ∑ p ∈ N, padicValNat 2 (p + 1) := by
+  dsimp only
+  intro hCount hG
+  obtain ⟨_, _, _, _, _, _, y, hyT, _, _, _, _, _, _, hyE, _, _, hyBig⟩ :=
+    core45_seed_representatives_at_eighteen h hS hm4 he4 hb hCore hCount
+  have hyLarge := hyBig heHigh
+  have hyG := Finset.mem_filter.mpr
+    ⟨hyT, (by decide : (10 : ℕ) ^ 45 ≤ 10 ^ 47).trans_lt hyLarge⟩
+  obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
+  have hyPrime := (hP y (Finset.mem_sdiff.mp hyT).1).1
+  have hy122 := (by decide : (122 : ℕ) ≤ 10 ^ 47).trans_lt hyLarge
+  have hyY := (eleven_normalized_dvd_iff he4 hyPrime hy122).mpr hyE
+  have hCoprime := (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).2
+  have hyNotB : ¬ y ∣ 2 ^ padicValNat 2 n + 1 := by
+    intro hyB
+    have hyX := (binary_normalized_dvd_iff hm4 hyPrime ((by decide : 5 ≤ 122).trans_lt hy122)).mpr hyB
+    exact hyPrime.coprime_iff_not_dvd.mp (hCoprime.coprime_dvd_right hyY).symm hyX
+  exact core45_six_large_nonseed_budget_of_large_eleven
+    h hS hm4 he4 hb hCore hCount hG hyG hyE hyNotB
+
+#print axioms core45_six_large_nonseed_budget_of_large_eleven
 #print axioms core45_six_large_nonseed_budget
 
 end OMA.Erdos1052Z11SixLargeNonseedBudget
