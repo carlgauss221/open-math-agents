@@ -1,5 +1,6 @@
 import Erdos1052Z11LargeNonseedAtSixteen
 import Erdos1052Z11BinaryIndexSuccessor
+import Erdos1052Z11NearExactTwelveBinarySplit
 import Batteries.Tactic.OpenPrivate
 
 namespace OMA.Erdos1052Z11FarSquareNonseedWeights
@@ -8,6 +9,7 @@ open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (coreWith2179742219647188991)
 open OMA.Erdos1052Z11BinaryIndexSuccessor (binary_seed_dvd_of_odd_index)
+open OMA.Erdos1052Z11NearExactTwelveBinarySplit (binary_seed_two_factor_bounds)
 open OMA.Erdos1052Z11ExteriorBinaryBudget (binary_weight_of_even_seed)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (two_mul_le)
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
@@ -55,14 +57,15 @@ theorem no_large_binary_supplier_of_square {m a k q : ℕ}
   exact ((two_pow_add_one_lt_next (by omega : 0 < m)).trans_le hCompare).not_ge
     (Nat.le_of_dvd (Nat.succ_pos _) hProd)
 
-/-- Both nonseed exteriors after the eleven-prime prefix carry large binary weight. -/
-theorem core45_square_nonseed_weights {n b a : ℕ} {U N : Finset ℕ}
+private theorem core45_short_eleven_nonseed_weights_of_supplier_bound {n b : ℕ} {U N : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (heSmall : n.factorization 11 = 382 ∨ n.factorization 11 = 386)
-    (ha : a.Prime) (haLo : 2503 ≤ a) (hSquare : padicValNat 2 n / 2 = a ^ 2) :
+    (hmLo : 10000 ≤ padicValNat 2 n)
+    (hNoLargeBinary : ∀ q : ℕ, q.Prime → 2 ^ (padicValNat 2 n - 4986) ≤ q →
+      ¬ q ∣ 2 ^ (padicValNat 2 n) + 1) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     let m := padicValNat 2 n
@@ -86,13 +89,7 @@ theorem core45_square_nonseed_weights {n b a : ℕ} {U N : Finset ℕ}
   intro hCount hU hUCard hUSmall hUSum hN hNCard hNNoSeed hRestSeed r hr
   by_contra! hrSmall
   obtain ⟨hP, hBalance, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
-  have hmSquare : m = 2 * a ^ 2 := by
-    change m / 2 = a ^ 2 at hSquare
-    rw [← hSquare]
-    omega
-  have hmLower : 12530018 ≤ m := by
-    rw [hmSquare]
-    exact Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left haLo 2)
+  change 10000 ≤ m at hmLo
   have hVCard : V.card ≤ 5 := by
     rw [show V = T \ U from rfl, Finset.card_sdiff_of_subset hU, hUCard]
     omega
@@ -152,10 +149,72 @@ theorem core45_square_nonseed_weights {n b a : ℕ} {U N : Finset ℕ}
     have hLower : (2 : ℕ) ^ 1351 < 2 ^ (m - 4986) :=
       Nat.pow_lt_pow_right (by decide) (by omega)
     exact (hLower.trans_le hqPow).not_ge ((Nat.le_of_dvd (by positivity) hDvd).trans hUpper)
-  have hqNoBinary : ¬ q ∣ 2 ^ m + 1 :=
-    no_large_binary_supplier_of_square hm4 (ha.odd_of_ne_two (by omega))
-      (by omega) hmSquare (by omega) (hP q hqP).1 hqPow
+  have hqNoBinary : ¬ q ∣ 2 ^ m + 1 := hNoLargeBinary q (hP q hqP).1 hqPow
   exact (hRestSeed q (Finset.mem_sdiff.mpr ⟨hqV, hqOut⟩)).elim hqNoBinary hqNoEleven
+
+/-- Both nonseed exteriors after the eleven-prime prefix carry large binary weight. -/
+theorem core45_square_nonseed_weights {n b a : ℕ} {U N : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (heSmall : n.factorization 11 = 382 ∨ n.factorization 11 = 386)
+    (ha : a.Prime) (haLo : 2503 ≤ a) (hSquare : padicValNat 2 n / 2 = a ^ 2) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    T.card ≤ 16 → U ⊆ T → U.card = 11 → (∀ p ∈ U, p < 5 * 10 ^ 59) →
+    (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 1004 → N ⊆ T \ U → N.card = 2 →
+    (∀ r ∈ N, (¬ r ∣ 2 ^ m + 1) ∧ (¬ r ∣ 1 + 11 ^ e)) →
+    (∀ p ∈ (T \ U) \ N, p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e) →
+    ∀ r ∈ N, 3600 < padicValNat 2 (r + 1) := by
+  have hmSquare : padicValNat 2 n = 2 * a ^ 2 := by
+    rw [← hSquare]
+    omega
+  have hmLower : 12530018 ≤ padicValNat 2 n := by
+    rw [hmSquare]
+    exact Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left haLo 2)
+  refine core45_short_eleven_nonseed_weights_of_supplier_bound
+    h hS hm4 he4 hb hCore heSmall (by omega) ?_
+  intro q hqPrime hqPow
+  exact no_large_binary_supplier_of_square hm4 (ha.odd_of_ne_two (by omega))
+    (by omega) hmSquare (by omega) hqPrime hqPow
+
+/-- Both nonseed exteriors after the eleven-prime prefix carry large binary weight
+when the binary exponent is at least 10000 and the eleven exponent is short. -/
+theorem core45_short_eleven_nonseed_weights_of_m_ge_10000 {n b : ℕ} {U N : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (heSmall : n.factorization 11 = 382 ∨ n.factorization 11 = 386)
+    (hmLo : 10000 ≤ padicValNat 2 n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    T.card ≤ 16 → U ⊆ T → U.card = 11 → (∀ p ∈ U, p < 5 * 10 ^ 59) →
+    (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 1004 → N ⊆ T \ U → N.card = 2 →
+    (∀ r ∈ N, (¬ r ∣ 2 ^ m + 1) ∧ (¬ r ∣ 1 + 11 ^ e)) →
+    (∀ p ∈ (T \ U) \ N, p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e) →
+    ∀ r ∈ N, 3600 < padicValNat 2 (r + 1) := by
+  refine core45_short_eleven_nonseed_weights_of_supplier_bound
+    h hS hm4 he4 hb hCore heSmall hmLo ?_
+  intro q hqPrime hqPow hqDvd
+  let m := padicValNat 2 n
+  change 10000 ≤ m at hmLo
+  change (2 : ℕ) ^ (m - 4986) ≤ q at hqPow
+  change q ∣ 2 ^ m + 1 at hqDvd
+  have hqAbove : (2 : ℕ) ^ (m / 2 + 1) < q :=
+    (Nat.pow_lt_pow_right (by decide) (by omega)).trans_le hqPow
+  obtain ⟨A, B, hAB, hALo, hBLo, hAHi, hBHi⟩ :=
+    binary_seed_two_factor_bounds hm4 (by omega : 6 ≤ m)
+  rcases hqPrime.dvd_mul.mp (hAB ▸ hqDvd) with hqA | hqB
+  · exact hqAbove.not_ge
+      ((Nat.le_of_dvd ((Nat.pow_pos Nat.zero_lt_two).trans_le hALo) hqA).trans hAHi)
+  · exact hqAbove.not_ge
+      ((Nat.le_of_dvd ((Nat.pow_pos Nat.zero_lt_two).trans_le hBLo) hqB).trans hBHi)
 
 theorem large_of_weight_above_3600 {r : ℕ} (h : 3600 < padicValNat 2 (r + 1)) :
     10 ^ 1080 < r :=
