@@ -34,9 +34,8 @@ set_option maxRecDepth 13000
 set_option maxHeartbeats 5500000
 set_option exponentiation.threshold 2700
 
-/-- In both far profiles the short eleven seed and at most two nonseed
-suppliers exclude four binary blocks of the stated size. -/
-theorem core45_far_small_eleven_three_binary_blocks {n b : ℕ} {A : List ℕ}
+/-- The nine small primes, the nonseed exteriors and their simple suppliers in the two short eleven cases. -/
+theorem core45_far_small_eleven_supplier_data {n b : ℕ} {A : List ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -44,9 +43,20 @@ theorem core45_far_small_eleven_three_binary_blocks {n b : ℕ} {A : List ℕ}
     (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n)
     (heSmall : n.factorization 11 = 382 ∨ n.factorization 11 = 386)
     (hAProd : A.prod = (2 ^ padicValNat 2 n + 1) / 5)
-    (hALarge : ∀ a ∈ A, 2 ^ 2615 * 10 ^ 264 < a) :
+    (hALarge : ∀ a ∈ A, 10 ^ 264 < a) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
-    (P \ coreWith2179742219647188991 b).card ≤ 16 → A.length ≤ 3 := by
+    let T := P \ coreWith2179742219647188991 b
+    let m := padicValNat 2 n
+    let Y := (1 + 11 ^ n.factorization 11) / 122
+    T.card ≤ 16 → ∃ U N : Finset ℕ,
+      U ⊆ T \ N ∧ U.card = 9 ∧ (∏ p ∈ U, p) ≤ 10 ^ 264 ∧
+      N ⊆ T ∧ 0 < N.card ∧ (∀ p ∈ T \ N, p.Prime) ∧
+      (A ++ [Y]).prod ∣ (∏ p ∈ T \ N, p) ∧
+      (∀ d ∈ A ++ [Y], (∏ p ∈ U, p) < d) ∧
+      m ≤ (∑ r ∈ N, padicValNat 2 (r + 1)) + 1258 ∧
+      (∀ r ∈ N, r.Prime ∧ r ≠ 2) ∧
+      (∀ r ∈ N, ∃ q ∈ P, r ∣ q + 1) ∧
+      (∀ q ∈ P \ N, q.Prime ∧ (q + 1 ≤ 2 ^ 1351 ∨ q ∣ 2 ^ m + 1)) := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
   let T := P \ C
@@ -55,13 +65,8 @@ theorem core45_far_small_eleven_three_binary_blocks {n b : ℕ} {A : List ℕ}
   let X := (2 ^ m + 1) / 5
   let Y := (1 + 11 ^ e) / 122
   let w (p : ℕ) := padicValNat 2 (p + 1)
-  change T.card ≤ 16 → A.length ≤ 3
+  change T.card ≤ 16 → _
   intro hCount
-  by_contra! hMany
-  have hBlockScale : (2 : ℕ) ^ 1259 * 10 ^ 264 ≤ 2 ^ 2615 * 10 ^ 264 := by decide +kernel
-  have hCap := core45_far_small_eleven_binary_block_bound h hS hm4 he4 hb hCore hAbsent heSmall
-    hAProd (fun a ha => hBlockScale.trans_lt (hALarge a ha)) hCount
-  have hFour : A.length = 4 := by omega
   obtain ⟨hP, hBalance, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
   have hPrime (p : ℕ) (hp : p ∈ T) : p.Prime := (hP p (Finset.mem_sdiff.mp hp).1).1
   obtain ⟨U, hU, hUCard, hSmall⟩ := far_nine_small_exteriors h hS hm4 he4 hb hCore hAbsent
@@ -106,28 +111,11 @@ theorem core45_far_small_eleven_three_binary_blocks {n b : ℕ} {A : List ℕ}
   let D := A ++ [Y]
   have hProdD : D.prod ∣ ∏ p ∈ S, p := by
     simpa only [D, List.prod_append, List.prod_cons, List.prod_nil, mul_one, hAProd] using hSProd
-  have hLen : D.length = 5 := by simp [D, hFour]
-  have hAL (p : ℕ) (hp : p ∈ A) : 2 ^ 2615 * (∏ p ∈ U, p) < p :=
-    (Nat.mul_le_mul_left _ hUProd).trans_lt (hALarge p hp)
-  have hUScale : (∏ p ∈ U, p) ≤ 2 ^ 2615 * ∏ p ∈ U, p := by
-    simpa only [one_mul] using
-      Nat.mul_le_mul_right (∏ p ∈ U, p) (by decide +kernel : (1 : ℕ) ≤ 2 ^ 2615)
   have hD (p : ℕ) (hp : p ∈ D) : (∏ p ∈ U, p) < p := by
     rcases List.mem_append.mp hp with hpA | hpY
-    · exact hUScale.trans_lt (hAL p hpA)
+    · exact hUProd.trans_lt (hALarge p hpA)
     · rw [List.mem_singleton.mp hpY]
       exact hUProd.trans_lt hYLarge
-  obtain ⟨V, hV, hVCard, _⟩ := separate_list_factors_outside_prefix hUS hSPrime hProdD hD
-  have hFive := Finset.card_le_card hV
-  rw [hVCard, hLen] at hFive
-  have hTSplit := Finset.card_sdiff_add_card_eq_card hNT
-  change S.card + N.card = T.card at hTSplit
-  have hSSplit := Finset.card_sdiff_add_card_eq_card hUS
-  have hFew : N.card ≤ 2 := by omega
-  have hAlmost : (S \ U).card ≤ D.length + 1 := by omega
-  obtain ⟨G, hG, hGCard, hGInfo⟩ :=
-    three_large_binary_factors_of_near_saturation (A := A) (B := [Y]) (L := 2 ^ 2615)
-      hUS hSPrime hAlmost hProdD hD hAL hFour.ge
   have hSumU : (∑ p ∈ U, w p) ≤ 873 := by
     calc
       (∑ p ∈ U, w p) ≤ ∑ _p ∈ U, 97 :=
@@ -169,12 +157,6 @@ theorem core45_far_small_eleven_three_binary_blocks {n b : ℕ} {A : List ℕ}
     have hSucc := (hrPrime.dvd_mul.mp hrDiv).resolve_left
       (fun hDiv => (hrPrime.dvd_mul.mp hDiv).elim hSeeds.1 hSeeds.2)
     exact (hrPrime.prime.dvd_finsetProd_iff (fun p => p + 1)).mp hSucc
-  obtain ⟨F, hF, hFSize, hLower⟩ :=
-    supplier_product_bound (fun p hp => hP p (hNP hp)) hSource
-  have hFCard := hFSize.trans hFew
-  have hLower' : (2 : ℕ) ^ W ≤ 4 * ∏ q ∈ F, (q + 1) :=
-    hLower.trans (Nat.mul_le_mul_right _ (by
-      simpa only [show (2 : ℕ) ^ 2 = 4 by decide] using Nat.pow_le_pow_right Nat.zero_lt_two hFew))
   have hYUpper : (1 + 11 ^ e) + 1 ≤ (2 : ℕ) ^ 1351 := by
     change e = 382 ∨ e = 386 at heSmall
     rcases heSmall with he | he <;> rw [he] <;> decide +kernel
@@ -182,8 +164,8 @@ theorem core45_far_small_eleven_three_binary_blocks {n b : ℕ} {A : List ℕ}
     decide +kernel
   have hCoreCut : (10 : ℕ) ^ 39 ≤ 2 ^ 1351 := by decide +kernel
   have hUCut : (180000000000000000000000000000 : ℕ) ≤ 2 ^ 1351 := by decide +kernel
-  have hFInfo (q : ℕ) (hq : q ∈ F) : q.Prime ∧ (q + 1 ≤ 2 ^ 1351 ∨ q ∣ 2 ^ m + 1) := by
-    obtain ⟨hqP, hqN⟩ := Finset.mem_sdiff.mp (hF hq)
+  have hQ (q : ℕ) (hq : q ∈ P \ N) : q.Prime ∧ (q + 1 ≤ 2 ^ 1351 ∨ q ∣ 2 ^ m + 1) := by
+    obtain ⟨hqP, hqN⟩ := Finset.mem_sdiff.mp hq
     refine ⟨(hP q hqP).1, ?_⟩
     by_cases hqC : q ∈ C
     · exact Or.inl ((Nat.succ_le_of_lt (hCoreSmall b hb q hqC)).trans hCoreCut)
@@ -196,14 +178,74 @@ theorem core45_far_small_eleven_three_binary_blocks {n b : ℕ} {A : List ℕ}
         by_contra hqY
         exact hqN (Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨hqT, hqU⟩, hqX, hqY⟩)
       exact Or.inl ((Nat.succ_le_succ (Nat.le_of_dvd (by positivity) hqY)).trans hYUpper)
+  exact ⟨U, N, hUS, hUCard, hUProd, hNT, hNPos, hSPrime, hProdD, hD,
+    hW, (fun p hp => hP p (hNP hp)), hSource, hQ⟩
+
+/-- In both far profiles the short eleven seed and at most two nonseed
+suppliers exclude four binary blocks of the stated size. -/
+theorem core45_far_small_eleven_three_binary_blocks {n b : ℕ} {A : List ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n)
+    (heSmall : n.factorization 11 = 382 ∨ n.factorization 11 = 386)
+    (hAProd : A.prod = (2 ^ padicValNat 2 n + 1) / 5)
+    (hALarge : ∀ a ∈ A, 2 ^ 2615 * 10 ^ 264 < a) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    (P \ coreWith2179742219647188991 b).card ≤ 16 → A.length ≤ 3 := by
+  let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+  let C := coreWith2179742219647188991 b
+  let T := P \ C
+  let m := padicValNat 2 n
+  let Y := (1 + 11 ^ n.factorization 11) / 122
+  change T.card ≤ 16 → A.length ≤ 3
+  intro hCount
+  by_contra! hMany
+  have hBlockScale : (2 : ℕ) ^ 1259 * 10 ^ 264 ≤ 2 ^ 2615 * 10 ^ 264 := by decide +kernel
+  have hCap := core45_far_small_eleven_binary_block_bound h hS hm4 he4 hb hCore hAbsent heSmall
+    hAProd (fun a ha => hBlockScale.trans_lt (hALarge a ha)) hCount
+  have hFour : A.length = 4 := by omega
+  have hScale : (10 : ℕ) ^ 264 ≤ 2 ^ 2615 * 10 ^ 264 := by decide +kernel
+  obtain ⟨U, N, hUS, hUCard, hUProd, hNT, hNPos, hSPrime, hProdD, hD,
+    hW, hNPrime, hSource, hQ⟩ :=
+    core45_far_small_eleven_supplier_data h hS hm4 he4 hb hCore hAbsent heSmall
+      hAProd (fun a ha => hScale.trans_lt (hALarge a ha)) hCount
+  let S := T \ N
+  let D := A ++ [Y]
+  let W := ∑ r ∈ N, padicValNat 2 (r + 1)
+  change U ⊆ S at hUS
+  change (∀ p ∈ S, p.Prime) at hSPrime
+  change D.prod ∣ ∏ p ∈ S, p at hProdD
+  change (∀ d ∈ D, (∏ p ∈ U, p) < d) at hD
+  have hLen : D.length = 5 := by simp [D, hFour]
+  have hAL (p : ℕ) (hp : p ∈ A) : 2 ^ 2615 * (∏ p ∈ U, p) < p :=
+    (Nat.mul_le_mul_left _ hUProd).trans_lt (hALarge p hp)
+  obtain ⟨V, hV, hVCard, _⟩ := separate_list_factors_outside_prefix hUS hSPrime hProdD hD
+  have hFive := Finset.card_le_card hV
+  rw [hVCard, hLen] at hFive
+  have hTSplit := Finset.card_sdiff_add_card_eq_card hNT
+  change S.card + N.card = T.card at hTSplit
+  have hSSplit := Finset.card_sdiff_add_card_eq_card hUS
+  have hFew : N.card ≤ 2 := by omega
+  have hAlmost : (S \ U).card ≤ D.length + 1 := by omega
+  obtain ⟨G, hG, hGCard, hGInfo⟩ :=
+    three_large_binary_factors_of_near_saturation (A := A) (B := [Y]) (L := 2 ^ 2615)
+      hUS hSPrime hAlmost hProdD hD hAL hFour.ge
+  obtain ⟨F, hF, hFSize, hLower⟩ :=
+    supplier_product_bound hNPrime hSource
+  have hFCard := hFSize.trans hFew
+  have hLower' : (2 : ℕ) ^ W ≤ 4 * ∏ q ∈ F, (q + 1) :=
+    hLower.trans (Nat.mul_le_mul_right _ (by
+      simpa only [show (2 : ℕ) ^ 2 = 4 by decide] using Nat.pow_le_pow_right Nat.zero_lt_two hFew))
   have hNotSubset : ¬ G ⊆ F := fun hSub =>
     (by omega : ¬ G.card ≤ F.card) (Finset.card_le_card hSub)
   obtain ⟨a, ha, haNot⟩ := Finset.not_subset.mp hNotSubset
   have haPrime := hSPrime a (Finset.mem_sdiff.mp (hG ha)).1
-  have haDiv : a ∣ 2 ^ m + 1 := ((hAProd ▸ (hGInfo a ha).1).trans hXFull)
+  have haDiv : a ∣ 2 ^ m + 1 := ((hAProd ▸ (hGInfo a ha).1).trans (Nat.div_dvd_of_dvd (five_dvd_binary_seed hm4)))
   have hmLo : 5006 ≤ m :=
     (core45_binary_5006_and_half_prime_or_ge_12530018 h hS hm4 he4 hb hCore).1
-  exact binary_supplier_product_obstruction hFCard hmLo hW hLower' hFInfo haPrime haNot
+  exact binary_supplier_product_obstruction hFCard hmLo hW hLower' (fun q hq => hQ q (hF hq)) haPrime haNot
     (hGInfo a ha).2.le haDiv
 
 /-- The two small eleven exponents allow at most three binary half-index

@@ -9,11 +9,12 @@ namespace OMA.Erdos1052Z11SupplierProductValuation
 
 open scoped BigOperators
 
-/-- The successor weights of selected suppliers bound the binary valuations of the supplied primes. -/
-theorem supplier_product_bound {N P : Finset ℕ}
+/-- The bound with the selected supplier for each prime and the external image of that map. -/
+theorem supplier_product_bound_with_map {N P : Finset ℕ}
     (hPrime : ∀ r ∈ N, r.Prime ∧ r ≠ 2)
     (hSupply : ∀ r ∈ N, ∃ q ∈ P, r ∣ q + 1) :
-    ∃ S ⊆ P \ N, S.card ≤ N.card ∧
+    ∃ (f : ℕ → ℕ) (S : Finset ℕ), S = N.image f \ N ∧
+      (∀ r ∈ N, f r ∈ P ∧ r ∣ f r + 1) ∧ S ⊆ P \ N ∧ S.card ≤ N.card ∧
       2 ^ (∑ r ∈ N, padicValNat 2 (r + 1)) ≤ 2 ^ N.card * ∏ q ∈ S, (q + 1) := by
   classical
   let f (r : ℕ) : ℕ := if hr : r ∈ N then Classical.choose (hSupply r hr) else 0
@@ -56,11 +57,30 @@ theorem supplier_product_bound {N P : Finset ℕ}
       have hrPos := (hPrime r hr).1.pos
       omega
     _ = _ := by rw [Finset.prod_mul_distrib, Finset.prod_const]
-  refine ⟨S, hSub, hCard, Nat.le_of_mul_le_mul_right ?_ hMPos⟩
+  refine ⟨f, S, rfl, hf, hSub, hCard, Nat.le_of_mul_le_mul_right ?_ hMPos⟩
   calc
     (2 : ℕ) ^ K * M ≤ A := Nat.le_of_dvd hAPos hProdDvd
     _ = (∏ r ∈ N, (r + 1)) * ∏ q ∈ S, (q + 1) := hSplit
     _ ≤ ((2 : ℕ) ^ N.card * M) * ∏ q ∈ S, (q + 1) := Nat.mul_le_mul_right _ hWeight
     _ = ((2 : ℕ) ^ N.card * ∏ q ∈ S, (q + 1)) * M := by ac_rfl
+
+/-- The successor weights of selected suppliers bound the binary valuations of the supplied primes. -/
+theorem supplier_product_bound {N P : Finset ℕ}
+    (hPrime : ∀ r ∈ N, r.Prime ∧ r ≠ 2)
+    (hSupply : ∀ r ∈ N, ∃ q ∈ P, r ∣ q + 1) :
+    ∃ S ⊆ P \ N, S.card ≤ N.card ∧
+      2 ^ (∑ r ∈ N, padicValNat 2 (r + 1)) ≤ 2 ^ N.card * ∏ q ∈ S, (q + 1) := by
+  obtain ⟨_, S, _, _, hSub, hCard, hBound⟩ := supplier_product_bound_with_map hPrime hSupply
+  exact ⟨S, hSub, hCard, hBound⟩
+
+/-- Full cardinality forces the suppliers to be distinct and all outside the supplied set. -/
+theorem supplier_image_of_full_card {N F : Finset ℕ} {f : ℕ → ℕ}
+    (hF : F = N.image f \ N) (hFull : F.card = N.card) :
+    Set.InjOn f (N : Set ℕ) ∧ F = N.image f := by
+  have hSub : F ⊆ N.image f := by rw [hF]; exact Finset.sdiff_subset
+  have hImageCard : (N.image f).card = N.card :=
+    le_antisymm Finset.card_image_le (hFull ▸ Finset.card_le_card hSub)
+  exact ⟨Finset.card_image_iff.mp hImageCard,
+    Finset.eq_of_subset_of_card_le hSub (hImageCard.trans hFull.symm).le⟩
 
 end OMA.Erdos1052Z11SupplierProductValuation
