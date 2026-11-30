@@ -40,13 +40,14 @@ private theorem common_seed_divisor_dvd_122 {a d p : ℕ}
   exact (ZMod.natCast_eq_zero_iff 122 p).mp hZero
 
 set_option exponentiation.threshold 382 in
-/-- A nontrivial coprime split of the eleven half-index gives three large quotient factors. -/
-theorem coprime_eleven_seed_blocks {a d : ℕ}
+/-- The two blocks from the split indices are their normalized eleven seeds. -/
+theorem coprime_eleven_seed_blocks_with_quotients {a d : ℕ}
     (ha : Odd a) (hd : Odd d) (haLo : 191 ≤ a) (hdLo : 191 ≤ d) (had : a.Coprime d)
     (hNo2 : ¬ 2 ∣ (1 + 11 ^ (2 * (a * d))) / 122)
     (hNo61 : ¬ 61 ∣ (1 + 11 ^ (2 * (a * d))) / 122) :
     ∃ A B C : ℕ, (1 + 11 ^ (2 * (a * d))) / 122 = A * B * C ∧
-      10 ^ 265 < A ∧ 10 ^ 265 < B ∧ 10 ^ 265 < C := by
+      10 ^ 265 < A ∧ 10 ^ 265 < B ∧ 10 ^ 265 < C ∧
+      A = (1 + 11 ^ (2 * a)) / 122 ∧ B = (1 + 11 ^ (2 * d)) / 122 := by
   let A := seedAt a / 122
   let B := seedAt d / 122
   let Y := seedAt (a * d) / 122
@@ -111,6 +112,17 @@ theorem coprime_eleven_seed_blocks {a d : ℕ}
     rw [Nat.mul_assoc, hFactor, hYMul]
   rw [Nat.mul_comm ((10 : ℕ) ^ 265), hSeedFactor] at hLarge
   exact ⟨A, B, C, hFactor.symm, factor_lower haLo ha122, factor_lower hdLo hd122,
-    Nat.lt_of_mul_lt_mul_left hLarge⟩
+    Nat.lt_of_mul_lt_mul_left hLarge, rfl, rfl⟩
+
+/-- A nontrivial coprime split of the eleven half-index gives three large quotient factors. -/
+theorem coprime_eleven_seed_blocks {a d : ℕ}
+    (ha : Odd a) (hd : Odd d) (haLo : 191 ≤ a) (hdLo : 191 ≤ d) (had : a.Coprime d)
+    (hNo2 : ¬ 2 ∣ (1 + 11 ^ (2 * (a * d))) / 122)
+    (hNo61 : ¬ 61 ∣ (1 + 11 ^ (2 * (a * d))) / 122) :
+    ∃ A B C : ℕ, (1 + 11 ^ (2 * (a * d))) / 122 = A * B * C ∧
+      10 ^ 265 < A ∧ 10 ^ 265 < B ∧ 10 ^ 265 < C := by
+  obtain ⟨A, B, C, hFactor, hA, hB, hC, _, _⟩ :=
+    coprime_eleven_seed_blocks_with_quotients ha hd haLo hdLo had hNo2 hNo61
+  exact ⟨A, B, C, hFactor, hA, hB, hC⟩
 
 end OMA.Erdos1052Z11CoprimeElevenSeedBlocks

@@ -23,25 +23,20 @@ open private mem_of_prime_dvd_prime_product from Erdos1052Z11ExteriorSeedQuotien
 set_option maxRecDepth 13000
 set_option maxHeartbeats 5500000
 
-/-- A nontrivial coprime split of the binary half-exponent requires one more large
-exterior prime than the number of its prime factors counted with multiplicity. -/
-theorem core45_coprime_binary_half_extra_prime {n b a d : ℕ}
+/-- A nontrivial coprime split contributes one extra block to the binary seed quotient. -/
+theorem core45_coprime_binary_half_blocks {n b a d : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (ha : 1 < a) (hd : 1 < d) (had : a.Coprime d) (hMul : a * d = padicValNat 2 n / 2) :
-    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
-    let T := P \ coreWith2179742219647188991 b
     let m := padicValNat 2 n
-    T.card ≤ 14 → ∃ V ⊆ T, V.card = (m / 2).primeFactorsList.length + 1 ∧
-      ∀ p ∈ V, p ∣ (2 ^ m + 1) / 5 ∧ 10 ^ 107 < p := by
+    ∃ E : List ℕ, E.length = (m / 2).primeFactorsList.length + 1 ∧
+      (∀ p ∈ E, ((10 : ℕ) ^ 107) ^ 14 < p) ∧ E.prod = (2 ^ m + 1) / 5 := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let T := P \ coreWith2179742219647188991 b
   let m := padicValNat 2 n
   let X := (2 ^ m + 1) / 5
-  change T.card ≤ 14 → _
-  intro hCount
   have hHalfOdd : Odd (m / 2) := Nat.odd_iff.mpr (by dsimp [m]; omega)
   have haHalf : a ∣ m / 2 := hMul ▸ dvd_mul_right a d
   have hdHalf : d ∣ m / 2 := hMul ▸ dvd_mul_left d a
@@ -119,6 +114,35 @@ theorem core45_coprime_binary_half_extra_prime {n b a d : ℕ}
       (Nat.perm_primeFactorsList_mul (by omega : a ≠ 0) (by omega : d ≠ 0)).length_eq
   have hELen : E.length = (m / 2).primeFactorsList.length + 1 := by
     simp only [E, List.length_append, hALen, hDLen, hLength, List.length_cons, List.length_nil]
+  exact ⟨E, hELen, hELarge, hEProd⟩
+
+/-- A nontrivial coprime split of the binary half-exponent requires one more large
+exterior prime than the number of its prime factors counted with multiplicity. -/
+theorem core45_coprime_binary_half_extra_prime {n b a d : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (ha : 1 < a) (hd : 1 < d) (had : a.Coprime d) (hMul : a * d = padicValNat 2 n / 2) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let m := padicValNat 2 n
+    T.card ≤ 14 → ∃ V ⊆ T, V.card = (m / 2).primeFactorsList.length + 1 ∧
+      ∀ p ∈ V, p ∣ (2 ^ m + 1) / 5 ∧ 10 ^ 107 < p := by
+  let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+  let T := P \ coreWith2179742219647188991 b
+  let m := padicValNat 2 n
+  let X := (2 ^ m + 1) / 5
+  change T.card ≤ 14 → _
+  intro hCount
+  have hXY := (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).1
+  have hX : X ∣ ∏ p ∈ T, p := (dvd_mul_right _ _).trans hXY
+  have hPrime (p : ℕ) (hp : p ∈ T) : p.Prime :=
+    (Nat.mem_primeFactors.mp (Finset.mem_of_mem_erase
+      (Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).1)).1
+  obtain ⟨E, hELen, hELarge, hEProd⟩ :=
+    core45_coprime_binary_half_blocks h hS hm4 he4 hb hCore ha hd had hMul
+  change E.prod = X at hEProd
   obtain ⟨V, hV, hCard, hFact⟩ := separate_large_list_factors (D := E) (K := 14) (L := 10 ^ 107)
     hPrime hCount (by decide) hELarge (hEProd.symm ▸ hX)
   refine ⟨V, hV, hCard.trans hELen, fun p hp => ⟨?_, (hFact p hp).2⟩⟩
