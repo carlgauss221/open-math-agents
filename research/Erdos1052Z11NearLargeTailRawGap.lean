@@ -10,10 +10,10 @@ open private large_tail_abundance_factor_le_of_card from Erdos1052Z11LargeTailAb
 
 set_option exponentiation.threshold 1500 in
 /-- The five large tail factors and two seed factors constrain the deficit of the prefix. -/
-theorem core45_large_tail_raw_gap {P D : Finset ℕ} {m e : ℕ}
+theorem core45_large_tail_raw_gap_tight {P D : Finset ℕ} {m e : ℕ}
     (hD : D ⊆ P) (hTail : (P \ D).card ≤ 5) (hFloor : ∀ p ∈ P \ D, 10 ^ 431 ≤ p)
     (hm : 5114 ≤ m) (he : 838 ≤ e) (hBal : seedRatio m e * ∏ p ∈ P, W p = 2) :
-    2 - (∏ p ∈ D, W p) < 1 / (10 : ℚ) ^ 400 := by
+    2 - (∏ p ∈ D, W p) < 1 / (10 : ℚ) ^ 428 := by
   let L : ℕ := 10 ^ 431
   let R : ℚ := ∏ p ∈ D, W p
   let F : ℚ := seedRatio m e * ∏ p ∈ P \ D, W p
@@ -53,5 +53,15 @@ theorem core45_large_tail_raw_gap {P D : Finset ℕ} {m e : ℕ}
       mul_le_mul_of_nonneg_right (by linarith only [hFUpper]) hRNonneg
     _ ≤ (127 / (L : ℚ)) * 2 := mul_le_mul_of_nonneg_left hRLe (by positivity)
     _ < _ := by norm_num [L]
+
+set_option exponentiation.threshold 1500 in
+/-- A coarser deficit bound for applications using short cutoffs. -/
+theorem core45_large_tail_raw_gap {P D : Finset ℕ} {m e : ℕ}
+    (hD : D ⊆ P) (hTail : (P \ D).card ≤ 5) (hFloor : ∀ p ∈ P \ D, 10 ^ 431 ≤ p)
+    (hm : 5114 ≤ m) (he : 838 ≤ e) (hBal : seedRatio m e * ∏ p ∈ P, W p = 2) :
+    2 - (∏ p ∈ D, W p) < 1 / (10 : ℚ) ^ 400 :=
+  (core45_large_tail_raw_gap_tight hD hTail hFloor hm he hBal).trans (by decide +kernel)
+
+#print axioms core45_large_tail_raw_gap_tight
 
 end OMA.Erdos1052Z11NearLargeTailRawGap
