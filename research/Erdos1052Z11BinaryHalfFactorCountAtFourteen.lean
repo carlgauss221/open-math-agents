@@ -76,6 +76,47 @@ private theorem card_of_small_and_binary_with_two_more {T U V : Finset ℕ} {q r
     Finset.card_union_of_disjoint hDisjoint] at hSize
   exact hSize
 
+/-- The small exterior primes, large binary seed primes, eleven seed divisor and
+nonseed prime occupy disjoint places among the exteriors. -/
+theorem core45_small_and_large_binary_families_card_at_fourteen {n b : ℕ} {U V : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (he382 : 382 ≤ n.factorization 11) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let X := (2 ^ padicValNat 2 n + 1) / 5
+    T.card ≤ 14 → V ⊆ T → (∀ p ∈ V, p ∣ X ∧ 10 ^ 107 < p) →
+    U ⊆ T → (∀ p ∈ U, p < 10 ^ 39) → U.card + V.card + 2 ≤ 14 := by
+  let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+  let T := P \ coreWith2179742219647188991 b
+  let m := padicValNat 2 n
+  let X := (2 ^ m + 1) / 5
+  let Y := (1 + 11 ^ n.factorization 11) / 122
+  change T.card ≤ 14 → V ⊆ T → (∀ p ∈ V, p ∣ X ∧ _) → U ⊆ T → _
+  intro hCount hV hVFact hU hSmall
+  obtain ⟨_, _, q, hq, r, hr, _, _, hrq, _, hqY, _, hqLarge, hrNoB, _, _, hrLarge, _, _⟩ :=
+    core45_large_nonseed_at_fourteen h hS hm4 he4 hb hCore he382 hCount
+  have hCoprime : X.Coprime Y :=
+    (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).2
+  have hqPrime : q.Prime :=
+    (Nat.mem_primeFactors.mp (Finset.mem_of_mem_erase
+      (Finset.mem_filter.mp (Finset.mem_sdiff.mp hq).1).1)).1
+  have hqV : q ∉ V := fun hqV =>
+    (hqPrime.coprime_iff_not_dvd.mp
+      (hCoprime.coprime_dvd_left (hVFact q hqV).1)) hqY
+  have hrV : r ∉ V := fun hrV =>
+    hrNoB ((hVFact r hrV).1.trans (Nat.div_dvd_of_dvd (five_dvd_binary_seed hm4)))
+  have hDisjoint : Disjoint U V := Finset.disjoint_left.mpr fun p hpU hpV =>
+    (hSmall p hpU).not_ge ((by decide : (10 : ℕ) ^ 39 ≤ 10 ^ 107).trans
+      (hVFact p hpV).2.le)
+  have hqU : q ∉ U := fun hqU => (hSmall q hqU).not_ge hqLarge.le
+  have hrU : r ∉ U := fun hrU => (hSmall r hrU).not_ge
+    ((by decide : (10 : ℕ) ^ 39 ≤ 10 ^ 208).trans hrLarge.le)
+  exact card_of_small_and_binary_with_two_more hCount hU hV hDisjoint
+    hq hr hrq hqU hqV hrU hrV
+
 /-- The known small primes, the eleven-seed divisor and the nonseed prime
 leave at most six places for large binary seed divisors, or three in a far profile. -/
 theorem core45_large_binary_family_card_at_fourteen {n b : ℕ} {V : Finset ℕ}
@@ -91,33 +132,12 @@ theorem core45_large_binary_family_card_at_fourteen {n b : ℕ} {V : Finset ℕ}
     V.card ≤ 6 ∧ ((∀ c ∈ closePrimes, ¬ c ∣ n) → V.card ≤ 3) := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let T := P \ coreWith2179742219647188991 b
-  let m := padicValNat 2 n
-  let X := (2 ^ m + 1) / 5
-  let Y := (1 + 11 ^ n.factorization 11) / 122
-  change T.card ≤ 14 → V ⊆ T → (∀ p ∈ V, p ∣ X ∧ _) → V.card ≤ 6 ∧ _
+  change T.card ≤ 14 → _ → _ → V.card ≤ 6 ∧ _
   intro hCount hV hVFact
-  obtain ⟨_, _, q, hq, r, hr, _, _, hrq, _, hqY, _, hqLarge, hrNoB, _, _, hrLarge, _, _⟩ :=
-    core45_large_nonseed_at_fourteen h hS hm4 he4 hb hCore he382 hCount
-  have hCoprime : X.Coprime Y :=
-    (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).2
-  have hqPrime : q.Prime :=
-    (Nat.mem_primeFactors.mp (Finset.mem_of_mem_erase
-      (Finset.mem_filter.mp (Finset.mem_sdiff.mp hq).1).1)).1
-  have hqV : q ∉ V := fun hqV =>
-    (hqPrime.coprime_iff_not_dvd.mp
-      (hCoprime.coprime_dvd_left (hVFact q hqV).1)) hqY
-  have hrV : r ∉ V := fun hrV =>
-    hrNoB ((hVFact r hrV).1.trans (Nat.div_dvd_of_dvd (five_dvd_binary_seed hm4)))
   have hSmallBound (U : Finset ℕ) (hU : U ⊆ T) (hSmall : ∀ p ∈ U, p < 10 ^ 39) :
-      U.card + V.card + 2 ≤ 14 := by
-    have hDisjoint : Disjoint U V := Finset.disjoint_left.mpr fun p hpU hpV =>
-      (hSmall p hpU).not_ge ((by decide : (10 : ℕ) ^ 39 ≤ 10 ^ 107).trans
-        (hVFact p hpV).2.le)
-    have hqU : q ∉ U := fun hqU => (hSmall q hqU).not_ge hqLarge.le
-    have hrU : r ∉ U := fun hrU => (hSmall r hrU).not_ge
-      ((by decide : (10 : ℕ) ^ 39 ≤ 10 ^ 208).trans hrLarge.le)
-    exact card_of_small_and_binary_with_two_more hCount hU hV hDisjoint
-      hq hr hrq hqU hqV hrU hrV
+      U.card + V.card + 2 ≤ 14 :=
+    core45_small_and_large_binary_families_card_at_fourteen h hS hm4 he4 hb hCore he382
+      hCount hV hVFact hU hSmall
   have farBound (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) : V.card ≤ 3 := by
     obtain ⟨U, hU, hCard, hUSmall⟩ := far_nine_small_exteriors h hS hm4 he4 hb hCore hAbsent
     have hSize := hSmallBound U hU fun p hp => (hUSmall p hp).trans_le (by decide)

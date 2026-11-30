@@ -44,26 +44,28 @@ private theorem saturated_exterior_cover {T U V : Finset ℕ} {q r : ℕ}
       Finset.card_union_of_disjoint hUV]
   exact (Finset.eq_of_subset_of_card_le hSub (hCard.symm ▸ hCount)).symm
 
-/-- When the small prefix and the seed primes fill the exterior count,
-the large nonseed prime must have a simple source in the eleven seed. -/
-theorem core45_full_binary_family_requires_eleven_source {n b d A : ℕ} {V : Finset ℕ}
+/-- The full exterior set in a saturated binary family, including the eleven
+seed source and the large nonseed prime. -/
+theorem core45_saturated_binary_family_with_eleven_source {n b A : ℕ} {U V : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (he382 : 382 ≤ n.factorization 11)
-    (hSize : d + V.card + 2 = 14) (hCost : 380 + A + V.card ≤ 1256)
+    (hSize : U.card + V.card + 2 = 14) (hCost : 380 + A + V.card ≤ 1256)
     (hExclude : ∀ s : ℕ, s.Prime → 2 ^ (padicValNat 2 n - 1256) ≤ s →
       ¬ s ∣ 2 ^ padicValNat 2 n + 1) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     let m := padicValNat 2 n
     let e := n.factorization 11
-    T.card ≤ 14 → V ⊆ T → (∀ p ∈ V, p ∣ (2 ^ m + 1) / 5 ∧ 10 ^ 107 < p) →
-    (∃ U ⊆ T, U.card = d ∧ (∀ u ∈ U, u < 10 ^ 39) ∧
-      (∑ u ∈ U, padicValNat 2 (u + 1)) ≤ A) →
-    ∃ q ∈ T, ∃ r ∈ T, q ∣ (1 + 11 ^ e) / 122 ∧ r ∣ q + 1 ∧
-      2 ^ (m - 1256) ∣ r + 1 ∧ m ≤ 1256 + 7 * (e / 2) := by
+    T.card ≤ 14 → U ⊆ T → V ⊆ T →
+    (∀ u ∈ U, u < 10 ^ 39) → (∑ u ∈ U, padicValNat 2 (u + 1)) ≤ A →
+    (∀ p ∈ V, p ∣ (2 ^ m + 1) / 5 ∧ 10 ^ 107 < p) →
+    ∃ q ∈ T, ∃ r ∈ T, q ∉ U ∪ V ∧ r ∉ insert q (U ∪ V) ∧
+      T = insert r (insert q (U ∪ V)) ∧ q ∣ (1 + 11 ^ e) / 122 ∧
+      ¬ r ∣ 2 ^ m + 1 ∧ r ∣ q + 1 ∧ 2 ^ (m - 1256) ∣ r + 1 ∧
+      m ≤ 1256 + 7 * (e / 2) := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
   let T := P \ C
@@ -72,10 +74,10 @@ theorem core45_full_binary_family_requires_eleven_source {n b d A : ℕ} {V : Fi
   let X := (2 ^ m + 1) / 5
   let Y := (1 + 11 ^ e) / 122
   let w (p : ℕ) := padicValNat 2 (p + 1)
-  change T.card ≤ 14 → V ⊆ T → (∀ p ∈ V, p ∣ X ∧ 10 ^ 107 < p) →
-    (∃ U ⊆ T, U.card = d ∧ (∀ u ∈ U, u < 10 ^ 39) ∧ (∑ u ∈ U, w u) ≤ A) → _
-  intro hCount hV hVFact hPrefix
-  obtain ⟨U, hU, hUCard, hUSmall, hUSum⟩ := hPrefix
+  change T.card ≤ 14 → U ⊆ T → V ⊆ T →
+    (∀ u ∈ U, u < 10 ^ 39) → (∑ u ∈ U, w u) ≤ A →
+    (∀ p ∈ V, p ∣ X ∧ 10 ^ 107 < p) → _
+  intro hCount hU hV hUSmall hUSum hVFact
   obtain ⟨_, _, q, hq, r, hr, _, _, hrq, _, hqY, _, hqLarge, hrNoB, hrNoF, _, hrLarge, _, _⟩ :=
     core45_large_nonseed_at_fourteen h hS hm4 he4 hb hCore he382 hCount
   obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
@@ -98,8 +100,7 @@ theorem core45_full_binary_family_requires_eleven_source {n b d A : ℕ} {V : Fi
   have hrU : r ∉ U := fun hrU => (hUSmall r hrU).not_ge
     ((by decide : (10 : ℕ) ^ 39 ≤ 10 ^ 208).trans hrLarge.le)
   have hrV : r ∉ V := fun hrV => hrNoB ((hVFact r hrV).1.trans hXDiv)
-  have hExactCard : U.card + V.card + 2 = 14 := by rwa [hUCard]
-  have hCover := saturated_exterior_cover hCount hExactCard hU hV hUV hq hr hrq hqU hqV hrU hrV
+  have hCover := saturated_exterior_cover hCount hSize hU hV hUV hq hr hrq hqU hqV hrU hrV
   have hqWeight : w q = 1 := by
     have hd : q ∣ 11 ^ e + 1 := by simpa only [Nat.add_comm] using hqY.trans hYDiv
     exact binary_weight_of_even_seed (hT q hq).1 (hT q hq).2 (by omega) hd
@@ -149,7 +150,35 @@ theorem core45_full_binary_family_requires_eleven_source {n b d A : ℕ} {V : Fi
   have hPowers : (2 : ℕ) ^ (m - 1256) ≤ 2 ^ (7 * (e / 2)) :=
     hsLarge.trans ((Nat.le_succ_of_le hqCap).trans hElevenCap)
   have hExp := (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp hPowers
-  exact ⟨q, hq, r, hr, hqY, hsDvd, hrPow, by omega⟩
+  exact ⟨q, hq, r, hr, hqNo, hrNo, hCover, hqY, hrNoB, hsDvd, hrPow, by omega⟩
+
+/-- When the small prefix and the seed primes fill the exterior count,
+the large nonseed prime must have a simple source in the eleven seed. -/
+theorem core45_full_binary_family_requires_eleven_source {n b d A : ℕ} {V : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (he382 : 382 ≤ n.factorization 11)
+    (hSize : d + V.card + 2 = 14) (hCost : 380 + A + V.card ≤ 1256)
+    (hExclude : ∀ s : ℕ, s.Prime → 2 ^ (padicValNat 2 n - 1256) ≤ s →
+      ¬ s ∣ 2 ^ padicValNat 2 n + 1) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    T.card ≤ 14 → V ⊆ T → (∀ p ∈ V, p ∣ (2 ^ m + 1) / 5 ∧ 10 ^ 107 < p) →
+    (∃ U ⊆ T, U.card = d ∧ (∀ u ∈ U, u < 10 ^ 39) ∧
+      (∑ u ∈ U, padicValNat 2 (u + 1)) ≤ A) →
+    ∃ q ∈ T, ∃ r ∈ T, q ∣ (1 + 11 ^ e) / 122 ∧ r ∣ q + 1 ∧
+      2 ^ (m - 1256) ∣ r + 1 ∧ m ≤ 1256 + 7 * (e / 2) := by
+  dsimp only
+  intro hCount hV hVFact hPrefix
+  obtain ⟨U, hU, hUCard, hUSmall, hUSum⟩ := hPrefix
+  obtain ⟨q, hq, r, hr, _, _, _, hqY, _, hrs, hPow, hRel⟩ :=
+    core45_saturated_binary_family_with_eleven_source h hS hm4 he4 hb hCore he382
+      (by rwa [hUCard]) hCost hExclude hCount hU hV hUSmall hUSum hVFact
+  exact ⟨q, hq, r, hr, hqY, hrs, hPow, hRel⟩
 
 /-- The maximal half-exponent factor count provides the full binary family. -/
 theorem core45_saturated_prefix_requires_eleven_source {n b d A : ℕ}
