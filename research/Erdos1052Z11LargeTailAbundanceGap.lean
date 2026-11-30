@@ -24,37 +24,85 @@ private theorem one_add_pow_le_linear {x : ℚ} (hx : 0 ≤ x) (hx1 : x ≤ 1) (
     rw [pow_succ, pow_succ]
     exact (mul_le_mul_of_nonneg_right ih (by positivity)).trans (by nlinarith only [hSq])
 
+private theorem weight_at_floor {p L : ℕ} (hL : 0 < L) (hp : L ≤ p) : W p ≤ W L := by
+  have hLQ : (0 : ℚ) < L := by exact_mod_cast hL
+  have hpQ : (L : ℚ) ≤ p := by exact_mod_cast hp
+  unfold W
+  exact add_le_add_right (one_div_le_one_div_of_le hLQ hpQ) _
+
+private theorem tail_weights_le_pow_four {S : Finset ℕ} {L : ℕ}
+    (hL : 0 < L) (hCard : S.card ≤ 4) (hTail : ∀ p ∈ S, L ≤ p) :
+    (∏ p ∈ S, W p) ≤ W L ^ 4 := calc
+  _ ≤ ∏ _p ∈ S, W L := Finset.prod_le_prod (fun p _ => zero_le_one.trans (weight_one p))
+    fun p hp => weight_at_floor hL (hTail p hp)
+  _ = W L ^ S.card := by simp
+  _ ≤ _ := pow_le_pow_right₀ (weight_one L) hCard
+
+private theorem weight_pow_le_linear {L : ℕ} (hL : 0 < L) (k : ℕ) :
+    W L ^ k ≤ 1 + ((2 : ℚ) ^ k - 1) / (L : ℚ) := by
+  have hLQ : (1 : ℚ) ≤ L := by exact_mod_cast (show 1 ≤ L by omega)
+  have hInv : 1 / (L : ℚ) ≤ 1 := by
+    simpa only [div_one] using one_div_le_one_div_of_le (by norm_num : (0 : ℚ) < 1) hLQ
+  unfold W
+  simpa only [div_eq_mul_inv, one_mul] using
+    one_add_pow_le_linear (x := 1 / (L : ℚ)) (by positivity) hInv k
+
+private theorem weight_product_ratio {D : Finset ℕ} (hD : ∀ p ∈ D, 0 < p) :
+    (∏ p ∈ D, W p) = ((∏ p ∈ D, (p + 1) : ℕ) : ℚ) / ((∏ p ∈ D, p : ℕ) : ℚ) := by
+  push_cast
+  rw [← Finset.prod_div_distrib]
+  refine Finset.prod_congr rfl fun p hp => ?_
+  have hpQ : (0 : ℚ) < p := by exact_mod_cast hD p hp
+  unfold W
+  field_simp
+
+private theorem no_two_of_small_rational_correction {A B L c : ℕ} {F : ℚ}
+    (hB : 0 < B) (hFOne : 1 < F) (hFUpper : F ≤ 1 + (c : ℚ) / (L : ℚ))
+    (hScale : 2 * c * B < L) : F * ((A : ℚ) / B) ≠ 2 := by
+  intro hEq
+  have hBQ : (0 : ℚ) < B := by exact_mod_cast hB
+  have hLQ : (0 : ℚ) < L := by exact_mod_cast (show 0 < L by omega)
+  have hProductPos : (0 : ℚ) < F * ((A : ℚ) / B) := by rw [hEq]; norm_num
+  have hAPos := pos_of_mul_pos_right hProductPos (zero_le_one.trans hFOne.le)
+  have hPrefixLt : (A : ℚ) / B < 2 := by
+    simpa only [one_mul, hEq] using mul_lt_mul_of_pos_right hFOne hAPos
+  have hExactGap : (A : ℚ) / B + 1 / B ≤ 2 := by
+    have hGap : A + 1 ≤ 2 * B := Nat.succ_le_of_lt (by
+      exact_mod_cast (div_lt_iff₀ hBQ).mp hPrefixLt)
+    rw [← add_div]
+    exact (div_le_iff₀ hBQ).mpr (by exact_mod_cast hGap)
+  have hMargin : 2 * (c : ℚ) / (L : ℚ) < 1 / B :=
+    (div_lt_div_iff₀ hLQ hBQ).mpr (by exact_mod_cast (show 2 * c * B < 1 * L by simpa using hScale))
+  have hExtra : ((c : ℚ) / (L : ℚ)) * ((A : ℚ) / B) ≤ 2 * (c : ℚ) / (L : ℚ) := calc
+    _ ≤ ((c : ℚ) / (L : ℚ)) * 2 := mul_le_mul_of_nonneg_left hPrefixLt.le (by positivity)
+    _ = _ := by ring
+  apply (lt_irrefl (2 : ℚ))
+  calc
+    _ = F * ((A : ℚ) / B) := hEq.symm
+    _ ≤ (1 + (c : ℚ) / (L : ℚ)) * ((A : ℚ) / B) :=
+      mul_le_mul_of_nonneg_right hFUpper hAPos.le
+    _ ≤ (A : ℚ) / B + 2 * (c : ℚ) / (L : ℚ) := by
+      rw [add_mul, one_mul]
+      exact add_le_add_right hExtra _
+    _ < (A : ℚ) / B + 1 / B := add_lt_add_right hMargin _
+    _ ≤ 2 := hExactGap
+
 /-- Four large tail primes and two large seed powers contribute only a bounded correction. -/
 theorem large_tail_abundance_factor_le {S : Finset ℕ} {m e L : ℕ}
     (hL : 0 < L) (hCard : S.card ≤ 4) (hTail : ∀ p ∈ S, L ≤ p)
     (hm : L ≤ 2 ^ m) (he : L ≤ 11 ^ e) :
     seedRatio m e * ∏ p ∈ S, W p ≤ 1 + 63 / (L : ℚ) := by
-  have hLQ : (0 : ℚ) < L := by exact_mod_cast hL
   have hW (p : ℕ) : 0 < W p := zero_lt_one.trans_le (weight_one p)
-  have hWeight (p : ℕ) (hp : L ≤ p) : W p ≤ W L := by
-    have hpQ : (L : ℚ) ≤ p := by exact_mod_cast hp
-    unfold W
-    exact add_le_add_right (one_div_le_one_div_of_le hLQ hpQ) _
-  have hTailLe : (∏ p ∈ S, W p) ≤ W L ^ 4 := calc
-    _ ≤ ∏ _p ∈ S, W L := Finset.prod_le_prod (fun p _ => (hW p).le)
-      fun p hp => hWeight p (hTail p hp)
-    _ = W L ^ S.card := by simp
-    _ ≤ _ := pow_le_pow_right₀ (weight_one L) hCard
   have hSeedLe : seedRatio m e ≤ W L ^ 2 := by
     rw [pow_two]
     simpa only [W, seedRatio, Nat.cast_pow, Nat.cast_ofNat] using
-      mul_le_mul (hWeight (2 ^ m) hm) (hWeight (11 ^ e) he) (hW (11 ^ e)).le (hW L).le
+      mul_le_mul (weight_at_floor hL hm) (weight_at_floor hL he) (hW (11 ^ e)).le (hW L).le
   calc
-    _ ≤ W L ^ 2 * W L ^ 4 := mul_le_mul hSeedLe hTailLe
+    _ ≤ W L ^ 2 * W L ^ 4 := mul_le_mul hSeedLe (tail_weights_le_pow_four hL hCard hTail)
       (Finset.prod_nonneg fun p _ => (hW p).le) (by positivity)
     _ = W L ^ 6 := (pow_add _ _ _).symm
     _ ≤ _ := by
-      have hInv : 1 / (L : ℚ) ≤ 1 := (div_le_iff₀ hLQ).mpr (by
-        have hL : 1 ≤ L := by omega
-        exact_mod_cast (show 1 ≤ 1 * L by simpa using hL))
-      change (1 + 1 / (L : ℚ)) ^ 6 ≤ _
-      simpa only [show (2 : ℚ) ^ 6 - 1 = 63 by norm_num, div_eq_mul_inv, one_mul] using
-        one_add_pow_le_linear (x := 1 / (L : ℚ)) (by positivity) hInv 6
+      simpa only [show (2 : ℚ) ^ 6 - 1 = 63 by norm_num] using weight_pow_le_linear hL 6
 
 /-- A prefix has an integral numerator gap, which six small reciprocal corrections cannot fill. -/
 theorem no_abundance_balance_of_large_tail {P D : Finset ℕ} {m e N L : ℕ}
@@ -65,18 +113,8 @@ theorem no_abundance_balance_of_large_tail {P D : Finset ℕ} {m e N L : ℕ}
   intro hEq
   let A := ∏ p ∈ D, (p + 1)
   let B := ∏ p ∈ D, p
-  have hBQ : (0 : ℚ) < B := by
-    exact_mod_cast (Finset.prod_pos fun p hp => hP p (hD hp))
-  have hLQ : (0 : ℚ) < L := by exact_mod_cast (show 0 < L by omega)
-  have hW (p : ℕ) : 0 < W p := zero_lt_one.trans_le (weight_one p)
-  have hRatio : ∏ p ∈ D, W p = (A : ℚ) / B := by
-    dsimp only [A, B]
-    push_cast
-    rw [← Finset.prod_div_distrib]
-    refine Finset.prod_congr rfl fun p hp => ?_
-    have hpQ : (0 : ℚ) < p := by exact_mod_cast hP p (hD hp)
-    unfold W
-    field_simp
+  have hB : 0 < B := Finset.prod_pos fun p hp => hP p (hD hp)
+  have hRatio : ∏ p ∈ D, W p = (A : ℚ) / B := weight_product_ratio fun p hp => hP p (hD hp)
   have hTailOne : 1 ≤ ∏ p ∈ P \ D, W p := Finset.one_le_prod fun p _ => weight_one p
   have hSeedOne : 1 < seedRatio m e := by
     unfold seedRatio
@@ -90,31 +128,74 @@ theorem no_abundance_balance_of_large_tail {P D : Finset ℕ} {m e N L : ℕ}
     simpa only [mul_one] using mul_le_mul_of_nonneg_left hTailOne (seedRatio_nonneg m e)
   have hBalance : (seedRatio m e * ∏ p ∈ P \ D, W p) * ∏ p ∈ D, W p = 2 := by
     rw [mul_assoc, Finset.prod_sdiff hD, hEq]
-  have hPrefixPos : 0 < ∏ p ∈ D, W p := Finset.prod_pos fun p _ => hW p
-  have hPrefixLt : (A : ℚ) / B < 2 := by
-    rw [← hRatio, ← hBalance]
-    simpa only [one_mul] using mul_lt_mul_of_pos_right hFactorOne hPrefixPos
-  have hExactGap : (A : ℚ) / B + 1 / B ≤ 2 := by
-    have hGap : A + 1 ≤ 2 * B := Nat.succ_le_of_lt (by
-      exact_mod_cast (div_lt_iff₀ hBQ).mp hPrefixLt)
-    rw [← add_div]
-    exact (div_le_iff₀ hBQ).mpr (by exact_mod_cast hGap)
   have hFactorBound := large_tail_abundance_factor_le (show 0 < L by omega) hCard hTail hm he
-  have hMargin : (126 : ℚ) / L < 1 / B := by
-    apply (div_lt_div_iff₀ hLQ hBQ).mpr
-    have h := (Nat.mul_le_mul_left 126 hDen).trans_lt hScale
-    exact_mod_cast (show 126 * B < 1 * L by simpa using h)
-  have hExtra : (63 / (L : ℚ)) * ((A : ℚ) / B) ≤ 126 / L := calc
-    _ ≤ (63 / (L : ℚ)) * 2 := mul_le_mul_of_nonneg_left hPrefixLt.le (by positivity)
-    _ = _ := by ring
-  apply (lt_irrefl (2 : ℚ))
-  calc
-    _ = (seedRatio m e * ∏ p ∈ P \ D, W p) * ((A : ℚ) / B) := by rw [← hRatio, hBalance]
-    _ ≤ (1 + 63 / (L : ℚ)) * ((A : ℚ) / B) :=
-      mul_le_mul_of_nonneg_right hFactorBound (by rw [← hRatio]; exact hPrefixPos.le)
-    _ ≤ (A : ℚ) / B + 126 / L := by rw [add_mul, one_mul]; exact add_le_add_right hExtra _
-    _ < (A : ℚ) / B + 1 / B := add_lt_add_right hMargin _
-    _ ≤ 2 := hExactGap
+  rw [hRatio] at hBalance
+  exact no_two_of_small_rational_correction (c := 63) hB hFactorOne hFactorBound
+    ((Nat.mul_le_mul_left 126 hDen).trans_lt hScale) hBalance
+
+/-- A divisor of the eleven seed can be folded into the exact rational prefix. -/
+theorem no_abundance_balance_of_large_tail_folding_eleven {P D : Finset ℕ} {m e q N L : ℕ}
+    (hP : ∀ p ∈ P, 0 < p) (hD : D ⊆ P) (hq : q ∈ P \ D)
+    (hqEleven : q ∣ 1 + 11 ^ e) (hDen : (∏ p ∈ D, p) * 11 ^ e ≤ N)
+    (hCard : (P \ insert q D).card ≤ 4) (hTail : ∀ p ∈ P \ insert q D, L ≤ p)
+    (hm : L ≤ 2 ^ m) (hScale : 62 * N < L) :
+    seedRatio m e * ∏ p ∈ P, W p ≠ 2 := by
+  intro hEq
+  obtain ⟨hqP, hqD⟩ := Finset.mem_sdiff.mp hq
+  have hDP : insert q D ⊆ P := Finset.insert_subset hqP hD
+  let A₀ := ∏ p ∈ D, (p + 1)
+  let B₀ := ∏ p ∈ D, p
+  let Y := (11 : ℕ) ^ e
+  let A := A₀ * (q + 1) * ((1 + Y) / q)
+  let B := B₀ * Y
+  let T := P \ insert q D
+  let F := (1 + 1 / (2 : ℚ) ^ m) * ∏ p ∈ T, W p
+  have hB₀Pos : 0 < B₀ := Finset.prod_pos fun p hp => hP p (hD hp)
+  have hYPos : 0 < Y := Nat.pow_pos (by decide)
+  have hB : 0 < B := Nat.mul_pos hB₀Pos hYPos
+  have hB₀Q : (0 : ℚ) < B₀ := by exact_mod_cast hB₀Pos
+  have hYQ : (0 : ℚ) < Y := by exact_mod_cast hYPos
+  have hqQ : (0 : ℚ) < q := by exact_mod_cast hP q hqP
+  have hPrefix : ∏ p ∈ D, W p = (A₀ : ℚ) / B₀ := weight_product_ratio fun p hp => hP p (hD hp)
+  have hqWeight : W q = ((q : ℚ) + 1) / q := by
+    unfold W
+    field_simp
+  have hYCast : (Y : ℚ) = (11 : ℚ) ^ e := by simp [Y]
+  have heWeight : 1 + 1 / (11 : ℚ) ^ e = (1 + (Y : ℚ)) / Y := by
+    rw [← hYCast]
+    field_simp
+    exact add_comm _ _
+  have hqFactor : q * ((1 + Y) / q) = 1 + Y := Nat.mul_div_cancel' hqEleven
+  have hqFactorQ := congrArg (Nat.cast : ℕ → ℚ) hqFactor
+  push_cast at hqFactorQ
+  have hFold : (1 + 1 / (11 : ℚ) ^ e) * W q * (∏ p ∈ D, W p) = (A : ℚ) / B := by
+    rw [heWeight, hqWeight, hPrefix, ← hqFactorQ]
+    dsimp only [A, B]
+    push_cast
+    field_simp [hYQ.ne', hqQ.ne', hB₀Q.ne']
+  have hBalance : F * ((A : ℚ) / B) = 2 := calc
+    _ = seedRatio m e * ∏ p ∈ P, W p := by
+      rw [← hFold, seedRatio, ← Finset.prod_sdiff hDP, Finset.prod_insert hqD]
+      dsimp only [F, T]
+      ac_rfl
+    _ = 2 := hEq
+  have hTailOne : 1 ≤ ∏ p ∈ T, W p := Finset.one_le_prod fun p _ => weight_one p
+  have hFactorOne : 1 < F := calc
+    _ < 1 + 1 / (2 : ℚ) ^ m := lt_add_of_pos_right 1 (by positivity)
+    _ ≤ F := by
+      have hBinaryNonneg : (0 : ℚ) ≤ 1 + 1 / (2 : ℚ) ^ m := by positivity
+      simpa only [F, mul_one] using mul_le_mul_of_nonneg_left hTailOne hBinaryNonneg
+  have hL : 0 < L := by omega
+  have hmWeight : 1 + 1 / (2 : ℚ) ^ m ≤ W L := by
+    simpa only [W, Nat.cast_pow, Nat.cast_ofNat] using weight_at_floor hL hm
+  have hFactorBound : F ≤ 1 + 31 / (L : ℚ) := calc
+    _ ≤ W L * W L ^ 4 := mul_le_mul hmWeight (tail_weights_le_pow_four hL hCard hTail)
+      (Finset.prod_nonneg fun p _ => zero_le_one.trans (weight_one p)) (zero_le_one.trans (weight_one L))
+    _ = W L ^ 5 := (mul_comm _ _).trans (pow_succ (W L) 4).symm
+    _ ≤ _ := by
+      simpa only [show (2 : ℚ) ^ 5 - 1 = 31 by norm_num] using weight_pow_le_linear hL 5
+  exact no_two_of_small_rational_correction (c := 31) hB hFactorOne hFactorBound
+    ((Nat.mul_le_mul_left 62 hDen).trans_lt hScale) hBalance
 
 /-- The certified cores and ten small exteriors have a uniformly bounded product. -/
 theorem core45_ten_small_product_le {b : ℕ} {U : Finset ℕ}
