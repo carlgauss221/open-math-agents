@@ -29,15 +29,12 @@ theorem binary_sophie_factor_cannot_supply_successor_of_binary_weight {s r u F :
     simpa only [hHalf] using hR
   exact no_sophie_factor_supplier (m := 2 * s) (by omega) huPos hr hFHi' hMod hu hWeight
 
-/-- The supplier of the nonseed in a saturated close-profile tail is the
-representative of the eleven seed. -/
-theorem near_three_seed_tail_eleven_supplies_nonseed {T : Finset ℕ} {m e : ℕ}
-    (tail : NearThreeSeedTail T m e) (hm : 5700 ≤ m) :
+/-- With the required binary weight, only the eleven seed representative can supply the nonseed. -/
+theorem near_three_seed_tail_eleven_supplies_nonseed_of_binary_weight {T : Finset ℕ} {m e : ℕ}
+    (tail : NearThreeSeedTail T m e) (hs : 2503 ≤ m / 2)
+    (hWeight : (2 : ℕ) ^ (m / 2 - 700) ∣ tail.nonseedPrime + 1) :
     tail.nonseedPrime ∣ tail.elevenPrime + 1 ∧ tail.nonseedPrime + 1 ≤ tail.elevenPrime := by
   let s := m / 2
-  have hs : 2503 ≤ s := by dsimp only [s]; omega
-  have hWeight : (2 : ℕ) ^ (s - 700) ∣ tail.nonseedPrime + 1 :=
-    (pow_dvd_pow 2 (by dsimp only [s]; omega : s - 700 ≤ m - 3273)).trans tail.nonseed_binary_dvd
   have hMinus : tail.minusPrime ∣ 2 ^ s + 1 - 2 ^ ((s + 1) / 2) :=
     ⟨_, tail.minus_eq⟩
   have hPlus : tail.plusPrime ∣ 2 ^ s + 1 + 2 ^ ((s + 1) / 2) :=
@@ -51,7 +48,17 @@ theorem near_three_seed_tail_eleven_supplies_nonseed {T : Finset ℕ} {m e : ℕ
       hs tail.nonseed_prime.pos hWeight (Or.inr rfl) hPlus hpDvd).elim
   · exact ⟨hpDvd, hpLe⟩
 
+/-- The high binary range supplies the binary weight required by the supplier argument. -/
+theorem near_three_seed_tail_eleven_supplies_nonseed {T : Finset ℕ} {m e : ℕ}
+    (tail : NearThreeSeedTail T m e) (hm : 5700 ≤ m) :
+    tail.nonseedPrime ∣ tail.elevenPrime + 1 ∧ tail.nonseedPrime + 1 ≤ tail.elevenPrime := by
+  have hs : 2503 ≤ m / 2 := by omega
+  have hWeight : (2 : ℕ) ^ (m / 2 - 700) ∣ tail.nonseedPrime + 1 :=
+    (pow_dvd_pow 2 (by omega : m / 2 - 700 ≤ m - 3273)).trans tail.nonseed_binary_dvd
+  exact near_three_seed_tail_eleven_supplies_nonseed_of_binary_weight tail hs hWeight
+
 #print axioms binary_sophie_factor_cannot_supply_successor_of_binary_weight
+#print axioms near_three_seed_tail_eleven_supplies_nonseed_of_binary_weight
 #print axioms near_three_seed_tail_eleven_supplies_nonseed
 
 end OMA.Erdos1052Z11NearSixteenElevenSupplier
