@@ -1,0 +1,21 @@
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondFartherCheck0005SplitBSplitBSplitBPart0Part0
+import Erdos1052Z11NearExactTwelveEighthCriticalCheckJoin
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondFartherCheck0005SplitBSplitBSplitA
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondFartherCheck0005SplitBSplitA
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondFartherCheck0005SplitA
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondFartherHeadData
+
+namespace OMA.Erdos1052Z11NearExactTwelveEighthCritical
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+
+set_option maxRecDepth 42000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+theorem secondFartherHeadBlock21OKChildren :
+    ((secondFartherHeadBlock21.drop 0).take 1).all (criticalHeadCheck 57541523968855453 40509232342592651263) = true := by
+  exact verified_singleton_slice (xs := secondFartherHeadBlock21) (test := (criticalHeadCheck 57541523968855453 40509232342592651263)) (i := 0) (show (secondFartherHeadBlock21.drop 0).take 1 = [(62331255119565671263,314422407899058274303,487300670404803166207)] by decide +kernel) secondFartherHeadBlock21OKChildrenChild
+
+end OMA.Erdos1052Z11NearExactTwelveEighthCritical

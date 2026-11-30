@@ -1,0 +1,21 @@
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondNearCheck0013SplitBSplitBSplitA
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondNearCheck0013SplitBSplitA
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondNearCheck0013SplitA
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondNearCheck0012
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondNearHeadData
+
+namespace OMA.Erdos1052Z11NearExactTwelveEighthCritical
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+
+set_option maxRecDepth 42000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+theorem secondNearHeadBlock31OK :
+    secondNearHeadBlock31.all (criticalHeadCheck 57541523968855453 25364273089539473407) = true := by
+  simp only [secondNearHeadBlock31, List.all_cons, List.all_nil, secondNearHeadBlock31Complete, Bool.and_self]
+
+
+end OMA.Erdos1052Z11NearExactTwelveEighthCritical

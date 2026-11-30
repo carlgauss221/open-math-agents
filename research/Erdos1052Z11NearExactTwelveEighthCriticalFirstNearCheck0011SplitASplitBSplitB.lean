@@ -1,0 +1,21 @@
+import Erdos1052Z11NearExactTwelveEighthCriticalFirstNearCheck0011SplitASplitBSplitBPart0
+import Erdos1052Z11NearExactTwelveEighthCriticalFirstNearCheck0011SplitASplitBSplitBPart1
+import Erdos1052Z11NearExactTwelveEighthCriticalCheckJoin
+import Erdos1052Z11NearExactTwelveEighthCriticalFirstNearCheck0011SplitASplitBSplitA
+import Erdos1052Z11NearExactTwelveEighthCriticalFirstNearCheck0011SplitASplitA
+import Erdos1052Z11NearExactTwelveEighthCriticalFirstNearHeadData
+
+namespace OMA.Erdos1052Z11NearExactTwelveEighthCritical
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+
+set_option maxRecDepth 42000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+theorem firstNearHeadBlock21S1 :
+    (((criticalFourthChoices 57541523965341613 25364273089539473407 117845041088275939327 1197513616878056488663 9803234355525965987071 (nearPrefixProducts 57541523965341613 25364273089539473407 [117845041088275939327,1197513616878056488663,9803234355525965987071])).drop 1).take 2).all (fun s => criticalAtFourth 57541523965341613 25364273089539473407 117845041088275939327 1197513616878056488663 9803234355525965987071 s (extendProducts (nearPrefixProducts 57541523965341613 25364273089539473407 [117845041088275939327,1197513616878056488663,9803234355525965987071]) s)) = true := by
+  exact verified_adjacent_slices (xs := (criticalFourthChoices 57541523965341613 25364273089539473407 117845041088275939327 1197513616878056488663 9803234355525965987071 (nearPrefixProducts 57541523965341613 25364273089539473407 [117845041088275939327,1197513616878056488663,9803234355525965987071]))) (test := (fun s => criticalAtFourth 57541523965341613 25364273089539473407 117845041088275939327 1197513616878056488663 9803234355525965987071 s (extendProducts (nearPrefixProducts 57541523965341613 25364273089539473407 [117845041088275939327,1197513616878056488663,9803234355525965987071]) s))) (i := 1) (n := 1) (m := 1) firstNearHeadBlock21S1Lo firstNearHeadBlock21S1Hi
+
+end OMA.Erdos1052Z11NearExactTwelveEighthCritical

@@ -1,0 +1,20 @@
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondFartherCheck0001SplitASplitBSplitAPart0
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondFartherCheck0001SplitASplitBSplitAPart1
+import Erdos1052Z11NearExactTwelveEighthCriticalCheckJoin
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondFartherCheck0001SplitASplitA
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondFartherHeadData
+
+namespace OMA.Erdos1052Z11NearExactTwelveEighthCritical
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+
+set_option maxRecDepth 42000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+theorem secondFartherHeadBlock5S0 :
+    (((criticalFourthChoices 57541523968855453 40509232342592651263 62331255119565671263 177917354031751407391 921302829984080986111 (nearPrefixProducts 57541523968855453 40509232342592651263 [62331255119565671263,177917354031751407391,921302829984080986111])).drop 0).take 4).all (fun s => criticalAtFourth 57541523968855453 40509232342592651263 62331255119565671263 177917354031751407391 921302829984080986111 s (extendProducts (nearPrefixProducts 57541523968855453 40509232342592651263 [62331255119565671263,177917354031751407391,921302829984080986111]) s)) = true := by
+  exact verified_adjacent_slices (xs := (criticalFourthChoices 57541523968855453 40509232342592651263 62331255119565671263 177917354031751407391 921302829984080986111 (nearPrefixProducts 57541523968855453 40509232342592651263 [62331255119565671263,177917354031751407391,921302829984080986111]))) (test := (fun s => criticalAtFourth 57541523968855453 40509232342592651263 62331255119565671263 177917354031751407391 921302829984080986111 s (extendProducts (nearPrefixProducts 57541523968855453 40509232342592651263 [62331255119565671263,177917354031751407391,921302829984080986111]) s))) (i := 0) (n := 2) (m := 2) secondFartherHeadBlock5S0Lo secondFartherHeadBlock5S0Hi
+
+end OMA.Erdos1052Z11NearExactTwelveEighthCritical

@@ -1,0 +1,18 @@
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondNearCheck0001SplitASplitBSplitA
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondNearCheck0001SplitASplitA
+import Erdos1052Z11NearExactTwelveEighthCriticalSecondNearHeadData
+
+namespace OMA.Erdos1052Z11NearExactTwelveEighthCritical
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+
+set_option maxRecDepth 42000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+theorem secondNearHeadBlock3S1Lo :
+    (((criticalFourthChoices 57541523968855453 25364273089539473407 117845041088275939327 1197513616878056488663 10970302006087645134847 (nearPrefixProducts 57541523968855453 25364273089539473407 [117845041088275939327,1197513616878056488663,10970302006087645134847])).drop 2).take 2).all (fun s => criticalAtFourth 57541523968855453 25364273089539473407 117845041088275939327 1197513616878056488663 10970302006087645134847 s (extendProducts (nearPrefixProducts 57541523968855453 25364273089539473407 [117845041088275939327,1197513616878056488663,10970302006087645134847]) s)) = true := by
+  decide +kernel
+
+end OMA.Erdos1052Z11NearExactTwelveEighthCritical
