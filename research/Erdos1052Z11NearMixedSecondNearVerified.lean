@@ -1,0 +1,343 @@
+import Erdos1052Z11NearMixedSecondNearCheck000
+import Erdos1052Z11NearMixedSecondNearCheck001
+import Erdos1052Z11NearMixedSecondNearCheck002
+import Erdos1052Z11NearMixedSecondNearCheck004
+import Erdos1052Z11NearMixedSecondNearCheck006
+import Erdos1052Z11NearMixedSecondNearCheck007
+import Erdos1052Z11NearMixedSecondNearCheck008
+import Erdos1052Z11NearMixedSecondNearCheck009
+import Erdos1052Z11NearMixedSecondNearCheck010
+import Erdos1052Z11NearMixedSecondNearCheck011
+import Erdos1052Z11NearMixedSecondNearCheck012
+import Erdos1052Z11NearMixedSecondNearCheck013
+import Erdos1052Z11NearMixedSecondNearCheck014
+import Erdos1052Z11NearMixedSecondNearCheck016
+import Erdos1052Z11NearMixedSecondNearCheck018
+import Erdos1052Z11NearMixedSecondNearCheck019
+import Erdos1052Z11NearMixedSecondNearCheck020
+import Erdos1052Z11NearMixedSecondNearCheck021
+import Erdos1052Z11NearMixedSecondNearCheck022
+import Erdos1052Z11NearMixedSecondNearCheck023
+import Erdos1052Z11NearMixedSecondNearCheck024
+import Erdos1052Z11NearMixedSecondNearCheck025
+import Erdos1052Z11NearMixedSecondNearCheck026
+import Erdos1052Z11NearMixedSecondNearCheck027
+import Erdos1052Z11NearMixedSecondNearCheck028
+import Erdos1052Z11NearMixedSecondNearCheck029
+import Erdos1052Z11NearMixedSecondNearCheck030
+import Erdos1052Z11NearMixedSecondNearCheck031
+import Erdos1052Z11NearMixedSecondNearCheck032
+import Erdos1052Z11NearMixedSecondNearCheck033
+import Erdos1052Z11NearMixedSecondNearCheck034
+import Erdos1052Z11NearMixedSecondNearCheck035
+import Erdos1052Z11NearMixedSecondNearCheck036
+import Erdos1052Z11NearMixedSecondNearCheck037
+import Erdos1052Z11NearMixedSecondNearCheck038
+import Erdos1052Z11NearMixedSecondNearCheck040
+import Erdos1052Z11NearMixedSecondNearCheck041
+import Erdos1052Z11NearMixedSecondNearCheck042
+import Erdos1052Z11NearMixedSecondNearCheck043
+import Erdos1052Z11NearMixedSecondNearCheck044
+import Erdos1052Z11NearMixedSecondNearCheck045
+import Erdos1052Z11NearMixedSecondNearCheck046
+import Erdos1052Z11NearMixedSecondNearCheck048
+import Erdos1052Z11NearMixedSecondNearCheck049
+import Erdos1052Z11NearMixedSecondNearCheck051
+import Erdos1052Z11NearMixedSecondNearCheck052
+import Erdos1052Z11NearMixedSecondNearCheck053
+import Erdos1052Z11NearMixedSecondNearCheck054
+import Erdos1052Z11NearMixedSecondNearCheck055
+import Erdos1052Z11NearMixedSecondNearCheck056
+import Erdos1052Z11NearMixedSecondNearCheck057
+import Erdos1052Z11NearMixedSecondNearCheck058
+import Erdos1052Z11NearMixedSecondNearCheck059
+import Erdos1052Z11NearMixedSecondNearCheck060
+import Erdos1052Z11NearMixedSecondNearCheck061
+import Erdos1052Z11NearMixedSecondNearCheck062
+import Erdos1052Z11NearMixedSecondNearCheck063
+import Erdos1052Z11NearMixedSecondNearCheck064
+import Erdos1052Z11NearMixedSecondNearCheck065
+import Erdos1052Z11NearMixedSecondNearCheck066
+import Erdos1052Z11NearMixedSecondNearCheck067
+import Erdos1052Z11NearMixedSecondNearCheck068
+import Erdos1052Z11NearMixedSecondNearCheck069
+import Erdos1052Z11NearMixedSecondNearCheck070
+import Erdos1052Z11NearMixedSecondNearCheck072
+import Erdos1052Z11NearMixedSecondNearCheck073
+import Erdos1052Z11NearMixedSecondNearCheck074
+import Erdos1052Z11NearMixedSecondNearCheck075
+import Erdos1052Z11NearMixedSecondNearCheck077
+import Erdos1052Z11NearMixedSecondNearCheck078
+import Erdos1052Z11NearMixedSecondNearCheck079
+import Erdos1052Z11NearMixedSecondNearCheck080
+import Erdos1052Z11NearMixedSecondNearCheck081
+import Erdos1052Z11NearMixedSecondNearCheck082
+import Erdos1052Z11NearMixedSecondNearCheck084
+import Erdos1052Z11NearMixedSecondNearCheck086
+import Erdos1052Z11NearMixedSecondNearCheck087
+import Erdos1052Z11NearMixedSecondNearCheck088
+import Erdos1052Z11NearMixedSecondNearCheck089
+import Erdos1052Z11NearMixedSecondNearCheck090
+import Erdos1052Z11NearMixedSecondNearCheck091
+import Erdos1052Z11NearMixedSecondNearCheck092
+import Erdos1052Z11NearMixedSecondNearCheck093
+import Erdos1052Z11NearMixedSecondNearCheck094
+import Erdos1052Z11NearMixedSecondNearCheck095
+import Erdos1052Z11NearMixedSecondNearCheck096
+import Erdos1052Z11NearMixedSecondNearCheck097
+import Erdos1052Z11NearMixedSecondNearCheck098
+import Erdos1052Z11NearMixedSecondNearCheck099
+import Erdos1052Z11NearMixedSecondNearCheck100
+import Erdos1052Z11NearMixedSecondNearCheck101
+import Erdos1052Z11NearMixedSecondNearCheck102
+import Erdos1052Z11NearMixedSecondNearCheck103
+import Erdos1052Z11NearMixedSecondNearCheck105
+import Erdos1052Z11NearMixedSecondNearCheck106
+import Erdos1052Z11NearMixedSecondNearCheck107
+import Erdos1052Z11NearMixedSecondNearCheck108
+import Erdos1052Z11NearMixedSecondNearCheck109
+import Erdos1052Z11NearMixedSecondNearCheck110
+import Erdos1052Z11NearMixedSecondNearCheck111
+import Erdos1052Z11NearMixedSecondNearCheck113
+import Erdos1052Z11NearMixedSecondNearCheck114
+import Erdos1052Z11NearMixedSecondNearCheck115
+import Erdos1052Z11NearMixedSecondNearCheck116
+import Erdos1052Z11NearMixedSecondNearCheck117
+import Erdos1052Z11NearMixedSecondNearCheck118
+import Erdos1052Z11NearMixedSecondNearCheck119
+import Erdos1052Z11NearMixedSecondNearCheck120
+import Erdos1052Z11NearMixedSecondNearCheck121
+import Erdos1052Z11NearMixedSecondNearCheck122
+import Erdos1052Z11NearMixedSecondNearCheck123
+import Erdos1052Z11NearMixedSecondNearCheck124
+import Erdos1052Z11NearModuloTraversal
+import Erdos1052Z11NearSquareSecondNearCheck002
+import Erdos1052Z11NearSquareSecondNearCheck003
+import Erdos1052Z11NearSquareSecondNearCheck004
+import Erdos1052Z11NearSquareSecondNearCheck005
+import Erdos1052Z11NearSquareSecondNearCheck006
+import Erdos1052Z11NearSquareSecondNearCheck009
+import Erdos1052Z11NearSquareSecondNearCheck010
+import Erdos1052Z11NearSquareSecondNearCheck011
+import Erdos1052Z11NearSquareSecondNearCheck012
+import Erdos1052Z11NearSquareSecondNearCheck014
+import Erdos1052Z11NearSquareSecondNearCheck016
+import Erdos1052Z11NearSquareSecondNearCheck018
+import Erdos1052Z11NearSquareSecondNearCheck019
+import Erdos1052Z11NearSquareSecondNearCheck020
+import Erdos1052Z11NearSquareSecondNearCheck021
+import Erdos1052Z11NearSquareSecondNearCheck023
+import Erdos1052Z11NearSquareSecondNearCheck025
+import Erdos1052Z11NearSquareSecondNearCheck027
+import Erdos1052Z11NearSquareSecondNearCheck029
+import Erdos1052Z11NearSquareSecondNearCheck031
+import Erdos1052Z11NearSquareSecondNearCheck032
+import Erdos1052Z11NearSquareSecondNearCheck033
+import Erdos1052Z11NearSquareSecondNearCheck034
+import Erdos1052Z11NearSquareSecondNearCheck035
+import Erdos1052Z11NearSquareSecondNearCheck037
+import Erdos1052Z11NearSquareSecondNearCheck038
+import Erdos1052Z11NearSquareSecondNearCheck039
+import Erdos1052Z11NearSquareSecondNearHeadCover
+
+namespace OMA.Erdos1052Z11NearSquareNumerics
+
+open OMA.Erdos1052Z11NearSquareEarlyTraversal (squareHeads squareFourthChoices squareFifthChoices)
+open OMA.Erdos1052Z11NearModuloTraversal
+  (thresholdProfileCheck thresholdHeadCheck thresholdHeadFourthCheck thresholdAtFifth thresholdAtFourth)
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+
+set_option maxRecDepth 45000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+open OMA.Erdos1052Z11NearSquareTraversal (squareHeadCheck)
+
+def mixedSecondNearHeadCheck (head : ℕ × ℕ × ℕ) : Bool :=
+  squareHeadCheck 57541523968855453 25364273089539473407 head || thresholdHeadCheck 57541523968855453 25364273089539473407 head
+
+private theorem mixedSecondNear_of_legacy {rows : List (ℕ × ℕ × ℕ)}
+    (h : rows.all (squareHeadCheck 57541523968855453 25364273089539473407) = true) :
+    rows.all mixedSecondNearHeadCheck = true :=
+  List.all_eq_true.mpr fun datum hMem =>
+    Bool.or_eq_true_iff.mpr (Or.inl (List.all_eq_true.mp h datum hMem))
+
+private theorem mixedSecondNear_of_modulo {rows : List (ℕ × ℕ × ℕ)}
+    (h : rows.all (thresholdHeadCheck 57541523968855453 25364273089539473407) = true) :
+    rows.all mixedSecondNearHeadCheck = true :=
+  List.all_eq_true.mpr fun datum hMem =>
+    Bool.or_eq_true_iff.mpr (Or.inr (List.all_eq_true.mp h datum hMem))
+
+theorem mixedSecondNear_verified :
+    (squareHeads 57541523968855453 25364273089539473407).all mixedSecondNearHeadCheck = true := by
+  rw [squareSecondNearHeadCover]
+  simp only [List.all_append,
+    mixedSecondNear_of_legacy squareSecondNearHeads0Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads1Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads2Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads3Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads4Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads5Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads6Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads7Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads8Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads9Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads10Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads11Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads12Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads13Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads14Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads15Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads16Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads17Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads18Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads19Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads20Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads21Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads22Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads23Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads24Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads25Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads26Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads27Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads28Checked,
+    mixedSecondNear_of_legacy squareSecondNearHeads29Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads30Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads31Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads32Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads33Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads34Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads35Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads36Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads37Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads38Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads39Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads40Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads41Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads42Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads43Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads44Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads45Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads46Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads47Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads48Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads49Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads50Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads51Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads52Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads53Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads54Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads55Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads56Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads57Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads58Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads59Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads60Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads61Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads62Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads63Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads64Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads65Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads66Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads67Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads68Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads69Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads70Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads71Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads72Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads73Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads74Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads75Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads76Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads77Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads78Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads79Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads80Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads81Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads82Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads83Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads84Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads85Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads86Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads87Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads88Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads89Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads90Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads91Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads92Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads93Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads94Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads95Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads96Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads97Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads98Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads99Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads100Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads101Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads102Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads103Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads104Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads105Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads106Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads107Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads108Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads109Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads110Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads111Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads112Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads113Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads114Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads115Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads116Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads117Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads118Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads119Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads120Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads121Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads122Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads123Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads124Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads125Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads126Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads127Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads128Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads129Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads130Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads131Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads132Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads133Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads134Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads135Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads136Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads137Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads138Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads139Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads140Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads141Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads142Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads143Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads144Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads145Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads146Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads147Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads148Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads149Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads150Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads151Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads152Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads153Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads154Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads155Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads156Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads157Checked,
+    mixedSecondNear_of_modulo modularSecondNearHeads158Checked, Bool.and_self]
+
+
+theorem mixedSecondNear_head_checks {head : ℕ × ℕ × ℕ}
+    (h : head ∈ squareHeads 57541523968855453 25364273089539473407) :
+    squareHeadCheck 57541523968855453 25364273089539473407 head = true ∨ thresholdHeadCheck 57541523968855453 25364273089539473407 head = true :=
+  Bool.or_eq_true_iff.mp (List.all_eq_true.mp mixedSecondNear_verified head h)
+
+end OMA.Erdos1052Z11NearSquareNumerics
