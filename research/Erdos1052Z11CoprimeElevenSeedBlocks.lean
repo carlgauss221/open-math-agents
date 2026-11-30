@@ -39,14 +39,14 @@ private theorem common_seed_divisor_dvd_122 {a d p : ℕ}
     rw [hNeg, neg_add_cancel]
   exact (ZMod.natCast_eq_zero_iff 122 p).mp hZero
 
-set_option exponentiation.threshold 382 in
-/-- The two blocks from the split indices are their normalized eleven seeds. -/
-theorem coprime_eleven_seed_blocks_with_quotients {a d : ℕ}
+set_option exponentiation.threshold 394 in
+/-- The two normalized eleven seeds and the cross quotient all exceed `10 ^ 394`. -/
+theorem coprime_eleven_seed_blocks_with_quotients_large {a d : ℕ}
     (ha : Odd a) (hd : Odd d) (haLo : 191 ≤ a) (hdLo : 191 ≤ d) (had : a.Coprime d)
     (hNo2 : ¬ 2 ∣ (1 + 11 ^ (2 * (a * d))) / 122)
     (hNo61 : ¬ 61 ∣ (1 + 11 ^ (2 * (a * d))) / 122) :
     ∃ A B C : ℕ, (1 + 11 ^ (2 * (a * d))) / 122 = A * B * C ∧
-      10 ^ 265 < A ∧ 10 ^ 265 < B ∧ 10 ^ 265 < C ∧
+      10 ^ 394 < A ∧ 10 ^ 394 < B ∧ 10 ^ 394 < C ∧
       A = (1 + 11 ^ (2 * a)) / 122 ∧ B = (1 + 11 ^ (2 * d)) / 122 := by
   let A := seedAt a / 122
   let B := seedAt d / 122
@@ -82,7 +82,7 @@ theorem coprime_eleven_seed_blocks_with_quotients {a d : ℕ}
   let C := Y / (A * B)
   have hFactor : A * B * C = Y := Nat.mul_div_cancel' hAB
   have factor_lower {x : ℕ} (hx : 191 ≤ x) (hDiv : 122 ∣ seedAt x) :
-      (10 : ℕ) ^ 265 < seedAt x / 122 := by
+      (10 : ℕ) ^ 394 < seedAt x / 122 := by
     apply (Nat.lt_div_iff_mul_lt_of_dvd (by decide) hDiv).mpr
     calc
       _ < (11 : ℕ) ^ 382 := by decide +kernel
@@ -102,7 +102,7 @@ theorem coprime_eleven_seed_blocks_with_quotients {a d : ℕ}
     have h₁ := Nat.mul_le_mul_left a (show 3 ≤ d by omega)
     have h₂ := Nat.mul_le_mul_right d (show 3 ≤ a by omega)
     omega
-  have hLarge : (10 : ℕ) ^ 265 * (122 * (A * B)) < seedAt (a * d) := calc
+  have hLarge : (10 : ℕ) ^ 394 * (122 * (A * B)) < seedAt (a * d) := calc
     _ ≤ (11 : ℕ) ^ 379 * 11 ^ (2 * a + 1 + (2 * d + 1)) :=
       Nat.mul_le_mul (by decide +kernel) hDivisorUpper
     _ = (11 : ℕ) ^ (379 + (2 * a + 1 + (2 * d + 1))) := (pow_add _ _ _).symm
@@ -110,9 +110,25 @@ theorem coprime_eleven_seed_blocks_with_quotients {a d : ℕ}
     _ < seedAt (a * d) := Nat.lt_add_of_pos_left (by decide)
   have hSeedFactor : seedAt (a * d) = (122 * (A * B)) * C := by
     rw [Nat.mul_assoc, hFactor, hYMul]
-  rw [Nat.mul_comm ((10 : ℕ) ^ 265), hSeedFactor] at hLarge
+  rw [Nat.mul_comm ((10 : ℕ) ^ 394), hSeedFactor] at hLarge
   exact ⟨A, B, C, hFactor.symm, factor_lower haLo ha122, factor_lower hdLo hd122,
     Nat.lt_of_mul_lt_mul_left hLarge, rfl, rfl⟩
+
+set_option exponentiation.threshold 394 in
+/-- The two blocks from the split indices are their normalized eleven seeds. -/
+theorem coprime_eleven_seed_blocks_with_quotients {a d : ℕ}
+    (ha : Odd a) (hd : Odd d) (haLo : 191 ≤ a) (hdLo : 191 ≤ d) (had : a.Coprime d)
+    (hNo2 : ¬ 2 ∣ (1 + 11 ^ (2 * (a * d))) / 122)
+    (hNo61 : ¬ 61 ∣ (1 + 11 ^ (2 * (a * d))) / 122) :
+    ∃ A B C : ℕ, (1 + 11 ^ (2 * (a * d))) / 122 = A * B * C ∧
+      10 ^ 265 < A ∧ 10 ^ 265 < B ∧ 10 ^ 265 < C ∧
+      A = (1 + 11 ^ (2 * a)) / 122 ∧ B = (1 + 11 ^ (2 * d)) / 122 := by
+  obtain ⟨A, B, C, hFactor, hA, hB, hC, hANorm, hBNorm⟩ :=
+    coprime_eleven_seed_blocks_with_quotients_large ha hd haLo hdLo had hNo2 hNo61
+  have hFloor : (10 : ℕ) ^ 265 ≤ 10 ^ 394 :=
+    Nat.pow_le_pow_right (by decide : 0 < (10 : ℕ)) (by decide : 265 ≤ 394)
+  exact ⟨A, B, C, hFactor, hFloor.trans_lt hA, hFloor.trans_lt hB, hFloor.trans_lt hC,
+    hANorm, hBNorm⟩
 
 /-- A nontrivial coprime split of the eleven half-index gives three large quotient factors. -/
 theorem coprime_eleven_seed_blocks {a d : ℕ}

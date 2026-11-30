@@ -38,10 +38,10 @@ private theorem seed_quotient_step {a q : ℕ} (ha : 0 < a) (hq : Odd q) (hqLo :
   rw [← hMul] at hLarge
   exact ⟨d, Nat.lt_of_mul_lt_mul_left hLarge, hMul.symm⟩
 
-set_option exponentiation.threshold 379 in
-/-- The eleven seed contributes one quotient above 10^265 for every odd factor in the list. -/
-theorem eleven_seed_quotient_chain {A : List ℕ} (hA : ∀ p ∈ A, Odd p ∧ 191 ≤ p) :
-    ∃ D : List ℕ, D.length = A.length ∧ (∀ x ∈ D, 10 ^ 265 < x) ∧
+set_option exponentiation.threshold 394 in
+/-- The eleven seed contributes one quotient above 10^394 for every odd factor in the list. -/
+theorem eleven_seed_quotient_chain_large {A : List ℕ} (hA : ∀ p ∈ A, Odd p ∧ 191 ≤ p) :
+    ∃ D : List ℕ, D.length = A.length ∧ (∀ x ∈ D, 10 ^ 394 < x) ∧
       1 + 11 ^ (2 * A.prod) = 122 * D.prod := by
   induction A with
   | nil => exact ⟨[], rfl, by simp, by decide +kernel⟩
@@ -55,12 +55,22 @@ theorem eleven_seed_quotient_chain {A : List ℕ} (hA : ∀ p ∈ A, Odd p ∧ 1
     refine ⟨d :: D, by simp [hLength], ?_, ?_⟩
     · intro x hx
       rcases List.mem_cons.mp hx with rfl | hx
-      · exact (by decide +kernel : (10 : ℕ) ^ 265 < 11 ^ 379).trans hd
+      · exact (by decide +kernel : (10 : ℕ) ^ 394 < 11 ^ 379).trans hd
       · exact hLarge x hx
     · simp only [List.prod_cons]
       change seedAt (q * tail.prod) = 122 * (d * D.prod)
       change seedAt tail.prod = 122 * D.prod at hFactor
       rw [Nat.mul_comm q tail.prod, hStep, hFactor]
       ac_rfl
+
+set_option exponentiation.threshold 394 in
+/-- The eleven seed contributes one quotient above 10^265 for every odd factor in the list. -/
+theorem eleven_seed_quotient_chain {A : List ℕ} (hA : ∀ p ∈ A, Odd p ∧ 191 ≤ p) :
+    ∃ D : List ℕ, D.length = A.length ∧ (∀ x ∈ D, 10 ^ 265 < x) ∧
+      1 + 11 ^ (2 * A.prod) = 122 * D.prod := by
+  obtain ⟨D, hLen, hLarge, hFactor⟩ := eleven_seed_quotient_chain_large hA
+  have hFloor : (10 : ℕ) ^ 265 ≤ 10 ^ 394 :=
+    Nat.pow_le_pow_right (by decide : 0 < (10 : ℕ)) (by decide : 265 ≤ 394)
+  exact ⟨D, hLen, fun x hx => hFloor.trans_lt (hLarge x hx), hFactor⟩
 
 end OMA.Erdos1052Z11ElevenSeedQuotientChain
