@@ -15,7 +15,7 @@ open OMA.Erdos1052Z11NearSquareEarlyTraversal
   (squareHead_mem squareFourth_mem squareFifth_mem squareSixth_mem)
 open OMA.Erdos1052Z11NearSquareLateTraversal
   (squareSeventh_mem squareEighth_mem square_leaf_of_suffix_check)
-open OMA.Erdos1052Z11NearSquareTraversal (squareProfileCheck square_suffix_of_profile_check)
+open OMA.Erdos1052Z11NearSquareTraversal (squareHeadCheck squareProfileCheck)
 open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (beforeEighthTable before_eighth_of_catalogs)
 open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
 open OMA.Erdos1052Z11TenPrefixRanges (lowerThreshold)
@@ -28,6 +28,25 @@ open private W from Erdos1052Z11Without240283
 set_option maxRecDepth 18000
 set_option maxHeartbeats 5000000
 
+/-- A checked head covers its cataloged eighth entries in the smaller ordered window. -/
+theorem eighth_gap_check_of_head_catalogs {b c p q r s t u v w : ℕ}
+    (hb : b ∈ partners) (hc : c ∈ closePrimes) (hCheck : squareHeadCheck b c (p,q,r) = true)
+    (hCat : NearFourteenEightCatalogs b c p q r s t u v w)
+    (huCap : u < 481 * 10 ^ 26) (hwCap : w < 201 * 10 ^ 29)
+    (hwOrder : w ≤ 2 * lowerThreshold (nearPrefixProducts b c [p,q,r,s,t,u,v]) + 2) :
+    squareNinthGapCheck (nearPrefixProducts b c [p,q,r,s,t,u,v]) w = true := by
+  have hs := squareFourth_mem hb hc hCat.fourth hCat.fourthCut
+  have ht := squareFifth_mem hb hc hCat.first hCat.second hCat.third hCat.fourth hCat.fifth hCat.fifthCut
+  have hu := squareSixth_mem hb hc hCat.first hCat.second hCat.third hCat.fourth hCat.fifth hCat.sixth huCap
+  have hFourth := List.all_eq_true.mp hCheck s hs
+  have hFifth := List.all_eq_true.mp hFourth t ht
+  have hSuffix := List.all_eq_true.mp hFifth u hu
+  have hVTable : v ∈ beforeEighthTable b c := before_eighth_of_catalogs hb hc
+    hCat.first hCat.second hCat.third hCat.fourth hCat.fifth hCat.sixth hCat.seventh (by simp)
+  have hv := squareSeventh_mem hb hc hCat.seventh hVTable
+  have hw := squareEighth_mem hb hc hCat.eighth hCat.eighthLower hwOrder hCat.eighthCut hwCap
+  exact square_leaf_of_suffix_check hSuffix hCat.sixthThreshold hCat.seventhThreshold hv hw
+
 /-- A verified traversal checks every eighth entry in the smaller ordered window. -/
 theorem eighth_gap_check_of_catalogs {b c p q r s t u v w : ℕ}
     (hb : b ∈ partners) (hc : c ∈ closePrimes) (hCheck : squareProfileCheck b c = true)
@@ -36,15 +55,8 @@ theorem eighth_gap_check_of_catalogs {b c p q r s t u v w : ℕ}
     (hwOrder : w ≤ 2 * lowerThreshold (nearPrefixProducts b c [p,q,r,s,t,u,v]) + 2) :
     squareNinthGapCheck (nearPrefixProducts b c [p,q,r,s,t,u,v]) w = true := by
   have hHead := squareHead_mem hCat.first hCat.second hCat.third hCat.firstCut hCat.secondCut hCat.thirdCut
-  have hs := squareFourth_mem hb hc hCat.fourth hCat.fourthCut
-  have ht := squareFifth_mem hb hc hCat.first hCat.second hCat.third hCat.fourth hCat.fifth hCat.fifthCut
-  have hu := squareSixth_mem hb hc hCat.first hCat.second hCat.third hCat.fourth hCat.fifth hCat.sixth huCap
-  have hSuffix := square_suffix_of_profile_check hCheck hHead hs ht hu
-  have hVTable : v ∈ beforeEighthTable b c := before_eighth_of_catalogs hb hc
-    hCat.first hCat.second hCat.third hCat.fourth hCat.fifth hCat.sixth hCat.seventh (by simp)
-  have hv := squareSeventh_mem hb hc hCat.seventh hVTable
-  have hw := squareEighth_mem hb hc hCat.eighth hCat.eighthLower hwOrder hCat.eighthCut hwCap
-  exact square_leaf_of_suffix_check hSuffix hCat.sixthThreshold hCat.seventhThreshold hv hw
+  exact eighth_gap_check_of_head_catalogs hb hc (List.all_eq_true.mp hCheck (p,q,r) hHead)
+    hCat huCap hwCap hwOrder
 
 /-- The profile gap check excludes a square eleven half-exponent directly on the integer. -/
 theorem exclude_near_fourteen_eleven_square_of_check {n b c k : ℕ}

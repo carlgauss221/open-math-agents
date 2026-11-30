@@ -27,10 +27,10 @@ open private W from Erdos1052Z11Without240283
 set_option maxRecDepth 24000
 set_option maxHeartbeats 4800000
 
-/-- The modular traversal delivers its gap on every compatible cataloged pair. -/
-theorem ninth_gap_of_modulo_profile {b c p q r s t u v w z : ℕ}
+/-- A modular head check delivers the gap on each of its compatible cataloged pairs. -/
+theorem ninth_gap_of_modulo_head {b c p q r s t u v w z : ℕ}
     (hb : b ∈ partners) (hc : c ∈ closePrimes)
-    (hCheck : thresholdProfileCheck b c = true)
+    (hCheck : thresholdHeadCheck b c (p,q,r) = true)
     (hCat : NearFourteenEightCatalogs b c p q r s t u v w)
     (huCap : u < 481 * 10 ^ 26) (hwCap : w < 201 * 10 ^ 29)
     (hNodup6 : ([p,q,r,s,t,u] : List ℕ).Nodup)
@@ -61,12 +61,10 @@ theorem ninth_gap_of_modulo_profile {b c p q r s t u v w z : ℕ}
     rw [← square_eighth_modulus_list_eq (b := b) (c := c) (earlier := U7) hNodup7]
     simp only [U7, M7, coreMass, mass, successors, List.prod_append, List.map_append,
       List.prod_cons, List.prod_nil, List.map_cons, List.map_nil, mul_one]
-  have hHead := squareHead_mem hCat.first hCat.second hCat.third hCat.firstCut hCat.secondCut hCat.thirdCut
   have hs := squareFourth_mem hb hc hCat.fourth hCat.fourthCut
   have ht := squareFifth_mem hb hc hCat.first hCat.second hCat.third hCat.fourth hCat.fifth hCat.fifthCut
   have hu := squareSixth_mem hb hc hCat.first hCat.second hCat.third hCat.fourth hCat.fifth hCat.sixth huCap
-  have hHeadCheck := List.all_eq_true.mp hCheck (p,q,r) hHead
-  have hFourth := List.all_eq_true.mp hHeadCheck s hs
+  have hFourth := List.all_eq_true.mp hCheck s hs
   have hFifth := List.all_eq_true.mp hFourth t ht
   have hSixth := List.all_eq_true.mp hFifth u hu
   change thresholdAtSixth b c u U6 R6 = true at hSixth
@@ -98,5 +96,26 @@ theorem ninth_gap_of_modulo_profile {b c p q r s t u v w z : ℕ}
   have hLeaf : thresholdNinthGapCheck (scaledThreshold R7) w = true := by
     simpa only [hM7, hMod7, Bool.not_true, Bool.false_or] using hW
   exact ninth_gap_of_threshold_check ((Nat.zero_le _).trans_lt hCat.eighthLower) hwz hGap hz hLeaf
+
+/-- The modular traversal delivers its gap on every compatible cataloged pair. -/
+theorem ninth_gap_of_modulo_profile {b c p q r s t u v w z : ℕ}
+    (hb : b ∈ partners) (hc : c ∈ closePrimes)
+    (hCheck : thresholdProfileCheck b c = true)
+    (hCat : NearFourteenEightCatalogs b c p q r s t u v w)
+    (huCap : u < 481 * 10 ^ 26) (hwCap : w < 201 * 10 ^ 29)
+    (hNodup6 : ([p,q,r,s,t,u] : List ℕ).Nodup)
+    (hNodup7 : ([p,q,r,s,t,u,v] : List ℕ).Nodup)
+    (hMod6 : squareEighthModuloCheck (squareEighthModulus b c ([p,q,r,s,t,u] : List ℕ).toFinset) v = true)
+    (hMod7 : squareEighthModuloCheck (squareEighthModulus b c ([p,q,r,s,t,u,v] : List ℕ).toFinset) w = true)
+    (hwz : w < z)
+    (hwOrder : w ≤ 2 * lowerThreshold (nearPrefixProducts b c [p,q,r,s,t,u,v]) + 2)
+    (hGap : (extendProducts (nearPrefixProducts b c [p,q,r,s,t,u,v]) w).1 <
+      2 * (extendProducts (nearPrefixProducts b c [p,q,r,s,t,u,v]) w).2)
+    (hz : lowerThreshold (extendProducts (nearPrefixProducts b c [p,q,r,s,t,u,v]) w) < z) :
+    let R8 := extendProducts (nearPrefixProducts b c [p,q,r,s,t,u,v]) w
+    (1 : ℚ) / 2 ^ 232 < 2 - (((R8.1 : ℚ) / R8.2) * W z) := by
+  have hHead := squareHead_mem hCat.first hCat.second hCat.third hCat.firstCut hCat.secondCut hCat.thirdCut
+  exact ninth_gap_of_modulo_head hb hc (List.all_eq_true.mp hCheck (p,q,r) hHead) hCat huCap hwCap
+    hNodup6 hNodup7 hMod6 hMod7 hwz hwOrder hGap hz
 
 end OMA.Erdos1052Z11NearModuloCoverage

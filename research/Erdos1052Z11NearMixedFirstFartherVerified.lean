@@ -1,0 +1,305 @@
+import Erdos1052Z11NearMixedFirstFartherCheck001
+import Erdos1052Z11NearMixedFirstFartherCheck002
+import Erdos1052Z11NearMixedFirstFartherCheck003
+import Erdos1052Z11NearMixedFirstFartherCheck004
+import Erdos1052Z11NearMixedFirstFartherCheck005
+import Erdos1052Z11NearMixedFirstFartherCheck006
+import Erdos1052Z11NearMixedFirstFartherCheck007
+import Erdos1052Z11NearMixedFirstFartherCheck008
+import Erdos1052Z11NearMixedFirstFartherCheck009
+import Erdos1052Z11NearMixedFirstFartherCheck010
+import Erdos1052Z11NearMixedFirstFartherCheck011
+import Erdos1052Z11NearMixedFirstFartherCheck012
+import Erdos1052Z11NearMixedFirstFartherCheck013
+import Erdos1052Z11NearMixedFirstFartherCheck015
+import Erdos1052Z11NearMixedFirstFartherCheck016
+import Erdos1052Z11NearMixedFirstFartherCheck017
+import Erdos1052Z11NearMixedFirstFartherCheck018
+import Erdos1052Z11NearMixedFirstFartherCheck020
+import Erdos1052Z11NearMixedFirstFartherCheck021
+import Erdos1052Z11NearMixedFirstFartherCheck022
+import Erdos1052Z11NearMixedFirstFartherCheck024
+import Erdos1052Z11NearMixedFirstFartherCheck026
+import Erdos1052Z11NearMixedFirstFartherCheck028
+import Erdos1052Z11NearMixedFirstFartherCheck030
+import Erdos1052Z11NearMixedFirstFartherCheck031
+import Erdos1052Z11NearMixedFirstFartherCheck032
+import Erdos1052Z11NearMixedFirstFartherCheck034
+import Erdos1052Z11NearMixedFirstFartherCheck035
+import Erdos1052Z11NearMixedFirstFartherCheck036
+import Erdos1052Z11NearMixedFirstFartherCheck038
+import Erdos1052Z11NearMixedFirstFartherCheck039
+import Erdos1052Z11NearMixedFirstFartherCheck040
+import Erdos1052Z11NearMixedFirstFartherCheck043
+import Erdos1052Z11NearMixedFirstFartherCheck044
+import Erdos1052Z11NearMixedFirstFartherCheck045
+import Erdos1052Z11NearMixedFirstFartherCheck046
+import Erdos1052Z11NearMixedFirstFartherCheck047
+import Erdos1052Z11NearMixedFirstFartherCheck048
+import Erdos1052Z11NearMixedFirstFartherCheck049
+import Erdos1052Z11NearMixedFirstFartherCheck050
+import Erdos1052Z11NearMixedFirstFartherCheck051
+import Erdos1052Z11NearMixedFirstFartherCheck052
+import Erdos1052Z11NearMixedFirstFartherCheck053
+import Erdos1052Z11NearMixedFirstFartherCheck054
+import Erdos1052Z11NearMixedFirstFartherCheck055
+import Erdos1052Z11NearMixedFirstFartherCheck056
+import Erdos1052Z11NearMixedFirstFartherCheck057
+import Erdos1052Z11NearMixedFirstFartherCheck060
+import Erdos1052Z11NearMixedFirstFartherCheck063
+import Erdos1052Z11NearMixedFirstFartherCheck064
+import Erdos1052Z11NearMixedFirstFartherCheck065
+import Erdos1052Z11NearMixedFirstFartherCheck066
+import Erdos1052Z11NearMixedFirstFartherCheck067
+import Erdos1052Z11NearMixedFirstFartherCheck068
+import Erdos1052Z11NearMixedFirstFartherCheck070
+import Erdos1052Z11NearMixedFirstFartherCheck071
+import Erdos1052Z11NearMixedFirstFartherCheck072
+import Erdos1052Z11NearMixedFirstFartherCheck073
+import Erdos1052Z11NearMixedFirstFartherCheck074
+import Erdos1052Z11NearMixedFirstFartherCheck076
+import Erdos1052Z11NearMixedFirstFartherCheck078
+import Erdos1052Z11NearMixedFirstFartherCheck079
+import Erdos1052Z11NearMixedFirstFartherCheck081
+import Erdos1052Z11NearMixedFirstFartherCheck082
+import Erdos1052Z11NearModuloTraversal
+import Erdos1052Z11NearSquareFirstFartherCheck000
+import Erdos1052Z11NearSquareFirstFartherCheck002
+import Erdos1052Z11NearSquareFirstFartherCheck003
+import Erdos1052Z11NearSquareFirstFartherCheck004
+import Erdos1052Z11NearSquareFirstFartherCheck005
+import Erdos1052Z11NearSquareFirstFartherCheck006Part004
+import Erdos1052Z11NearSquareFirstFartherCheck006Part006
+import Erdos1052Z11NearSquareFirstFartherCheck008
+import Erdos1052Z11NearSquareFirstFartherCheck009
+import Erdos1052Z11NearSquareFirstFartherCheck010
+import Erdos1052Z11NearSquareFirstFartherCheck011
+import Erdos1052Z11NearSquareFirstFartherCheck013
+import Erdos1052Z11NearSquareFirstFartherCheck014
+import Erdos1052Z11NearSquareFirstFartherCheck015
+import Erdos1052Z11NearSquareFirstFartherCheck016
+import Erdos1052Z11NearSquareFirstFartherCheck017Part001
+import Erdos1052Z11NearSquareFirstFartherCheck018
+import Erdos1052Z11NearSquareFirstFartherCheck019
+import Erdos1052Z11NearSquareFirstFartherCheck020
+import Erdos1052Z11NearSquareFirstFartherCheck021Part005
+import Erdos1052Z11NearSquareFirstFartherCheck022
+import Erdos1052Z11NearSquareFirstFartherCheck024
+import Erdos1052Z11NearSquareFirstFartherCheck025
+import Erdos1052Z11NearSquareFirstFartherCheck026Part007
+import Erdos1052Z11NearSquareFirstFartherCheck027
+import Erdos1052Z11NearSquareFirstFartherCheck028
+import Erdos1052Z11NearSquareFirstFartherCheck029
+import Erdos1052Z11NearSquareFirstFartherCheck030
+import Erdos1052Z11NearSquareFirstFartherCheck031
+import Erdos1052Z11NearSquareFirstFartherCheck032
+import Erdos1052Z11NearSquareFirstFartherCheck033
+import Erdos1052Z11NearSquareFirstFartherCheck035
+import Erdos1052Z11NearSquareFirstFartherCheck037Part000
+import Erdos1052Z11NearSquareFirstFartherCheck037Part005
+import Erdos1052Z11NearSquareFirstFartherCheck040
+import Erdos1052Z11NearSquareFirstFartherCheck041
+import Erdos1052Z11NearSquareFirstFartherCheck043
+import Erdos1052Z11NearSquareFirstFartherCheck044
+import Erdos1052Z11NearSquareFirstFartherCheck046
+import Erdos1052Z11NearSquareFirstFartherCheck048
+import Erdos1052Z11NearSquareFirstFartherCheck050
+import Erdos1052Z11NearSquareFirstFartherCheck051Part001
+import Erdos1052Z11NearSquareFirstFartherCheck051Part008
+import Erdos1052Z11NearSquareFirstFartherCheck053
+import Erdos1052Z11NearSquareFirstFartherCheck056
+import Erdos1052Z11NearSquareFirstFartherCheck058
+import Erdos1052Z11NearSquareFirstFartherCheck060
+import Erdos1052Z11NearSquareFirstFartherCheck062
+import Erdos1052Z11NearSquareFirstFartherCheck064Part001
+import Erdos1052Z11NearSquareFirstFartherCheck065
+import Erdos1052Z11NearSquareFirstFartherCheck066
+import Erdos1052Z11NearSquareFirstFartherCheck067
+import Erdos1052Z11NearSquareFirstFartherCheck069
+import Erdos1052Z11NearSquareFirstFartherCheck071
+import Erdos1052Z11NearSquareFirstFartherCheck074
+import Erdos1052Z11NearSquareFirstFartherCheck075
+import Erdos1052Z11NearSquareFirstFartherCheck076
+import Erdos1052Z11NearSquareFirstFartherCheck077
+import Erdos1052Z11NearSquareFirstFartherCheck079Part006
+import Erdos1052Z11NearSquareFirstFartherHeadCover
+
+namespace OMA.Erdos1052Z11NearSquareNumerics
+
+open OMA.Erdos1052Z11NearSquareEarlyTraversal (squareHeads squareFourthChoices squareFifthChoices)
+open OMA.Erdos1052Z11NearModuloTraversal
+  (thresholdProfileCheck thresholdHeadCheck thresholdHeadFourthCheck thresholdAtFifth thresholdAtFourth)
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+
+set_option maxRecDepth 45000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+open OMA.Erdos1052Z11NearSquareTraversal (squareHeadCheck)
+
+def mixedFirstFartherHeadCheck (head : ℕ × ℕ × ℕ) : Bool :=
+  squareHeadCheck 57541523965341613 40509232342592651263 head || thresholdHeadCheck 57541523965341613 40509232342592651263 head
+
+private theorem mixedFirstFarther_of_legacy {rows : List (ℕ × ℕ × ℕ)}
+    (h : rows.all (squareHeadCheck 57541523965341613 40509232342592651263) = true) :
+    rows.all mixedFirstFartherHeadCheck = true :=
+  List.all_eq_true.mpr fun datum hMem =>
+    Bool.or_eq_true_iff.mpr (Or.inl (List.all_eq_true.mp h datum hMem))
+
+private theorem mixedFirstFarther_of_modulo {rows : List (ℕ × ℕ × ℕ)}
+    (h : rows.all (thresholdHeadCheck 57541523965341613 40509232342592651263) = true) :
+    rows.all mixedFirstFartherHeadCheck = true :=
+  List.all_eq_true.mpr fun datum hMem =>
+    Bool.or_eq_true_iff.mpr (Or.inr (List.all_eq_true.mp h datum hMem))
+
+theorem mixedFirstFarther_verified :
+    (squareHeads 57541523965341613 40509232342592651263).all mixedFirstFartherHeadCheck = true := by
+  rw [squareFirstFartherHeadCover]
+  simp only [List.all_append,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads0Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads1Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads2Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads3Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads4Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads5Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads6Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads7Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads8Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads9Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads10Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads11Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads12Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads13Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads14Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads15Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads16Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads17Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads18Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads19Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads20Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads21Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads22Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads23Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads24Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads25Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads26Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads27Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads28Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads29Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads30Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads31Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads32Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads33Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads34Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads35Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads36Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads37Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads38Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads39Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads40Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads41Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads42Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads43Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads44Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads45Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads46Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads47Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads48Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads49Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads50Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads51Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads52Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads53Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads54Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads55Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads56Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads57Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads58Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads59Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads60Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads61Checked,
+    mixedFirstFarther_of_legacy squareFirstFartherHeads62Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads63Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads64Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads65Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads66Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads67Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads68Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads69Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads70Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads71Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads72Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads73Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads74Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads75Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads76Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads77Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads78Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads79Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads80Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads81Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads82Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads83Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads84Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads85Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads86Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads87Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads88Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads89Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads90Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads91Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads92Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads93Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads94Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads95Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads96Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads97Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads98Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads99Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads100Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads101Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads102Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads103Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads104Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads105Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads106Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads107Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads108Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads109Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads110Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads111Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads112Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads113Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads114Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads115Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads116Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads117Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads118Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads119Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads120Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads121Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads122Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads123Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads124Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads125Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads126Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads127Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads128Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads129Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads130Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads131Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads132Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads133Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads134Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads135Checked,
+    mixedFirstFarther_of_modulo modularFirstFartherHeads136Checked, Bool.and_self]
+
+
+theorem mixedFirstFarther_head_checks {head : ℕ × ℕ × ℕ}
+    (h : head ∈ squareHeads 57541523965341613 40509232342592651263) :
+    squareHeadCheck 57541523965341613 40509232342592651263 head = true ∨ thresholdHeadCheck 57541523965341613 40509232342592651263 head = true :=
+  Bool.or_eq_true_iff.mp (List.all_eq_true.mp mixedFirstFarther_verified head h)
+
+end OMA.Erdos1052Z11NearSquareNumerics

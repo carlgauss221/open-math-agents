@@ -1,0 +1,34 @@
+import Erdos1052Z11NearSquareFirstFartherCheck037Part001
+import Erdos1052Z11NearSquareFirstFartherCheck037Part002
+import Erdos1052Z11NearSquareFirstFartherCheck037Part003
+import Erdos1052Z11NearSquareFirstFartherCheck037Part004
+import Erdos1052Z11NearSquareFirstFartherCheck036
+import Erdos1052Z11NearSquareFirstFartherHeads
+
+namespace OMA.Erdos1052Z11NearSquareNumerics
+
+open OMA.Erdos1052Z11NearSquareEarlyTraversal (squareHeads squareFourthChoices squareFifthChoices)
+open OMA.Erdos1052Z11NearSquareTraversal
+  (squareProfileCheck squareHeadCheck squareHeadFourthCheck squareAtFifth squareAtFourth)
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+
+set_option maxRecDepth 45000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+theorem squareFirstFartherHeads34Row7Complete :
+    squareHeadCheck 57541523965341613 40509232342592651263 (70243201813508792023,111400390403704158943,7542082625862726303871) = true := by
+  decide +kernel
+
+theorem squareFirstFartherHeads34Row8Complete :
+    squareHeadCheck 57541523965341613 40509232342592651263 (70243201813508792023,111400390403704158943,8439961874473915773151) = true := by
+  decide +kernel
+
+theorem squareFirstFartherHeads34Checked :
+    squareFirstFartherHeads34.all (squareHeadCheck 57541523965341613 40509232342592651263) = true := by
+  simp only [squareFirstFartherHeads34, List.all_cons, List.all_nil, squareFirstFartherHeads34Row0Complete, squareFirstFartherHeads34Row1Complete, squareFirstFartherHeads34Row2Complete, squareFirstFartherHeads34Row3Complete, squareFirstFartherHeads34Row4Complete, squareFirstFartherHeads34Row5Complete, squareFirstFartherHeads34Row6Complete, squareFirstFartherHeads34Row7Complete, squareFirstFartherHeads34Row8Complete, Bool.and_self]
+
+
+end OMA.Erdos1052Z11NearSquareNumerics
