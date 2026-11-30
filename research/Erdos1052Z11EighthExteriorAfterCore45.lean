@@ -45,13 +45,17 @@ set_option maxRecDepth 22000
 set_option maxHeartbeats 9000000
 set_option exponentiation.threshold 512
 
-/-- The eighth exterior minimum is bounded in both far profiles, and its
-odd successor factors other than 11 belong to the first seven or the core. -/
-theorem far_eighth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+/-- Bound the eighth exterior minimum and the support of its successor using
+a supplied estimate for the roots supported by 2 and 11. -/
+theorem far_eighth_minimum_of_pure_bound {n b L : ℕ} {A : ℚ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n)
+    (hL : 3 ≤ L) (hANonneg : 0 ≤ A)
+    (hPure : ∀ R : Finset ℕ, (∀ x ∈ R, x.Prime ∧ L ≤ x) →
+      (∀ x ∈ R, ∃ a j : ℕ, x + 1 = 2 ^ a * 11 ^ j) → (∏ x ∈ R, B x) ≤ A)
+    (hCap : (2 - 1 / (10 : ℚ) ^ 26) * (B L ^ 24 * A) < 2) :
     let C := coreWith2179742219647188991 b
     let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
     ∃ p ∈ P \ C, ∃ q ∈ P \ insert p C, ∃ r ∈ P \ insert q (insert p C),
@@ -63,7 +67,7 @@ theorem far_eighth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
       t ∈ fifthCandidates b ∧ u ∈ sixthCandidates b ∧ v ∈ seventhCandidates b ∧
       fifthCoreFloor b ≤ s ∧ sixthCoreFloor b ≤ t ∧ seventhCoreFloor b ≤ u ∧
       p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ u < v ∧ v < w ∧ u < (10 : ℕ) ^ 26 ∧ v < 1200000000000000000000000000 ∧
-      w < 60000000000000000000000000000 ∧
+      w < L ∧
       (∀ x ∈ P \ C, p ≤ x) ∧ (∀ x ∈ P \ insert p C, q ≤ x) ∧
       (∀ x ∈ P \ insert q (insert p C), r ≤ x) ∧
       (∀ x ∈ P \ insert r (insert q (insert p C)), s ≤ x) ∧
@@ -212,21 +216,17 @@ theorem far_eighth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
           hpHi hqHi hrHi hsHi htHi huSmall hvSmall hRaw6 hDisjoint hvCases
         rw [← hProd7, ← hSeedProd] at hCases
         exact hCases.resolve_left (not_le_of_gt (core_prod_lt_two hP E hD7P))
-  let L : ℕ := 60000000000000000000000000000
-  have hTailNonneg : 0 ≤ B L ^ 24 * (1 / (1 - tailDelta L 30)) :=
-    mul_nonneg (pow_nonneg (B_nonneg (show 1 ≤ L by decide)) _)
-      (div_nonneg zero_le_one (sub_nonneg.mpr tailDelta_6e28_lt_one.le))
-  have hCap : seedRatio 382 78 * (∏ x ∈ D7, W x) * (B L ^ 24 * (1 / (1 - tailDelta L 30))) < 2 :=
-    (mul_le_mul_of_nonneg_right hGap7 hTailNonneg).trans_lt seventh_prefix_gap_tail_cap
+  have hTailNonneg : 0 ≤ B L ^ 24 * A :=
+    mul_nonneg (pow_nonneg (B_nonneg ((by decide : 1 ≤ 3).trans hL)) _) hANonneg
+  have hAugmentedCap : seedRatio 382 78 * (∏ x ∈ D7, W x) * (B L ^ 24 * A) < 2 :=
+    (mul_le_mul_of_nonneg_right hGap7 hTailNonneg).trans_lt hCap
   have hCard : (availableCoreFactors C).card + 7 ≤ 24 := by
     change (availableCoreFactors (coreWith2179742219647188991 b)).card + 7 ≤ 24
     rw [available_count b hb]
   obtain ⟨hm, he⟩ := seed_exponents_ge hP E hm4 he4 hb hCoreP
   obtain ⟨w, hw, hwHi, hEighth, hwSupport⟩ :=
     least_exterior_after_seven_insert_lt_of_pure_cap hP E hCoreP hpP hqP hrP hsP htP huP hvP hm he hCard
-      (show 3 ≤ L by decide)
-      (fun R hR hShape => pure_successor_prod_le (show 3 ≤ L by decide) (fun x hx => (hR x hx).2)
-        hShape tailDelta_6e28_lt_one) hCap
+      hL hPure hAugmentedCap
   have hvw : v < w := by
     obtain ⟨hwP, hwOut⟩ := Finset.mem_sdiff.mp hw
     refine lt_of_le_of_ne (hSeventh w (Finset.mem_sdiff.mpr ⟨hwP, ?_⟩)) ?_
@@ -238,5 +238,64 @@ theorem far_eighth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     hvList, hsFloor, htFloor, huFloor, hpq, hqr, hrs, hst, htu, huv, hvw, huHi, hvHi, hwHi, hFirst,
     hSecond, hThird, hFourth, hFifth, hSixth, hSeventh, hEighth, hSupport, htSource, huSupport, huSource,
     huUnique, huCore, huCoreList, hvSupport, hvSource, hvUnique, hvCore, hvCoreList, hwSupport⟩
+
+/-- The eighth exterior minimum is bounded in both far profiles, and its
+odd successor factors other than 11 belong to the first seven or the core. -/
+theorem far_eighth_minimum {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let C := coreWith2179742219647188991 b
+    let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+    ∃ p ∈ P \ C, ∃ q ∈ P \ insert p C, ∃ r ∈ P \ insert q (insert p C),
+      ∃ s ∈ P \ insert r (insert q (insert p C)), ∃ t ∈ P \ insert s (insert r (insert q (insert p C))),
+      ∃ u ∈ P \ insert t (insert s (insert r (insert q (insert p C)))),
+      ∃ v ∈ P \ insert u (insert t (insert s (insert r (insert q (insert p C))))),
+      ∃ w ∈ P \ insert v (insert u (insert t (insert s (insert r (insert q (insert p C)))))),
+      (p, q) ∈ weightedSecondPairs b ∧ r ∈ secondCandidates b ∧ s ∈ shortFourthCandidates b ∧
+      t ∈ fifthCandidates b ∧ u ∈ sixthCandidates b ∧ v ∈ seventhCandidates b ∧
+      fifthCoreFloor b ≤ s ∧ sixthCoreFloor b ≤ t ∧ seventhCoreFloor b ≤ u ∧
+      p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ u < v ∧ v < w ∧ u < (10 : ℕ) ^ 26 ∧ v < 1200000000000000000000000000 ∧
+      w < 60000000000000000000000000000 ∧
+      (∀ x ∈ P \ C, p ≤ x) ∧ (∀ x ∈ P \ insert p C, q ≤ x) ∧
+      (∀ x ∈ P \ insert q (insert p C), r ≤ x) ∧
+      (∀ x ∈ P \ insert r (insert q (insert p C)), s ≤ x) ∧
+      (∀ x ∈ P \ insert s (insert r (insert q (insert p C))), t ≤ x) ∧
+      (∀ x ∈ P \ insert t (insert s (insert r (insert q (insert p C)))), u ≤ x) ∧
+      (∀ x ∈ P \ insert u (insert t (insert s (insert r (insert q (insert p C))))), v ≤ x) ∧
+      (∀ x ∈ P \ insert v (insert u (insert t (insert s (insert r (insert q (insert p C)))))), w ≤ x) ∧
+      (∀ x ∈ ({p, q, r, s} : Finset ℕ),
+        ∀ v : ℕ, v.Prime → v ≠ 2 → v ≠ 11 → v ∣ x + 1 → v ∈ C) ∧
+      (∀ v ∈ ({p, q, r, s} : Finset ℕ), v ∣ t + 1 → (v, t) ∈ fifthSourcePairs b) ∧
+      (∀ v : ℕ, v.Prime → v ≠ 2 → v ≠ 11 → v ∣ u + 1 →
+        v ∈ insert t (insert s (insert r (insert q (insert p C))))) ∧
+      (∀ v ∈ ({p, q, r, s, t} : Finset ℕ), v ∣ u + 1 →
+        (v, u) ∈ sixthSourcePairs b ∧
+          ∃ a j : ℕ, 1 ≤ a ∧ a ≤ 20 ∧ j ≤ 5 ∧ u + 1 = 2 ^ a * 11 ^ j * v) ∧
+      (∀ v ∈ ({p, q, r, s, t} : Finset ℕ), ∀ w ∈ ({p, q, r, s, t} : Finset ℕ),
+        v ∣ u + 1 → w ∣ u + 1 → v = w) ∧
+      ((∀ v ∈ ({p, q, r, s, t} : Finset ℕ), ¬ v ∣ u + 1) →
+        ∀ v : ℕ, v.Prime → v ≠ 2 → v ≠ 11 → v ∣ u + 1 → v ∈ C) ∧
+      ((∀ v ∈ ({p, q, r, s, t} : Finset ℕ), ¬ v ∣ u + 1) → u ∈ sixthCoreCandidates b) ∧
+      (∀ d : ℕ, d.Prime → d ≠ 2 → d ≠ 11 → d ∣ v + 1 →
+        d ∈ insert u (insert t (insert s (insert r (insert q (insert p C)))))) ∧
+      (∀ d ∈ ({p, q, r, s, t, u} : Finset ℕ), d ∣ v + 1 →
+        (d, v) ∈ seventhSourcePairs b ∧
+          ∃ a j : ℕ, 1 ≤ a ∧ a ≤ 24 ∧ j ≤ 6 ∧ v + 1 = 2 ^ a * 11 ^ j * d) ∧
+      (∀ d ∈ ({p, q, r, s, t, u} : Finset ℕ), ∀ e ∈ ({p, q, r, s, t, u} : Finset ℕ),
+        d ∣ v + 1 → e ∣ v + 1 → d = e) ∧
+      ((∀ d ∈ ({p, q, r, s, t, u} : Finset ℕ), ¬ d ∣ v + 1) →
+        ∀ d : ℕ, d.Prime → d ≠ 2 → d ≠ 11 → d ∣ v + 1 → d ∈ C) ∧
+      ((∀ d ∈ ({p, q, r, s, t, u} : Finset ℕ), ¬ d ∣ v + 1) → v ∈ seventhCoreCandidates b) ∧
+      (∀ d : ℕ, d.Prime → d ≠ 2 → d ≠ 11 → d ∣ w + 1 →
+        d ∈ insert v (insert u (insert t (insert s (insert r (insert q (insert p C))))))) := by
+  let L : ℕ := 60000000000000000000000000000
+  have hL : 3 ≤ L := by decide
+  exact far_eighth_minimum_of_pure_bound (L := L) (A := 1 / (1 - tailDelta L 30))
+    h hS hm4 he4 hb hCore hAbsent hL
+    (div_nonneg zero_le_one (sub_nonneg.mpr tailDelta_6e28_lt_one.le))
+    (fun R hR hShape => pure_successor_prod_le hL (fun x hx => (hR x hx).2) hShape tailDelta_6e28_lt_one)
+    seventh_prefix_gap_tail_cap
 
 end OMA.Erdos1052Z11EighthExteriorAfterCore45
