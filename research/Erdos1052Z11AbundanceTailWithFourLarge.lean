@@ -82,4 +82,14 @@ theorem abundance_tail_le_pow_of_five_large {Q H : Finset ℕ} {L k : ℕ}
   exact (by decide +kernel : W (10 ^ 39) ^ 5 ≤ W (10 ^ 30)).trans
     (weight_antitone_of_pos hL hLHi)
 
+/-- Five large factors at the eleventh-prime cut leave at most one other weight. -/
+theorem abundance_tail_le_pow_of_five_large_at_eleventh_cut {Q H : Finset ℕ}
+    (hH : H ⊆ Q) (hHCard : H.card = 5) (hCard : Q.card ≤ 6)
+    (hBig : ∀ p ∈ H, 4 * 10 ^ 60 ≤ p) (hFloor : ∀ p ∈ Q, 5 * 10 ^ 59 ≤ p) :
+    (∏ p ∈ Q, W p) ≤ W (5 * 10 ^ 59) ^ 2 := by
+  refine abundance_tail_le_pow_of_grouped_weights hH (by omega) hBig
+    (by decide) (by decide) hFloor ?_
+  rw [hHCard]
+  decide +kernel
+
 end OMA.Erdos1052Z11AbundanceTailWithFourLarge
