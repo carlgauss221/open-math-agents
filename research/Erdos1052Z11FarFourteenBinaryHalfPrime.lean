@@ -23,7 +23,8 @@ open OMA.Erdos1052Z11CompositeBinaryHalfBlocks (composite_binary_half_has_two_hu
 open OMA.Erdos1052Z11LargeBinaryBlockExclusion (binary_seed_too_small_of_large_coprime_blocks)
 open OMA.Erdos1052Z11FarFourteenCompositeTenthBound (far_fourteen_composite_tenth_bound)
 open OMA.Erdos1052Z11LargeBinaryExteriorPair (exterior_prime_gt_1200)
-open OMA.Erdos1052Z11LargeTailAbundanceGap (far_ten_small_with_large_tail_impossible)
+open OMA.Erdos1052Z11LargeTailAbundanceGap (no_abundance_balance_of_large_tail)
+open OMA.Erdos1052Z11ExteriorSeedBounds (abundance_eq_of_balance)
 open private length_ge_two_of_nonprime_product from Erdos1052Z11CompositeBinaryHalfBlocks
 
 set_option maxRecDepth 13000
@@ -33,19 +34,20 @@ open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
 
 set_option exponentiation.threshold 4100
 
-private theorem far_fourteen_composite_binary_tail {n b : ℕ}
+/-- Ten bounded exterior primes force a prime binary half-exponent. -/
+theorem core45_binary_half_prime_of_ten_small_exteriors {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) (he382 : 382 ≤ n.factorization 11)
-    (hNonPrime : ¬ (padicValNat 2 n / 2).Prime) :
+    (he382 : 382 ≤ n.factorization 11) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let C := coreWith2179742219647188991 b
     let T := P \ C
-    T.card ≤ 14 → ∃ U ⊆ T, U.card = 10 ∧ (∀ p ∈ U, p < 52 * 10 ^ 28) ∧
-      (P \ (C ∪ U)).card ≤ 4 ∧ (∀ p ∈ P \ (C ∪ U), 10 ^ 1198 ≤ p) ∧
-      12530018 ≤ padicValNat 2 n ∧ 3579647 < n.factorization 11 := by
+    T.card ≤ 14 →
+    (∃ U ⊆ T, U.card = 10 ∧ (∀ p ∈ U, p < 10 ^ 39) ∧
+      (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 874 ∧ (∏ p ∈ U, p) ≤ 10 ^ 298) →
+    (padicValNat 2 n / 2).Prime := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
   let T := P \ C
@@ -53,17 +55,15 @@ private theorem far_fourteen_composite_binary_tail {n b : ℕ}
   let s := m / 2
   let k := s.primeFactorsList.length
   let X := (2 ^ m + 1) / 5
-  change T.card ≤ 14 → _
-  intro hCount
+  change T.card ≤ 14 → _ → _
+  intro hCount hPrefix
+  by_contra hNonPrime
   have hmBig : 12530018 ≤ m :=
     (core45_binary_5006_and_half_prime_or_ge_12530018 h hS hm4 he4 hb hCore).2.resolve_left hNonPrime
   have hs : 1 < s := by dsimp [s]; omega
   have hLower (p : ℕ) (hp : p.Prime) (hDiv : p ∣ s) : 2503 ≤ p :=
     core45_binary_half_prime_ge_2503 h hS hm4 he4 hb hCore hp hDiv
-  obtain ⟨U, hU, hUCard, hSmall, hWeight⟩ :=
-    far_fourteen_composite_tenth_bound h hS hm4 he4 hb hCore hAbsent he382 hNonPrime hCount
-  have hU39 (p : ℕ) (hp : p ∈ U) : p < 10 ^ 39 :=
-    (hSmall p hp).trans_le (by decide)
+  obtain ⟨U, hU, hUCard, hU39, hWeight, hUProd⟩ := hPrefix
   obtain ⟨V, hV, hVCard, hVFact⟩ :=
     core45_binary_half_large_exterior_factors h hS hm4 he4 hb hCore hCount
   change V.card = k at hVCard
@@ -90,8 +90,8 @@ private theorem far_fourteen_composite_binary_tail {n b : ℕ}
     binary_seed_too_small_of_large_coprime_blocks (by omega : 1256 ≤ m) (by omega : 0 < m)
       hCo (hBlocks ▸ hXDiv) (hBigCut.trans hA).le (hBigCut.trans hB).le hu hLarge
   obtain ⟨q, hq, r, hr, hqNot, hrNot, hCover, hqY, hrNoB, hrq, hrPow, hRel⟩ :=
-    core45_saturated_binary_family_with_eleven_source (A := 806)
-      h hS hm4 he4 hb hCore he382 (by rw [hUCard, hVTwo]) (by rw [hVTwo]; decide)
+    core45_saturated_binary_family_with_eleven_source (A := 874)
+      h hS hm4 he4 hb hCore he382 (by rw [hUCard, hVTwo]) (by rw [hVTwo])
       hExclude hCount hU hV hU39 hWeight hVFact
   change T = insert r (insert q (U ∪ V)) at hCover
   have hUV : Disjoint U V := Finset.disjoint_left.mpr fun p hpU hpV =>
@@ -104,9 +104,6 @@ private theorem far_fourteen_composite_binary_tail {n b : ℕ}
   have hXSmall : X ∣ ∏ p ∈ U ∪ V, p := by
     rw [hCover, Finset.prod_insert hrNot, Finset.prod_insert hqNot] at hX
     exact hXQ.dvd_of_dvd_mul_left (hXR.dvd_of_dvd_mul_left hX)
-  have hUProd : (∏ p ∈ U, p) ≤ 10 ^ 298 := calc
-    _ ≤ (52 * 10 ^ 28) ^ U.card := Finset.prod_le_pow_card U id _ fun p hp => (hSmall p hp).le
-    _ ≤ _ := by rw [hUCard]; decide +kernel
   have hVBig := exterior_prime_gt_1200 hUV (fun p hp => hPrime p (Finset.union_subset hU hV hp))
     hVTwo hUProd (hBlocks ▸ hXSmall) hA hB
   have hrBig : (10 : ℕ) ^ 1200 < r := by
@@ -114,7 +111,7 @@ private theorem far_fourteen_composite_binary_tail {n b : ℕ}
     exact ((by decide +kernel : (10 : ℕ) ^ 1200 + 1 < 2 ^ 4000).trans_le
       (Nat.pow_le_pow_right Nat.zero_lt_two (by omega : 4000 ≤ m - 1256))).trans_le
       (Nat.le_of_dvd (Nat.succ_pos r) hrPow)
-  obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
+  obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
   have hrInfo := hP r (Finset.mem_sdiff.mp hr).1
   have hqInfo := hP q (Finset.mem_sdiff.mp hq).1
   have hqBig : (10 : ℕ) ^ 1200 < q := by
@@ -156,7 +153,24 @@ private theorem far_fourteen_composite_binary_tail {n b : ℕ}
     · exact hrBig.le
     · exact hqBig.le
     · exact (hVBig p hpV).le
-  exact ⟨U, hU, hUCard, hSmall, hRestCard, hRestBig, hmBig, by omega⟩
+  have hCDisjoint : Disjoint C U := Finset.disjoint_left.mpr fun p hpC hpU =>
+    (Finset.mem_sdiff.mp (hU hpU)).2 hpC
+  have hD : C ∪ U ⊆ P := Finset.union_subset hCoreP (hU.trans Finset.sdiff_subset)
+  have hDen : (∏ p ∈ C ∪ U, p) ≤ (10 : ℕ) ^ 1153 := by
+    have hCoreProd : ∀ a ∈ partners,
+        (∏ p ∈ coreWith2179742219647188991 a, p) ≤ (10 : ℕ) ^ 855 := by decide +kernel
+    rw [Finset.prod_union hCDisjoint]
+    calc
+      _ ≤ (10 : ℕ) ^ 855 * 10 ^ 298 := Nat.mul_le_mul (hCoreProd b hb) hUProd
+      _ = _ := (pow_add _ _ _).symm
+  have hmScale : (10 : ℕ) ^ 1198 ≤ 2 ^ m :=
+    (by decide +kernel : (10 : ℕ) ^ 1198 ≤ 2 ^ 4000).trans
+      (Nat.pow_le_pow_right Nat.zero_lt_two (by omega))
+  have heScale : (10 : ℕ) ^ 1198 ≤ 11 ^ n.factorization 11 :=
+    (Nat.pow_le_pow_left (by decide : (10 : ℕ) ≤ 11) _).trans
+      (Nat.pow_le_pow_right (by decide) (by omega))
+  exact no_abundance_balance_of_large_tail (fun p hp => (hP p hp).1.pos) hD hDen
+    hRestCard hRestBig hmScale heScale (by decide +kernel) (abundance_eq_of_balance hP E)
 
 /-- In either far profile with at most fourteen exterior primes,
 the binary half-exponent is prime. -/
@@ -172,9 +186,13 @@ theorem far_fourteen_binary_half_prime {n b : ℕ}
   dsimp only
   intro hCount
   by_contra hNonPrime
-  obtain ⟨U, hU, hCard, hSmall, hTailCard, hTail, hm, he⟩ :=
-    far_fourteen_composite_binary_tail h hS hm4 he4 hb hCore hAbsent he382 hNonPrime hCount
-  obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
-  exact far_ten_small_with_large_tail_impossible hP E hb hCoreP hU hCard hSmall hTailCard hTail hm he
+  obtain ⟨U, hU, hCard, hSmall, hWeight⟩ :=
+    far_fourteen_composite_tenth_bound h hS hm4 he4 hb hCore hAbsent he382 hNonPrime hCount
+  have hUProd : (∏ p ∈ U, p) ≤ 10 ^ 298 := calc
+    _ ≤ (52 * 10 ^ 28) ^ U.card := Finset.prod_le_pow_card U id _ fun p hp => (hSmall p hp).le
+    _ ≤ _ := by rw [hCard]; decide +kernel
+  exact hNonPrime (core45_binary_half_prime_of_ten_small_exteriors h hS hm4 he4 hb hCore he382 hCount
+    ⟨U, hU, hCard, fun p hp => (hSmall p hp).trans_le (by decide),
+      hWeight.trans (by decide), hUProd⟩)
 
 end OMA.Erdos1052Z11FarFourteenBinaryHalfPrime
