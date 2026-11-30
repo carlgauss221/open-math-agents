@@ -11,41 +11,44 @@ open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
 open OMA.Erdos1052Z11FarSquareTenthExterior (far_tail_cap_from_five_large)
-open OMA.Erdos1052Z11RefinedFarNineWithTailCap (refined_far_nine_of_tail_cap)
+open OMA.Erdos1052Z11RefinedFarNineWithTailCap (refined_far_nine_of_short_tail_cap)
 open OMA.Erdos1052Z11RefinedFarNineArithmetic (refined_far_nine_product_and_weight)
 open OMA.Erdos1052Z11FarPrefixSeedExclusions (far_three_prefix_seed_sources)
 open OMA.Erdos1052Z11Core45SeedSmallOrders (five_dvd_binary_seed)
+open private W from Erdos1052Z11Without240283
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
 
 set_option maxRecDepth 16000
 set_option maxHeartbeats 5000000
 
-/-- Five large exteriors give a refined nine-prime prefix whose binary seed divisors
-have bounded product. -/
-theorem core45_far_nine_prefix_with_binary_product_of_five_large {n b : ℕ} {H : Finset ℕ}
+/-- A tail cap through nine exteriors gives a refined prefix whose binary
+seed divisors have bounded product. -/
+theorem core45_far_nine_prefix_with_binary_product_of_short_tail_cap {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let C := coreWith2179742219647188991 b
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
-    let T := P \ coreWith2179742219647188991 b
-    T.card ≤ 16 → H ⊆ T → H.card = 5 → (∀ p ∈ H, 10 ^ 39 ≤ p) →
+    let T := P \ C
+    (∀ (D : Finset ℕ) (j L : ℕ), j ≤ 9 → D ⊆ P → D.card = C.card + j →
+      (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
+      (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j)) →
     ∃ U ⊆ T, U.card = 9 ∧ (∀ p ∈ U, p < 134 * 10 ^ 26) ∧
       (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 708 ∧ (∏ p ∈ U, p) ≤ 7 * 10 ^ 213 ∧
       (∏ p ∈ U.filter (fun p => p ∣ (2 ^ padicValNat 2 n + 1) / 5), p) ≤ 3 * 10 ^ 150 := by
+  dsimp only
+  intro hTail
   let C := coreWith2179742219647188991 b
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let T := P \ C
-  change T.card ≤ 16 → H ⊆ T → _
-  intro hCount hH hHCard hHBig
-  obtain ⟨hP, _, hCP⟩ := balance_of_n_with_core h hS hb hCore
-  have hTail := far_tail_cap_from_five_large hCP hCount hH hHCard hHBig
+  obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, v, hv, w, hw, y, hy,
     hPair, _hrList, hsList, _htList, _huList, _hvList, _hwList, _hsFloor, _htFloor, _huFloor,
     hpq, hqr, hrs, hst, htu, huv, hvw, hwy,
     htHi, huHi, hvHi, hwHi, hyHi, hFirst, hSecond, hThird, _⟩ :=
-    refined_far_nine_of_tail_cap h hS hm4 he4 hb hCore hAbsent hTail
+    refined_far_nine_of_short_tail_cap h hS hm4 he4 hb hCore hAbsent hTail
   let U : Finset ℕ := {y, w, v, u, t, s, r, q, p}
   have hD1 : C ⊆ insert p C := Finset.subset_insert p C
   have hD2 := hD1.trans (Finset.subset_insert q (insert p C))
@@ -133,5 +136,26 @@ theorem core45_far_nine_prefix_with_binary_product_of_five_large {n b : ℕ} {H 
           (Nat.mul_le_mul huHi.le (Nat.mul_le_mul htHi.le hsHi.le))))
       _ ≤ _ := by decide +kernel
   exact ⟨U, hUSub, hUCard, hUSmall, hProducts.2, hProducts.1, hProdLe.trans hVProd⟩
+
+/-- Five large exteriors give a refined nine-prime prefix whose binary seed divisors
+have bounded product. -/
+theorem core45_far_nine_prefix_with_binary_product_of_five_large {n b : ℕ} {H : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    T.card ≤ 16 → H ⊆ T → H.card = 5 → (∀ p ∈ H, 10 ^ 39 ≤ p) →
+    ∃ U ⊆ T, U.card = 9 ∧ (∀ p ∈ U, p < 134 * 10 ^ 26) ∧
+      (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 708 ∧ (∏ p ∈ U, p) ≤ 7 * 10 ^ 213 ∧
+      (∏ p ∈ U.filter (fun p => p ∣ (2 ^ padicValNat 2 n + 1) / 5), p) ≤ 3 * 10 ^ 150 := by
+  dsimp only
+  intro hCount hH hHCard hHBig
+  obtain ⟨_, _, hCP⟩ := balance_of_n_with_core h hS hb hCore
+  have hTail := far_tail_cap_from_five_large hCP hCount hH hHCard hHBig
+  exact core45_far_nine_prefix_with_binary_product_of_short_tail_cap h hS hm4 he4 hb hCore hAbsent
+    (fun D j L _ => hTail D j L)
 
 end OMA.Erdos1052Z11FarNineBinaryPrefixProduct

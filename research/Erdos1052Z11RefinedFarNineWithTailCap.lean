@@ -77,14 +77,14 @@ private theorem eighth_catalog_gap (b : ℕ) :
 
 /-- A corrected bound on the remaining prime weights sharpens the fifth through ninth
 exterior minima. -/
-theorem refined_far_nine_of_tail_cap_with_correction {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+private theorem refined_far_nine_of_short_tail_cap_with_correction {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
     let C := coreWith2179742219647188991 b
     let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
-    (∀ (D : Finset ℕ) (j L : ℕ), D ⊆ P → D.card = C.card + j →
+    (∀ (D : Finset ℕ) (j L : ℕ), j ≤ 9 → D ⊆ P → D.card = C.card + j →
       (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
       (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j) * ((1 : ℚ) + 1 / 10 ^ 38)) →
     ∃ p ∈ P \ C,
@@ -119,7 +119,7 @@ theorem refined_far_nine_of_tail_cap_with_correction {n b : ℕ} (h : Erdos1052.
         ∀ d : ℕ, d.Prime → d ≠ 2 → d ≠ 11 → d ∣ y + 1 → d ∈ C) := by
   let C := coreWith2179742219647188991 b
   let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
-  change (∀ (D : Finset ℕ) (j L : ℕ), D ⊆ P → D.card = C.card + j →
+  change (∀ (D : Finset ℕ) (j L : ℕ), j ≤ 9 → D ⊆ P → D.card = C.card + j →
     (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
     (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j) * ((1 : ℚ) + 1 / 10 ^ 38)) → _
   intro hTail
@@ -216,19 +216,19 @@ theorem refined_far_nine_of_tail_cap_with_correction {n b : ℕ} (h : Erdos1052.
     htList huList hvList hsFloor hpq hqr hrs hst htu huv hvw huEligible hvEligible hwData
   have htHi : t < 134000000000000000000000 :=
     min_lt_of_tail_cap hm he hD4P hFifth hGap4 hAbundance
-      (hTail D4 4 _ hD4P hD4card hD4High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
+      (hTail D4 4 _ (by decide) hD4P hD4card hD4High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
   have huHi : u < 2340000000000000000000000 :=
     min_lt_of_tail_cap hm he hD5P hSixth hGap5 hAbundance
-      (hTail D5 5 _ hD5P hD5card hD5High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
+      (hTail D5 5 _ (by decide) hD5P hD5card hD5High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
   have hvHi : v < 134000000000000000000000000 :=
     min_lt_of_tail_cap hm he hD6P hSeventh hGap6 hAbundance
-      (hTail D6 6 _ hD6P hD6card hD6High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
+      (hTail D6 6 _ (by decide) hD6P hD6card hD6High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
   have hwCorrectedHi : w < (10 : ℕ) ^ 27 + 10 ^ 16 :=
     min_lt_of_tail_cap hm he hD7P hEighth hGap7 hAbundance
-      (hTail D7 7 _ hD7P hD7card hD7High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
+      (hTail D7 7 _ (by decide) hD7P hD7card hD7High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
   have hyHi : y < 13400000000000000000000000000 :=
     min_lt_of_tail_cap hm he hD8P hNinth hGap8 hAbundance
-      (hTail D8 8 _ hD8P hD8card hD8High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
+      (hTail D8 8 _ (by decide) hD8P hD8card hD8High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
   have hwEligible : w ∈ seventhCoreCandidates b ∨
       ∃ d ∈ ({p, q, r, s, t, u, v} : Finset ℕ), (d, w) ∈ eighthSourcePairs b := by
     by_cases hSupplied : ∃ d ∈ ({p, q, r, s, t, u, v} : Finset ℕ), d ∣ w + 1
@@ -293,6 +293,110 @@ theorem refined_far_nine_of_tail_cap_with_correction {n b : ℕ} (h : Erdos1052.
     hvw, hwy, htHi, huHi, hvHi, hwHi, hyHi, hFirst, hSecond, hThird, hFourth,
     hFifth, hSixth, hSeventh, hEighth, hNinth, hwEligible, hySource, hyUnique, hyCore⟩
 
+/-- A tail cap through nine exterior primes gives the refined prefix bounds. -/
+theorem refined_far_nine_of_short_tail_cap {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let C := coreWith2179742219647188991 b
+    let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+    (∀ (D : Finset ℕ) (j L : ℕ), j ≤ 9 → D ⊆ P → D.card = C.card + j →
+      (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
+      (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j)) →
+    ∃ p ∈ P \ C,
+      ∃ q ∈ P \ insert p (C),
+      ∃ r ∈ P \ insert q (insert p (C)),
+      ∃ s ∈ P \ insert r (insert q (insert p (C))),
+      ∃ t ∈ P \ insert s (insert r (insert q (insert p (C)))),
+      ∃ u ∈ P \ insert t (insert s (insert r (insert q (insert p (C))))),
+      ∃ v ∈ P \ insert u (insert t (insert s (insert r (insert q (insert p (C)))))),
+      ∃ w ∈ P \ insert v (insert u (insert t (insert s (insert r (insert q (insert p (C))))))),
+      ∃ y ∈ P \ insert w (insert v (insert u (insert t (insert s (insert r (insert q (insert p (C)))))))),
+      (p, q) ∈ weightedSecondPairs b ∧ r ∈ secondCandidates b ∧ s ∈ shortFourthCandidates b ∧
+      t ∈ fifthCandidates b ∧ u ∈ sixthCandidates b ∧ v ∈ seventhCandidates b ∧ w ∈ twelveEighthCandidates b ∧
+      fifthCoreFloor b ≤ s ∧ sixthCoreFloor b ≤ t ∧ seventhCoreFloor b ≤ u ∧
+      p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ u < v ∧ v < w ∧ w < y ∧
+      t < 134000000000000000000000 ∧ u < 2340000000000000000000000 ∧
+      v < 134000000000000000000000000 ∧ w < 1000000000000000000000000000 ∧ y < 13400000000000000000000000000 ∧
+      (∀ a ∈ P \ C, p ≤ a) ∧
+      (∀ a ∈ P \ insert p (C), q ≤ a) ∧
+      (∀ a ∈ P \ insert q (insert p (C)), r ≤ a) ∧
+      (∀ a ∈ P \ insert r (insert q (insert p (C))), s ≤ a) ∧
+      (∀ a ∈ P \ insert s (insert r (insert q (insert p (C)))), t ≤ a) ∧
+      (∀ a ∈ P \ insert t (insert s (insert r (insert q (insert p (C))))), u ≤ a) ∧
+      (∀ a ∈ P \ insert u (insert t (insert s (insert r (insert q (insert p (C)))))), v ≤ a) ∧
+      (∀ a ∈ P \ insert v (insert u (insert t (insert s (insert r (insert q (insert p (C))))))), w ≤ a) ∧
+      (∀ a ∈ P \ insert w (insert v (insert u (insert t (insert s (insert r (insert q (insert p (C)))))))), y ≤ a) ∧
+      (w ∈ seventhCoreCandidates b ∨ ∃ d ∈ ({p, q, r, s, t, u, v} : Finset ℕ), (d, w) ∈ eighthSourcePairs b) ∧
+      (∀ d ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), d ∣ y + 1 →
+        ∃ a j : ℕ, 1 ≤ a ∧ a ≤ 27 ∧ j ≤ 7 ∧ y + 1 = 2 ^ a * 11 ^ j * d) ∧
+      (∀ d ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), ∀ e ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), d ∣ y + 1 → e ∣ y + 1 → d = e) ∧
+      ((∀ d ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), ¬ d ∣ y + 1) →
+        ∀ d : ℕ, d.Prime → d ≠ 2 → d ≠ 11 → d ∣ y + 1 → d ∈ C) := by
+  let C := coreWith2179742219647188991 b
+  let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+  change (∀ (D : Finset ℕ) (j L : ℕ), j ≤ 9 → D ⊆ P → D.card = C.card + j →
+    (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
+    (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j)) → _
+  intro hTail
+  apply refined_far_nine_of_short_tail_cap_with_correction h hS hm4 he4 hb hCore hAbsent
+  intro D j L hj hDP hCard hSmall hL hLHi hFloor
+  calc
+    (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j) :=
+      hTail D j L hj hDP hCard hSmall hL hLHi hFloor
+    _ = W L ^ (12 - j) * 1 := (mul_one _).symm
+    _ ≤ W L ^ (12 - j) * ((1 : ℚ) + 1 / 10 ^ 38) :=
+      mul_le_mul_of_nonneg_left (by decide +kernel)
+        (pow_nonneg (zero_le_one.trans (weight_one L)) _)
+
+/-- A corrected bound on the remaining prime weights sharpens the fifth through ninth
+exterior minima. -/
+theorem refined_far_nine_of_tail_cap_with_correction {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let C := coreWith2179742219647188991 b
+    let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+    (∀ (D : Finset ℕ) (j L : ℕ), D ⊆ P → D.card = C.card + j →
+      (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
+      (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j) * ((1 : ℚ) + 1 / 10 ^ 38)) →
+    ∃ p ∈ P \ C,
+      ∃ q ∈ P \ insert p (C),
+      ∃ r ∈ P \ insert q (insert p (C)),
+      ∃ s ∈ P \ insert r (insert q (insert p (C))),
+      ∃ t ∈ P \ insert s (insert r (insert q (insert p (C)))),
+      ∃ u ∈ P \ insert t (insert s (insert r (insert q (insert p (C))))),
+      ∃ v ∈ P \ insert u (insert t (insert s (insert r (insert q (insert p (C)))))),
+      ∃ w ∈ P \ insert v (insert u (insert t (insert s (insert r (insert q (insert p (C))))))),
+      ∃ y ∈ P \ insert w (insert v (insert u (insert t (insert s (insert r (insert q (insert p (C)))))))),
+      (p, q) ∈ weightedSecondPairs b ∧ r ∈ secondCandidates b ∧ s ∈ shortFourthCandidates b ∧
+      t ∈ fifthCandidates b ∧ u ∈ sixthCandidates b ∧ v ∈ seventhCandidates b ∧ w ∈ twelveEighthCandidates b ∧
+      fifthCoreFloor b ≤ s ∧ sixthCoreFloor b ≤ t ∧ seventhCoreFloor b ≤ u ∧
+      p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ u < v ∧ v < w ∧ w < y ∧
+      t < 134000000000000000000000 ∧ u < 2340000000000000000000000 ∧
+      v < 134000000000000000000000000 ∧ w < 1000000000000000000000000000 ∧ y < 13400000000000000000000000000 ∧
+      (∀ a ∈ P \ C, p ≤ a) ∧
+      (∀ a ∈ P \ insert p (C), q ≤ a) ∧
+      (∀ a ∈ P \ insert q (insert p (C)), r ≤ a) ∧
+      (∀ a ∈ P \ insert r (insert q (insert p (C))), s ≤ a) ∧
+      (∀ a ∈ P \ insert s (insert r (insert q (insert p (C)))), t ≤ a) ∧
+      (∀ a ∈ P \ insert t (insert s (insert r (insert q (insert p (C))))), u ≤ a) ∧
+      (∀ a ∈ P \ insert u (insert t (insert s (insert r (insert q (insert p (C)))))), v ≤ a) ∧
+      (∀ a ∈ P \ insert v (insert u (insert t (insert s (insert r (insert q (insert p (C))))))), w ≤ a) ∧
+      (∀ a ∈ P \ insert w (insert v (insert u (insert t (insert s (insert r (insert q (insert p (C)))))))), y ≤ a) ∧
+      (w ∈ seventhCoreCandidates b ∨ ∃ d ∈ ({p, q, r, s, t, u, v} : Finset ℕ), (d, w) ∈ eighthSourcePairs b) ∧
+      (∀ d ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), d ∣ y + 1 →
+        ∃ a j : ℕ, 1 ≤ a ∧ a ≤ 27 ∧ j ≤ 7 ∧ y + 1 = 2 ^ a * 11 ^ j * d) ∧
+      (∀ d ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), ∀ e ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), d ∣ y + 1 → e ∣ y + 1 → d = e) ∧
+      ((∀ d ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), ¬ d ∣ y + 1) →
+        ∀ d : ℕ, d.Prime → d ≠ 2 → d ≠ 11 → d ∣ y + 1 → d ∈ C) := by
+  dsimp only
+  intro hTail
+  exact refined_far_nine_of_short_tail_cap_with_correction h hS hm4 he4 hb hCore hAbsent
+    (fun D j L _ => hTail D j L)
+
 /-- An uncorrected tail cap implies the same exterior bounds. -/
 theorem refined_far_nine_of_tail_cap {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
@@ -334,21 +438,10 @@ theorem refined_far_nine_of_tail_cap {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect
       (∀ d ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), ∀ e ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), d ∣ y + 1 → e ∣ y + 1 → d = e) ∧
       ((∀ d ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), ¬ d ∣ y + 1) →
         ∀ d : ℕ, d.Prime → d ≠ 2 → d ≠ 11 → d ∣ y + 1 → d ∈ C) := by
-  let C := coreWith2179742219647188991 b
-  let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
-  change (∀ (D : Finset ℕ) (j L : ℕ), D ⊆ P → D.card = C.card + j →
-    (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
-    (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j)) → _
+  dsimp only
   intro hTail
-  apply refined_far_nine_of_tail_cap_with_correction h hS hm4 he4 hb hCore hAbsent
-  intro D j L hDP hCard hSmall hL hLHi hFloor
-  calc
-    (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j) :=
-      hTail D j L hDP hCard hSmall hL hLHi hFloor
-    _ = W L ^ (12 - j) * 1 := (mul_one _).symm
-    _ ≤ W L ^ (12 - j) * ((1 : ℚ) + 1 / 10 ^ 38) :=
-      mul_le_mul_of_nonneg_left (by decide +kernel)
-        (pow_nonneg (zero_le_one.trans (weight_one L)) _)
+  exact refined_far_nine_of_short_tail_cap h hS hm4 he4 hb hCore hAbsent
+    (fun D j L _ => hTail D j L)
 
 #print axioms refined_far_nine_of_tail_cap_with_correction
 #print axioms refined_far_nine_of_tail_cap

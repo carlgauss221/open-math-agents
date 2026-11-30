@@ -26,6 +26,73 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 6500000
 set_option exponentiation.threshold 51000
 
+private theorem eleven_seed_dvd_122 {e : ℕ} (he4 : e % 4 = 2) : 122 ∣ 1 + 11 ^ e := by
+  calc
+    (2 * 61 : ℕ) ∣ 2 * ((1 + 11 ^ e) / 2) :=
+      Nat.mul_dvd_mul_left 2 (sixtyone_dvd_odd_eleven_seed he4)
+    _ = 1 + 11 ^ e := (half_seed_spec (by omega : e % 2 = 0)).1
+
+/-- Three seed blocks and a large prime that divides neither seed force four large exteriors. -/
+theorem core45_far_four_large_of_three_blocks_and_nonseed {n b r K : ℕ}
+    {U : Finset ℕ} {A B : List ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    T.card ≤ 16 → U ⊆ T → U.card = 9 →
+      r ∈ T \ U → K < r →
+      (¬ r ∣ 2 ^ padicValNat 2 n + 1) → (¬ r ∣ 1 + 11 ^ n.factorization 11) → 1 ≤ K →
+      A.prod = (2 ^ padicValNat 2 n + 1) / 5 → B.prod = (1 + 11 ^ n.factorization 11) / 122 →
+      (∀ a ∈ A, (∏ p ∈ U, p) * K ^ 4 < a) → (∀ a ∈ B, (∏ p ∈ U, p) * K ^ 4 < a) →
+      A.length + B.length = 3 → ∃ H ⊆ T \ U, H.card = 4 ∧ ∀ p ∈ H, K ≤ p := by
+  let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+  let T := P \ coreWith2179742219647188991 b
+  let m := padicValNat 2 n
+  let e := n.factorization 11
+  let Y := (1 + 11 ^ e) / 122
+  change T.card ≤ 16 → U ⊆ T → _
+  intro hCount hU hUCard hr hrBig hrNoBinary hrNoEleven hK hAProd hBProd hALarge hBLarge hLen
+  obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
+  obtain ⟨hrT, hrU⟩ := Finset.mem_sdiff.mp hr
+  let S := T.erase r
+  have hUS : U ⊆ S := Finset.subset_erase.mpr ⟨hU, hrU⟩
+  have hPrime (p : ℕ) (hp : p ∈ T) : p.Prime := (hP p (Finset.mem_sdiff.mp hp).1).1
+  have hSPrime (p : ℕ) (hp : p ∈ S) : p.Prime := hPrime p (Finset.mem_of_mem_erase hp)
+  have hOut : (S \ U).card ≤ 6 := by
+    have hCard := Finset.card_sdiff_add_card_eq_card hUS
+    have hErase : S.card + 1 = T.card := Finset.card_erase_add_one hrT
+    omega
+  have hSDiv : (A ++ B).prod ∣ ∏ p ∈ S, p := by
+    rw [List.prod_append, hAProd, hBProd]
+    change (((2 ^ m + 1) / 5) * Y) ∣ ∏ p ∈ S, p
+    have hrX : ¬ r ∣ (2 ^ m + 1) / 5 :=
+      fun hd => hrNoBinary (hd.trans (Nat.div_dvd_of_dvd (five_dvd_binary_seed hm4)))
+    have hrY : ¬ r ∣ Y :=
+      fun hd => hrNoEleven (hd.trans (Nat.div_dvd_of_dvd (eleven_seed_dvd_122 he4)))
+    have hCoprime : (((2 ^ m + 1) / 5) * Y).Coprime r :=
+      ((hPrime r hrT).coprime_iff_not_dvd.mpr (fun hd =>
+        ((hPrime r hrT).dvd_mul.mp hd).elim hrX hrY)).symm
+    apply hCoprime.dvd_of_dvd_mul_left
+    rw [show S = T.erase r from rfl, Finset.mul_prod_erase T (fun p : ℕ => p) hrT]
+    exact (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).1
+  have hLarge (x : ℕ) (hx : x ∈ A ++ B) : (∏ p ∈ U, p) * K ^ 4 < x :=
+    (List.mem_append.mp hx).elim (hALarge x) (hBLarge x)
+  obtain ⟨H, hH, hHCard, hHBig⟩ :=
+    seed_blocks_force_large_factors (D := A ++ B) (K := K) (k := 3) (n := 6)
+      hUS hSPrime hOut (by simp [List.length_append, hLen]) hK hSDiv hLarge
+  have hrH : r ∉ H := fun hrH => (Finset.mem_erase.mp (Finset.mem_sdiff.mp (hH hrH)).1).1 rfl
+  have hHSub : H ⊆ T \ U := by
+    intro p hp
+    obtain ⟨hpS, hpU⟩ := Finset.mem_sdiff.mp (hH hp)
+    exact Finset.mem_sdiff.mpr ⟨Finset.mem_of_mem_erase hpS, hpU⟩
+  refine ⟨insert r H, Finset.insert_subset hr hHSub, ?_, ?_⟩
+  · rw [Finset.card_insert_of_notMem hrH, hHCard]
+  · intro p hp
+    exact (Finset.mem_insert.mp hp).elim (fun heq => heq ▸ hrBig.le)
+      (fun hMem => (hHBig p hMem).le)
+
 /-- A large binary valuation forces four exterior primes beyond the huge-prime cutoff. -/
 theorem core45_far_four_huge_exteriors {n b : ℕ} {U : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
@@ -52,7 +119,6 @@ theorem core45_far_four_huge_exteriors {n b : ℕ} {U : Finset ℕ}
   have hmRel : m ≤ 7 * e + 1400 :=
     (core45_far_sixteen_relative_seed_bound h hS hm4 he4 hb hCore hAbsent hCount).2
   have heLo : 15052 ≤ e := by omega
-  have heEven : e % 2 = 0 := by omega
   have hmSplit : 2 * s = m := by dsimp only [s]; omega
   have hsOdd : Odd s := Nat.odd_iff.mpr (by dsimp only [s]; omega)
   have hsLo : 2503 ≤ s := by dsimp only [s]; omega
@@ -93,11 +159,7 @@ theorem core45_far_four_huge_exteriors {n b : ℕ} {U : Finset ℕ}
   obtain ⟨a, d, hAB, haLower, hdLower, _, _, _, _⟩ := normalized_sophie_binary_blocks hsOdd hsLo
   have haBig : M < a := Nat.lt_of_mul_lt_mul_left (hMBinary.trans_le haLower)
   have hdBig : M < d := Nat.lt_of_mul_lt_mul_left (hMBinary.trans_le hdLower)
-  have h122 : 122 ∣ 1 + 11 ^ e := by
-    calc
-      (2 * 61 : ℕ) ∣ 2 * ((1 + 11 ^ e) / 2) :=
-        Nat.mul_dvd_mul_left 2 (sixtyone_dvd_odd_eleven_seed he4)
-      _ = 1 + 11 ^ e := (half_seed_spec heEven).1
+  have h122 : 122 ∣ 1 + 11 ^ e := eleven_seed_dvd_122 he4
   let Y := (1 + 11 ^ e) / 122
   have hYMul : 122 * Y = 1 + 11 ^ e := Nat.mul_div_cancel' h122
   have hYBig : M < Y := by
@@ -109,52 +171,22 @@ theorem core45_far_four_huge_exteriors {n b : ℕ} {U : Finset ℕ}
       _ ≤ 11 ^ 15052 := Nat.pow_le_pow_left (by decide) _
       _ ≤ 11 ^ e := Nat.pow_le_pow_right (by decide) heLo
       _ ≤ _ := Nat.le_add_left _ _
-  obtain ⟨hrT, hrU⟩ := Finset.mem_sdiff.mp hr
-  let S := T.erase r
-  have hUS : U ⊆ S := Finset.subset_erase.mpr ⟨hU, hrU⟩
-  have hPrime (p : ℕ) (hp : p ∈ T) : p.Prime := (hP p (Finset.mem_sdiff.mp hp).1).1
-  have hSPrime (p : ℕ) (hp : p ∈ S) : p.Prime := hPrime p (Finset.mem_of_mem_erase hp)
-  have hOut : (S \ U).card ≤ 6 := by
-    have hCard := Finset.card_sdiff_add_card_eq_card hUS
-    have hErase : S.card + 1 = T.card := Finset.card_erase_add_one hrT
-    omega
-  let D := [a, d, Y]
-  have hAB' : (2 ^ m + 1) / 5 = a * d := hmSplit ▸ hAB
-  have hDProd : D.prod = ((2 ^ m + 1) / 5) * Y := by
-    simp only [D, List.prod_cons, List.prod_nil, Nat.mul_one, hAB', Nat.mul_assoc]
-  have hSDiv : D.prod ∣ ∏ p ∈ S, p := by
-    rw [hDProd]
-    have hrX : ¬ r ∣ (2 ^ m + 1) / 5 :=
-      fun hd => hrNoBinary (hd.trans (Nat.div_dvd_of_dvd (five_dvd_binary_seed hm4)))
-    have hrY : ¬ r ∣ Y :=
-      fun hd => hrNoEleven (hd.trans (Nat.div_dvd_of_dvd h122))
-    have hCoprime : (((2 ^ m + 1) / 5) * Y).Coprime r :=
-      ((hPrime r hrT).coprime_iff_not_dvd.mpr (fun hd =>
-        ((hPrime r hrT).dvd_mul.mp hd).elim hrX hrY)).symm
-    apply hCoprime.dvd_of_dvd_mul_left
-    rw [show S = T.erase r from rfl, Finset.mul_prod_erase T (fun p : ℕ => p) hrT]
-    exact (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).1
   have hUBound : (∏ p ∈ U, p) * K ^ 4 ≤ M := calc
     _ ≤ 10 ^ 264 * K ^ 4 :=
       Nat.mul_le_mul_right _ (nine_short_primes_product_le hUCard hUSmall)
     _ = _ := by dsimp only [K, M]; rw [← pow_mul, ← pow_add]
-  have hLarge (x : ℕ) (hx : x ∈ D) : (∏ p ∈ U, p) * K ^ 4 < x := by
-    simp only [D, List.mem_cons, List.mem_nil_iff, or_false] at hx
-    rcases hx with rfl | rfl | rfl
-    · exact hUBound.trans_lt haBig
-    · exact hUBound.trans_lt hdBig
-    · exact hUBound.trans_lt hYBig
-  obtain ⟨H, hH, hHCard, hHBig⟩ := seed_blocks_force_large_factors (D := D) (K := K) (k := 3) (n := 6)
-    hUS hSPrime hOut (show 3 ≤ 3 from le_rfl) hK.le hSDiv hLarge
-  have hrH : r ∉ H := fun hrH => (Finset.mem_erase.mp (Finset.mem_sdiff.mp (hH hrH)).1).1 rfl
-  have hHSub : H ⊆ T \ U := by
-    intro p hp
-    obtain ⟨hpS, hpU⟩ := Finset.mem_sdiff.mp (hH hp)
-    exact Finset.mem_sdiff.mpr ⟨Finset.mem_of_mem_erase hpS, hpU⟩
-  refine ⟨insert r H, Finset.insert_subset hr hHSub, ?_, ?_⟩
-  · rw [Finset.card_insert_of_notMem hrH, hHCard]
-  · intro p hp
-    exact (Finset.mem_insert.mp hp).elim (fun heq => heq ▸ hrBig.le)
-      (fun hMem => (hHBig p hMem).le)
+  have hAB' : (2 ^ m + 1) / 5 = a * d := hmSplit ▸ hAB
+  have hAProd : ([a, d] : List ℕ).prod = (2 ^ m + 1) / 5 := by
+    simp only [List.prod_cons, List.prod_nil, Nat.mul_one, hAB']
+  have hBProd : ([Y] : List ℕ).prod = (1 + 11 ^ e) / 122 := by
+    simp only [List.prod_cons, List.prod_nil, Nat.mul_one, Y]
+  have hALarge (x : ℕ) (hx : x ∈ [a, d]) : (∏ p ∈ U, p) * K ^ 4 < x := by
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
+    exact hx.elim (fun heq => heq ▸ hUBound.trans_lt haBig) (fun heq => heq ▸ hUBound.trans_lt hdBig)
+  have hBLarge (x : ℕ) (hx : x ∈ [Y]) : (∏ p ∈ U, p) * K ^ 4 < x :=
+    (List.mem_singleton.mp hx).symm ▸ hUBound.trans_lt hYBig
+  exact core45_far_four_large_of_three_blocks_and_nonseed (A := [a, d]) (B := [Y])
+    h hS hm4 he4 hb hCore hCount hU hUCard hr hrBig hrNoBinary hrNoEleven hK.le
+    hAProd hBProd hALarge hBLarge rfl
 
 end OMA.Erdos1052Z11FarFourHugeExteriors
