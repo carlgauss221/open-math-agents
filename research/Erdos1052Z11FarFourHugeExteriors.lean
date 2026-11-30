@@ -32,8 +32,9 @@ private theorem eleven_seed_dvd_122 {e : ℕ} (he4 : e % 4 = 2) : 122 ∣ 1 + 11
       Nat.mul_dvd_mul_left 2 (sixtyone_dvd_odd_eleven_seed he4)
     _ = 1 + 11 ^ e := (half_seed_spec (by omega : e % 2 = 0)).1
 
-/-- Three seed blocks and a large prime that divides neither seed force four large exteriors. -/
-theorem core45_far_four_large_of_three_blocks_and_nonseed {n b r K : ℕ}
+/-- After a prefix of size `u`, three blocks that exceed the prefix product
+times `K^(13-u)` force four large primes together with the given nonseed. -/
+theorem core45_four_large_of_three_blocks_and_nonseed {n b r K u : ℕ}
     {U : Finset ℕ} {A B : List ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
@@ -41,11 +42,11 @@ theorem core45_far_four_large_of_three_blocks_and_nonseed {n b r K : ℕ}
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
-    T.card ≤ 16 → U ⊆ T → U.card = 9 →
+    T.card ≤ 16 → U ⊆ T → U.card = u →
       r ∈ T \ U → K < r →
       (¬ r ∣ 2 ^ padicValNat 2 n + 1) → (¬ r ∣ 1 + 11 ^ n.factorization 11) → 1 ≤ K →
       A.prod = (2 ^ padicValNat 2 n + 1) / 5 → B.prod = (1 + 11 ^ n.factorization 11) / 122 →
-      (∀ a ∈ A, (∏ p ∈ U, p) * K ^ 4 < a) → (∀ a ∈ B, (∏ p ∈ U, p) * K ^ 4 < a) →
+      (∀ a ∈ A, (∏ p ∈ U, p) * K ^ (13 - u) < a) → (∀ a ∈ B, (∏ p ∈ U, p) * K ^ (13 - u) < a) →
       A.length + B.length = 3 → ∃ H ⊆ T \ U, H.card = 4 ∧ ∀ p ∈ H, K ≤ p := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let T := P \ coreWith2179742219647188991 b
@@ -60,7 +61,7 @@ theorem core45_far_four_large_of_three_blocks_and_nonseed {n b r K : ℕ}
   have hUS : U ⊆ S := Finset.subset_erase.mpr ⟨hU, hrU⟩
   have hPrime (p : ℕ) (hp : p ∈ T) : p.Prime := (hP p (Finset.mem_sdiff.mp hp).1).1
   have hSPrime (p : ℕ) (hp : p ∈ S) : p.Prime := hPrime p (Finset.mem_of_mem_erase hp)
-  have hOut : (S \ U).card ≤ 6 := by
+  have hOut : (S \ U).card ≤ 15 - u := by
     have hCard := Finset.card_sdiff_add_card_eq_card hUS
     have hErase : S.card + 1 = T.card := Finset.card_erase_add_one hrT
     omega
@@ -77,11 +78,13 @@ theorem core45_far_four_large_of_three_blocks_and_nonseed {n b r K : ℕ}
     apply hCoprime.dvd_of_dvd_mul_left
     rw [show S = T.erase r from rfl, Finset.mul_prod_erase T (fun p : ℕ => p) hrT]
     exact (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).1
-  have hLarge (x : ℕ) (hx : x ∈ A ++ B) : (∏ p ∈ U, p) * K ^ 4 < x :=
+  have hLarge (x : ℕ) (hx : x ∈ A ++ B) : (∏ p ∈ U, p) * K ^ (13 - u) < x :=
     (List.mem_append.mp hx).elim (hALarge x) (hBLarge x)
+  have hExponent : 15 - u - (3 - 1) = 13 - u := by omega
   obtain ⟨H, hH, hHCard, hHBig⟩ :=
-    seed_blocks_force_large_factors (D := A ++ B) (K := K) (k := 3) (n := 6)
-      hUS hSPrime hOut (by simp [List.length_append, hLen]) hK hSDiv hLarge
+    seed_blocks_force_large_factors (D := A ++ B) (K := K) (k := 3) (n := 15 - u)
+      hUS hSPrime hOut (by simp [List.length_append, hLen]) hK hSDiv
+      (by rw [hExponent]; exact hLarge)
   have hrH : r ∉ H := fun hrH => (Finset.mem_erase.mp (Finset.mem_sdiff.mp (hH hrH)).1).1 rfl
   have hHSub : H ⊆ T \ U := by
     intro p hp
@@ -92,6 +95,23 @@ theorem core45_far_four_large_of_three_blocks_and_nonseed {n b r K : ℕ}
   · intro p hp
     exact (Finset.mem_insert.mp hp).elim (fun heq => heq ▸ hrBig.le)
       (fun hMem => (hHBig p hMem).le)
+
+/-- Three seed blocks and a large prime that divides neither seed force four large exteriors. -/
+theorem core45_far_four_large_of_three_blocks_and_nonseed {n b r K : ℕ}
+    {U : Finset ℕ} {A B : List ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    T.card ≤ 16 → U ⊆ T → U.card = 9 →
+      r ∈ T \ U → K < r →
+      (¬ r ∣ 2 ^ padicValNat 2 n + 1) → (¬ r ∣ 1 + 11 ^ n.factorization 11) → 1 ≤ K →
+      A.prod = (2 ^ padicValNat 2 n + 1) / 5 → B.prod = (1 + 11 ^ n.factorization 11) / 122 →
+      (∀ a ∈ A, (∏ p ∈ U, p) * K ^ 4 < a) → (∀ a ∈ B, (∏ p ∈ U, p) * K ^ 4 < a) →
+      A.length + B.length = 3 → ∃ H ⊆ T \ U, H.card = 4 ∧ ∀ p ∈ H, K ≤ p :=
+  core45_four_large_of_three_blocks_and_nonseed (u := 9) h hS hm4 he4 hb hCore
 
 /-- A large binary valuation forces four exterior primes beyond the huge-prime cutoff. -/
 theorem core45_far_four_huge_exteriors {n b : ℕ} {U : Finset ℕ}
@@ -188,5 +208,9 @@ theorem core45_far_four_huge_exteriors {n b : ℕ} {U : Finset ℕ}
   exact core45_far_four_large_of_three_blocks_and_nonseed (A := [a, d]) (B := [Y])
     h hS hm4 he4 hb hCore hCount hU hUCard hr hrBig hrNoBinary hrNoEleven hK.le
     hAProd hBProd hALarge hBLarge rfl
+
+#print axioms core45_four_large_of_three_blocks_and_nonseed
+#print axioms core45_far_four_large_of_three_blocks_and_nonseed
+#print axioms core45_far_four_huge_exteriors
 
 end OMA.Erdos1052Z11FarFourHugeExteriors
