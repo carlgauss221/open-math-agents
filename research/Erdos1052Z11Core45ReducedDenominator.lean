@@ -30,20 +30,28 @@ private theorem core45_den_le :
 
 /-- The reduced denominator of the core product bounds its contribution to
 the denominator after multiplying by weights from a disjoint set. -/
-theorem core45_prefix_reduced_den_le {b : ℕ} {U : Finset ℕ}
+theorem core45_prefix_reduced_den_le_of_product {b : ℕ} {U : Finset ℕ} {M : ℕ}
     (hb : b ∈ partners) (hDisjoint : Disjoint (coreWith2179742219647188991 b) U)
-    (hPositive : ∀ p ∈ U, 0 < p) (hUProd : (∏ p ∈ U, p) ≤ 10 ^ 304) :
-    (∏ p ∈ coreWith2179742219647188991 b ∪ U, W p).den ≤ 10 ^ 498 := by
+    (hPositive : ∀ p ∈ U, 0 < p) (hUProd : (∏ p ∈ U, p) ≤ M) :
+    (∏ p ∈ coreWith2179742219647188991 b ∪ U, W p).den ≤ 10 ^ 194 * M := by
   rw [Finset.prod_union hDisjoint]
-  have hTailDen : (∏ p ∈ U, W p).den ≤ 10 ^ 304 :=
+  have hTailDen : (∏ p ∈ U, W p).den ≤ M :=
     (Nat.le_of_dvd (Finset.prod_pos hPositive) (den_weight_product_dvd hPositive)).trans hUProd
   calc
     _ ≤ (∏ p ∈ coreWith2179742219647188991 b, W p).den * (∏ p ∈ U, W p).den :=
       Nat.le_of_dvd (Nat.mul_pos (Rat.den_pos _) (Rat.den_pos _)) (Rat.mul_den_dvd _ _)
-    _ ≤ 10 ^ 194 * 10 ^ 304 := Nat.mul_le_mul (core45_den_le b hb) hTailDen
+    _ ≤ 10 ^ 194 * M := Nat.mul_le_mul (core45_den_le b hb) hTailDen
+
+theorem core45_prefix_reduced_den_le {b : ℕ} {U : Finset ℕ}
+    (hb : b ∈ partners) (hDisjoint : Disjoint (coreWith2179742219647188991 b) U)
+    (hPositive : ∀ p ∈ U, 0 < p) (hUProd : (∏ p ∈ U, p) ≤ 10 ^ 304) :
+    (∏ p ∈ coreWith2179742219647188991 b ∪ U, W p).den ≤ 10 ^ 498 := by
+  calc
+    _ ≤ 10 ^ 194 * 10 ^ 304 := core45_prefix_reduced_den_le_of_product hb hDisjoint hPositive hUProd
     _ = 10 ^ 498 := by rw [← pow_add]
 
 #print axioms core45_den_le
+#print axioms core45_prefix_reduced_den_le_of_product
 #print axioms core45_prefix_reduced_den_le
 
 end OMA.Erdos1052Z11Core45ReducedDenominator
