@@ -7,9 +7,9 @@ open OMA.Erdos1052Z11ExteriorSeedQuotients (coprime_of_mul_dvd_prime_product)
 open OMA.Erdos1052Z11SeparateListFactorsOutsidePrefix (separate_list_factors_outside_prefix)
 open OMA.Erdos1052Z11SaturatedBlockOutsideFactors (saturated_block_outside_factor)
 
-/-- Three blocks exceeding the prefix product occupy exactly the three
-available exterior primes besides the prime dividing none of the blocks. -/
-theorem three_seed_blocks_and_nonseed_partition {T U : Finset ℕ} {r a b y : ℕ}
+/-- Three blocks above the prefix product occupy one exterior prime each,
+and the product of their cofactors divides the prefix product. -/
+theorem three_seed_blocks_and_nonseed_partition_with_cofactor_product {T U : Finset ℕ} {r a b y : ℕ}
     (hU : U ⊆ T) (hPrime : ∀ p ∈ T, p.Prime) (hTail : (T \ U).card ≤ 4)
     (hr : r ∈ T \ U) (hrNo : ¬ r ∣ a * b * y) (hDvd : a * b * y ∣ ∏ p ∈ T, p)
     (ha : (∏ p ∈ U, p) < a) (hb : (∏ p ∈ U, p) < b) (hy : (∏ p ∈ U, p) < y) :
@@ -17,7 +17,8 @@ theorem three_seed_blocks_and_nonseed_partition {T U : Finset ℕ} {r a b y : �
       a = u * da ∧ b = v * db ∧ y = c * dy ∧
       da ∣ (∏ p ∈ U, p) ∧ db ∣ (∏ p ∈ U, p) ∧ dy ∣ (∏ p ∈ U, p) ∧
       T \ U = {r, u, v, c} ∧
-      ∀ w : ℕ → ℕ, (∑ p ∈ T \ U, w p) = w r + w u + w v + w c := by
+      (∀ w : ℕ → ℕ, (∑ p ∈ T \ U, w p) = w r + w u + w v + w c) ∧
+      da * db * dy ∣ ∏ p ∈ U, p := by
   obtain ⟨hrT, hrU⟩ := Finset.mem_sdiff.mp hr
   let S := T.erase r
   have hUS : U ⊆ S := Finset.subset_erase.mpr ⟨hU, hrU⟩
@@ -59,7 +60,8 @@ theorem three_seed_blocks_and_nonseed_partition {T U : Finset ℕ} {r a b y : �
     have hCoprime := coprime_of_mul_dvd_prime_product hSPrime hAB
     exact ((hSPrime p (Finset.mem_sdiff.mp hp).1).coprime_iff_not_dvd.mp
       (hCoprime.coprime_dvd_left hpA)) (hpq.symm ▸ hqB)
-  have huv : u ≠ v := distinct hu hua hvb ((dvd_mul_right (a * b) y).trans hDivS)
+  have hAB : a * b ∣ ∏ p ∈ S, p := (dvd_mul_right (a * b) y).trans hDivS
+  have huv : u ≠ v := distinct hu hua hvb hAB
   have huc : u ≠ c := distinct hu hua hcy ((show a * y ∣ a * b * y from ⟨b, by ac_rfl⟩).trans hDivS)
   have hvc : v ≠ c := distinct hv hvb hcy ((show b * y ∣ a * b * y from ⟨a, by ac_rfl⟩).trans hDivS)
   have tail_mem {p : ℕ} (hp : p ∈ S \ U) : p ∈ T \ U :=
@@ -87,12 +89,37 @@ theorem three_seed_blocks_and_nonseed_partition {T U : Finset ℕ} {r a b y : �
   obtain ⟨da, hAEq, hda⟩ := cofactor hu hua haSupport
   obtain ⟨db, hBEq, hdb⟩ := cofactor hv hvb hbSupport
   obtain ⟨dy, hYEq, hdy⟩ := cofactor hc hcy hySupport
+  have hdaA : da ∣ a := hAEq.symm ▸ dvd_mul_left da u
+  have hdbB : db ∣ b := hBEq.symm ▸ dvd_mul_left db v
+  have hdyY : dy ∣ y := hYEq.symm ▸ dvd_mul_left dy c
+  have hCoprimeAB : da.Coprime db :=
+    ((coprime_of_mul_dvd_prime_product hSPrime hAB).coprime_dvd_left hdaA).coprime_dvd_right hdbB
+  have hCoprimeABY : (da * db).Coprime dy :=
+    ((coprime_of_mul_dvd_prime_product hSPrime hDivS).coprime_dvd_left
+      (Nat.mul_dvd_mul hdaA hdbB)).coprime_dvd_right hdyY
   refine ⟨u, tail_mem hu, v, tail_mem hv, c, tail_mem hc, da, db, dy,
-    hAEq, hBEq, hYEq, hda, hdb, hdy, hCover, ?_⟩
+    hAEq, hBEq, hYEq, hda, hdb, hdy, hCover, ?_,
+    hCoprimeABY.mul_dvd_of_dvd_of_dvd (hCoprimeAB.mul_dvd_of_dvd_of_dvd hda hdb) hdy⟩
   intro w
   simp only [hCover, Finset.sum_insert hRNotMem, Finset.sum_insert hUNotMem,
     Finset.sum_insert hVNotMem, Finset.sum_singleton, add_assoc]
 
+/-- Three blocks exceeding the prefix product occupy exactly the three
+available exterior primes besides the prime dividing none of the blocks. -/
+theorem three_seed_blocks_and_nonseed_partition {T U : Finset ℕ} {r a b y : ℕ}
+    (hU : U ⊆ T) (hPrime : ∀ p ∈ T, p.Prime) (hTail : (T \ U).card ≤ 4)
+    (hr : r ∈ T \ U) (hrNo : ¬ r ∣ a * b * y) (hDvd : a * b * y ∣ ∏ p ∈ T, p)
+    (ha : (∏ p ∈ U, p) < a) (hb : (∏ p ∈ U, p) < b) (hy : (∏ p ∈ U, p) < y) :
+    ∃ u ∈ T \ U, ∃ v ∈ T \ U, ∃ c ∈ T \ U, ∃ da db dy : ℕ,
+      a = u * da ∧ b = v * db ∧ y = c * dy ∧
+      da ∣ (∏ p ∈ U, p) ∧ db ∣ (∏ p ∈ U, p) ∧ dy ∣ (∏ p ∈ U, p) ∧
+      T \ U = {r, u, v, c} ∧
+      ∀ w : ℕ → ℕ, (∑ p ∈ T \ U, w p) = w r + w u + w v + w c := by
+  obtain ⟨u, hu, v, hv, c, hc, da, db, dy, hAEq, hBEq, hYEq, hda, hdb, hdy, hCover, hSum, _⟩ :=
+    three_seed_blocks_and_nonseed_partition_with_cofactor_product hU hPrime hTail hr hrNo hDvd ha hb hy
+  exact ⟨u, hu, v, hv, c, hc, da, db, dy, hAEq, hBEq, hYEq, hda, hdb, hdy, hCover, hSum⟩
+
+#print axioms three_seed_blocks_and_nonseed_partition_with_cofactor_product
 #print axioms three_seed_blocks_and_nonseed_partition
 
 end OMA.Erdos1052Z11ThreeSeedBlockTail
