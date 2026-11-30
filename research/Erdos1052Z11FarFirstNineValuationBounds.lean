@@ -4,6 +4,9 @@ import Erdos1052Z11FarLateCoreMultipliers
 import Erdos1052Z11FarLateCoreOrderChecks
 import Erdos1052Z11FarLateSourceOrderChecks
 import Erdos1052Z11FarNineSmallBinaryProduct
+import Erdos1052Z11FarEighthPrimeCatalog
+import Erdos1052Z11FarNinthCorePrimeCatalog
+import Erdos1052Z11FarNinthSourcePrimeCatalog
 import Batteries.Tactic.OpenPrivate
 
 namespace OMA.Erdos1052Z11FarFirstNineValuationBounds
@@ -38,6 +41,13 @@ open OMA.Erdos1052Z11FarLateSourceOrderChecks
     far_ninth_eighth_source_order_check far_ninth_mixed_source_order_check)
 open OMA.Erdos1052Z11FarNineSmallBinaryProduct (core45_far_counts_and_bounds_of_nine_outside_binary)
 open OMA.Erdos1052Z11FarTwoBinaryIndexCatalogs (farSingleSophieTwoBinaryIndices)
+open OMA.Erdos1052Z11FarNineCatalogData
+  (farEighthPrimeList farNinePrimeList far_eighth_prime_list_subset_nine)
+open OMA.Erdos1052Z11FarEighthPrimeCatalog
+  (far_eighth_earlier_candidate_mem far_eighth_source_candidate_mem far_eighth_core_candidate_mem)
+open OMA.Erdos1052Z11FarNinthCorePrimeCatalog
+  (far_ninth_core_candidate_mem far_ninth_mixed_candidate_mem)
+open OMA.Erdos1052Z11FarNinthSourcePrimeCatalog (far_ninth_source_candidate_mem)
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
 
 set_option maxRecDepth 18000
@@ -59,9 +69,9 @@ private theorem successor_exponent_one {x a r : ℕ} (hx : 2 ≤ x) (ha : 1 ≤ 
   have hPlus := Nat.dvd_iff_mod_eq_zero.mp hSucc
   omega
 
-/-- The first nine exteriors are small and all lie outside the binary seed
-in the far five-large window. -/
-theorem core45_far_nine_small_exteriors_outside_binary {n b : ℕ}
+/-- The first nine far exteriors lie outside the binary seed and in the
+certified catalog for the two far cores. -/
+theorem core45_far_nine_small_exteriors_with_catalog {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -71,13 +81,15 @@ theorem core45_far_nine_small_exteriors_outside_binary {n b : ℕ}
     let T := P \ coreWith2179742219647188991 b
     let S := T.filter (fun p => p ≤ 10 ^ 45)
     T.card ≤ 18 → (T.filter (fun p => 10 ^ 45 < p)).card ≤ 5 →
-      ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 9 ∧ ∀ p ∈ U, ¬ p ∣ 2 ^ padicValNat 2 n + 1 := by
+      ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 9 ∧
+        (∀ p ∈ U, ¬ p ∣ 2 ^ padicValNat 2 n + 1) ∧ ∀ p ∈ U, p ∈ farNinePrimeList := by
   dsimp only
   intro hCount hG
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
   let S := (P \ C).filter (fun p => p ≤ 10 ^ 45)
-  change ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 9 ∧ ∀ p ∈ U, ¬ p ∣ 2 ^ padicValNat 2 n + 1
+  change ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 9 ∧
+        (∀ p ∈ U, ¬ p ∣ 2 ^ padicValNat 2 n + 1) ∧ ∀ p ∈ U, p ∈ farNinePrimeList
   obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, v, hv, w, hw, y, hy,
       hPair, hrList, hsList, htList, huList, hvList, _, _, huFloor,
@@ -195,6 +207,50 @@ theorem core45_far_nine_small_exteriors_outside_binary {n b : ℕ}
           _ = w + 1 := hShape.symm
           _ ≤ _ := by omega
       exact Or.inr ⟨a, j, _, ha, haMax, hj, far_late_core_multiplier_mem hb hF hBound, hShape⟩
+  have hyFloor : L ≤ y := by omega
+  have hyHiCut : y < 18 * (10 : ℕ) ^ 28 := hyHi
+  have hySucc : y + 1 ≤ 18 * (10 : ℕ) ^ 28 := Nat.succ_le_of_lt hyHiCut
+  have hyCase :
+      (∃ a j M : ℕ, 1 ≤ a ∧ j ≤ 27 ∧ M ∈ farLateCoreMultiplierList b ∧
+        y + 1 = 2 ^ a * 11 ^ j * M) ∨
+      (∃ d ∈ U₈, ∃ a j : ℕ, 1 ≤ a ∧ j ≤ 8 ∧ y + 1 = 2 ^ a * 11 ^ j * d) ∨
+      (∃ d ∈ U₇, y + 1 = 2 * d * 907039141) := by
+    rcases far_late_successor_shape hP E hm4 he4 hb hCoreP hU₈P hU₈Floor
+        hyP hyOut hYSupport hyHi with hCoreCase | hExteriorCase | hMixed
+    · obtain ⟨a, j, F, ha, hj, hF, hShape⟩ := hCoreCase
+      have hBound : 2 * (∏ d ∈ F, d) ≤ 18 * (10 : ℕ) ^ 28 :=
+        (Nat.mul_le_mul_right _ (two_le_successor_coefficient ha)).trans
+          (hShape ▸ hySucc)
+      exact Or.inl ⟨a, j, _, ha, hj, far_late_core_multiplier_mem hb hF hBound, hShape⟩
+    · exact Or.inr (Or.inl hExteriorCase)
+    · obtain ⟨d, hd, f, hf, hShape⟩ := hMixed
+      have hdU : d ∈ U₇ := (Finset.mem_insert.mp hd).resolve_left
+        (fun hdW => far_late_mixed_not_of_big_source hb hyHi (hdW.symm ▸ hBigW) hf hShape)
+      have hfHi : f < 2147477503 := by
+        by_contra! hfBig
+        have hdLo := hU₇Floor d hdU
+        have hLow := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hdLo) hfBig
+        have hHigh : 2 * d * f ≤ 18 * (10 : ℕ) ^ 28 := hShape ▸ hySucc
+        exact (not_le_of_gt (by decide +kernel :
+          18 * (10 : ℕ) ^ 28 < 2 * L * 2147477503)) (hLow.trans hHigh)
+      rw [far_late_small_free_eq_907039141 hb hf hfHi] at hShape
+      exact Or.inr (Or.inr ⟨d, hdU, hShape⟩)
+  have hwCatalog : w ∈ farEighthPrimeList := by
+    rcases hwCase with ⟨d, hpPair⟩ | ⟨a, j, M, ha, _, hj, hM, hShape⟩
+    · exact far_eighth_source_candidate_mem hpPair
+    · exact far_eighth_core_candidate_mem hb (hP w hwP).1 hwLo hwHi ha hj hM hShape
+  have hEighthCatalog {d : ℕ} (hd : d ∈ U₈) : d ∈ farEighthPrimeList := by
+    rcases Finset.mem_insert.mp hd with hdW | hdU
+    · exact hdW.symm ▸ hwCatalog
+    · exact far_eighth_earlier_candidate_mem hb (hU₇Catalog hdU)
+  have hyCatalog : y ∈ farNinePrimeList := by
+    rcases hyCase with ⟨a, j, M, ha, hj, hM, hShape⟩ |
+        ⟨d, hd, a, j, ha, hj, hShape⟩ | ⟨d, hd, hShape⟩
+    · exact far_ninth_core_candidate_mem hb (hP y hyP).1 hyFloor hyHiCut ha hj hM hShape
+    · exact far_ninth_source_candidate_mem (hP y hyP).1 hyFloor hyHiCut
+        (hEighthCatalog hd) ha hj hShape
+    · exact far_ninth_mixed_candidate_mem (hP y hyP).1 hyFloor hyHiCut
+        (far_eighth_earlier_candidate_mem hb (hU₇Catalog hd)) hShape
   let k := padicValNat 2 n / 2
   have hk := (core45_far_first_seven_valuation_bounds h hS hm4 he4 hb hCore hAbsent hCount hG).1
   change k ∈ farSingleSophieFourBinaryIndices at hk
@@ -228,19 +284,12 @@ theorem core45_far_nine_small_exteriors_outside_binary {n b : ℕ}
     intro hyDvd
     have hyLo : 5 < y := by dsimp [L] at hwLo; omega
     have hyOrder := hOrder (hP y hyP).1 hyLo hyDvd
-    have hyHiCut : y < 18 * (10 : ℕ) ^ 28 := hyHi
-    have hySucc : y + 1 ≤ 18 * (10 : ℕ) ^ 28 := Nat.succ_le_of_lt hyHiCut
-    rcases far_late_successor_shape hP E hm4 he4 hb hCoreP hU₈P hU₈Floor
-        hyP hyOut hYSupport hyHi with hCoreCase | hExteriorCase | hMixed
-    · obtain ⟨a, j, F, ha, hj, hF, hShape⟩ := hCoreCase
-      have hBound : 2 * (∏ d ∈ F, d) ≤ 18 * (10 : ℕ) ^ 28 :=
-        (Nat.mul_le_mul_right _ (two_le_successor_coefficient ha)).trans
-          (hShape ▸ hySucc)
-      have hM := far_late_core_multiplier_mem hb hF hBound
+    rcases hyCase with hCoreCase | hExteriorCase | hMixed
+    · obtain ⟨a, j, M, ha, hj, hM, hShape⟩ := hCoreCase
       have haOne := successor_exponent_one (by omega) ha (hOrdFour hyOrder)
         (hShape.trans (Nat.mul_assoc _ _ _))
       rw [haOne, pow_one] at hShape
-      have hyEq : y = 2 * 11 ^ j * (∏ d ∈ F, d) - 1 := by omega
+      have hyEq : y = 2 * 11 ^ j * M - 1 := by omega
       exact far_late_core_order_check hb hkList hM hj
         (hyEq ▸ hyLo) (hyEq ▸ hyHiCut) (hyEq ▸ hyOrder)
     · obtain ⟨d, hd, a, j, ha, hj, hShape⟩ := hExteriorCase
@@ -261,29 +310,42 @@ theorem core45_far_nine_small_exteriors_outside_binary {n b : ℕ}
           exact hNotDvd (hyFull ▸ hyDvdRaw)
       · exact far_ninth_early_source_order_check hb hk (hU₇Catalog hdU) hj
           (hyEq ▸ hyHiCut) (hyEq ▸ hyOrder)
-    · obtain ⟨d, hd, f, hf, hShape⟩ := hMixed
-      have hdU : d ∈ U₇ := (Finset.mem_insert.mp hd).resolve_left
-        (fun hdW => far_late_mixed_not_of_big_source hb hyHi (hdW.symm ▸ hBigW) hf hShape)
-      have hfHi : f < 2147477503 := by
-        by_contra! hfBig
-        have hdLo := hU₇Floor d hdU
-        have hLow := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hdLo) hfBig
-        have hHigh : 2 * d * f ≤ 18 * (10 : ℕ) ^ 28 := hShape ▸ hySucc
-        exact (not_le_of_gt (by decide +kernel :
-          18 * (10 : ℕ) ^ 28 < 2 * L * 2147477503)) (hLow.trans hHigh)
-      rw [far_late_small_free_eq_907039141 hb hf hfHi] at hShape
+    · obtain ⟨d, hdU, hShape⟩ := hMixed
       have hyEq : y = 2 * d * 907039141 - 1 := by omega
       exact far_ninth_mixed_source_order_check hb hk (hU₇Catalog hdU)
         (hyEq ▸ hyHiCut) (hyEq ▸ hyOrder)
-  refine ⟨U₉, hU₉S, hU₉Card, ?_⟩
-  intro d hd
-  rw [hU₉Eq] at hd
-  rcases Finset.mem_insert.mp hd with rfl | hd
-  · exact hyNo
-  rcases Finset.mem_insert.mp hd with rfl | hd
-  · exact hwNo
-  obtain ⟨hdLo, hdNo⟩ := far_seven_binary_order_check hb hkEndpoint (hU₇Catalog hd)
-  exact fun hdDvd => hdNo (hOrder (hP d (hU₈P (Finset.mem_insert_of_mem hd))).1 hdLo hdDvd)
+  refine ⟨U₉, hU₉S, hU₉Card, ?_, ?_⟩
+  · intro d hd
+    rw [hU₉Eq] at hd
+    rcases Finset.mem_insert.mp hd with rfl | hd
+    · exact hyNo
+    rcases Finset.mem_insert.mp hd with rfl | hd
+    · exact hwNo
+    obtain ⟨hdLo, hdNo⟩ := far_seven_binary_order_check hb hkEndpoint (hU₇Catalog hd)
+    exact fun hdDvd => hdNo (hOrder (hP d (hU₈P (Finset.mem_insert_of_mem hd))).1 hdLo hdDvd)
+  · intro d hd
+    rw [hU₉Eq] at hd
+    rcases Finset.mem_insert.mp hd with rfl | hd
+    · exact hyCatalog
+    · exact far_eighth_prime_list_subset_nine d (hEighthCatalog hd)
+
+/-- The first nine far exteriors lie outside the binary seed. -/
+theorem core45_far_nine_small_exteriors_outside_binary {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    T.card ≤ 18 → (T.filter (fun p => 10 ^ 45 < p)).card ≤ 5 →
+      ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 9 ∧ ∀ p ∈ U, ¬ p ∣ 2 ^ padicValNat 2 n + 1 := by
+  dsimp only
+  intro hCount hG
+  obtain ⟨U, hUS, hCard, hNo, _⟩ := core45_far_nine_small_exteriors_with_catalog
+    h hS hm4 he4 hb hCore hAbsent hCount hG
+  exact ⟨U, hUS, hCard, hNo⟩
 
 /-- In the far five-large window exactly eighteen exteriors remain, with
 four small binary divisors and only two possible binary half-indices. -/
@@ -307,6 +369,7 @@ theorem core45_far_first_nine_valuation_bounds {n b : ℕ}
   exact core45_far_counts_and_bounds_of_nine_outside_binary h hS hm4 he4 hb hCore hAbsent hCount hG
     (core45_far_nine_small_exteriors_outside_binary h hS hm4 he4 hb hCore hAbsent hCount hG)
 
+#print axioms core45_far_nine_small_exteriors_with_catalog
 #print axioms core45_far_nine_small_exteriors_outside_binary
 #print axioms core45_far_first_nine_valuation_bounds
 

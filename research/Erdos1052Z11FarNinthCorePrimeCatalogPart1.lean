@@ -1,0 +1,16 @@
+import Erdos1052Z11FarNinthCorePrimeCatalogBase
+
+namespace OMA.Erdos1052Z11FarNinthCorePrimeCatalog
+
+open OMA.Erdos1052Z11FarNineCatalogData (farNineCoreMultiplierList)
+set_option maxRecDepth 20000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 1024
+
+theorem far_ninth_core_chunk_1_check : farNinthCoreRowsCheck (farNineCoreMultiplierList.take 1) = true := by
+  decide +kernel
+
+theorem far_ninth_core_chunk_2_check : farNinthCoreRowsCheck ((farNineCoreMultiplierList.drop 1).take 2) = true := by
+  decide +kernel
+
+end OMA.Erdos1052Z11FarNinthCorePrimeCatalog
