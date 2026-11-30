@@ -11,6 +11,23 @@ open OMA.Erdos1052Z11NearTenPrefixBudget (near_ten_prefix_budget)
 open OMA.Erdos1052Z11NearExteriorGapData (near_core_data)
 open OMA.Erdos1052Z11NearFourteenTailCap (near_fourteen_tail_cap)
 
+/-- Adjoining the close prime to a distinct exterior prefix gives a distinct
+list of primes outside the original core. -/
+theorem near_prefix_in_original_exterior {b c : ℕ} {P : Finset ℕ} {xs : List ℕ}
+    (hb : b ∈ partners) (hc : c ∈ closePrimes) (hcP : c ∈ P)
+    (hDistinct : xs.Nodup)
+    (hOutside : ∀ x ∈ xs, x ∈ P \ insert c (coreWith2179742219647188991 b)) :
+    (c :: xs).Nodup ∧ (c :: xs).toFinset ⊆ P \ coreWith2179742219647188991 b := by
+  have hcNot : c ∉ coreWith2179742219647188991 b := (near_core_data hb hc).1
+  have hcFresh : c ∉ xs := fun ha => (Finset.mem_sdiff.mp (hOutside c ha)).2
+    (Finset.mem_insert_self c _)
+  refine ⟨List.nodup_cons.mpr ⟨hcFresh, hDistinct⟩, ?_⟩
+  intro a ha
+  rcases List.mem_cons.mp (List.mem_toFinset.mp ha) with rfl | ha
+  · exact Finset.mem_sdiff.mpr ⟨hcP, hcNot⟩
+  · obtain ⟨haP, haOut⟩ := Finset.mem_sdiff.mp (hOutside a ha)
+    exact Finset.mem_sdiff.mpr ⟨haP, fun h => haOut (Finset.mem_insert_of_mem h)⟩
+
 /-- The close prime and the first nine exterior minima give a ten-prime set
 with a bounded product and bounded sum of successor valuations. -/
 theorem near_fourteen_ten_small_exteriors {n b c : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
@@ -29,21 +46,12 @@ theorem near_fourteen_ten_small_exteriors {n b c : ℕ} (h : Erdos1052.IsUnitary
   intro hCount
   have hCP : insert c C ⊆ P :=
     (near_fourteen_tail_cap h hS hm4 he4 hb hCore hc hcD he382 hCount).1
-  have hcNot : c ∉ C := (near_core_data hb hc).1
-  have hcT : c ∈ T := Finset.mem_sdiff.mpr ⟨hCP (Finset.mem_insert_self c C), hcNot⟩
+  have hcP := hCP (Finset.mem_insert_self c C)
   obtain ⟨p,q,r,s,t,u,v,w,z,hOuter,hOrder,_,_,_,hpHi,hqHi,hrHi,hsHi,htHi,huHi,hvHi,hwHi,hzHi⟩ :=
     near_fourteen_ninth_cut h hS hm4 he4 hb hCore hc hcD he382 hCount
-  have hcFresh : c ∉ [p,q,r,s,t,u,v,w,z] := fun ha =>
-    (Finset.mem_sdiff.mp (hOuter c ha)).2 (Finset.mem_insert_self c C)
-  have hDistinct : ([c,p,q,r,s,t,u,v,w,z] : List ℕ).Nodup :=
-    List.nodup_cons.mpr ⟨hcFresh, hOrder.imp ne_of_lt⟩
   let U := ([c,p,q,r,s,t,u,v,w,z] : List ℕ).toFinset
-  have hU : U ⊆ T := by
-    intro a ha
-    rcases List.mem_cons.mp (List.mem_toFinset.mp ha) with rfl | ha
-    · exact hcT
-    · obtain ⟨haP, haOut⟩ := Finset.mem_sdiff.mp (hOuter a ha)
-      exact Finset.mem_sdiff.mpr ⟨haP, fun h => haOut (Finset.mem_insert_of_mem h)⟩
+  obtain ⟨hDistinct, hU⟩ := near_prefix_in_original_exterior hb hc hcP
+    (hOrder.imp ne_of_lt) hOuter
   exact ⟨U, hU, near_ten_prefix_budget hDistinct hc hpHi hqHi hrHi hsHi htHi huHi hvHi hwHi hzHi⟩
 
 end OMA.Erdos1052Z11NearFourteenTenSmallExteriors

@@ -24,6 +24,38 @@ private theorem one_add_pow_le_linear {x : ℚ} (hx : 0 ≤ x) (hx1 : x ≤ 1) (
     rw [pow_succ, pow_succ]
     exact (mul_le_mul_of_nonneg_right ih (by positivity)).trans (by nlinarith only [hSq])
 
+/-- Four large tail primes and two large seed powers contribute only a bounded correction. -/
+theorem large_tail_abundance_factor_le {S : Finset ℕ} {m e L : ℕ}
+    (hL : 0 < L) (hCard : S.card ≤ 4) (hTail : ∀ p ∈ S, L ≤ p)
+    (hm : L ≤ 2 ^ m) (he : L ≤ 11 ^ e) :
+    seedRatio m e * ∏ p ∈ S, W p ≤ 1 + 63 / (L : ℚ) := by
+  have hLQ : (0 : ℚ) < L := by exact_mod_cast hL
+  have hW (p : ℕ) : 0 < W p := zero_lt_one.trans_le (weight_one p)
+  have hWeight (p : ℕ) (hp : L ≤ p) : W p ≤ W L := by
+    have hpQ : (L : ℚ) ≤ p := by exact_mod_cast hp
+    unfold W
+    exact add_le_add_right (one_div_le_one_div_of_le hLQ hpQ) _
+  have hTailLe : (∏ p ∈ S, W p) ≤ W L ^ 4 := calc
+    _ ≤ ∏ _p ∈ S, W L := Finset.prod_le_prod (fun p _ => (hW p).le)
+      fun p hp => hWeight p (hTail p hp)
+    _ = W L ^ S.card := by simp
+    _ ≤ _ := pow_le_pow_right₀ (weight_one L) hCard
+  have hSeedLe : seedRatio m e ≤ W L ^ 2 := by
+    rw [pow_two]
+    simpa only [W, seedRatio, Nat.cast_pow, Nat.cast_ofNat] using
+      mul_le_mul (hWeight (2 ^ m) hm) (hWeight (11 ^ e) he) (hW (11 ^ e)).le (hW L).le
+  calc
+    _ ≤ W L ^ 2 * W L ^ 4 := mul_le_mul hSeedLe hTailLe
+      (Finset.prod_nonneg fun p _ => (hW p).le) (by positivity)
+    _ = W L ^ 6 := (pow_add _ _ _).symm
+    _ ≤ _ := by
+      have hInv : 1 / (L : ℚ) ≤ 1 := (div_le_iff₀ hLQ).mpr (by
+        have hL : 1 ≤ L := by omega
+        exact_mod_cast (show 1 ≤ 1 * L by simpa using hL))
+      change (1 + 1 / (L : ℚ)) ^ 6 ≤ _
+      simpa only [show (2 : ℚ) ^ 6 - 1 = 63 by norm_num, div_eq_mul_inv, one_mul] using
+        one_add_pow_le_linear (x := 1 / (L : ℚ)) (by positivity) hInv 6
+
 /-- A prefix has an integral numerator gap, which six small reciprocal corrections cannot fill. -/
 theorem no_abundance_balance_of_large_tail {P D : Finset ℕ} {m e N L : ℕ}
     (hP : ∀ p ∈ P, 0 < p) (hD : D ⊆ P) (hDen : (∏ p ∈ D, p) ≤ N)
@@ -37,10 +69,6 @@ theorem no_abundance_balance_of_large_tail {P D : Finset ℕ} {m e N L : ℕ}
     exact_mod_cast (Finset.prod_pos fun p hp => hP p (hD hp))
   have hLQ : (0 : ℚ) < L := by exact_mod_cast (show 0 < L by omega)
   have hW (p : ℕ) : 0 < W p := zero_lt_one.trans_le (weight_one p)
-  have hWeight (p : ℕ) (hp : L ≤ p) : W p ≤ W L := by
-    have hpQ : (L : ℚ) ≤ p := by exact_mod_cast hp
-    unfold W
-    exact add_le_add_right (one_div_le_one_div_of_le hLQ hpQ) _
   have hRatio : ∏ p ∈ D, W p = (A : ℚ) / B := by
     dsimp only [A, B]
     push_cast
@@ -71,26 +99,7 @@ theorem no_abundance_balance_of_large_tail {P D : Finset ℕ} {m e N L : ℕ}
       exact_mod_cast (div_lt_iff₀ hBQ).mp hPrefixLt)
     rw [← add_div]
     exact (div_le_iff₀ hBQ).mpr (by exact_mod_cast hGap)
-  have hTailLe : (∏ p ∈ P \ D, W p) ≤ W L ^ 4 := calc
-    _ ≤ ∏ _p ∈ P \ D, W L := Finset.prod_le_prod (fun p _ => (hW p).le)
-      fun p hp => hWeight p (hTail p hp)
-    _ = W L ^ (P \ D).card := by simp
-    _ ≤ _ := pow_le_pow_right₀ (weight_one L) hCard
-  have hSeedLe : seedRatio m e ≤ W L ^ 2 := by
-    rw [pow_two]
-    simpa only [W, seedRatio, Nat.cast_pow, Nat.cast_ofNat] using
-      mul_le_mul (hWeight (2 ^ m) hm) (hWeight (11 ^ e) he) (hW (11 ^ e)).le (hW L).le
-  have hFactorBound : seedRatio m e * ∏ p ∈ P \ D, W p ≤ 1 + 63 / (L : ℚ) := calc
-    _ ≤ W L ^ 2 * W L ^ 4 := mul_le_mul hSeedLe hTailLe
-      (Finset.prod_nonneg fun p _ => (hW p).le) (by positivity)
-    _ = W L ^ 6 := (pow_add _ _ _).symm
-    _ ≤ _ := by
-      have hInv : 1 / (L : ℚ) ≤ 1 := (div_le_iff₀ hLQ).mpr (by
-        have hL : 1 ≤ L := by omega
-        exact_mod_cast (show 1 ≤ 1 * L by simpa using hL))
-      change (1 + 1 / (L : ℚ)) ^ 6 ≤ _
-      simpa only [show (2 : ℚ) ^ 6 - 1 = 63 by norm_num, div_eq_mul_inv, one_mul] using
-        one_add_pow_le_linear (x := 1 / (L : ℚ)) (by positivity) hInv 6
+  have hFactorBound := large_tail_abundance_factor_le (show 0 < L by omega) hCard hTail hm he
   have hMargin : (126 : ℚ) / L < 1 / B := by
     apply (div_lt_div_iff₀ hLQ hBQ).mpr
     have h := (Nat.mul_le_mul_left 126 hDen).trans_lt hScale
