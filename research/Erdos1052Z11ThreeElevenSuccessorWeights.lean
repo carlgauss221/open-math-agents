@@ -5,7 +5,7 @@ namespace OMA.Erdos1052Z11ThreeElevenSuccessorWeights
 set_option exponentiation.threshold 512
 
 private theorem eleven_successor_power_le_cofactor {u d : ℕ}
-    (hdPos : 0 < d) (hdCap : d ≤ 10 ^ 266)
+    (hdPos : 0 < d) (hCofactorSmall : 244 * d < (11 : ℕ) ^ 382)
     (hCongruence : ∃ a b : ℕ, 1 ≤ a ∧ a ≤ 122 ∧ 1 ≤ b ∧ b ≤ 122 ∧
       Nat.ModEq (11 ^ 382) (a * (u * d)) b) :
     11 ^ padicValNat 11 (u + 1) ≤ 244 * d := by
@@ -31,9 +31,7 @@ private theorem eleven_successor_power_le_cofactor {u d : ℕ}
   have hG : g < 382 := by
     by_contra! hLate
     have hLower := Nat.le_of_dvd hPos (hResidue 382 hLate le_rfl)
-    have hSmall : a * d + b < (11 : ℕ) ^ 382 :=
-      (hUpper.trans (Nat.mul_le_mul_left 244 hdCap)).trans_lt (by decide +kernel)
-    exact hSmall.not_ge hLower
+    exact (hUpper.trans_lt hCofactorSmall).not_ge hLower
   exact (Nat.le_of_dvd hPos (hResidue g le_rfl hG.le)).trans hUpper
 
 /-- The product bound on the three cofactors caps the total successor valuation. -/
@@ -50,9 +48,13 @@ theorem three_eleven_successor_weights {u v w du dv dw : ℕ}
   have hduCap := (Nat.le_mul_of_pos_right du hdv).trans hPairCap
   have hdvCap := (Nat.le_mul_of_pos_left dv hdu).trans hPairCap
   have hdwCap := (Nat.le_mul_of_pos_left dw (Nat.mul_pos hdu hdv)).trans hCap
-  have hU := eleven_successor_power_le_cofactor hdu hduCap hu
-  have hV := eleven_successor_power_le_cofactor hdv hdvCap hv
-  have hW := eleven_successor_power_le_cofactor hdw hdwCap hw
+  have hSmall : 244 * 10 ^ 266 < (11 : ℕ) ^ 382 := by decide +kernel
+  have hU := eleven_successor_power_le_cofactor hdu
+    ((Nat.mul_le_mul_left 244 hduCap).trans_lt hSmall) hu
+  have hV := eleven_successor_power_le_cofactor hdv
+    ((Nat.mul_le_mul_left 244 hdvCap).trans_lt hSmall) hv
+  have hW := eleven_successor_power_le_cofactor hdw
+    ((Nat.mul_le_mul_left 244 hdwCap).trans_lt hSmall) hw
   let gu := padicValNat 11 (u + 1)
   let gv := padicValNat 11 (v + 1)
   let gw := padicValNat 11 (w + 1)
@@ -66,5 +68,30 @@ theorem three_eleven_successor_weights {u v w du dv dw : ℕ}
   have hLower : (11 : ℕ) ^ 263 ≤ 11 ^ (gu + gv + gw) :=
     Nat.pow_le_pow_right (by decide) (show 263 ≤ gu + gv + gw from hLarge)
   exact hPower.not_ge hLower
+
+/-- The product bound on the two cofactors caps the total successor valuation. -/
+theorem two_eleven_successor_weights {u v du dv : ℕ}
+    (hdu : 0 < du) (hdv : 0 < dv) (hCap : du * dv ≤ 10 ^ 337)
+    (hu : ∃ a b : ℕ, 1 ≤ a ∧ a ≤ 122 ∧ 1 ≤ b ∧ b ≤ 122 ∧
+      Nat.ModEq (11 ^ 382) (a * (u * du)) b)
+    (hv : ∃ a b : ℕ, 1 ≤ a ∧ a ≤ 122 ∧ 1 ≤ b ∧ b ≤ 122 ∧
+      Nat.ModEq (11 ^ 382) (a * (v * dv)) b) :
+    padicValNat 11 (u + 1) + padicValNat 11 (v + 1) ≤ 328 := by
+  have hduCap := (Nat.le_mul_of_pos_right du hdv).trans hCap
+  have hdvCap := (Nat.le_mul_of_pos_left dv hdu).trans hCap
+  have hSmall : 244 * 10 ^ 337 < (11 : ℕ) ^ 382 := by decide +kernel
+  have hU := eleven_successor_power_le_cofactor hdu
+    ((Nat.mul_le_mul_left 244 hduCap).trans_lt hSmall) hu
+  have hV := eleven_successor_power_le_cofactor hdv
+    ((Nat.mul_le_mul_left 244 hdvCap).trans_lt hSmall) hv
+  let gu := padicValNat 11 (u + 1)
+  let gv := padicValNat 11 (v + 1)
+  have hPower : (11 : ℕ) ^ (gu + gv) < 11 ^ 329 := calc
+    _ = 11 ^ gu * 11 ^ gv := pow_add _ _ _
+    _ ≤ (244 * du) * (244 * dv) := Nat.mul_le_mul hU hV
+    _ = 244 ^ 2 * (du * dv) := by ring
+    _ ≤ 244 ^ 2 * 10 ^ 337 := Nat.mul_le_mul_left _ hCap
+    _ < _ := by decide +kernel
+  exact Nat.le_of_lt_succ ((Nat.pow_lt_pow_iff_right (by decide)).mp hPower)
 
 end OMA.Erdos1052Z11ThreeElevenSuccessorWeights

@@ -4,17 +4,15 @@ import Mathlib.Tactic.LinearCombination
 
 namespace OMA.Erdos1052Z11SophieJointSuccessorWeight
 
-set_option exponentiation.threshold 513 in
-/-- The two Sophie Germain representatives cannot both have eleven-adic
-successor valuation above 512 when their cofactors satisfy the given bounds. -/
-theorem sophie_joint_successor_weight {s u v D E : ℕ}
-    (hsOdd : Odd s) (hsLo : 2503 ≤ s) (hD : D ≤ 5 * 10 ^ 266) (hE : E ≤ 5 * 10 ^ 266)
+private theorem sophie_joint_successor_weight_of_bound {s u v D E C g : ℕ}
+    (hsOdd : Odd s) (hsLo : 2503 ≤ s) (hD : D ≤ C) (hE : E ≤ C)
+    (hPolynomial : C ^ 2 + 4 * (C + C + 2) < (11 : ℕ) ^ (g + 1))
     (hu : 2 ^ s + 1 - 2 ^ ((s + 1) / 2) = u * D)
     (hv : 2 ^ s + 1 + 2 ^ ((s + 1) / 2) = v * E) :
-    padicValNat 11 (u + 1) ≤ 512 ∨ padicValNat 11 (v + 1) ≤ 512 := by
+    padicValNat 11 (u + 1) ≤ g ∨ padicValNat 11 (v + 1) ≤ g := by
   by_contra! hWeights
   obtain ⟨huWeight, hvWeight⟩ := hWeights
-  let M := (11 : ℕ) ^ 513
+  let M := (11 : ℕ) ^ (g + 1)
   let x := (2 : ℕ) ^ ((s - 1) / 2)
   have hsParity := Nat.odd_iff.mp hsOdd
   have hxSq : x ^ 2 = (2 : ℕ) ^ (s - 1) := by
@@ -39,7 +37,7 @@ theorem sophie_joint_successor_weight {s u v D E : ℕ}
   have hvMod : 2 * (x : ZMod M) ^ 2 + 1 + 2 * x = (v : ZMod M) * E := by
     simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat] using
       congrArg (fun n : ℕ => (n : ZMod M)) hv
-  have hZero (p d : ℕ) (hw : 513 ≤ padicValNat 11 (p + 1)) :
+  have hZero (p d : ℕ) (hw : g + 1 ≤ padicValNat 11 (p + 1)) :
       ((p : ZMod M) + 1) * d = 0 := by
     have hd : M ∣ p + 1 :=
       (padicValNat_dvd_iff_le_of_ne_one (by decide : 11 ≠ 1) (Nat.succ_ne_zero p)).mpr hw
@@ -67,13 +65,33 @@ theorem sophie_joint_successor_weight {s u v D E : ℕ}
     rw [Nat.cast_add, Nat.cast_pow, hSq, hDiff, Nat.cast_mul, Nat.cast_add, Nat.cast_add,
       Nat.cast_ofNat, Nat.cast_ofNat, hSum]
     ring
-  have hDelta : delta ≤ 5 * 10 ^ 266 := (Nat.sub_le _ _).trans (max_le hD hE)
+  have hDelta : delta ≤ C := (Nat.sub_le _ _).trans (max_le hD hE)
   have hNBound :
-      N ≤ (5 * 10 ^ 266) ^ 2 + 4 * ((5 * 10 ^ 266) + (5 * 10 ^ 266) + 2) :=
+      N ≤ C ^ 2 + 4 * (C + C + 2) :=
     Nat.add_le_add (Nat.pow_le_pow_left hDelta 2)
       (Nat.mul_le_mul_left 4 (Nat.add_le_add_right (Nat.add_le_add hD hE) 2))
-  have hNSmall : N < M := hNBound.trans_lt (by decide +kernel)
+  have hNSmall : N < M := hNBound.trans_lt hPolynomial
   have hNPos : 0 < N := by dsimp only [N]; omega
   exact hNSmall.not_ge (Nat.le_of_dvd hNPos ((ZMod.natCast_eq_zero_iff N M).mp hNZero))
+
+set_option exponentiation.threshold 513 in
+/-- The two Sophie Germain representatives cannot both have eleven-adic
+successor valuation above 512 when their cofactors satisfy the given bounds. -/
+theorem sophie_joint_successor_weight {s u v D E : ℕ}
+    (hsOdd : Odd s) (hsLo : 2503 ≤ s) (hD : D ≤ 5 * 10 ^ 266) (hE : E ≤ 5 * 10 ^ 266)
+    (hu : 2 ^ s + 1 - 2 ^ ((s + 1) / 2) = u * D)
+    (hv : 2 ^ s + 1 + 2 ^ ((s + 1) / 2) = v * E) :
+    padicValNat 11 (u + 1) ≤ 512 ∨ padicValNat 11 (v + 1) ≤ 512 :=
+  sophie_joint_successor_weight_of_bound hsOdd hsLo hD hE (by decide +kernel) hu hv
+
+set_option exponentiation.threshold 649 in
+/-- The two Sophie Germain representatives cannot both have eleven-adic
+successor valuation above 648 when their cofactors satisfy the given bounds. -/
+theorem sophie_joint_successor_weight_648 {s u v D E : ℕ}
+    (hsOdd : Odd s) (hsLo : 2503 ≤ s) (hD : D ≤ 5 * 10 ^ 337) (hE : E ≤ 5 * 10 ^ 337)
+    (hu : 2 ^ s + 1 - 2 ^ ((s + 1) / 2) = u * D)
+    (hv : 2 ^ s + 1 + 2 ^ ((s + 1) / 2) = v * E) :
+    padicValNat 11 (u + 1) ≤ 648 ∨ padicValNat 11 (v + 1) ≤ 648 :=
+  sophie_joint_successor_weight_of_bound hsOdd hsLo hD hE (by decide +kernel) hu hv
 
 end OMA.Erdos1052Z11SophieJointSuccessorWeight
