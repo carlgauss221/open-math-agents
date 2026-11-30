@@ -1,5 +1,4 @@
-import Erdos1052Z11FarSixteenFourSeedBlocks
-import Erdos1052Z11FarElevenPrefixFromFourBlocks
+import Erdos1052Z11FarFourSeedTail
 import Erdos1052Z11Core45ReducedDenominator
 import Mathlib.Data.List.Prime
 import Batteries.Tactic.OpenPrivate
@@ -16,23 +15,14 @@ open Erdos1052ElevenResidueData (prime_between_191_and_419)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (prod_eq_two_mul)
 open OMA.Erdos1052Z11FarExcludeShortElevenAtSixteen (core45_far_eleven_ge_838_at_sixteen)
 open OMA.Erdos1052Z11FarSixteenRelativeSeedBound (core45_far_sixteen_relative_seed_bound)
+open OMA.Erdos1052Z11FarFourSeedTail (core45_far_four_seed_tail)
 open OMA.Erdos1052Z11FarSixteenFourSeedBlocks (core45_far_sixteen_half_index_pairs)
-open OMA.Erdos1052Z11FarElevenPrefixFromFourBlocks (core45_far_eleven_prefix_with_binary_product_from_four_blocks)
-open OMA.Erdos1052Z11LargeNonseedAtSixteen (nonseed_after_prefix_of_budget)
-open OMA.Erdos1052Z11Core45SeedSmallOrders (five_dvd_binary_seed sixtyone_dvd_odd_eleven_seed)
-open OMA.Erdos1052Z11ExteriorSeedFactors (core45_seed_quotients_dvd_exterior)
-open OMA.Erdos1052Z11ExteriorBinaryBudget (binary_weight_of_even_seed)
-open OMA.Erdos1052Z11SeedBlockBudget (seed_block_budget seed_blocks_cover_of_saturation)
-open OMA.Erdos1052Z11SaturatedBlockOutsideFactors (saturated_block_outside_factor)
-open OMA.Erdos1052Z11SaturatedBinaryOutsideLower (saturated_binary_outside_lower)
 open OMA.Erdos1052Z11Core45ReducedDenominator (core45_prefix_reduced_den_le)
 open OMA.Erdos1052Z11LargeTailAbundanceGap (no_abundance_balance_of_large_tail_at_seven_reduced)
 open OMA.Erdos1052Z11ExteriorSeedBounds (abundance_eq_of_balance)
 open OMA.Erdos1052Z11ElevenSeedQuotientChain (eleven_seed_quotient_chain_806)
 open OMA.Erdos1052Z11SophieBinarySeedQuotientChain (binary_seed_quotient_chain_with_sophie_large)
-open private half_seed_spec from Erdos1052Z11TwelveElevenBound
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
-open private exterior_binary_weight from Erdos1052Z11ExteriorBinaryBudget
 open private W from Erdos1052Z11Without240283
 open private lower_of_two_pow_dvd two_pow_dvd_of_binary_weight from Erdos1052Z11LargeNonseedAtFourteen
 
@@ -60,112 +50,41 @@ theorem core45_far_four_mixed_seed_blocks_impossible {n b : ℕ} {A B : List ℕ
   let m := padicValNat 2 n
   let e := n.factorization 11
   let L : ℕ := 10 ^ 502
-  let w (p : ℕ) := padicValNat 2 (p + 1)
   change T.card ≤ 16 → False
   intro hCount
-  obtain ⟨U, hU, hUCard, _, hUWeight, hUProd, hUBinary⟩ :=
-    core45_far_eleven_prefix_with_binary_product_from_four_blocks h hS hm4 he4 hb hCore hAbsent hAProd hBProd
-      (fun a ha => (by decide +kernel : (5 : ℕ) * 10 ^ 395 ≤ 10 ^ 751).trans_lt (hALarge a ha))
-      (fun a ha => (by decide +kernel : (5 : ℕ) * 10 ^ 395 ≤ 10 ^ 806).trans_lt (hBLarge a ha))
-      hLen hCount
+  obtain ⟨U, r, hTail⟩ := core45_far_four_seed_tail h hS hm4 he4 hb hCore hAbsent hAProd hBProd
+    (fun a ha => (by decide +kernel : (5 : ℕ) * 10 ^ 395 ≤ 10 ^ 751).trans_lt (hALarge a ha))
+    (fun a ha => (by decide +kernel : (5 : ℕ) * 10 ^ 395 ≤ 10 ^ 806).trans_lt (hBLarge a ha)) hLen hCount
   have hmLo : 5006 ≤ m :=
     (core45_binary_5006_and_half_prime_or_ge_12530018 h hS hm4 he4 hb hCore).1
   have heLo : 838 ≤ e := core45_far_eleven_ge_838_at_sixteen h hS hm4 he4 hb hCore hAbsent hCount
   obtain ⟨hP, hBalance, hCP⟩ := balance_of_n_with_core h hS hb hCore
-  have hTailCard : (T \ U).card ≤ 5 := by
-    rw [Finset.card_sdiff_of_subset hU, hUCard]
-    exact Nat.sub_le_sub_right hCount 11
-  obtain ⟨r, hrOut, _, hrNoX, hrNoY, _⟩ :=
-    nonseed_after_prefix_of_budget (k := 5) (L := 1) hP hBalance hm4 he4 hb hCP
-      hU hTailCard hUWeight (by omega) (by decide)
-  change r ∈ T \ U at hrOut
-  obtain ⟨hrT, hrU⟩ := Finset.mem_sdiff.mp hrOut
-  have hPrime (p : ℕ) (hp : p ∈ T) : p.Prime := (hP p (Finset.mem_sdiff.mp hp).1).1
-  have hXDiv : (2 ^ m + 1) / 5 ∣ 2 ^ m + 1 := Nat.div_dvd_of_dvd (five_dvd_binary_seed hm4)
-  have hYDiv : (1 + 11 ^ e) / 122 ∣ 1 + 11 ^ e := by
-    apply Nat.div_dvd_of_dvd
-    calc
-      (2 * 61 : ℕ) ∣ 2 * ((1 + 11 ^ e) / 2) :=
-        Nat.mul_dvd_mul_left 2 (sixtyone_dvd_odd_eleven_seed he4)
-      _ = 1 + 11 ^ e := (half_seed_spec (by omega : e % 2 = 0)).1
-  have hrA : ¬ r ∣ A.prod := fun hd => hrNoX ((hAProd ▸ hd).trans hXDiv)
-  have hrB : ¬ r ∣ B.prod := fun hd => hrNoY ((hBProd ▸ hd).trans hYDiv)
-  have hProdDiv : A.prod * B.prod ∣ ∏ p ∈ T, p := by
-    rw [hAProd, hBProd]
-    exact (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).1
-  have hAUse (a : ℕ) (ha : a ∈ A) : (∏ p ∈ U, p) < a :=
-    (hUProd.trans (by decide +kernel : (10 : ℕ) ^ 304 ≤ 10 ^ 751)).trans_lt (hALarge a ha)
-  have hBUse (a : ℕ) (ha : a ∈ B) : (∏ p ∈ U, p) < a :=
-    (hUProd.trans (by decide +kernel : (10 : ℕ) ^ 304 ≤ 10 ^ 806)).trans_lt (hBLarge a ha)
-  have hSlots := seed_block_budget hU hPrime hrOut hrA hrB hProdDiv hAUse hBUse
-  change U.card + A.length + B.length + 1 ≤ T.card at hSlots
-  have hExact : U.card + A.length + B.length + 1 = T.card := by omega
-  have hSeed := seed_blocks_cover_of_saturation hU hPrime hrOut hrA hrB hProdDiv hAUse hBUse hExact.ge
-  let S := T.erase r
-  let R := S \ U
-  have hUS : U ⊆ S := Finset.subset_erase.mpr ⟨hU, hrU⟩
-  have hErase : S.card + 1 = T.card := Finset.card_erase_add_one hrT
-  have hRCard : R.card = 4 := by
-    have hRC := Finset.card_sdiff_add_card_eq_card hUS
-    change R.card + U.card = S.card at hRC
-    omega
-  have hSCard : (S \ U).card = (A ++ B).length := by rw [List.length_append, hLen]; exact hRCard
-  have hSPrime (p : ℕ) (hp : p ∈ S) : p.Prime := hPrime p (Finset.mem_of_mem_erase hp)
-  have hSDiv : (A ++ B).prod ∣ ∏ p ∈ S, p := by
-    rw [List.prod_append]
-    have hCoprime : (A.prod * B.prod).Coprime r :=
-      ((hPrime r hrT).coprime_iff_not_dvd.mpr (fun hd =>
-        ((hPrime r hrT).dvd_mul.mp hd).elim hrA hrB)).symm
-    apply hCoprime.dvd_of_dvd_mul_left
-    rw [show S = T.erase r from rfl, Finset.mul_prod_erase T (fun p : ℕ => p) hrT]
-    exact hProdDiv
-  have hSeedWeight (p : ℕ) (hp : p ∈ R) : w p = 1 := by
-    have hpT := Finset.mem_of_mem_erase (Finset.mem_sdiff.mp hp).1
-    obtain ⟨hpPrime, hpTwo⟩ := hP p (Finset.mem_sdiff.mp hpT).1
-    rcases hpPrime.dvd_mul.mp (hSeed p hp) with hpA | hpB
-    · exact binary_weight_of_even_seed hpPrime hpTwo (by omega : m % 2 = 0)
-        ((hAProd ▸ hpA).trans hXDiv)
-    · have hd : p ∣ 11 ^ e + 1 := by
-        simpa only [Nat.add_comm] using ((hBProd ▸ hpB).trans hYDiv)
-      exact binary_weight_of_even_seed hpPrime hpTwo (by omega : e % 2 = 0) hd
-  have hSumR : (∑ p ∈ R, w p) = 4 := by
-    calc
-      _ = ∑ _p ∈ R, (1 : ℕ) := Finset.sum_congr rfl hSeedWeight
-      _ = 4 := by simp [hRCard]
-  have hVal := exterior_binary_weight hP hBalance hm4 he4 hb hCP
-  change m = (∑ p ∈ T, w p) + 379 at hVal
-  rw [← Finset.sum_erase_add T w hrT] at hVal
-  change m = (∑ p ∈ S, w p) + w r + 379 at hVal
-  rw [← Finset.sum_sdiff hUS] at hVal
-  change m = (∑ p ∈ R, w p) + (∑ p ∈ U, w p) + w r + 379 at hVal
-  rw [hSumR] at hVal
-  have hrWeight : 3000 ≤ w r := by
-    change (∑ p ∈ U, w p) ≤ 1004 at hUWeight
-    omega
+  have hU : U ⊆ T := hTail.prefix_subset
+  have hUPos (p : ℕ) (hp : p ∈ U) : 0 < p := (hP p (Finset.mem_sdiff.mp (hU hp)).1).1.pos
+  have hRPrime (p : ℕ) (hp : p ∈ T.erase r \ U) : p.Prime :=
+    (hP p (Finset.mem_sdiff.mp (Finset.mem_of_mem_erase (Finset.mem_sdiff.mp hp).1)).1).1
   have hrBig : L < r := lower_of_two_pow_dvd
-    (by decide +kernel : L + 1 < (2 : ℕ) ^ 3000) (two_pow_dvd_of_binary_weight hrWeight)
-  have hAppend (a : ℕ) (ha : a ∈ A ++ B) : (∏ p ∈ U, p) < a :=
-    (List.mem_append.mp ha).elim (hAUse a) (hBUse a)
-  have hFilter : (∏ p ∈ U.filter (· ∣ A.prod), p) ≤ 8 * 10 ^ 239 := by
-    rw [hAProd]
-    exact hUBinary
-  have hBinaryBig := saturated_binary_outside_lower hUS hSPrime hSCard hSDiv hAppend hFilter
-    (fun a ha => (by decide +kernel : L * (8 * 10 ^ 239) ≤ 10 ^ 751).trans_lt (hALarge a ha))
-  have hRestBig (p : ℕ) (hp : p ∈ R) : L < p := by
-    have hpPrime := hSPrime p (Finset.mem_sdiff.mp hp).1
-    rcases hpPrime.dvd_mul.mp (hSeed p hp) with hpA | hpB
-    · exact hBinaryBig p hp hpA
-    obtain ⟨a, ha, hpa⟩ := (Prime.dvd_prod_iff (Nat.prime_iff.mp hpPrime)).mp hpB
-    obtain ⟨q, hq, _, haDiv, hUnique⟩ := saturated_block_outside_factor hUS hSPrime hSCard hSDiv
-      hAppend (List.mem_append_right _ ha)
-    have hEq : p = q := hUnique p hp hpa
-    have hLower : L * (∏ z ∈ U, z) < a :=
-      ((Nat.mul_le_mul_left L hUProd).trans (by decide +kernel : L * 10 ^ 304 ≤ 10 ^ 806)).trans_lt
-        (hBLarge a ha)
-    have hProdPos : 0 < ∏ z ∈ U, z := Finset.prod_pos fun z hz => (hSPrime z (hUS hz)).pos
-    have hBound := Nat.le_of_dvd (Nat.mul_pos (hSPrime q (Finset.mem_sdiff.mp hq).1).pos hProdPos) haDiv
-    rw [hEq]
-    exact Nat.lt_of_mul_lt_mul_right (hLower.trans_le hBound)
+    (by decide +kernel : L + 1 < (2 : ℕ) ^ 3000)
+    (two_pow_dvd_of_binary_weight ((by omega : 3000 ≤ m - 1387).trans hTail.nonseed_weight))
+  have hRestBig (p : ℕ) (hp : p ∈ T.erase r \ U) : L < p := by
+    have hpPrime := hRPrime p hp
+    rcases hpPrime.dvd_mul.mp (hTail.seed_primes_dvd p hp) with hpA | hpB
+    · obtain ⟨a, ha, hpa⟩ := (Prime.dvd_prod_iff (Nat.prime_iff.mp hpPrime)).mp hpA
+      obtain ⟨q, _, _, hDvd, hUnique⟩ := hTail.binary_block_support a ha
+      rw [← hUnique p hp hpa] at hDvd
+      have hPos : 0 < ∏ x ∈ U.filter (· ∣ A.prod), x :=
+        Finset.prod_pos fun x hx => hUPos x (Finset.mem_of_mem_filter x hx)
+      have hLower := (by decide +kernel : L * (8 * 10 ^ 239) ≤ 10 ^ 751).trans_lt (hALarge a ha)
+      exact Nat.lt_of_mul_lt_mul_right (hLower.trans_le
+        ((Nat.le_of_dvd (Nat.mul_pos hpPrime.pos hPos) hDvd).trans
+          (Nat.mul_le_mul_left p hTail.prefix_binary_prod)))
+    · obtain ⟨a, ha, hpa⟩ := (Prime.dvd_prod_iff (Nat.prime_iff.mp hpPrime)).mp hpB
+      obtain ⟨q, _, _, hDvd, hUnique⟩ := hTail.block_support a (List.mem_append_right _ ha)
+      rw [← hUnique p hp hpa] at hDvd
+      have hLower := (by decide +kernel : L * 10 ^ 304 ≤ 10 ^ 806).trans_lt (hBLarge a ha)
+      exact Nat.lt_of_mul_lt_mul_right (hLower.trans_le
+        ((Nat.le_of_dvd (Nat.mul_pos hpPrime.pos (Finset.prod_pos hUPos)) hDvd).trans
+          (Nat.mul_le_mul_left p hTail.prefix_prod)))
   let D := C ∪ U
   have hDP : D ⊆ P := Finset.union_subset hCP (hU.trans Finset.sdiff_subset)
   have hAfter : P \ D = T \ U := by
@@ -179,15 +98,14 @@ theorem core45_far_four_mixed_seed_blocks_impossible {n b : ℕ} {A B : List ℕ
     exact (hRestBig p (Finset.mem_sdiff.mpr ⟨Finset.mem_erase.mpr ⟨heq, hpT⟩, hpU⟩)).le
   have hDisjoint : Disjoint C U := Finset.disjoint_left.mpr fun p hpC hpU =>
     (Finset.mem_sdiff.mp (hU hpU)).2 hpC
-  have hDen : (∏ p ∈ D, W p).den ≤ 10 ^ 498 :=
-    core45_prefix_reduced_den_le hb hDisjoint (fun p hp => (hSPrime p (hUS hp)).pos) hUProd
+  have hDen : (∏ p ∈ D, W p).den ≤ 10 ^ 498 := core45_prefix_reduced_den_le hb hDisjoint hUPos hTail.prefix_prod
+  have hCard : (P \ D).card ≤ 7 := by rw [hAfter, hTail.tail_card]; decide
   have hmBig : L ≤ 2 ^ m := (by decide +kernel : L ≤ (2 : ℕ) ^ 3000).trans
     (Nat.pow_le_pow_right Nat.zero_lt_two (by omega))
   have heBig : L ≤ 11 ^ e := (by decide +kernel : L ≤ (11 : ℕ) ^ 838).trans
     (Nat.pow_le_pow_right (by decide) heLo)
   exact no_abundance_balance_of_large_tail_at_seven_reduced (fun p hp => (hP p hp).1.pos) hDP hDen
-    ((hAfter.symm ▸ hTailCard).trans (by decide : 5 ≤ 7)) hBig hmBig heBig (by decide +kernel)
-      (abundance_eq_of_balance hP hBalance)
+    hCard hBig hmBig heBig (by decide +kernel) (abundance_eq_of_balance hP hBalance)
 
 /-- With four sufficiently large seed blocks, all five primes after the
 short prefix are too large to close its abundance gap. -/
