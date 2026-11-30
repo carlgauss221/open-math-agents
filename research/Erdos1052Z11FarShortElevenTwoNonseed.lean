@@ -23,13 +23,13 @@ set_option maxRecDepth 13000
 set_option maxHeartbeats 5500000
 set_option exponentiation.threshold 2100
 
-private theorem core45_short_eleven_two_nonseed_of_budget {n b : ℕ} {U : Finset ℕ}
+private theorem core45_two_nonseed_of_budget {n b : ℕ} {U : Finset ℕ}
     {L k B g : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (heSmall : n.factorization 11 = 382 ∨ n.factorization 11 = 386)
+    (hElevenBound : 1 + 11 ^ n.factorization 11 < 2 ^ (padicValNat 2 n - g))
     (hL : 10 ^ 39 ≤ L) (hk : 1 ≤ k) (hSmallPow : L + 1 < 2 ^ (k + 1))
     (hFirstPow : L + 1 < 2 ^ 537) (hPrefixBudget : B ≤ 873)
     (hTotal : 379 + B + 6 * k ≤ g) (hBudget : 2 * g + 3 ≤ 5006) :
@@ -120,13 +120,8 @@ private theorem core45_short_eleven_two_nonseed_of_budget {n b : ℕ} {U : Finse
     (core45_binary_5006_and_half_prime_or_ge_12530018 h hS hm4 he4 hb hCore).1
   have hqNoF : ¬ q ∣ 1 + 11 ^ e := by
     intro hDvd
-    have hUpper : 1 + 11 ^ e ≤ (2 : ℕ) ^ 1351 := by
-      change e = 382 ∨ e = 386 at heSmall
-      rcases heSmall with he | he <;> rw [he] <;> decide +kernel
-    have hLower : (2 : ℕ) ^ 1351 < 2 ^ (m - g) :=
-      Nat.pow_lt_pow_right (by decide) (by omega)
     have hqCap := Nat.le_of_dvd (by positivity : 0 < 1 + 11 ^ e) hDvd
-    exact (hLower.trans_le hqPow).not_ge (hqCap.trans hUpper)
+    exact (hElevenBound.trans_le hqPow).not_ge hqCap
   have hqB : q ∣ 2 ^ m + 1 := hqSeed.resolve_right hqNoF
   let d := (2 ^ m + 1) / q
   have hdMul : d * q = 2 ^ m + 1 :=
@@ -155,6 +150,14 @@ private theorem core45_short_eleven_two_nonseed_of_budget {n b : ℕ} {U : Finse
   exact (binary_seed_quotient_cannot_supply_large_successor_of_budget (g := g)
     (hBudget.trans hmLow) hdPos hdSmall hdMul hrPrime.pos hrPow) hqDvd
 
+private theorem short_eleven_lt_binary_of_budget {n g : ℕ}
+    (heSmall : n.factorization 11 = 382 ∨ n.factorization 11 = 386)
+    (hmLow : 5006 ≤ padicValNat 2 n) (hBudget : 2 * g + 3 ≤ 5006) :
+    1 + 11 ^ n.factorization 11 < 2 ^ (padicValNat 2 n - g) := by
+  have hUpper : 1 + 11 ^ n.factorization 11 ≤ (2 : ℕ) ^ 1351 := by
+    rcases heSmall with he | he <;> rw [he] <;> decide +kernel
+  exact hUpper.trans_lt (Nat.pow_lt_pow_right (by decide) (by omega))
+
 /-- At either short exponent of eleven, two exterior primes above the cutoff
 divide neither seed. -/
 theorem core45_short_eleven_two_large_nonseed {n b : ℕ} {U : Finset ℕ}
@@ -177,8 +180,11 @@ theorem core45_short_eleven_two_large_nonseed {n b : ℕ} {U : Finset ℕ}
       _ ≤ ∑ _p ∈ U, 97 :=
         Finset.sum_le_sum fun p hp => binary_weight_le_of_bound (hUSmall p hp) (by decide +kernel)
       _ = 873 := by simp [hUCard]
-  exact core45_short_eleven_two_nonseed_of_budget (L := 10 ^ 39) (k := 130) (B := 873) (g := 2032)
-    h hS hm4 he4 hb hCore heSmall (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  exact core45_two_nonseed_of_budget (L := 10 ^ 39) (k := 130) (B := 873) (g := 2032)
+    h hS hm4 he4 hb hCore
+    (short_eleven_lt_binary_of_budget heSmall
+      (core45_binary_5006_and_half_prime_or_ge_12530018 h hS hm4 he4 hb hCore).1 (by decide))
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
     (by decide) (by decide) (by decide) hCount hU hUCard
     (fun p hp => (hUSmall p hp).trans_le (by decide)) hPrefix
 
@@ -200,9 +206,39 @@ theorem core45_short_eleven_two_nonseed_above_two_e61 {n b : ℕ} {U : Finset �
     ∃ N ⊆ T \ U, N.card = 2 ∧ ∀ r ∈ N, 2 * 10 ^ 61 < r ∧ ¬ r ∣ 2 ^ m + 1 ∧ ¬ r ∣ 1 + 11 ^ e := by
   dsimp only
   intro hCount hU hUCard hUSmall hUW
-  exact core45_short_eleven_two_nonseed_of_budget (L := 2 * 10 ^ 61) (k := 204) (B := 708) (g := 2311)
-    h hS hm4 he4 hb hCore heSmall (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  exact core45_two_nonseed_of_budget (L := 2 * 10 ^ 61) (k := 204) (B := 708) (g := 2311)
+    h hS hm4 he4 hb hCore
+    (short_eleven_lt_binary_of_budget heSmall
+      (core45_binary_5006_and_half_prime_or_ge_12530018 h hS hm4 he4 hb hCore).1 (by decide))
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
     (by decide) (by decide) (by decide) hCount hU hUCard
+    (fun p hp => (hUSmall p hp).trans_le (by decide)) hUW
+
+/-- A sufficiently small eleven seed forces two large exterior primes after the
+nine-prime prefix to divide neither seed. -/
+theorem core45_two_nonseed_above_two_e61_of_eleven_lt_binary {n b : ℕ} {U : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hRel : 1 + 11 ^ n.factorization 11 < 2 ^ (padicValNat 2 n / 2 - 700)) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    T.card ≤ 16 → U ⊆ T → U.card = 9 →
+      (∀ p ∈ U, p < 180000000000000000000000000000) →
+      (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 873 →
+    ∃ N ⊆ T \ U, N.card = 2 ∧ ∀ r ∈ N, 2 * 10 ^ 61 < r ∧ ¬ r ∣ 2 ^ m + 1 ∧ ¬ r ∣ 1 + 11 ^ e := by
+  dsimp only
+  intro hCount hU hUCard hUSmall hUW
+  have hmLow : 5006 ≤ padicValNat 2 n :=
+    (core45_binary_5006_and_half_prime_or_ge_12530018 h hS hm4 he4 hb hCore).1
+  have hElevenBound : 1 + 11 ^ n.factorization 11 < 2 ^ (padicValNat 2 n - 2476) :=
+    hRel.trans_le (Nat.pow_le_pow_right Nat.zero_lt_two (by omega))
+  exact core45_two_nonseed_of_budget (L := 2 * 10 ^ 61) (k := 204) (B := 873) (g := 2476)
+    h hS hm4 he4 hb hCore hElevenBound (by decide) (by decide) (by decide +kernel)
+    (by decide +kernel) (by decide) (by decide) (by decide) hCount hU hUCard
     (fun p hp => (hUSmall p hp).trans_le (by decide)) hUW
 
 end OMA.Erdos1052Z11FarShortElevenTwoNonseed

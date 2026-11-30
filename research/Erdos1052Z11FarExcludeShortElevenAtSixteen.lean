@@ -26,32 +26,40 @@ set_option maxRecDepth 14000
 set_option maxHeartbeats 6500000
 set_option exponentiation.threshold 2000
 
-/-- Both short eleven exponents are excluded with at most sixteen simple
-exteriors in either far 45-prime core. -/
-theorem core45_far_short_eleven_impossible_at_sixteen {n b : ℕ}
+/-- A sufficiently small eleven seed and the stated partition of at most
+sixteen exteriors are incompatible with the two nonseed suppliers. -/
+theorem core45_far_impossible_of_eleven_lt_binary_relative {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n)
-    (heShort : n.factorization 11 = 382 ∨ n.factorization 11 = 386) :
-    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
-    (P \ coreWith2179742219647188991 b).card ≤ 16 → False := by
+    (hRel : 1 + 11 ^ n.factorization 11 < 2 ^ (padicValNat 2 n / 2 - 700))
+    (hCount : let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+      (P \ coreWith2179742219647188991 b).card ≤ 16)
+    (hU11 : let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+      let T := P \ coreWith2179742219647188991 b
+      ∃ U ⊆ T, U.card = 11 ∧ (∀ p ∈ U, p < 5 * 10 ^ 59) ∧
+        (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 1004 ∧ (∏ p ∈ U, p) ≤ 10 ^ 304)
+    (hH5 : let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+      let T := P \ coreWith2179742219647188991 b
+      let m := padicValNat 2 n
+      let e := n.factorization 11
+      ∃ H ⊆ T, H.card = 5 ∧ (∀ p ∈ H, 4 * 10 ^ 60 < p) ∧
+        ∃ N ⊆ H, N.card = 2 ∧ (∀ r ∈ N, ¬ r ∣ 2 ^ m + 1 ∧ ¬ r ∣ 1 + 11 ^ e) ∧
+          ∀ p ∈ H \ N, p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e) : False := by
   let C := coreWith2179742219647188991 b
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let T := P \ C
   let m := padicValNat 2 n
   let e := n.factorization 11
   let w (p : ℕ) := padicValNat 2 (p + 1)
-  change T.card ≤ 16 → False
-  intro hCount
+  change T.card ≤ 16 at hCount
+  change 1 + 11 ^ e < 2 ^ (m / 2 - 700) at hRel
   obtain ⟨hP, hBalance, hCP⟩ := balance_of_n_with_core h hS hb hCore
   have hmLo : 5006 ≤ m :=
     (core45_binary_5006_and_half_prime_or_ge_12530018 h hS hm4 he4 hb hCore).1
-  obtain ⟨U, hU, hUCard, hUSmall, hUSum, _⟩ :=
-    (core45_far_short_eleven_prefix_bounds h hS hm4 he4 hb hCore hAbsent heShort hCount).2
-  obtain ⟨H, hH, hHCard, hHBig, N, hNH, hNCard, hNFree, hRole⟩ :=
-    core45_far_short_eleven_five_large_with_partition h hS hm4 he4 hb hCore hAbsent heShort hCount
+  obtain ⟨U, hU, hUCard, hUSmall, hUSum, _⟩ := hU11
+  obtain ⟨H, hH, hHCard, hHBig, N, hNH, hNCard, hNFree, hRole⟩ := hH5
   let V := T \ U
   have hHV : H ⊆ V := by
     intro p hp
@@ -122,13 +130,11 @@ theorem core45_far_short_eleven_impossible_at_sixteen {n b : ℕ}
     rcases (hP p hp).1.dvd_mul.mp hpSeed with hA | hB
     · exact (Nat.le_of_dvd hAPos hA).trans hAHi
     · exact (Nat.le_of_dvd hBPos hB).trans hBHi
-  have hElevenCap : 1 + 11 ^ e ≤ (2 : ℕ) ^ 1351 := by
-    change e = 382 ∨ e = 386 at heShort
-    rcases heShort with he | he <;> rw [he] <;> decide +kernel
   obtain ⟨p, hp, hpOrd, hpDiv⟩ := hSupplier r hrN
+  have hpCut : (2 : ℕ) ^ (m / 2 - 700) ≤ p :=
+    (Nat.le_of_dvd (Nat.succ_pos r) hrPow).trans hpOrd
   have hpVeryBig : 2 ^ 1351 < p :=
-    (Nat.pow_lt_pow_right (by decide) (by omega : 1351 < m / 2 - 700)).trans_le
-      ((Nat.le_of_dvd (Nat.succ_pos r) hrPow).trans hpOrd)
+    (Nat.pow_lt_pow_right (by decide) (by omega : 1351 < m / 2 - 700)).trans_le hpCut
   have hpNotN : p ∉ N := by
     intro hpN
     have hrp : r ≠ p := by omega
@@ -149,16 +155,44 @@ theorem core45_far_short_eleven_impossible_at_sixteen {n b : ℕ}
       rcases hzN with rfl | rfl <;> omega
     rcases hSeeds z (Finset.mem_sdiff.mpr ⟨hElevenBig hz hzBig.2, hzNotN⟩) with hzB | hzF
     · exact hzBig.1.not_ge (hBinaryCap z hz hzB)
-    · exact hzBig.2.not_ge ((Nat.le_of_dvd (by positivity) hzF).trans hElevenCap)
+    · have hCutLe : (2 : ℕ) ^ (m / 2 - 700) ≤ 2 ^ (m / 2 + 1) :=
+        Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
+      exact hzBig.1.not_ge ((Nat.le_of_dvd (by positivity) hzF).trans (hRel.le.trans hCutLe))
   have hpBinary : p ∣ 2 ^ m + 1 :=
     (hSeeds p (Finset.mem_sdiff.mpr ⟨hElevenBig hp hpVeryBig, hpNotN⟩)).resolve_right
-      fun hpF => hpVeryBig.not_ge ((Nat.le_of_dvd (by positivity) hpF).trans hElevenCap)
+      fun hpF => hpCut.not_gt ((Nat.le_of_dvd (by positivity) hpF).trans_lt hRel)
   rw [hFact] at hpBinary
   rcases (hP p hp).1.dvd_mul.mp hpBinary with hpA | hpB
   · exact no_sophie_factor_supplier hmLo (hP p hp).1.pos (hVPrime r (hNV hrN)).1.pos
       hAHi hAMod hpA hrPow hpDiv
   · exact no_sophie_factor_supplier hmLo (hP p hp).1.pos (hVPrime r (hNV hrN)).1.pos
       hBHi hBMod hpB hrPow hpDiv
+
+/-- Both short eleven exponents are excluded with at most sixteen simple
+exteriors in either far 45-prime core. -/
+theorem core45_far_short_eleven_impossible_at_sixteen {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n)
+    (heShort : n.factorization 11 = 382 ∨ n.factorization 11 = 386) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    (P \ coreWith2179742219647188991 b).card ≤ 16 → False := by
+  dsimp only
+  intro hCount
+  let m := padicValNat 2 n
+  let e := n.factorization 11
+  have hmLo : 5006 ≤ m :=
+    (core45_binary_5006_and_half_prime_or_ge_12530018 h hS hm4 he4 hb hCore).1
+  have hElevenCap : 1 + 11 ^ e ≤ (2 : ℕ) ^ 1351 := by
+    change e = 382 ∨ e = 386 at heShort
+    rcases heShort with he | he <;> rw [he] <;> decide +kernel
+  have hRel : 1 + 11 ^ e < (2 : ℕ) ^ (m / 2 - 700) :=
+    hElevenCap.trans_lt (Nat.pow_lt_pow_right (by decide) (by omega))
+  exact core45_far_impossible_of_eleven_lt_binary_relative h hS hm4 he4 hb hCore
+    hRel hCount (core45_far_short_eleven_prefix_bounds h hS hm4 he4 hb hCore hAbsent heShort hCount).2
+    (core45_far_short_eleven_five_large_with_partition h hS hm4 he4 hb hCore hAbsent heShort hCount)
 
 /-- The exterior count is even, so either short eleven exponent requires at least eighteen. -/
 theorem core45_far_short_eleven_eighteen_exteriors {n b : ℕ}
