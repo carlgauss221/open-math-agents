@@ -41,46 +41,65 @@ theorem small_divisor_of_mem_witnesses {s : ℕ} {rows : List (ℕ × ℕ)}
   subst s'
   exact ⟨d, witness_dvd (List.all_eq_true.mp hChecked (s, d) hRow)⟩
 
-private def compositeCheck (s : ℕ) : Bool :=
-  ([3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67,
-    71, 73, 79, 83, 89, 97] : List ℕ).any fun d => decide (1 < d ∧ d < s ∧ d ∣ s)
+private def compositeCheckFor (limit s : ℕ) : Bool :=
+  let legacyDivisors := [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67,
+    71, 73, 79, 83, 89, 97]
+  let divisors := if limit ≤ 9751 then legacyDivisors else legacyDivisors ++ [101, 103, 107, 109, 113]
+  divisors.any fun d => decide (1 < d ∧ d < s ∧ d ∣ s)
 
-private theorem not_prime_of_composite_check {s : ℕ} (h : compositeCheck s = true) :
+private theorem not_prime_of_composite_check_for {limit s : ℕ} (h : compositeCheckFor limit s = true) :
     ¬ s.Prime := by
   obtain ⟨d, _, hd⟩ := List.any_eq_true.mp h
   obtain ⟨hdOne, hdLt, hdDvd⟩ : 1 < d ∧ d < s ∧ d ∣ s := of_decide_eq_true hd
   intro hp
   exact ((Nat.dvd_prime hp).mp hdDvd).elim hdOne.ne' hdLt.ne
 
-private def candidateCheck (witnessIndices : List ℕ) (s : ℕ) : Bool :=
-  if s < 9751 then
-    decide (compositeCheck s = true ∨ s ∈ extensionSurvivors ∨ s ∈ witnessIndices)
+private def candidateCheckFor (limit : ℕ) (survivors witnessIndices : List ℕ) (s : ℕ) : Bool :=
+  if s < limit then
+    decide (compositeCheckFor limit s = true ∨ s ∈ survivors ∨ s ∈ witnessIndices)
   else true
 
-/-- The witnesses and coverage of one block of 64 odd indices. -/
-def binarySliceCheck (start : ℕ) (rows : List (ℕ × ℕ)) : Bool :=
+/-- The witnesses and coverage of one block of 64 odd indices below the given limit. -/
+def binarySliceCheckFor (limit : ℕ) (survivors : List ℕ) (start : ℕ) (rows : List (ℕ × ℕ)) : Bool :=
   let indices := rows.map Prod.fst
   rows.all witnessCheck &&
-    (List.range 64).all (fun offset => candidateCheck indices (start + 2 * offset))
+    (List.range 64).all (fun offset => candidateCheckFor limit survivors indices (start + 2 * offset))
+
+/-- The witnesses and coverage of one block in the original extension window. -/
+def binarySliceCheck (start : ℕ) (rows : List (ℕ × ℕ)) : Bool :=
+  binarySliceCheckFor 9751 extensionSurvivors start rows
+
+/-- A checked block covers all prime indices in its part of the sieve window. -/
+theorem binary_slice_cases_of_checked_for {s start limit : ℕ} {survivors : List ℕ}
+    (hChecked : ∃ rows, binarySliceCheckFor limit survivors start rows = true)
+    (hOdd : start % 2 = 1) (hp : s.Prime) (hLo : start ≤ s) (hHi : s < start + 128)
+    (hRange : s < limit) (hTwo : s ≠ 2) :
+    s ∈ survivors ∨ ∃ d : ℕ, 1 < d ∧ d < 10 ^ 19 ∧ d ∣ (2 ^ (2 * s) + 1) / 5 := by
+  obtain ⟨j, hj⟩ := hp.odd_of_ne_two hTwo
+  let offset := j - start / 2
+  have hOffset : offset < 64 := by dsimp only [offset]; omega
+  have hEq : start + 2 * offset = s := by dsimp only [offset]; omega
+  obtain ⟨rows, hRows⟩ := hChecked
+  simp only [binarySliceCheckFor, Bool.and_eq_true] at hRows
+  have hCandidate := List.all_eq_true.mp hRows.2 offset (List.mem_range.mpr hOffset)
+  unfold candidateCheckFor at hCandidate
+  rw [hEq, if_pos hRange] at hCandidate
+  rcases of_decide_eq_true hCandidate with hComposite | hSurvivor | hWitness
+  · exact (not_prime_of_composite_check_for hComposite hp).elim
+  · exact Or.inl hSurvivor
+  · exact Or.inr (small_divisor_of_mem_witnesses hRows.1 hWitness)
 
 /-- A checked block covers all prime indices in its part of the sieve window. -/
 theorem binary_slice_cases_of_checked {s start : ℕ}
     (hChecked : ∃ rows, binarySliceCheck start rows = true)
     (hOdd : start % 2 = 1) (hp : s.Prime) (hLo : start ≤ s) (hHi : s < start + 128)
     (hRange : s < 9751) (hTwo : s ≠ 2) :
-    s ∈ extensionSurvivors ∨ ∃ d : ℕ, 1 < d ∧ d < 10 ^ 19 ∧ d ∣ (2 ^ (2 * s) + 1) / 5 := by
-  obtain ⟨j, hj⟩ := hp.odd_of_ne_two hTwo
-  let offset := j - start / 2
-  have hOffset : offset < 64 := by dsimp only [offset]; omega
-  have hEq : start + 2 * offset = s := by dsimp only [offset]; omega
-  obtain ⟨rows, hRows⟩ := hChecked
-  simp only [binarySliceCheck, Bool.and_eq_true] at hRows
-  have hCandidate := List.all_eq_true.mp hRows.2 offset (List.mem_range.mpr hOffset)
-  unfold candidateCheck at hCandidate
-  rw [hEq, if_pos hRange] at hCandidate
-  rcases of_decide_eq_true hCandidate with hComposite | hSurvivor | hWitness
-  · exact (not_prime_of_composite_check hComposite hp).elim
-  · exact Or.inl hSurvivor
-  · exact Or.inr (small_divisor_of_mem_witnesses hRows.1 hWitness)
+    s ∈ extensionSurvivors ∨ ∃ d : ℕ, 1 < d ∧ d < 10 ^ 19 ∧ d ∣ (2 ^ (2 * s) + 1) / 5 :=
+  binary_slice_cases_of_checked_for (limit := 9751) (survivors := extensionSurvivors)
+    hChecked hOdd hp hLo hHi hRange hTwo
+
+#print axioms small_divisor_of_mem_witnesses
+#print axioms binary_slice_cases_of_checked_for
+#print axioms binary_slice_cases_of_checked
 
 end OMA.Erdos1052Z11FiveLargeBinaryHalfIndexSieve
