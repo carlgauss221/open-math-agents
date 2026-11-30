@@ -1,0 +1,12 @@
+import Erdos1052Z11NearExactTenSeedFifthChecks
+
+namespace OMA.Erdos1052Z11NearExactTenSeedFifthCover
+
+set_option maxRecDepth 30000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+theorem fifth_block_FirstFarther_012 : fifthBlockCheck 57541523965341613 40509232342592651263 12 12 = true := by
+  decide +kernel
+
+end OMA.Erdos1052Z11NearExactTenSeedFifthCover
