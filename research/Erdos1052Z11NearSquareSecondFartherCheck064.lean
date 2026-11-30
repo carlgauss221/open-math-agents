@@ -1,0 +1,3 @@
+import Erdos1052Z11NearSquareSecondFartherCheck064Part000
+import Erdos1052Z11NearSquareSecondFartherCheck064Part001
+import Erdos1052Z11NearSquareSecondFartherCheck064Part002

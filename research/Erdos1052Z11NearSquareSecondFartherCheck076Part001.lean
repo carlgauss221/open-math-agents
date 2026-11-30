@@ -1,0 +1,25 @@
+import Erdos1052Z11NearExactTwelveEighthCriticalCheckJoin
+import Erdos1052Z11NearSquareSecondFartherCheck076Part001Slice00
+import Erdos1052Z11NearSquareSecondFartherCheck076Part001Slice01
+import Erdos1052Z11NearSquareSecondFartherCheck075
+import Erdos1052Z11NearSquareSecondFartherHeads
+
+namespace OMA.Erdos1052Z11NearSquareNumerics
+
+open OMA.Erdos1052Z11NearSquareEarlyTraversal (squareHeads squareFourthChoices squareFifthChoices)
+open OMA.Erdos1052Z11NearSquareTraversal
+  (squareProfileCheck squareHeadCheck squareHeadFourthCheck squareAtFifth squareAtFourth)
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+
+set_option maxRecDepth 45000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+theorem squareSecondFartherHeads62Row16Fourth2 :
+    (((squareFourthChoices 57541523968855453 40509232342592651263 117845041088275939327 177917354031751407391 202913604079687311403 (nearPrefixProducts 57541523968855453 40509232342592651263 [117845041088275939327,177917354031751407391,202913604079687311403])).drop 4).take 7).all (squareHeadFourthCheck 57541523968855453 40509232342592651263 (117845041088275939327,177917354031751407391,202913604079687311403)) = true := by
+  exact (OMA.Erdos1052Z11NearExactTwelveEighthCritical.verified_adjacent_slices (i := 4) (n := 3) (m := 4)
+    squareSecondFartherHeads62Row16Fourth2Subslice00 squareSecondFartherHeads62Row16Fourth2Subslice01)
+
+end OMA.Erdos1052Z11NearSquareNumerics

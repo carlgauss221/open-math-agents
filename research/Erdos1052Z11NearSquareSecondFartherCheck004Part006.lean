@@ -1,0 +1,28 @@
+import Erdos1052Z11NearSquareSecondFartherCheck004Part000
+import Erdos1052Z11NearSquareSecondFartherCheck004Part001
+import Erdos1052Z11NearSquareSecondFartherCheck004Part002
+import Erdos1052Z11NearSquareSecondFartherCheck004Part003
+import Erdos1052Z11NearSquareSecondFartherCheck004Part004
+import Erdos1052Z11NearSquareSecondFartherCheck004Part005
+import Erdos1052Z11NearSquareSecondFartherCheck003
+import Erdos1052Z11NearSquareSecondFartherHeads
+
+namespace OMA.Erdos1052Z11NearSquareNumerics
+
+open OMA.Erdos1052Z11NearSquareEarlyTraversal (squareHeads squareFourthChoices squareFifthChoices)
+open OMA.Erdos1052Z11NearSquareTraversal
+  (squareProfileCheck squareHeadCheck squareHeadFourthCheck squareAtFifth squareAtFourth)
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+
+set_option maxRecDepth 45000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+theorem squareSecondFartherHeads3Checked :
+    squareSecondFartherHeads3.all (squareHeadCheck 57541523968855453 40509232342592651263) = true := by
+  simp only [squareSecondFartherHeads3, List.all_cons, List.all_nil, squareSecondFartherHeads3Row0Complete, squareSecondFartherHeads3Row1Complete, squareSecondFartherHeads3Row2Complete, squareSecondFartherHeads3Row3Complete, squareSecondFartherHeads3Row4Complete, squareSecondFartherHeads3Row5Complete, squareSecondFartherHeads3Row6Complete, squareSecondFartherHeads3Row7Complete, squareSecondFartherHeads3Row8Complete, Bool.and_self]
+
+
+end OMA.Erdos1052Z11NearSquareNumerics

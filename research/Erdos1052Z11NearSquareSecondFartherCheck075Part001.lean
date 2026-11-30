@@ -1,0 +1,31 @@
+import Erdos1052Z11NearSquareSecondFartherCheck075Part000
+import Erdos1052Z11NearSquareSecondFartherCheck074
+import Erdos1052Z11NearSquareSecondFartherHeads
+
+namespace OMA.Erdos1052Z11NearSquareNumerics
+
+open OMA.Erdos1052Z11NearSquareEarlyTraversal (squareHeads squareFourthChoices squareFifthChoices)
+open OMA.Erdos1052Z11NearSquareTraversal
+  (squareProfileCheck squareHeadCheck squareHeadFourthCheck squareAtFifth squareAtFourth)
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+
+set_option maxRecDepth 45000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+theorem squareSecondFartherHeads61Row19Complete :
+    squareHeadCheck 57541523968855453 40509232342592651263 (104485412229994807747,222800780807521697791,383634630657928331263) = true := by
+  decide +kernel
+
+theorem squareSecondFartherHeads61Row20Complete :
+    squareHeadCheck 57541523968855453 40509232342592651263 (104485412229994807747,222800780807521697791,487300670404803166207) = true := by
+  decide +kernel
+
+theorem squareSecondFartherHeads61Checked :
+    squareSecondFartherHeads61.all (squareHeadCheck 57541523968855453 40509232342592651263) = true := by
+  simp only [squareSecondFartherHeads61, List.all_cons, List.all_nil, squareSecondFartherHeads61Row0Complete, squareSecondFartherHeads61Row1Complete, squareSecondFartherHeads61Row2Complete, squareSecondFartherHeads61Row3Complete, squareSecondFartherHeads61Row4Complete, squareSecondFartherHeads61Row5Complete, squareSecondFartherHeads61Row6Complete, squareSecondFartherHeads61Row7Complete, squareSecondFartherHeads61Row8Complete, squareSecondFartherHeads61Row9Complete, squareSecondFartherHeads61Row10Complete, squareSecondFartherHeads61Row11Complete, squareSecondFartherHeads61Row12Complete, squareSecondFartherHeads61Row13Complete, squareSecondFartherHeads61Row14Complete, squareSecondFartherHeads61Row15Complete, squareSecondFartherHeads61Row16Complete, squareSecondFartherHeads61Row17Complete, squareSecondFartherHeads61Row18Complete, squareSecondFartherHeads61Row19Complete, squareSecondFartherHeads61Row20Complete, Bool.and_self]
+
+
+end OMA.Erdos1052Z11NearSquareNumerics

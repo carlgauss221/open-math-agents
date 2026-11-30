@@ -1,0 +1,64 @@
+import Erdos1052Z11NearSquareSecondFartherCheck070
+import Erdos1052Z11NearSquareSecondFartherHeads
+
+namespace OMA.Erdos1052Z11NearSquareNumerics
+
+open OMA.Erdos1052Z11NearSquareEarlyTraversal (squareHeads squareFourthChoices squareFifthChoices)
+open OMA.Erdos1052Z11NearSquareTraversal
+  (squareProfileCheck squareHeadCheck squareHeadFourthCheck squareAtFifth squareAtFourth)
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+
+set_option maxRecDepth 45000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+theorem squareSecondFartherHeads58Row0Fourth1 :
+    (((squareFourthChoices 57541523968855453 40509232342592651263 104485412229994807747 117845041088275939327 383634630657928331263 (nearPrefixProducts 57541523968855453 40509232342592651263 [104485412229994807747,117845041088275939327,383634630657928331263])).drop 2).take 10).all (squareHeadFourthCheck 57541523968855453 40509232342592651263 (104485412229994807747,117845041088275939327,383634630657928331263)) = true := by
+  decide +kernel
+
+theorem squareSecondFartherHeads58Row0Complete :
+    squareHeadCheck 57541523968855453 40509232342592651263 (104485412229994807747,117845041088275939327,383634630657928331263) = true := by
+  unfold squareHeadCheck
+  change ((squareFourthChoices 57541523968855453 40509232342592651263 104485412229994807747 117845041088275939327 383634630657928331263 (nearPrefixProducts 57541523968855453 40509232342592651263 [104485412229994807747,117845041088275939327,383634630657928331263])).drop 0).all (squareHeadFourthCheck 57541523968855453 40509232342592651263 (104485412229994807747,117845041088275939327,383634630657928331263)) = true
+  refine all_of_parent_slice squareSecondFartherHeads58Row0Fourth0 ?_
+  change ((squareFourthChoices 57541523968855453 40509232342592651263 104485412229994807747 117845041088275939327 383634630657928331263 (nearPrefixProducts 57541523968855453 40509232342592651263 [104485412229994807747,117845041088275939327,383634630657928331263])).drop 2).all (squareHeadFourthCheck 57541523968855453 40509232342592651263 (104485412229994807747,117845041088275939327,383634630657928331263)) = true
+  refine all_of_parent_slice squareSecondFartherHeads58Row0Fourth1 ?_
+  change ((squareFourthChoices 57541523968855453 40509232342592651263 104485412229994807747 117845041088275939327 383634630657928331263 (nearPrefixProducts 57541523968855453 40509232342592651263 [104485412229994807747,117845041088275939327,383634630657928331263])).drop 12).all (squareHeadFourthCheck 57541523968855453 40509232342592651263 (104485412229994807747,117845041088275939327,383634630657928331263)) = true
+  decide +kernel
+
+theorem squareSecondFartherHeads58Row1Complete :
+    squareHeadCheck 57541523968855453 40509232342592651263 (104485412229994807747,117845041088275939327,487300670404803166207) = true := by
+  decide +kernel
+
+theorem squareSecondFartherHeads58Row2Complete :
+    squareHeadCheck 57541523968855453 40509232342592651263 (104485412229994807747,117845041088275939327,527497616439822516223) = true := by
+  decide +kernel
+
+theorem squareSecondFartherHeads58Row3Complete :
+    squareHeadCheck 57541523968855453 40509232342592651263 (104485412229994807747,117845041088275939327,648147725985517666303) = true := by
+  decide +kernel
+
+theorem squareSecondFartherHeads58Row4Complete :
+    squareHeadCheck 57541523968855453 40509232342592651263 (104485412229994807747,117845041088275939327,891203123142730227457) = true := by
+  decide +kernel
+
+theorem squareSecondFartherHeads58Row5Complete :
+    squareHeadCheck 57541523968855453 40509232342592651263 (104485412229994807747,117845041088275939327,921302829984080986111) = true := by
+  decide +kernel
+
+theorem squareSecondFartherHeads58Row6Complete :
+    squareHeadCheck 57541523968855453 40509232342592651263 (104485412229994807747,117845041088275939327,942757631008264484863) = true := by
+  decide +kernel
+
+theorem squareSecondFartherHeads58Row7Complete :
+    squareHeadCheck 57541523968855453 40509232342592651263 (104485412229994807747,117845041088275939327,1371287748987116736511) = true := by
+  decide +kernel
+
+theorem squareSecondFartherHeads58Checked :
+    squareSecondFartherHeads58.all (squareHeadCheck 57541523968855453 40509232342592651263) = true := by
+  simp only [squareSecondFartherHeads58, List.all_cons, List.all_nil, squareSecondFartherHeads58Row0Complete, squareSecondFartherHeads58Row1Complete, squareSecondFartherHeads58Row2Complete, squareSecondFartherHeads58Row3Complete, squareSecondFartherHeads58Row4Complete, squareSecondFartherHeads58Row5Complete, squareSecondFartherHeads58Row6Complete, squareSecondFartherHeads58Row7Complete, Bool.and_self]
+
+
+end OMA.Erdos1052Z11NearSquareNumerics
