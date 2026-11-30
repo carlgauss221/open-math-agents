@@ -1,11 +1,13 @@
 import Erdos1052Z11FarSixteenTwelveShort
 import Erdos1052Z11ThreeSeedBlockTail
 import Erdos1052Z11FarElevenWeightBudget
+import Erdos1052Z11JointSuccessorProduct
 import Batteries.Tactic.OpenPrivate
 
 namespace OMA.Erdos1052Z11FarThreeSeedTail
 
 open scoped BigOperators
+open OMA.Erdos1052Z11JointSuccessorProduct (joint_successor_product_le)
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
 open OMA.Erdos1052Z11FarSixteenTwelveShort (core45_far_twelve_short_with_binary_product_at_sixteen)
@@ -67,6 +69,10 @@ structure ThreeSeedTail (T : Finset ℕ) (m e : ℕ) where
   eleven_weight_le : e ≤ padicValNat 11 (nonseedPrime + 1) +
     (padicValNat 11 (minusPrime + 1) + padicValNat 11 (plusPrime + 1) +
       padicValNat 11 (elevenPrime + 1)) + 857
+  joint_successor_size :
+    2 ^ (m - 382) * 11 ^ (e - (80 + (padicValNat 11 (minusPrime + 1) +
+      padicValNat 11 (plusPrime + 1) + padicValNat 11 (elevenPrime + 1)))) ≤
+      (nonseedPrime + 1) * (2 ^ 12 * 10 ^ 806)
   nonseed_source : ∃ p ∈ ({minusPrime, plusPrime, elevenPrime} : Finset ℕ),
     nonseedPrime ∣ p + 1 ∧ nonseedPrime + 1 ≤ p
 
@@ -201,6 +207,15 @@ theorem core45_far_three_seed_tail_at_sixteen {n b : ℕ}
   have hr11 : e ≤ w₁₁ r + (w₁₁ u + w₁₁ v + w₁₁ c) + 857 := by
     change (∑ p ∈ U, w₁₁ p) ≤ 777 at hU11
     omega
+  have hBinarySum : m - 382 ≤ w₂ r + ∑ p ∈ U, w₂ p := by
+    change w₂ u = 1 at hu2
+    change w₂ v = 1 at hv2
+    change w₂ c = 1 at hc2
+    omega
+  have hElevenSum : e - (80 + (w₁₁ u + w₁₁ v + w₁₁ c)) ≤ w₁₁ r + ∑ p ∈ U, w₁₁ p := by
+    omega
+  have hJointSize := joint_successor_product_le (fun p hp => (hPrime p (hU hp)).pos)
+    hUCard hUProd hBinarySum hElevenSum
   have hRSmall : 10 ^ 502 < r + 1 :=
     ((by decide +kernel : (10 : ℕ) ^ 502 < 2 ^ 1952).trans_le
       (Nat.pow_le_pow_right Nat.zero_lt_two (by omega))).trans_le
@@ -257,6 +272,7 @@ theorem core45_far_three_seed_tail_at_sixteen {n b : ℕ}
       (Nat.le_of_dvd (Nat.zero_lt_of_lt hdLarge) hvDiv).trans hdHi⟩
     nonseed_binary_dvd := hPower2
     eleven_weight_le := hr11
+    joint_successor_size := hJointSize
     nonseed_source := ⟨z, hzSeed, hzDiv, hzLo⟩
   }⟩
 
