@@ -8,6 +8,12 @@ import Erdos1052Z11SmallBinarySupportThresholds
 namespace OMA.Erdos1052Z11NearFirstFiveValuationBounds
 
 open scoped BigOperators
+open OMA.Erdos1052Z11NearMinimumCandidates (nearMinimumCandidates)
+open OMA.Erdos1052Z11NearSecondCandidates (nearSecondCandidates)
+open OMA.Erdos1052Z11NearThirdCandidates (nearThirdCandidates)
+open OMA.Erdos1052Z11NearFourthExterior (nearFourthCandidates)
+open OMA.Erdos1052Z11NearFifthCandidateCases (nearFifthCandidates)
+open OMA.Erdos1052Z11SingleSophieEndpointCatalogs (nearSingleSophieEndpointBinaryIndices)
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
 open OMA.Erdos1052Z11PrimeBinarySeedOrder (four_mul_index_dvd_prime_sub_one_of_binary_seed)
@@ -28,33 +34,23 @@ set_option maxRecDepth 18000
 set_option maxHeartbeats 6500000
 set_option exponentiation.threshold 8500
 
-/-- The close prime and the five least exteriors beyond it are absent from
-the binary seed. At most seven small primes can then support that seed. -/
-theorem core45_near_small_binary_support_le_315_of_five_large {n b c : ℕ}
-    (h : Erdos1052.IsUnitaryPerfect n)
-    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
-    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
-    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
-    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
-    let T := P \ coreWith2179742219647188991 b
-    let S := T.filter (fun p => p ≤ 10 ^ 45)
-    let G := T.filter (fun p => 10 ^ 45 < p)
-    let Q := T.filter (fun p => p ∣ (2 ^ padicValNat 2 n + 1) / 5)
-    T.card ≤ 18 → G.card ≤ 5 → (∏ p ∈ S ∩ Q, p) ≤ 10 ^ 315 := by
-  dsimp only
-  intro hCount hG
-  have hs := (core45_near_small_binary_endpoint_valuation_bounds
-    h hS hm4 he4 hb hCore hc hcD hCount hG).1
+/-- The first five exterior catalogs beyond a close prime supply no
+divisors of the binary seed in the endpoint index window. -/
+theorem near_first_five_candidates_outside_binary {m b c p q r s t : ℕ}
+    (hb : b ∈ partners) (hc : c ∈ closePrimes)
+    (hm4 : m % 4 = 2) (hs : m / 2 ∈ nearSingleSophieEndpointBinaryIndices)
+    (hp : p ∈ nearMinimumCandidates b c) (hq : q ∈ nearSecondCandidates b c p)
+    (hr : r ∈ nearThirdCandidates b c p q) (hsFourth : s ∈ nearFourthCandidates b c p q r)
+    (ht : t ∈ nearFifthCandidates b c p q r s) (htHi : t < 22 * 10 ^ 26) :
+    ∀ x ∈ ([p, q, r, s, t] : List ℕ), x.Prime → ¬ x ∣ 2 ^ m + 1 := by
   obtain ⟨hsPrime, hsOdd⟩ := near_endpoint_binary_index_prime_of_mem hs
-  have hmEq : 2 * (padicValNat 2 n / 2) = padicValNat 2 n := by omega
+  have hmEq : 2 * (m / 2) = m := by omega
   have hOrder {x : ℕ} (hxPrime : x.Prime) (hxLo : 5 < x)
-      (hxDvd : x ∣ 2 ^ padicValNat 2 n + 1) :
-      (4 * (padicValNat 2 n / 2)) ∣ x - 1 :=
+      (hxDvd : x ∣ 2 ^ m + 1) :
+      (4 * (m / 2)) ∣ x - 1 :=
     four_mul_index_dvd_prime_sub_one_of_binary_seed hxPrime hxLo hsPrime hsOdd
       (by simpa only [hmEq] using hxDvd)
-  apply core45_near_small_binary_support_le_315 h hS hm4 he4 hb hCore hc hcD ?_ hCount
-  intro p q r s t hp hq hr hsFourth ht htHi x hx hxPrime hxDvd
+  intro x hx hxPrime hxDvd
   obtain ⟨hpList, hqList, hrList, hsList⟩ := near_first_four_candidate_mem hp hq hr hsFourth
   have hEarlier {d : ℕ} (hd : d ∈ ([p, q, r, s] : List ℕ)) :
       d ∈ nearFirstFourCandidateList b c := by
@@ -80,7 +76,7 @@ theorem core45_near_small_binary_support_le_315_of_five_large {n b c : ℕ}
           (Nat.le_mul_of_pos_right _ (by positivity))
       have htLo : 5 < t := by omega
       have htOrder := hOrder hxPrime htLo hxDvd
-      have hFour : 4 ∣ t - 1 := (dvd_mul_right 4 (padicValNat 2 n / 2)).trans htOrder
+      have hFour : 4 ∣ t - 1 := (dvd_mul_right 4 (m / 2)).trans htOrder
       have haOne : a = 1 := by
         by_contra hNe
         have haTwo : 2 ≤ a := by omega
@@ -100,6 +96,28 @@ theorem core45_near_small_binary_support_le_315_of_five_large {n b c : ℕ}
       simpa only [List.mem_cons, List.not_mem_nil, or_false, hxt] using hx
     obtain ⟨hxLo, hxNo⟩ := near_first_four_order_check hb hc hs (hEarlier hxEarlier)
     exact hxNo (hOrder hxPrime hxLo hxDvd)
+
+/-- The close prime and the five least exteriors beyond it are absent from
+the binary seed. At most seven small primes can then support that seed. -/
+theorem core45_near_small_binary_support_le_315_of_five_large {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let Q := T.filter (fun p => p ∣ (2 ^ padicValNat 2 n + 1) / 5)
+    T.card ≤ 18 → G.card ≤ 5 → (∏ p ∈ S ∩ Q, p) ≤ 10 ^ 315 := by
+  dsimp only
+  intro hCount hG
+  have hs := (core45_near_small_binary_endpoint_valuation_bounds
+    h hS hm4 he4 hb hCore hc hcD hCount hG).1
+  exact core45_near_small_binary_support_le_315 h hS hm4 he4 hb hCore hc hcD
+    (fun hp hq hr hsFourth ht htHi => near_first_five_candidates_outside_binary
+      hb hc hm4 hs hp hq hr hsFourth ht htHi) hCount
 
 /-- With a close prime only nine binary half-indices remain in the five-large
 window. The ceilings apply directly to the valuations of the original n. -/
@@ -135,6 +153,7 @@ theorem core45_near_first_five_valuation_bounds {n b c : ℕ}
     exact ⟨hPair.1.1, hs⟩
   exact ⟨hsMem, by omega, by omega⟩
 
+#print axioms near_first_five_candidates_outside_binary
 #print axioms core45_near_small_binary_support_le_315_of_five_large
 #print axioms core45_near_first_five_valuation_bounds
 

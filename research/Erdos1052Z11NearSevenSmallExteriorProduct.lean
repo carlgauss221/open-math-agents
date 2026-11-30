@@ -14,13 +14,15 @@ open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith21797
 open OMA.Erdos1052Z11Core45FiveLargeAtEighteen (core45_five_large_at_eighteen)
 open OMA.Erdos1052Z11EighteenFiveGroupedTail (near_eighteen_five_grouped_tail_cap)
 open OMA.Erdos1052Z11NearExteriorGapData (near_core_data)
-open OMA.Erdos1052Z11NearFifthCandidateCases (near_fifth_exterior_cases)
+open OMA.Erdos1052Z11NearFifthCandidateCases (nearFifthCandidates near_fifth_exterior_cases)
 open OMA.Erdos1052Z11NearMinimumCandidates (nearMinimumCandidates)
+open OMA.Erdos1052Z11NearSecondCandidates (nearSecondCandidates)
+open OMA.Erdos1052Z11NearThirdCandidates (nearThirdCandidates)
 open OMA.Erdos1052Z11NearSecondData (closeSecondLimit)
 open OMA.Erdos1052Z11NearSecondChecks (near_second_checks)
 open OMA.Erdos1052Z11NearThirdData (closeThirdLimit)
 open OMA.Erdos1052Z11NearThirdChecks (near_third_checks)
-open OMA.Erdos1052Z11NearFourthExterior (closeFourthLimit)
+open OMA.Erdos1052Z11NearFourthExterior (closeFourthLimit nearFourthCandidates)
 open OMA.Erdos1052Z11NearFourthThresholds (near_fourth_threshold_bounds)
 open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts remainingCountCutoff)
 open OMA.Erdos1052Z11NearExactTenSixthSupport (near_prefix_products_data)
@@ -39,9 +41,39 @@ set_option maxRecDepth 14000
 set_option maxHeartbeats 6500000
 set_option exponentiation.threshold 1024
 
-/-- The close prime and the six least remaining exteriors bound the
-product of all small exteriors in the eighteen-exterior window. -/
-theorem core45_near_small_exterior_product_le_442 {n b c : ℕ}
+private theorem close_mem_exterior {n b c : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hb : b ∈ partners) (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    c ∈ P \ coreWith2179742219647188991 b := by
+  dsimp only
+  obtain ⟨hcCore, hc2, hc11⟩ := near_core_data hb hc
+  refine Finset.mem_sdiff.mpr ⟨?_, hcCore⟩
+  exact Finset.mem_filter.mpr
+    ⟨Finset.mem_erase.mpr ⟨hc2, Nat.mem_primeFactors.mpr
+      ⟨prime_of_mem_closePrimes hc, hcD, h.2.ne'⟩⟩, by simpa using hc11⟩
+
+private theorem near_five_mem_base_tail {P D : Finset ℕ} {p q r s t : ℕ}
+    (hp : p ∈ P \ D) (hq : q ∈ P \ insert p D)
+    (hr : r ∈ P \ insert q (insert p D))
+    (hs : s ∈ P \ insert r (insert q (insert p D)))
+    (ht : t ∈ P \ insert s (insert r (insert q (insert p D)))) :
+    ∀ x ∈ ([p, q, r, s, t] : List ℕ), x ∈ P \ D := by
+  have hD1 : D ⊆ insert p D := Finset.subset_insert _ _
+  have hD2 := hD1.trans (Finset.subset_insert q (insert p D))
+  have hD3 := hD2.trans (Finset.subset_insert r (insert q (insert p D)))
+  have hD4 := hD3.trans (Finset.subset_insert s (insert r (insert q (insert p D))))
+  intro x hx
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+  rcases hx with rfl | rfl | rfl | rfl | rfl
+  · exact hp
+  · exact mem_base_tail hD1 hq
+  · exact mem_base_tail hD2 hr
+  · exact mem_base_tail hD3 hs
+  · exact mem_base_tail hD4 ht
+
+/-- With at most eighteen exterior primes, the sixth prime after the close
+prime is below the grouped tail cutoff. -/
+theorem core45_near_sixth_exterior_cutoff {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -51,32 +83,30 @@ theorem core45_near_small_exterior_product_le_442 {n b c : ℕ}
       let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
       (P \ coreWith2179742219647188991 b).card ≤ 18) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
-    let T := P \ coreWith2179742219647188991 b
-    (∏ p ∈ T.filter (fun p => p ≤ 10 ^ 45), p) ≤ 10 ^ 442 := by
+    let D := insert c (coreWith2179742219647188991 b)
+    ∃ p ∈ P \ D, ∃ q ∈ P \ insert p D, ∃ r ∈ P \ insert q (insert p D),
+      ∃ s ∈ P \ insert r (insert q (insert p D)),
+      ∃ t ∈ P \ insert s (insert r (insert q (insert p D))),
+      ∃ u ∈ P \ (D ∪ ([p, q, r, s, t] : List ℕ).toFinset),
+      p ∈ nearMinimumCandidates b c ∧ q ∈ nearSecondCandidates b c p ∧
+      r ∈ nearThirdCandidates b c p q ∧ s ∈ nearFourthCandidates b c p q r ∧
+      t ∈ nearFifthCandidates b c p q r s ∧
+      p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ t < 22 * 10 ^ 26 ∧ u < 10 ^ 29 ∧
+      ∀ x ∈ P \ (D ∪ ([p, q, r, s, t] : List ℕ).toFinset), u ≤ x := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
   let T := P \ C
   let D := insert c C
-  let S := T.filter (fun p => p ≤ 10 ^ 45)
   let G := T.filter (fun p => 10 ^ 45 < p)
-  change (∏ p ∈ S, p) ≤ 10 ^ 442
   change T.card ≤ 18 at hCount
   have hMany : 5 ≤ G.card := core45_five_large_at_eighteen h hS hm4 he4 hb hCore hCount
-  have hPartition : S.card + G.card = T.card := by
-    simpa only [S, G, not_le] using
-      Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
-  have hSCount : S.card ≤ 13 := by omega
   obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
-  obtain ⟨hcC, hc2, hc11⟩ := near_core_data hb hc
-  have hcP : c ∈ P := Finset.mem_filter.mpr
-    ⟨Finset.mem_erase.mpr ⟨hc2, Nat.mem_primeFactors.mpr
-      ⟨prime_of_mem_closePrimes hc, hcD, h.2.ne'⟩⟩, by simpa using hc11⟩
-  have hcT : c ∈ T := Finset.mem_sdiff.mpr ⟨hcP, hcC⟩
+  have hcT : c ∈ T := close_mem_exterior h hb hc hcD
+  have hcP := (Finset.mem_sdiff.mp hcT).1
   have hDP : D ⊆ P := Finset.insert_subset hcP hCoreP
-  have hcHi : c ≤ 41 * 10 ^ 18 := (close_prime_bounds hc).2.1.trans (by decide +kernel)
-  have hcSmall : c ≤ 10 ^ 45 := hcHi.trans (by decide +kernel)
+  have hcSmall : c ≤ 10 ^ 45 := (close_prime_bounds hc).2.1.trans (by decide +kernel)
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, hpList, hqList, hrList, hsList, htList,
-    hpq, hqr, hrs, hst, _, htHi, _, _, _, _, _⟩ :=
+      hpq, hqr, hrs, hst, _, htHi, _, _, _, _, htMin⟩ :=
     near_fifth_exterior_cases h hS hm4 he4 hb hCore hc hcD
   let xs : List ℕ := [p, q, r, s, t]
   let V := xs.toFinset
@@ -85,18 +115,7 @@ theorem core45_near_small_exterior_product_le_442 {n b c : ℕ}
     simp [xs]
     omega
   have hDistinct := hOrder.imp ne_of_lt
-  have hD1 : D ⊆ insert p D := Finset.subset_insert _ _
-  have hD2 := hD1.trans (Finset.subset_insert q (insert p D))
-  have hD3 := hD2.trans (Finset.subset_insert r (insert q (insert p D)))
-  have hD4 := hD3.trans (Finset.subset_insert s (insert r (insert q (insert p D))))
-  have hOuter (x : ℕ) (hx : x ∈ xs) : x ∈ P \ D := by
-    simp only [xs, List.mem_cons, List.not_mem_nil, or_false] at hx
-    rcases hx with rfl | rfl | rfl | rfl | rfl
-    · exact hp
-    · exact mem_base_tail hD1 hq
-    · exact mem_base_tail hD2 hr
-    · exact mem_base_tail hD3 hs
-    · exact mem_base_tail hD4 ht
+  have hOuter : ∀ x ∈ xs, x ∈ P \ D := near_five_mem_base_tail hp hq hr hs ht
   have hVOuter : V ⊆ P \ D := fun x hx => hOuter x (List.mem_toFinset.mp hx)
   have hVCard : V.card = 5 := List.toFinset_card_of_nodup hDistinct
   have hVSmall (x : ℕ) (hx : x ∈ V) : x ≤ 10 ^ 45 := by
@@ -142,6 +161,68 @@ theorem core45_near_small_exterior_product_le_442 {n b c : ℕ}
     minimum_lt_grouped_count_cutoff hP E hm he hAP (by decide) (by decide)
       hu huMin hDen hW (hThreshold.trans (by decide)) hGroup
   have huSmall : u < 10 ^ 29 := huCut.trans hLHi
+  have hPrefixInA {x : ℕ} (hx : x ∈ xs) : x ∈ A :=
+    Finset.mem_union_right D (List.mem_toFinset.mpr hx)
+  have hBeforeT : insert s (insert r (insert q (insert p D))) ⊆ A :=
+    Finset.insert_subset (hPrefixInA (by simp [xs]))
+      (Finset.insert_subset (hPrefixInA (by simp [xs]))
+        (Finset.insert_subset (hPrefixInA (by simp [xs]))
+          (Finset.insert_subset (hPrefixInA (by simp [xs])) hDA)))
+  have htuLe := htMin u (mem_base_tail hBeforeT hu)
+  have htuNe : t ≠ u := fun heq =>
+    (Finset.mem_sdiff.mp hu).2 (heq ▸ hPrefixInA (by simp [xs] : t ∈ xs))
+  exact ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, hpList, hqList, hrList, hsList, htList,
+    hpq, hqr, hrs, hst, lt_of_le_of_ne htuLe htuNe, htHi, huSmall, huMin⟩
+
+/-- The close prime and the six least remaining exteriors bound the
+product of all small exteriors in the eighteen-exterior window. -/
+theorem core45_near_small_exterior_product_le_442 {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n)
+    (hCount :
+      let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+      (P \ coreWith2179742219647188991 b).card ≤ 18) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    (∏ p ∈ T.filter (fun p => p ≤ 10 ^ 45), p) ≤ 10 ^ 442 := by
+  let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+  let C := coreWith2179742219647188991 b
+  let T := P \ C
+  let D := insert c C
+  let S := T.filter (fun p => p ≤ 10 ^ 45)
+  let G := T.filter (fun p => 10 ^ 45 < p)
+  change (∏ p ∈ S, p) ≤ 10 ^ 442
+  change T.card ≤ 18 at hCount
+  have hMany : 5 ≤ G.card := core45_five_large_at_eighteen h hS hm4 he4 hb hCore hCount
+  have hPartition : S.card + G.card = T.card := by
+    simpa only [S, G, not_le] using
+      Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
+  have hSCount : S.card ≤ 13 := by omega
+  have hcT : c ∈ T := close_mem_exterior h hb hc hcD
+  have hcHi : c ≤ 41 * 10 ^ 18 := (close_prime_bounds hc).2.1.trans (by decide +kernel)
+  have hcSmall : c ≤ 10 ^ 45 := hcHi.trans (by decide +kernel)
+  obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, hpList, hqList, hrList, hsList, _,
+      hpq, hqr, hrs, hst, _, htHi, huSmall, _⟩ :=
+    core45_near_sixth_exterior_cutoff h hS hm4 he4 hb hCore hc hcD hCount
+  let xs : List ℕ := [p, q, r, s, t]
+  let V := xs.toFinset
+  let A := D ∪ V
+  have hOrder : xs.Pairwise (· < ·) := by
+    simp [xs]
+    omega
+  have hDistinct := hOrder.imp ne_of_lt
+  have hOuter : ∀ x ∈ xs, x ∈ P \ D := near_five_mem_base_tail hp hq hr hs ht
+  have hVOuter : V ⊆ P \ D := fun x hx => hOuter x (List.mem_toFinset.mp hx)
+  have hVCard : V.card = 5 := List.toFinset_card_of_nodup hDistinct
+  have hVSmall (x : ℕ) (hx : x ∈ V) : x ≤ 10 ^ 45 := by
+    have htSmall : t ≤ 10 ^ 45 := htHi.le.trans (by decide +kernel)
+    have hxList := List.mem_toFinset.mp hx
+    simp only [xs, List.mem_cons, List.not_mem_nil, or_false] at hxList
+    rcases hxList with rfl | rfl | rfl | rfl | rfl <;> omega
+  have hDA : D ⊆ A := Finset.subset_union_left
   have hpHi : p ≤ 3011361496229313396223 :=
     (by decide +kernel : ∀ b ∈ partners, ∀ c ∈ closePrimes,
       ∀ p ∈ nearMinimumCandidates b c, p ≤ 3011361496229313396223) b hb c hc p hpList
@@ -194,6 +275,7 @@ theorem core45_near_small_exterior_product_le_442 {n b c : ℕ}
   rw [← Finset.prod_sdiff hU₇S]
   exact (Nat.mul_le_mul hRestProd hU₇Prod).trans (by decide +kernel)
 
+#print axioms core45_near_sixth_exterior_cutoff
 #print axioms core45_near_small_exterior_product_le_442
 
 end OMA.Erdos1052Z11NearSevenSmallExteriorProduct
