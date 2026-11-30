@@ -72,6 +72,52 @@ theorem core45_small_successor_weight_le_1024 {n b : ℕ}
     rw [hCard] at hTotal
     omega
 
+/-- The normalized eleven support is nonempty and the large primes outside
+both seeds carry all but 1408 units of the binary valuation. -/
+theorem core45_six_large_nonseed_weight_budget_1408 {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
+    T.card ≤ 18 → G.card ≤ 6 →
+      ∃ y ∈ G, y ∣ (1 + 11 ^ e) / 122 ∧ N.Nonempty ∧ N.card ≤ 3 ∧
+        m ≤ 1408 + ∑ p ∈ N, padicValNat 2 (p + 1) := by
+  dsimp only
+  intro hCount hG
+  let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+  let T := P \ coreWith2179742219647188991 b
+  let G := T.filter (fun p => 10 ^ 45 < p)
+  let m := padicValNat 2 n
+  have heHigh := core45_eleven_ge_838_at_six_large h hS hm4 he4 hb hCore hCount hG
+  obtain ⟨_, _, _, _, _, _, y, hy, _, _, _, _, _, _, hyE, _, _, hyLarge⟩ :=
+    core45_seed_representatives_at_eighteen h hS hm4 he4 hb hCore hCount
+  have hyG : y ∈ G := Finset.mem_filter.mpr
+    ⟨hy, (by decide : (10 : ℕ) ^ 45 ≤ 10 ^ 47).trans_lt (hyLarge heHigh)⟩
+  have hPrime {p : ℕ} (hp : p ∈ G) : p.Prime := Nat.prime_of_mem_primeFactors
+    (Finset.mem_of_mem_erase (Finset.mem_of_mem_filter _
+      (Finset.mem_sdiff.mp (Finset.mem_filter.mp hp).1).1))
+  have hLo {p : ℕ} (hp : p ∈ G) : 122 < p :=
+    (by decide : (122 : ℕ) ≤ 10 ^ 45).trans_lt (Finset.mem_filter.mp hp).2
+  have hyY := (eleven_normalized_dvd_iff he4 (hPrime hyG) (hLo hyG)).2 hyE
+  obtain ⟨_, hCoprime⟩ := core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore
+  have hyNotB : ¬ y ∣ 2 ^ m + 1 := by
+    intro hRaw
+    have hyX := (binary_normalized_dvd_iff hm4 (hPrime hyG)
+      ((by decide : (5 : ℕ) ≤ 122).trans_lt (hLo hyG))).2 hRaw
+    exact ((hPrime hyG).coprime_iff_not_dvd.mp (hCoprime.coprime_dvd_right hyY).symm) hyX
+  have hWeight := core45_small_successor_weight_le_1024 h hS hm4 he4 hb hCore hCount
+  obtain ⟨hNE, hNCard, hBudget⟩ :=
+    core45_six_large_nonseed_budget_of_small_weight (B := 1024) (y := y)
+      h hS hm4 he4 hb hCore hCount hG hyG hyE hyNotB hWeight
+  exact ⟨y, hyG, hyY, hNE, hNCard, hBudget⟩
+
 /-- A large binary valuation in the six-large window forces an explicit
 chain into a divisor of the normalized eleven seed. -/
 theorem core45_normalized_eleven_chain_at_six_large {n b : ℕ}
@@ -94,38 +140,22 @@ theorem core45_normalized_eleven_chain_at_six_large {n b : ℕ}
   change T.card ≤ 18 → G.card ≤ 6 → ∃ r ∈ G, ∃ y ∈ G,
     y ∣ (1 + 11 ^ e) / 122 ∧ ShortSuccessorChain r y ∧ 2 ^ (m / 3 - 470) ∣ r + 1
   intro hCount hG
-  have heHigh := core45_eleven_ge_838_at_six_large h hS hm4 he4 hb hCore hCount hG
-  obtain ⟨_, _, _, _, _, _, y, hy, _, _, _, _, _, _, hyE, _, _, hyLarge⟩ :=
-    core45_seed_representatives_at_eighteen h hS hm4 he4 hb hCore hCount
-  have hyG : y ∈ G := Finset.mem_filter.mpr
-    ⟨hy, (by decide : (10 : ℕ) ^ 45 ≤ 10 ^ 47).trans_lt (hyLarge heHigh)⟩
-  have hPrime {p : ℕ} (hp : p ∈ G) : p.Prime := Nat.prime_of_mem_primeFactors
-    (Finset.mem_of_mem_erase (Finset.mem_of_mem_filter _
-      (Finset.mem_sdiff.mp (Finset.mem_filter.mp hp).1).1))
-  have hLo {p : ℕ} (hp : p ∈ G) : 122 < p :=
-    (by decide : (122 : ℕ) ≤ 10 ^ 45).trans_lt (Finset.mem_filter.mp hp).2
-  have hyY := (eleven_normalized_dvd_iff he4 (hPrime hyG) (hLo hyG)).2 hyE
-  obtain ⟨_, hCoprime⟩ := core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore
-  have hyNotB : ¬ y ∣ 2 ^ m + 1 := by
-    intro hRaw
-    have hyX := (binary_normalized_dvd_iff hm4 (hPrime hyG)
-      ((by decide : (5 : ℕ) ≤ 122).trans_lt (hLo hyG))).2 hRaw
-    exact ((hPrime hyG).coprime_iff_not_dvd.mp (hCoprime.coprime_dvd_right hyY).symm) hyX
-  have hWeight := core45_small_successor_weight_le_1024 h hS hm4 he4 hb hCore hCount
-  obtain ⟨hNE, hNCard, hBudget⟩ :=
-    core45_six_large_nonseed_budget_of_small_weight (B := 1024) (y := y)
-      h hS hm4 he4 hb hCore hCount hG hyG hyE hyNotB hWeight
+  obtain ⟨_, _, _, hNE, hNCard, hBudget⟩ :=
+    core45_six_large_nonseed_weight_budget_1408 h hS hm4 he4 hb hCore hCount hG
   obtain ⟨hGPrime, hNext, hNoBinary, hCap⟩ :=
     core45_nonseed_supplier_facts_of_weight_cutoff (loss := 470) h hS hm4 he4 hb hCore hmHigh
   obtain ⟨r, hr, z, hzG, hzRaw, hChain, hrWeight⟩ :=
     large_eleven_supplier_path_of_weight_budget (loss := 470) hmHigh hNE hNCard
-      (hBudget.trans (Nat.add_le_add_right (by decide : (379 + 1024 + 5 : ℕ) ≤ 3 * 470) _))
+      (hBudget.trans (Nat.add_le_add_right (by decide : (1408 : ℕ) ≤ 3 * 470) _))
       hGPrime hNext hNoBinary hCap
+  have hzLo : 122 < z :=
+    (by decide : (122 : ℕ) ≤ 10 ^ 45).trans_lt (Finset.mem_filter.mp hzG).2
   exact ⟨r, (Finset.mem_filter.mp hr).1, z, hzG,
-    (eleven_normalized_dvd_iff he4 (hPrime hzG) (hLo hzG)).2 hzRaw, hChain,
+    (eleven_normalized_dvd_iff he4 (hGPrime z hzG).1 hzLo).2 hzRaw, hChain,
     (pow_dvd_pow 2 hrWeight).trans pow_padicValNat_dvd⟩
 
 #print axioms core45_small_successor_weight_le_1024
+#print axioms core45_six_large_nonseed_weight_budget_1408
 #print axioms core45_normalized_eleven_chain_at_six_large
 
 end OMA.Erdos1052Z11SixLargeNormalizedElevenChain
