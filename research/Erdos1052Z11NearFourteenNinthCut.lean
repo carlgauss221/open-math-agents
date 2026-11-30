@@ -1,5 +1,6 @@
 import Erdos1052Z11NearFourteenEighthCut
 import Erdos1052Z11NearExactTwelveCertifiedClosure
+import Erdos1052Z11NearExactTwelveEighthBroadCatalog
 import Erdos1052Z11NearFourteenTailCap
 import Erdos1052Z11NearExtendedGroupedCountCuts
 import Batteries.Tactic.OpenPrivate
@@ -24,6 +25,15 @@ open OMA.Erdos1052Z11TenPrefixRanges (lowerThreshold)
 open OMA.Erdos1052Z11ExteriorSeedBounds (abundance_eq_of_balance)
 open OMA.Erdos1052Z11ExteriorCore45Certificates (seed_exponents_ge)
 open OMA.Erdos1052Z11FourExteriorPrimesAfterCore45 (near_count_of_balance)
+open OMA.Erdos1052Z11NearMinimumCandidates (nearMinimumCandidates)
+open OMA.Erdos1052Z11NearSecondCandidates (nearSecondCandidates)
+open OMA.Erdos1052Z11NearThirdCandidates (nearThirdCandidates)
+open OMA.Erdos1052Z11NearFourthExterior (nearFourthCandidates)
+open OMA.Erdos1052Z11NearFifthCandidateCases (nearFifthCandidates)
+open OMA.Erdos1052Z11NearExactTwelveSixthCandidateCases (nearExactTwelveSixthCandidates)
+open OMA.Erdos1052Z11NearExactTwelveSeventhCandidateCases (nearExactTwelveSeventhCandidates)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (beforeEighthTable before_eighth_of_catalogs)
+open OMA.Erdos1052Z11NearExactTwelveEighthBroadCatalog (w_tree_mem)
 open private W from Erdos1052Z11Without240283
 open private first_floor lt_next mem_base_tail from Erdos1052Z11ExcludeNearExactSix
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
@@ -33,9 +43,29 @@ open private threshold_after_eight_of_window from Erdos1052Z11NearExactTwelveNin
 set_option maxRecDepth 25000
 set_option maxHeartbeats 7500000
 
+/-- Catalog and cutoff data for the actual ordered prefix of eight. -/
+structure NearFourteenEightCatalogs (b c p q r s t u v w : ℕ) : Prop where
+  first : p ∈ nearMinimumCandidates b c
+  second : q ∈ nearSecondCandidates b c p
+  third : r ∈ nearThirdCandidates b c p q
+  fourth : s ∈ nearFourthCandidates b c p q r
+  fifth : t ∈ nearFifthCandidates b c p q r s
+  sixth : u ∈ nearExactTwelveSixthCandidates b c p q r s t
+  seventh : v ∈ nearExactTwelveSeventhCandidates b c p q r s t u
+  eighth : w ∈ (OMA.Erdos1052Z11NearExactTwelveEighthBroadCatalog.WTree b c).toList
+  firstCut : p < remainingCountCutoff 11 (nearPrefixProducts b c [])
+  secondCut : q < remainingCountCutoff 10 (nearPrefixProducts b c [p])
+  thirdCut : r < remainingCountCutoff 9 (nearPrefixProducts b c [p,q])
+  fourthCut : s < remainingCountCutoff 8 (nearPrefixProducts b c [p,q,r])
+  fifthCut : t < remainingCountCutoff 7 (nearPrefixProducts b c [p,q,r,s])
+  sixthThreshold : lowerThreshold (nearPrefixProducts b c [p,q,r,s,t,u]) ≤ 17 * 10 ^ 28
+  seventhThreshold : lowerThreshold (nearPrefixProducts b c [p,q,r,s,t,u,v]) ≤ 5 * 10 ^ 30
+  eighthLower : max v (lowerThreshold (nearPrefixProducts b c [p,q,r,s,t,u,v])) < w
+  eighthCut : w < remainingCountCutoff 4 (nearPrefixProducts b c [p,q,r,s,t,u,v])
+
 /-- The certified eighth window and the three grouped tail weights give a
 bound on the ninth exterior in the close-prime fourteen-exterior profiles. -/
-theorem near_fourteen_ninth_cut {n b c : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+theorem near_fourteen_ninth_cut_with_catalogs {n b c : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
@@ -54,7 +84,8 @@ theorem near_fourteen_ninth_cut {n b c : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
       lowerThreshold (nearPrefixProducts b c xs) ≤ 10 ^ 37 ∧
       p < 1167 * 10 ^ 18 ∧ q < 2221 * 10 ^ 19 ∧ r < 1063 * 10 ^ 20 ∧
       s < 1001 * 10 ^ 22 ∧ t < 1891 * 10 ^ 23 ∧ u < 481 * 10 ^ 26 ∧
-      v < 851 * 10 ^ 27 ∧ w < 201 * 10 ^ 29 ∧ z < 3 * 10 ^ 37 + 7 := by
+      v < 851 * 10 ^ 27 ∧ w < 201 * 10 ^ 29 ∧ z < 3 * 10 ^ 37 + 7 ∧
+      NearFourteenEightCatalogs b c p q r s t u v w := by
   let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
   let C := insert c (coreWith2179742219647188991 b)
   obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
@@ -176,6 +207,41 @@ theorem near_fourteen_ninth_cut {n b c : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (by decide : 8 * (125 * 10 ^ 22 + 2) + 1 < 1001 * 10 ^ 22)
   have htHi := (htCut.trans_le (remaining_count_cutoff_mono (k := 7) hT4)).trans
     (by decide : 7 * (27 * 10 ^ 24 + 2) + 1 < 1891 * 10 ^ 23)
-  exact ⟨p,q,r,s,t,u,v,w,z,hOuter9,hOrder9,hz,hzMin,hT8,hpHi,hqHi,hrHi,hsHi,htHi,huHi,hvHi,hwHi,hzHi⟩
+  have hBefore : ([p,q,r,s,t,u,v] : List ℕ).toFinset ⊆ beforeEighthTable b c := by
+    have hEq : ([p,q,r,s,t,u,v] : List ℕ).toFinset = ({p,q,r,s,t,u,v} : Finset ℕ) := by
+      ext d
+      simp
+    rw [hEq]
+    exact before_eighth_of_catalogs hb hc hpList hqList hrList hsList htList huList hvList
+  have hwCatalog := w_tree_mem hb hc hwPrime hwFloor hwHi hBefore hwShape
+  have hCatalog : NearFourteenEightCatalogs b c p q r s t u v w :=
+    ⟨hpList,hqList,hrList,hsList,htList,huList,hvList,hwCatalog,hpCut,hqCut,hrCut,hsCut,htCut,
+      hT6,hT7,max_lt_iff.mpr ⟨hvw,hwThreshold⟩,hwCut⟩
+  exact ⟨p,q,r,s,t,u,v,w,z,hOuter9,hOrder9,hz,hzMin,hT8,hpHi,hqHi,hrHi,hsHi,htHi,huHi,hvHi,hwHi,hzHi,hCatalog⟩
+
+/-- The count and magnitude bounds for the first nine exterior primes. -/
+theorem near_fourteen_ninth_cut {n b c : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n)
+    (he382 : 382 ≤ n.factorization 11)
+    (hCount : let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
+      (P \ coreWith2179742219647188991 b).card ≤ 14) :
+    let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
+    let C := insert c (coreWith2179742219647188991 b)
+    ∃ p q r s t u v w z : ℕ,
+      let xs := ([p,q,r,s,t,u,v,w] : List ℕ)
+      let D := C ∪ xs.toFinset
+      (∀ x ∈ [p,q,r,s,t,u,v,w,z], x ∈ P \ C) ∧
+      ([p,q,r,s,t,u,v,w,z] : List ℕ).Pairwise (· < ·) ∧
+      z ∈ P \ D ∧ (∀ x ∈ P \ D, z ≤ x) ∧
+      lowerThreshold (nearPrefixProducts b c xs) ≤ 10 ^ 37 ∧
+      p < 1167 * 10 ^ 18 ∧ q < 2221 * 10 ^ 19 ∧ r < 1063 * 10 ^ 20 ∧
+      s < 1001 * 10 ^ 22 ∧ t < 1891 * 10 ^ 23 ∧ u < 481 * 10 ^ 26 ∧
+      v < 851 * 10 ^ 27 ∧ w < 201 * 10 ^ 29 ∧ z < 3 * 10 ^ 37 + 7 := by
+  obtain ⟨p,q,r,s,t,u,v,w,z,hOuter,hOrder,hz,hzMin,hT8,hp,hq,hr,hs,ht,hu,hv,hw,hzHi,_⟩ :=
+    near_fourteen_ninth_cut_with_catalogs h hS hm4 he4 hb hCore hc hcD he382 hCount
+  exact ⟨p,q,r,s,t,u,v,w,z,hOuter,hOrder,hz,hzMin,hT8,hp,hq,hr,hs,ht,hu,hv,hw,hzHi⟩
 
 end OMA.Erdos1052Z11NearFourteenNinthCut

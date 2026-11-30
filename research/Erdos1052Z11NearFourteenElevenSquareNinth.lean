@@ -1,5 +1,6 @@
 import Erdos1052Z11ElevenSquareExteriorTail
 import Erdos1052Z11NearFourteenTenSmallExteriors
+import Erdos1052Z11NearFourteenNinthCut
 import Erdos1052Z11LargeTailAbundanceGap
 import Erdos1052Z11CriticalNinthGap
 import Batteries.Tactic.OpenPrivate
@@ -13,7 +14,7 @@ open OMA.Erdos1052Z11HigherBinaryHalfIndices (core45_binary_5006_and_half_prime_
 open OMA.Erdos1052Z11ExteriorSeedBounds (seedRatio seedRatio_nonneg abundance_eq_of_balance)
 open OMA.Erdos1052Z11ElevenSquareExteriorTail (core45_eleven_square_tail)
 open OMA.Erdos1052Z11NearFourteenTenSmallExteriors (near_prefix_in_original_exterior)
-open OMA.Erdos1052Z11NearFourteenNinthCut (near_fourteen_ninth_cut)
+open OMA.Erdos1052Z11NearFourteenNinthCut (NearFourteenEightCatalogs near_fourteen_ninth_cut_with_catalogs)
 open OMA.Erdos1052Z11NearTenPrefixBudget (near_ten_prefix_budget)
 open OMA.Erdos1052Z11NearFourteenTailCap (near_fourteen_tail_cap)
 open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
@@ -47,9 +48,19 @@ private theorem ninth_prefix_gap {A B z : ℕ} {F : ℚ}
       abundance_gap_le_of_factor_le hRnonneg (by positivity) hFLo hFHi hEq
     _ = _ := by ring
 
+/-- The catalog and product facts at the exact critical ninth. -/
+structure NearSquareNinthData (b c p q r s t u v w z : ℕ) : Prop where
+  catalogs : NearFourteenEightCatalogs b c p q r s t u v w
+  positiveDenominator : 0 < (nearPrefixProducts b c [p,q,r,s,t,u,v,w]).2
+  prefixBelowTwo : (nearPrefixProducts b c [p,q,r,s,t,u,v,w]).1 <
+    2 * (nearPrefixProducts b c [p,q,r,s,t,u,v,w]).2
+  oddEighth : Odd w
+  oddNinth : Odd z
+  eighthLtNinth : w < z
+
 /-- With a square eleven half-exponent, the ninth exterior after the close
 prime is exactly the first integer above the eight-prime threshold. -/
-theorem near_fourteen_eleven_square_exact_ninth {n b c k : ℕ}
+theorem near_fourteen_eleven_square_ninth_catalogs {n b c k : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -72,7 +83,8 @@ theorem near_fourteen_eleven_square_exact_ninth {n b c k : ℕ}
         126 / 10 ^ 130 ∧
       p < 1167 * 10 ^ 18 ∧ q < 2221 * 10 ^ 19 ∧ r < 1063 * 10 ^ 20 ∧
       s < 1001 * 10 ^ 22 ∧ t < 1891 * 10 ^ 23 ∧ u < 481 * 10 ^ 26 ∧
-      v < 851 * 10 ^ 27 ∧ w < 201 * 10 ^ 29 ∧ z < 3 * 10 ^ 37 + 7 := by
+      v < 851 * 10 ^ 27 ∧ w < 201 * 10 ^ 29 ∧ z < 3 * 10 ^ 37 + 7 ∧
+      NearSquareNinthData b c p q r s t u v w z := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
   let C' := insert c C
@@ -86,8 +98,8 @@ theorem near_fourteen_eleven_square_exact_ninth {n b c k : ℕ}
   obtain ⟨hP, E, _⟩ := balance_of_n_with_core h hS hb hCore
   have hAbundance : seedRatio m e * ∏ a ∈ P, W a = 2 := abundance_eq_of_balance hP E
   have hC'P : C' ⊆ P := (near_fourteen_tail_cap h hS hm4 he4 hb hCore hc hcD he382 hCount).1
-  obtain ⟨p,q,r,s,t,u,v,w,z,hOuter,hOrder,hzOut,hzMin,hT8,hpHi,hqHi,hrHi,hsHi,htHi,huHi,hvHi,hwHi,hzHi⟩ :=
-    near_fourteen_ninth_cut h hS hm4 he4 hb hCore hc hcD he382 hCount
+  obtain ⟨p,q,r,s,t,u,v,w,z,hOuter,hOrder,hzOut,hzMin,hT8,hpHi,hqHi,hrHi,hsHi,htHi,huHi,hvHi,hwHi,hzHi,hCatalog⟩ :=
+    near_fourteen_ninth_cut_with_catalogs h hS hm4 he4 hb hCore hc hcD he382 hCount
   let xs : List ℕ := [p,q,r,s,t,u,v,w]
   let D := C' ∪ xs.toFinset
   let D' := insert z D
@@ -160,7 +172,45 @@ theorem near_fourteen_eleven_square_exact_ninth {n b c k : ℕ}
     critical_ninth_eq_succ_of_lower_threshold hDen hGap hzHi.le hAbove hFLo hFHi hEq
   have hRawGap : 2 - (((R.1 : ℚ) / R.2) * W z) ≤ 126 / 10 ^ 130 :=
     ninth_prefix_gap (A := R.1) (B := R.2) hFLo hFHi hEq
+  have hwP : w ∈ P := (Finset.mem_sdiff.mp (hOuter w (by simp))).1
+  have hwOdd : Odd w := (hP w hwP).1.odd_of_ne_two (hP w hwP).2
+  have hzOdd : Odd z := (hP z hzP).1.odd_of_ne_two (hP z hzP).2
+  have hOrderTail : ([w,z] : List ℕ).Pairwise (· < ·) :=
+    hOrder.sublist (List.sublist_append_right [p,q,r,s,t,u,v] [w,z])
+  have hwz : w < z := by simpa using hOrderTail
+  have hData : NearSquareNinthData b c p q r s t u v w z :=
+    ⟨hCatalog,hDen,hGap,hwOdd,hzOdd,hwz⟩
   exact ⟨p,q,r,s,t,u,v,w,z,hOuter,hOrder,hzOut,hzMin,hZ,hT8,hRawGap,
-    hpHi,hqHi,hrHi,hsHi,htHi,huHi,hvHi,hwHi,hzHi⟩
+    hpHi,hqHi,hrHi,hsHi,htHi,huHi,hvHi,hwHi,hzHi,hData⟩
+
+/-- The exact critical ninth with its abundance and size bounds. -/
+theorem near_fourteen_eleven_square_exact_ninth {n b c k : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n)
+    (hk : k.Prime) (hkLo : 191 ≤ k) (hSquare : n.factorization 11 / 2 = k ^ 2)
+    (hCount : let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+      (P \ coreWith2179742219647188991 b).card ≤ 14) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := insert c (coreWith2179742219647188991 b)
+    ∃ p q r s t u v w z : ℕ,
+      let xs := ([p,q,r,s,t,u,v,w] : List ℕ)
+      let D := C ∪ xs.toFinset
+      (∀ a ∈ [p,q,r,s,t,u,v,w,z], a ∈ P \ C) ∧
+      ([p,q,r,s,t,u,v,w,z] : List ℕ).Pairwise (· < ·) ∧
+      z ∈ P \ D ∧ (∀ a ∈ P \ D, z ≤ a) ∧
+      z = lowerThreshold (nearPrefixProducts b c xs) + 1 ∧
+      lowerThreshold (nearPrefixProducts b c xs) ≤ 10 ^ 37 ∧
+      2 - (((nearPrefixProducts b c xs).1 : ℚ) / (nearPrefixProducts b c xs).2) * W z ≤
+        126 / 10 ^ 130 ∧
+      p < 1167 * 10 ^ 18 ∧ q < 2221 * 10 ^ 19 ∧ r < 1063 * 10 ^ 20 ∧
+      s < 1001 * 10 ^ 22 ∧ t < 1891 * 10 ^ 23 ∧ u < 481 * 10 ^ 26 ∧
+      v < 851 * 10 ^ 27 ∧ w < 201 * 10 ^ 29 ∧ z < 3 * 10 ^ 37 + 7 := by
+  obtain ⟨p,q,r,s,t,u,v,w,z,hOuter,hOrder,hz,hzMin,hZ,hT8,hGap,
+      hp,hq,hr,hs,ht,hu,hv,hw,hzHi,_⟩ :=
+    near_fourteen_eleven_square_ninth_catalogs h hS hm4 he4 hb hCore hc hcD hk hkLo hSquare hCount
+  exact ⟨p,q,r,s,t,u,v,w,z,hOuter,hOrder,hz,hzMin,hZ,hT8,hGap,hp,hq,hr,hs,ht,hu,hv,hw,hzHi⟩
 
 end OMA.Erdos1052Z11NearFourteenElevenSquareNinth
