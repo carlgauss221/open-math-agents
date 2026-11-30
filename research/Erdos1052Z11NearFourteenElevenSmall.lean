@@ -1,4 +1,5 @@
 import Erdos1052Z11NearSquareExclusionSupport
+import Erdos1052Z11NearFourteenNinthCut
 import Erdos1052Z11OrderedAbsoluteRationalGap
 import Erdos1052Z11FarFourteenAbundanceClosure
 import Batteries.Tactic.OpenPrivate
@@ -8,9 +9,11 @@ namespace OMA.Erdos1052Z11NearFourteenElevenSmall
 open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
-open OMA.Erdos1052Z11NearFourteenNinthCut (NearFourteenEightCatalogs near_fourteen_ninth_cut_with_catalogs)
+open OMA.Erdos1052Z11NearFourteenNinthCut
+  (NearFourteenEightCatalogs near_fourteen_ninth_cut_with_catalogs_of_tail_cap)
+open OMA.Erdos1052Z11NearEffectiveTailCap (NearEffectiveTailCap)
 open OMA.Erdos1052Z11NearFourteenTenSmallExteriors (near_prefix_in_original_exterior)
-open OMA.Erdos1052Z11NearFourteenTailCap (near_fourteen_tail_cap)
+open OMA.Erdos1052Z11NearFourteenTailCap (near_fourteen_tail_cap_through_10_pow_38)
 open OMA.Erdos1052Z11NearTenPrefixBudget (near_ten_prefix_budget)
 open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
 open OMA.Erdos1052Z11NearExactTenSixthSupport (near_prefix_products_data)
@@ -74,31 +77,35 @@ theorem near_ordered_ninth_gap_of_profile_check {n b c : ℕ}
     (eighth_gap_check_of_catalogs hb hc hCheck hCat huHi hwHi hwOrder)
 
 /-- An ordered-window gap gives a raw abundance gap for every actual ninth exterior. -/
-theorem near_ten_small_with_ninth_gap_of_ordered_gap {n b c : ℕ}
+theorem near_ten_small_with_ninth_gap_of_tail_cap {n b c k : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hc : c ∈ closePrimes) (hcD : c ∣ n) (he382 : 382 ≤ n.factorization 11)
-    (hOrdered : NearOrderedNinthGap n b c) :
+    (hc : c ∈ closePrimes) (hcD : c ∣ n)
+    (hOrdered : NearOrderedNinthGap n b c)
+    (hCount : let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
+      (P \ coreWith2179742219647188991 b).card ≤ k)
+    (hDP : let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
+      insert c (coreWith2179742219647188991 b) ⊆ P)
+    (hTail : let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
+      NearEffectiveTailCap P (insert c (coreWith2179742219647188991 b))) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let C := coreWith2179742219647188991 b
     let T := P \ C
-    T.card ≤ 14 → ∃ U ⊆ T, U.card = 10 ∧ (∀ p ∈ U, p < 10 ^ 39) ∧
+    ∃ U ⊆ T, U.card = 10 ∧ (∀ p ∈ U, p < 10 ^ 39) ∧
       (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 840 ∧ (∏ p ∈ U, p) ≤ 10 ^ 265 ∧
       (1 : ℚ) / 2 ^ 232 < 2 - (∏ p ∈ C ∪ U, W p) := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
   let C' := insert c C
-  let T := P \ C
-  change T.card ≤ 14 → _
-  intro hCount
   obtain ⟨hP, E, _⟩ := balance_of_n_with_core h hS hb hCore
   have hAbundance := abundance_eq_of_balance hP E
-  have hC'P : C' ⊆ P := (near_fourteen_tail_cap h hS hm4 he4 hb hCore hc hcD he382 hCount).1
+  have hC'P : C' ⊆ P := hDP
   obtain ⟨p,q,r,s,t,u,v,w,z,hOuter,hOrder,hzOut,hzMin,_,
     hpHi,hqHi,hrHi,hsHi,htHi,huHi,hvHi,hwHi,hzHi,hCat⟩ :=
-    near_fourteen_ninth_cut_with_catalogs h hS hm4 he4 hb hCore hc hcD he382 hCount
+    near_fourteen_ninth_cut_with_catalogs_of_tail_cap h hS hm4 he4 hb hCore hc hcD
+      hCount hDP hTail
   let xs : List ℕ := [p,q,r,s,t,u,v,w]
   let D := C' ∪ xs.toFinset
   let U := ([c,p,q,r,s,t,u,v,w,z] : List ℕ).toFinset
@@ -132,18 +139,18 @@ theorem near_ten_small_with_ninth_gap_of_ordered_gap {n b c : ℕ}
         exact not_or.mpr ⟨hEq, ha7⟩
       exact hwz.le.trans (hzMin a (Finset.mem_sdiff.mpr ⟨haP, haD⟩))
   have hNo11 : 11 ∉ P := by simp [P]
-  have hDP : D ⊆ P := Finset.union_subset hC'P fun a ha =>
+  have hPrefixP : D ⊆ P := Finset.union_subset hC'P fun a ha =>
     (Finset.mem_sdiff.mp (hOuter8 a (List.mem_toFinset.mp ha))).1
   obtain ⟨hDen8,hWeight⟩ := near_prefix_products_data hP hb hc hC'P hNodup8 hOuter8
   change 0 < R8.2 at hDen8
   change (∏ a ∈ D, W a) = (R8.1 : ℚ) / R8.2 at hWeight
-  have hRaw := prefix_weight_lt_two hDP hAbundance
+  have hRaw := prefix_weight_lt_two hPrefixP hAbundance
   rw [hWeight, div_lt_iff₀ (show (0 : ℚ) < R8.2 by exact_mod_cast hDen8)] at hRaw
   have hGap8 : R8.1 < 2 * R8.2 := by exact_mod_cast hRaw
   have hzP : z ∈ P := (Finset.mem_sdiff.mp hzOut).1
   have hzD : z ∉ D := (Finset.mem_sdiff.mp hzOut).2
   have hzAbove : lowerThreshold R8 < z :=
-    threshold_lt_of_balance hDP hzOut (hP z hzP).1.pos hDen8 hWeight hAbundance
+    threshold_lt_of_balance hPrefixP hzOut (hP z hzP).1.pos hDen8 hWeight hAbundance
   have hwPos : 0 < w := (Nat.zero_le _).trans_lt hCat.eighthLower
   have hDen7 : 0 < R7.2 := Nat.pos_of_ne_zero fun hZero => by
     change 0 < R7.2 * w at hDen8
@@ -177,6 +184,27 @@ theorem near_ten_small_with_ninth_gap_of_ordered_gap {n b c : ℕ}
   have hW : (∏ a ∈ C ∪ U, W a) = ((R8.1 : ℚ) / R8.2) * W z := by
     rw [← hUnion, Finset.prod_insert hzD, hWeight, mul_comm]
   exact ⟨U,hU,hCard,hSmall,hVal,hProd,hW.symm ▸ hNinth⟩
+
+/-- The gap estimate with the tail budget of the fourteen-exterior case. -/
+theorem near_ten_small_with_ninth_gap_of_ordered_gap {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) (he382 : 382 ≤ n.factorization 11)
+    (hOrdered : NearOrderedNinthGap n b c) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    T.card ≤ 14 → ∃ U ⊆ T, U.card = 10 ∧ (∀ p ∈ U, p < 10 ^ 39) ∧
+      (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 840 ∧ (∏ p ∈ U, p) ≤ 10 ^ 265 ∧
+      (1 : ℚ) / 2 ^ 232 < 2 - (∏ p ∈ C ∪ U, W p) := by
+  dsimp only
+  intro hCount
+  obtain ⟨hDP, _, _, _, _, hTail⟩ :=
+    near_fourteen_tail_cap_through_10_pow_38 h hS hm4 he4 hb hCore hc hcD he382 hCount
+  exact near_ten_small_with_ninth_gap_of_tail_cap h hS hm4 he4 hb hCore hc hcD hOrdered
+    hCount hDP hTail
 
 /-- A gap above the correction from four very large primes forces an eleventh small prime. -/
 theorem near_eleven_small_of_ordered_gap {n b c : ℕ}

@@ -2,6 +2,9 @@ import Erdos1052Z11NearFourteenEighthCut
 import Erdos1052Z11NearExactTwelveCertifiedClosure
 import Erdos1052Z11NearExactTwelveEighthBroadCatalog
 import Erdos1052Z11NearFourteenTailCap
+import Erdos1052Z11NearEffectiveTailCap
+import Erdos1052Z11Core45ElevenExponentCases
+import Erdos1052Z11NearExactTenBaseCount
 import Erdos1052Z11NearExtendedGroupedCountCuts
 import Batteries.Tactic.OpenPrivate
 
@@ -10,7 +13,10 @@ namespace OMA.Erdos1052Z11NearFourteenNinthCut
 open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
-open OMA.Erdos1052Z11NearFourteenEighthCut (near_fourteen_eighth_cut)
+open OMA.Erdos1052Z11NearFourteenEighthCut (near_fourteen_eighth_cut_of_tail_cap)
+open OMA.Erdos1052Z11NearEffectiveTailCap (NearEffectiveTailCap)
+open OMA.Erdos1052Z11Core45ElevenExponentCases (fourteen_exterior_and_eleven_cases)
+open OMA.Erdos1052Z11NearExactTenBaseCount (near_count_sub_after_close)
 open OMA.Erdos1052Z11NearFourteenTailCap (near_fourteen_tail_cap_through_10_pow_38)
 open OMA.Erdos1052Z11NearExtendedGroupedCountCuts (minimum_lt_grouped_count_cutoff_through_10_pow_37)
 open OMA.Erdos1052Z11NearExactTwelveCertifiedClosure (eighth_critical_windows)
@@ -63,16 +69,18 @@ structure NearFourteenEightCatalogs (b c p q r s t u v w : ℕ) : Prop where
   eighthLower : max v (lowerThreshold (nearPrefixProducts b c [p,q,r,s,t,u,v])) < w
   eighthCut : w < remainingCountCutoff 4 (nearPrefixProducts b c [p,q,r,s,t,u,v])
 
-/-- The certified eighth window and the three grouped tail weights give a
-bound on the ninth exterior in the close-prime fourteen-exterior profiles. -/
-theorem near_fourteen_ninth_cut_with_catalogs {n b c : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+/-- The certified eighth window and the effective tail budget bound the ninth exterior. -/
+theorem near_fourteen_ninth_cut_with_catalogs_of_tail_cap {n b c k : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (hc : c ∈ closePrimes) (hcD : c ∣ n)
-    (he382 : 382 ≤ n.factorization 11)
     (hCount : let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
-      (P \ coreWith2179742219647188991 b).card ≤ 14) :
+      (P \ coreWith2179742219647188991 b).card ≤ k)
+    (hDP : let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
+      insert c (coreWith2179742219647188991 b) ⊆ P)
+    (hTail : let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
+      NearEffectiveTailCap P (insert c (coreWith2179742219647188991 b))) :
     let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
     let C := insert c (coreWith2179742219647188991 b)
     ∃ p q r s t u v w z : ℕ,
@@ -89,13 +97,13 @@ theorem near_fourteen_ninth_cut_with_catalogs {n b c : ℕ} (h : Erdos1052.IsUni
   let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
   let C := insert c (coreWith2179742219647188991 b)
   obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
-  obtain ⟨hCP, H, hH, hHCard, hHBig, hTail⟩ :=
-    near_fourteen_tail_cap_through_10_pow_38 h hS hm4 he4 hb hCore hc hcD he382 hCount
+  have hCP : C ⊆ P := hDP
   have hcP : c ∈ P := hCP (Finset.mem_insert_self c (coreWith2179742219647188991 b))
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, v, hv, w, hw, hpList, hqList, hrList,
     hsList, htList, huList, hvList, hpq, hqr, hrs, hst, htu, huv, hvw, hpCut, hqCut, hrCut, hsCut,
     htCut, _, huHi, hT6, _, _, hvHi, hT7, hwThreshold, hwCut, hwHi, hwShape, _, _,
-    _, _, _, _, _, _, hwMin⟩ := near_fourteen_eighth_cut h hS hm4 he4 hb hCore hc hcD he382 hCount
+    _, _, _, _, _, _, hwMin⟩ :=
+    near_fourteen_eighth_cut_of_tail_cap h hS hm4 he4 hb hCore hc hcD hCount hDP hTail
   let Dp := insert p C
   let Dq := insert q Dp
   let Dr := insert r Dq
@@ -128,7 +136,7 @@ theorem near_fourteen_ninth_cut_with_catalogs {n b c : ℕ} (h : Erdos1052.IsUni
   have hUnion : D = Dw := by
     ext x
     simp [D, xs, Dw, Dv, Du, Dt, Ds, Dr, Dq, Dp, or_left_comm]
-  have hDP : D ⊆ P := Finset.union_subset hCP
+  have hPrefixP : D ⊆ P := Finset.union_subset hCP
     (fun x hx => (Finset.mem_sdiff.mp (hOuter x (List.mem_toFinset.mp hx))).1)
   have hOrder : xs.Pairwise (· < ·) := by
     simp [xs]
@@ -161,11 +169,13 @@ theorem near_fourteen_ninth_cut_with_catalogs {n b c : ℕ} (h : Erdos1052.IsUni
           ⟨hpCut,hqCut,hrCut,hsCut,htCut⟩ hT6 hT7 (max_lt_iff.mpr ⟨hvw,hwThreshold⟩)
           hwFloor hwHi hwCut hwPrime hwShape ⟨hpK,hqK,hrK,hsK,htK,huK,hvK⟩)
   have hNE : (P \ D).Nonempty := by
-    have hHNE : H.Nonempty := Finset.card_pos.mp (by rw [hHCard]; decide)
-    obtain ⟨x, hx⟩ := hHNE
-    obtain ⟨hxP, hxC⟩ := Finset.mem_sdiff.mp (hH hx)
-    exact ⟨x, Finset.mem_sdiff.mpr ⟨hxP, fun hxD =>
-      (hDSmall x (Finset.mem_sdiff.mpr ⟨hxD, hxC⟩)).not_ge (hHBig x hx)⟩⟩
+    have hOriginalCount : 14 ≤ (P \ coreWith2179742219647188991 b).card :=
+      (fourteen_exterior_and_eleven_cases h hS hm4 he4 hb hCore).1
+    have hCloseCount : (P \ C).card + 1 = (P \ coreWith2179742219647188991 b).card :=
+      near_count_sub_after_close hb hc hcP
+    have hCloseSplit := Finset.card_sdiff_add_card_eq_card hCP
+    have hPrefixSplit := Finset.card_sdiff_add_card_eq_card hPrefixP
+    exact Finset.card_pos.mp (by omega)
   obtain ⟨z, hz, hzMin⟩ : ∃ z ∈ P \ D, ∀ x ∈ P \ D, z ≤ x :=
     ⟨(P \ D).min' hNE, (P \ D).min'_mem hNE, fun x hx => (P \ D).min'_le x hx⟩
   obtain ⟨hDen, hWeight⟩ := near_prefix_products_data hP hb hc hCP hDistinct hOuter
@@ -178,9 +188,9 @@ theorem near_fourteen_ninth_cut_with_catalogs {n b c : ℕ} (h : Erdos1052.IsUni
     exact remaining_count_cutoff_mono hT8
   have hBigRange : L ≤ 10 ^ 38 := hRange.trans (by decide)
   have hzCut : z < L :=
-    minimum_lt_grouped_count_cutoff_through_10_pow_37 (k := 3) hP E hm he hDP
+    minimum_lt_grouped_count_cutoff_through_10_pow_37 (k := 3) hP E hm he hPrefixP
       (by decide) (by decide) hz hzMin hDen hWeight hT8
-      (hTail D 8 L hCD hDP hDCard hDSmall hL hBigRange)
+      (hTail D 8 L hCD hPrefixP hDCard hDSmall hL hBigRange)
   have hzHi := hzCut.trans_le hRange
   have hzDw : z ∈ P \ Dw := by rwa [← hUnion]
   have hwz : w < z := lt_next hwMin hzDw
@@ -218,6 +228,33 @@ theorem near_fourteen_ninth_cut_with_catalogs {n b c : ℕ} (h : Erdos1052.IsUni
     ⟨hpList,hqList,hrList,hsList,htList,huList,hvList,hwCatalog,hpCut,hqCut,hrCut,hsCut,htCut,
       hT6,hT7,max_lt_iff.mpr ⟨hvw,hwThreshold⟩,hwCut⟩
   exact ⟨p,q,r,s,t,u,v,w,z,hOuter9,hOrder9,hz,hzMin,hT8,hpHi,hqHi,hrHi,hsHi,htHi,huHi,hvHi,hwHi,hzHi,hCatalog⟩
+
+/-- The fourteen-exterior case supplies the effective budget from its three large primes. -/
+theorem near_fourteen_ninth_cut_with_catalogs {n b c : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n)
+    (he382 : 382 ≤ n.factorization 11)
+    (hCount : let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
+      (P \ coreWith2179742219647188991 b).card ≤ 14) :
+    let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
+    let C := insert c (coreWith2179742219647188991 b)
+    ∃ p q r s t u v w z : ℕ,
+      let xs := ([p,q,r,s,t,u,v,w] : List ℕ)
+      let D := C ∪ xs.toFinset
+      (∀ x ∈ [p,q,r,s,t,u,v,w,z], x ∈ P \ C) ∧
+      ([p,q,r,s,t,u,v,w,z] : List ℕ).Pairwise (· < ·) ∧
+      z ∈ P \ D ∧ (∀ x ∈ P \ D, z ≤ x) ∧
+      lowerThreshold (nearPrefixProducts b c xs) ≤ 10 ^ 37 ∧
+      p < 1167 * 10 ^ 18 ∧ q < 2221 * 10 ^ 19 ∧ r < 1063 * 10 ^ 20 ∧
+      s < 1001 * 10 ^ 22 ∧ t < 1891 * 10 ^ 23 ∧ u < 481 * 10 ^ 26 ∧
+      v < 851 * 10 ^ 27 ∧ w < 201 * 10 ^ 29 ∧ z < 3 * 10 ^ 37 + 7 ∧
+      NearFourteenEightCatalogs b c p q r s t u v w := by
+  obtain ⟨hDP, _, _, _, _, hTail⟩ :=
+    near_fourteen_tail_cap_through_10_pow_38 h hS hm4 he4 hb hCore hc hcD he382 hCount
+  exact near_fourteen_ninth_cut_with_catalogs_of_tail_cap h hS hm4 he4 hb hCore hc hcD
+    hCount hDP hTail
 
 /-- The count and magnitude bounds for the first nine exterior primes. -/
 theorem near_fourteen_ninth_cut {n b c : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
