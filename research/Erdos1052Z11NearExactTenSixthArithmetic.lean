@@ -1,0 +1,44 @@
+import Erdos1052Z11NearFifthThresholdArithmetic
+
+namespace OMA.Erdos1052Z11NearExactTenSixthThresholds
+
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearFourthThresholds (criticalGap)
+open OMA.Erdos1052Z11NearFifthThresholds (doubleCritical)
+
+def sixthMaximum : ℕ := 8 * 10 ^ 27
+
+def tripleCritical (S : ℕ × ℕ) (k : ℕ) : ℕ :=
+  3 * ((k + 2) * S.1) / criticalGap S k
+
+/-- A sufficiently large first insertion makes the double cutoff no larger than that insertion. -/
+theorem double_critical_le_of_triple {S : ℕ × ℕ} {r k : ℕ}
+    (hScale : (k + 2) * S.1 < 2 * (k + 1) * S.2)
+    (hr : tripleCritical S k < r) :
+    doubleCritical (extendProducts S r) k ≤ r := by
+  let N := (k + 2) * S.1
+  let G := criticalGap S k
+  let T := extendProducts S r
+  have hCross : 3 * N < r * G :=
+    (Nat.div_lt_iff_lt_mul (Nat.sub_pos_of_lt hScale)).mp hr
+  have hGap : criticalGap T k = r * G - N := by
+    have hNum : (k + 2) * T.1 = N * r + N := by
+      change (k + 2) * (S.1 * (r + 1)) = ((k + 2) * S.1) * r + (k + 2) * S.1
+      ring
+    have hProd : 2 * (k + 1) * T.2 = (2 * (k + 1) * S.2) * r := by
+      change 2 * (k + 1) * (S.2 * r) = (2 * (k + 1) * S.2) * r
+      ring
+    unfold criticalGap
+    rw [hProd, hNum, mul_comm r G]
+    unfold G criticalGap N
+    rw [Nat.sub_mul, Nat.sub_sub]
+  have hPos : 0 < criticalGap T k := by rw [hGap]; omega
+  have hLt : 2 * N < criticalGap T k := by rw [hGap]; omega
+  apply Nat.le_of_lt_succ
+  apply (Nat.div_lt_iff_lt_mul hPos).mpr
+  change 2 * ((k + 2) * (S.1 * (r + 1))) < (r + 1) * criticalGap T k
+  calc
+    2 * ((k + 2) * (S.1 * (r + 1))) = (r + 1) * (2 * N) := by dsimp [N]; ring
+    _ < (r + 1) * criticalGap T k := Nat.mul_lt_mul_of_pos_left hLt (Nat.succ_pos r)
+
+end OMA.Erdos1052Z11NearExactTenSixthThresholds
