@@ -42,19 +42,20 @@ private theorem separate_factor_witnesses {S W : Finset ℕ} {D : List ℕ}
     refine ⟨insert p V, Finset.insert_subset hp (hV.trans (Finset.erase_subset _ _)), ?_⟩
     rw [Finset.card_insert_of_notMem hpV, hVCard, List.length_cons]
 
-/-- With at most six exterior slots, five seed blocks above the prefix product
-times K squared force five distinct exterior primes above K. -/
-theorem five_seed_blocks_force_five_large {S U : Finset ℕ} {D : List ℕ} {K : ℕ}
-    (hU : U ⊆ S) (hS : ∀ p ∈ S, p.Prime) (hOut : (S \ U).card ≤ 6)
-    (hLen : 5 ≤ D.length) (hK : 1 ≤ K) (hDiv : D.prod ∣ ∏ p ∈ S, p)
-    (hLarge : ∀ d ∈ D, (∏ p ∈ U, p) * K ^ 2 < d) :
-    ∃ H ⊆ S \ U, H.card = 5 ∧ ∀ p ∈ H, K < p := by
+/-- Each seed block must have an exterior prime above the cutoff if its size
+exceeds the prefix product times the maximum contribution of the remaining
+exterior slots. The primes supplied by different blocks are distinct. -/
+theorem seed_blocks_force_large_factors {S U : Finset ℕ} {D : List ℕ} {K k n : ℕ}
+    (hU : U ⊆ S) (hS : ∀ p ∈ S, p.Prime) (hOut : (S \ U).card ≤ n)
+    (hLen : k ≤ D.length) (hK : 1 ≤ K) (hDiv : D.prod ∣ ∏ p ∈ S, p)
+    (hLarge : ∀ d ∈ D, (∏ p ∈ U, p) * K ^ (n - (k - 1)) < d) :
+    ∃ H ⊆ S \ U, H.card = k ∧ ∀ p ∈ H, K < p := by
   let W := (S \ U).filter (fun p => K < p)
   have hW : W ⊆ S := (Finset.filter_subset _ _).trans Finset.sdiff_subset
-  have hK2 : 1 ≤ K ^ 2 := by simpa only [pow_two, one_mul] using Nat.mul_le_mul hK hK
+  have hKPow : 1 ≤ K ^ (n - (k - 1)) := Nat.pow_pos hK
   have hAbovePrefix (d : ℕ) (hd : d ∈ D) : (∏ p ∈ U, p) < d := by
-    have hBound : (∏ p ∈ U, p) ≤ (∏ p ∈ U, p) * K ^ 2 := by
-      simpa only [mul_one] using Nat.mul_le_mul_left (∏ p ∈ U, p) hK2
+    have hBound : (∏ p ∈ U, p) ≤ (∏ p ∈ U, p) * K ^ (n - (k - 1)) := by
+      simpa only [mul_one] using Nat.mul_le_mul_left (∏ p ∈ U, p) hKPow
     exact hBound.trans_lt (hLarge d hd)
   have hWitness (a : ℕ) (ha : a ∈ D) : ∃ p ∈ W, p ∣ a := by
     let rest := D.erase a
@@ -64,10 +65,10 @@ theorem five_seed_blocks_force_five_large {S U : Finset ℕ} {D : List ℕ} {K :
     obtain ⟨V, hV, hVCard, hVDvd⟩ := separate_list_factors_outside_prefix hU hS
       ((dvd_mul_left rest.prod a).trans hPair)
       (fun d hd => hAbovePrefix d (List.mem_of_mem_erase hd))
-    have hVSize : 4 ≤ V.card := by
+    have hVSize : k - 1 ≤ V.card := by
       rw [hVCard, show rest.length = D.length - 1 from List.length_erase_of_mem ha]
       omega
-    have hRemaining : (S \ (U ∪ V)).card ≤ 2 := by
+    have hRemaining : (S \ (U ∪ V)).card ≤ n - (k - 1) := by
       rw [Finset.sdiff_union_distrib, ← Finset.sdiff_sdiff_left', Finset.card_sdiff_of_subset hV]
       omega
     have hCoprime := coprime_of_mul_dvd_prime_product hS hPair
@@ -88,10 +89,20 @@ theorem five_seed_blocks_force_five_large {S U : Finset ℕ} {D : List ℕ} {K :
       Finset.mem_sdiff.mpr ⟨hpS, fun h => hpOut (Finset.mem_union_left _ h)⟩
     exact ⟨p, Finset.mem_filter.mpr ⟨hpU, hpLarge⟩, hpa⟩
   obtain ⟨V, hV, hVCard⟩ := separate_factor_witnesses hW hS hDiv hWitness
-  obtain ⟨H, hH, hHCard⟩ := Finset.exists_subset_card_eq (hVCard.symm ▸ hLen : 5 ≤ V.card)
+  obtain ⟨H, hH, hHCard⟩ := Finset.exists_subset_card_eq (hVCard.symm ▸ hLen : k ≤ V.card)
   exact ⟨H, fun p hp => (Finset.mem_filter.mp (hV (hH hp))).1, hHCard,
     fun p hp => (Finset.mem_filter.mp (hV (hH hp))).2⟩
 
+/-- With at most six exterior slots, five seed blocks above the prefix product
+times K squared force five distinct exterior primes above K. -/
+theorem five_seed_blocks_force_five_large {S U : Finset ℕ} {D : List ℕ} {K : ℕ}
+    (hU : U ⊆ S) (hS : ∀ p ∈ S, p.Prime) (hOut : (S \ U).card ≤ 6)
+    (hLen : 5 ≤ D.length) (hK : 1 ≤ K) (hDiv : D.prod ∣ ∏ p ∈ S, p)
+    (hLarge : ∀ d ∈ D, (∏ p ∈ U, p) * K ^ 2 < d) :
+    ∃ H ⊆ S \ U, H.card = 5 ∧ ∀ p ∈ H, K < p :=
+  seed_blocks_force_large_factors (n := 6) hU hS hOut hLen hK hDiv hLarge
+
+#print axioms seed_blocks_force_large_factors
 #print axioms five_seed_blocks_force_five_large
 
 end OMA.Erdos1052Z11FiveBlocksLargeFactors
