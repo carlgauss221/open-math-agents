@@ -16,8 +16,33 @@ open OMA.Erdos1052OddIndexPowerDivisibility (pow_add_one_dvd_of_odd_index)
 set_option maxRecDepth 12000
 set_option exponentiation.threshold 1024
 
-/-- Four large blocks supply four distinct primes outside the two prescribed
-large primes that avoid the block product. -/
+/-- Each large block gives a distinct large prime outside the prescribed
+large primes that avoid their product. -/
+theorem large_count_of_binary_blocks_and_others {T R : Finset ℕ} {D : List ℕ} {K : ℕ}
+    (hPrime : ∀ p ∈ T, p.Prime) (hR : R ⊆ T) (hRest : (T \ R).card ≤ K)
+    (hRInfo : ∀ p ∈ R, 10 ^ 45 < p ∧ ¬ p ∣ D.prod)
+    (hBig : ∀ d ∈ D, ((10 : ℕ) ^ 45) ^ K < d)
+    (hDvd : D.prod ∣ ∏ p ∈ T, p) :
+    R.card + D.length ≤ (T.filter (fun p => 10 ^ 45 < p)).card := by
+  have hCoprime : D.prod.Coprime (∏ p ∈ R, p) := Nat.Coprime.prod_right fun p hp =>
+    ((hPrime p (hR hp)).coprime_iff_not_dvd.mpr (hRInfo p hp).2).symm
+  have hRestDvd : D.prod ∣ ∏ p ∈ T \ R, p := by
+    apply hCoprime.dvd_of_dvd_mul_right
+    rwa [Finset.prod_sdiff hR]
+  obtain ⟨V, hV, hVCard, hVInfo⟩ :=
+    separate_large_list_factors (L := 10 ^ 45)
+      (fun p hp => hPrime p (Finset.mem_sdiff.mp hp).1) hRest
+      (by decide +kernel) hBig hRestDvd
+  have hDisjoint : Disjoint R V := Finset.disjoint_left.mpr fun _ hpR hpV =>
+    (Finset.mem_sdiff.mp (hV hpV)).2 hpR
+  have hSubset : R ∪ V ⊆ T.filter (fun p => 10 ^ 45 < p) := by
+    intro p hp
+    rcases Finset.mem_union.mp hp with hpR | hpV
+    · exact Finset.mem_filter.mpr ⟨hR hpR, (hRInfo p hpR).1⟩
+    · exact Finset.mem_filter.mpr ⟨(Finset.mem_sdiff.mp (hV hpV)).1, (hVInfo p hpV).2⟩
+  simpa only [Finset.card_union_of_disjoint hDisjoint, hVCard] using Finset.card_le_card hSubset
+
+/-- Four large blocks and two prescribed large primes give six large primes. -/
 theorem six_large_of_four_binary_blocks_and_two_others {T R : Finset ℕ} {D : List ℕ}
     (hPrime : ∀ p ∈ T, p.Prime) (hCount : T.card ≤ 18)
     (hR : R ⊆ T) (hRCard : R.card = 2)
@@ -25,28 +50,11 @@ theorem six_large_of_four_binary_blocks_and_two_others {T R : Finset ℕ} {D : L
     (hLen : D.length = 4) (hBig : ∀ d ∈ D, ((10 : ℕ) ^ 45) ^ 16 < d)
     (hDvd : D.prod ∣ ∏ p ∈ T, p) :
     6 ≤ (T.filter (fun p => 10 ^ 45 < p)).card := by
-  have hCoprime : D.prod.Coprime (∏ p ∈ R, p) := Nat.Coprime.prod_right fun p hp =>
-    ((hPrime p (hR hp)).coprime_iff_not_dvd.mpr (hRInfo p hp).2).symm
-  have hRest : D.prod ∣ ∏ p ∈ T \ R, p := by
-    apply hCoprime.dvd_of_dvd_mul_right
-    rwa [Finset.prod_sdiff hR]
-  have hRestCount : (T \ R).card ≤ 16 := by
+  have hRest : (T \ R).card ≤ 16 := by
     rw [Finset.card_sdiff_of_subset hR, hRCard]
     omega
-  obtain ⟨V, hV, hVCard, hVInfo⟩ :=
-    separate_large_list_factors (K := 16) (L := 10 ^ 45)
-      (fun p hp => hPrime p (Finset.mem_sdiff.mp hp).1) hRestCount
-      (by decide +kernel) hBig hRest
-  have hDisjoint : Disjoint V R := Finset.disjoint_left.mpr fun _ hpV hpR =>
-    (Finset.mem_sdiff.mp (hV hpV)).2 hpR
-  have hSubset : V ∪ R ⊆ T.filter (fun p => 10 ^ 45 < p) := by
-    intro p hp
-    rcases Finset.mem_union.mp hp with hpV | hpR
-    · exact Finset.mem_filter.mpr ⟨(Finset.mem_sdiff.mp (hV hpV)).1, (hVInfo p hpV).2⟩
-    · exact Finset.mem_filter.mpr ⟨hR hpR, (hRInfo p hpR).1⟩
-  have hCard : (V ∪ R).card = 6 := by
-    rw [Finset.card_union_of_disjoint hDisjoint, hVCard, hLen, hRCard]
-  simpa only [hCard] using Finset.card_le_card hSubset
+  have hLarge := large_count_of_binary_blocks_and_others hPrime hR hRest hRInfo hBig hDvd
+  simpa only [hRCard, hLen] using hLarge
 
 /-- Four large factors of the normalized binary seed and the two remaining
 representatives give six large exteriors in the high eleven profile. -/
@@ -111,6 +119,7 @@ theorem core45_six_large_of_four_binary_blocks {n b : ℕ} {D : List ℕ}
   exact six_large_of_four_binary_blocks_and_two_others hPrime hCount hR hRCard hRInfo hLen
     (fun d hd => (by decide +kernel : ((10 : ℕ) ^ 45) ^ 16 ≤ 10 ^ 751).trans_lt (hBig d hd)) hDvd
 
+#print axioms large_count_of_binary_blocks_and_others
 #print axioms six_large_of_four_binary_blocks_and_two_others
 #print axioms core45_six_large_of_four_binary_blocks
 
