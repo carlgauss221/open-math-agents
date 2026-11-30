@@ -45,20 +45,15 @@ private theorem product_lt_of_two_in_three {Y : Finset ℕ} {x₁ x₂ x₃ a : 
       _ = 10 ^ (4 * a) := by rw [← pow_mul, show 2 * a * 2 = 4 * a by omega]
       _ < 10 ^ (6 * a) := Nat.pow_lt_pow_right (by decide) (by omega)
 
-/-- The abundance balance forces three small tail primes. Two of them
-cannot support an eleven seed at the stated scale. -/
-theorem no_balance_with_two_eleven_divisors {P D Y : Finset ℕ} {Q : ℚ} {E K a : ℕ}
+private theorem three_small_exteriors_of_fixed_factor_balance {P D : Finset ℕ} {Q : ℚ} {E a : ℕ}
     (hQ : 0 < Q) (hP : ∀ p ∈ P, 0 < p) (hD : D ⊆ P)
-    (hTail : (P \ D).card ≤ 3) (hY : Y ⊆ P \ D) (hYCard : Y.card ≤ 2)
-    (hK : 0 < K) (hSupport : E ≤ K * ∏ p ∈ Y, p) (ha : 2 ≤ a)
+    (hTail : (P \ D).card ≤ 3) (ha : 2 ≤ a)
     (hDen : (Q * ∏ p ∈ D, W p).den ≤ 10 ^ (a - 2))
-    (hE : K * 10 ^ (6 * a) ≤ E) (hBal : W E * Q * ∏ p ∈ P, W p = 2) : False := by
-  have hFloor {b : ℕ} (hb : b ≤ 6 * a) : (10 : ℕ) ^ b ≤ E := calc
-    _ ≤ (10 : ℕ) ^ (6 * a) := Nat.pow_le_pow_right (by decide) hb
-    _ ≤ K * 10 ^ (6 * a) := by
-      have hKOne : 1 ≤ K := hK
-      simpa only [one_mul] using Nat.mul_le_mul_right (10 ^ (6 * a)) hKOne
-    _ ≤ E := hE
+    (hE : 10 ^ (4 * a) ≤ E) (hBal : W E * Q * ∏ p ∈ P, W p = 2) :
+    ∃ x₁ x₂ x₃ : ℕ, P \ D = {x₁, x₂, x₃} ∧
+      x₁ < 10 ^ a ∧ x₂ < 10 ^ (2 * a) ∧ x₃ < 10 ^ (4 * a) := by
+  have hFloor {b : ℕ} (hb : b ≤ 4 * a) : (10 : ℕ) ^ b ≤ E :=
+    (Nat.pow_le_pow_right (by decide) hb).trans hE
   have hTailLe {U : Finset ℕ} (hDU : D ⊆ U) : (P \ U).card ≤ 4 := by
     have hSub : P \ U ⊆ P \ D := by
       intro p hp
@@ -96,10 +91,59 @@ theorem no_balance_with_two_eleven_divisors {P D Y : Finset ℕ} {Q : ℚ} {E K 
     rw [Finset.card_insert_of_notMem (by simp [hx₂₁.symm, hx₃₁.symm]), Finset.card_pair hx₃₂.symm]
   have hTailEq : P \ D = ({x₁, x₂, x₃} : Finset ℕ) :=
     (Finset.eq_of_subset_of_card_le hXSub (hTail.trans hXCard.ge)).symm
+  exact ⟨x₁, x₂, x₃, hTailEq, hx₁Small, hx₂Small, hx₃Small⟩
+
+/-- The abundance balance forces three small tail primes. Two of them
+cannot support an eleven seed at the stated scale. -/
+theorem no_balance_with_two_eleven_divisors {P D Y : Finset ℕ} {Q : ℚ} {E K a : ℕ}
+    (hQ : 0 < Q) (hP : ∀ p ∈ P, 0 < p) (hD : D ⊆ P)
+    (hTail : (P \ D).card ≤ 3) (hY : Y ⊆ P \ D) (hYCard : Y.card ≤ 2)
+    (hK : 0 < K) (hSupport : E ≤ K * ∏ p ∈ Y, p) (ha : 2 ≤ a)
+    (hDen : (Q * ∏ p ∈ D, W p).den ≤ 10 ^ (a - 2))
+    (hE : K * 10 ^ (6 * a) ≤ E) (hBal : W E * Q * ∏ p ∈ P, W p = 2) : False := by
+  have hELo : (10 : ℕ) ^ (4 * a) ≤ E := calc
+    _ ≤ 10 ^ (6 * a) := Nat.pow_le_pow_right (by decide) (by omega)
+    _ ≤ K * 10 ^ (6 * a) := Nat.le_mul_of_pos_left _ hK
+    _ ≤ E := hE
+  obtain ⟨x₁, x₂, x₃, hTailEq, hx₁Small, hx₂Small, hx₃Small⟩ :=
+    three_small_exteriors_of_fixed_factor_balance hQ hP hD hTail ha hDen hELo hBal
   have hYSub : Y ⊆ {x₁, x₂, x₃} := hTailEq ▸ hY
   have hYProduct := product_lt_of_two_in_three hYSub hYCard (by omega : 0 < a) hx₁Small hx₂Small hx₃Small
   exact (lt_irrefl E) (hSupport.trans_lt ((Nat.mul_lt_mul_of_pos_left hYProduct hK).trans_le hE))
 
+/-- A single divisor in the tail cannot support an eleven seed at the
+smaller scale obtained from the largest of the three successive bounds. -/
+theorem no_balance_with_one_eleven_divisor {P D Y : Finset ℕ} {Q : ℚ} {E K a : ℕ}
+    (hQ : 0 < Q) (hP : ∀ p ∈ P, 0 < p) (hD : D ⊆ P)
+    (hTail : (P \ D).card ≤ 3) (hY : Y ⊆ P \ D) (hYCard : Y.card ≤ 1)
+    (hK : 0 < K) (hSupport : E ≤ K * ∏ p ∈ Y, p) (ha : 2 ≤ a)
+    (hDen : (Q * ∏ p ∈ D, W p).den ≤ 10 ^ (a - 2))
+    (hE : K * 10 ^ (4 * a) ≤ E) (hBal : W E * Q * ∏ p ∈ P, W p = 2) : False := by
+  let L := (10 : ℕ) ^ (4 * a)
+  have hELo : L ≤ E := (Nat.le_mul_of_pos_left L hK).trans hE
+  obtain ⟨x₁, x₂, x₃, hTailEq, hx₁Small, hx₂Small, hx₃Small⟩ :=
+    three_small_exteriors_of_fixed_factor_balance hQ hP hD hTail ha hDen hELo hBal
+  have hYSub : Y ⊆ {x₁, x₂, x₃} := hTailEq ▸ hY
+  have hSmall {p : ℕ} (hp : p ∈ Y) : p < L := by
+    have hpChoice := hYSub hp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hpChoice
+    rcases hpChoice with rfl | rfl | rfl
+    · exact hx₁Small.trans_le (Nat.pow_le_pow_right (by decide) (by omega))
+    · exact hx₂Small.trans_le (Nat.pow_le_pow_right (by decide) (by omega))
+    · exact hx₃Small
+  have hL : 1 < L :=
+    (by decide : 1 < (10 : ℕ) ^ 1).trans_le (Nat.pow_le_pow_right (by decide) (by omega))
+  have hYProduct : (∏ p ∈ Y, p) < L := calc
+    _ ≤ (L - 1) ^ Y.card := Finset.prod_le_pow_card Y id _ fun p hp => by
+      change p ≤ L - 1
+      have hpBound := hSmall hp
+      omega
+    _ ≤ (L - 1) ^ 1 := Nat.pow_le_pow_right (by omega) hYCard
+    _ = L - 1 := pow_one _
+    _ < L := by omega
+  exact (lt_irrefl E) (hSupport.trans_lt ((Nat.mul_lt_mul_of_pos_left hYProduct hK).trans_le hE))
+
+#print axioms no_balance_with_one_eleven_divisor
 #print axioms no_balance_with_two_eleven_divisors
 
 end OMA.Erdos1052Z11TwoElevenDivisorsTailGap

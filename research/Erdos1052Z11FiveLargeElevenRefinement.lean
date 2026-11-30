@@ -29,9 +29,9 @@ set_option maxHeartbeats 6000000
 set_option exponentiation.threshold 60000
 
 /-- The folded binary prefix leaves at most three primes, including a prime
-from neither seed. The at most two remaining eleven factors and the small
-exterior product therefore bound the entire eleven seed. -/
-private theorem binary_folded_eleven_data {n b M : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+from neither seed. The large exterior divisors of the normalized eleven seed
+form a subset of this tail and contribute at most two factors. -/
+theorem core45_binary_folded_eleven_support_data {n b M : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
@@ -40,9 +40,11 @@ private theorem binary_folded_eleven_data {n b M : ℕ} (h : Erdos1052.IsUnitary
     let T := P \ coreWith2179742219647188991 b
     let E := (11 : ℕ) ^ n.factorization 11
     let A := (2 : ℕ) ^ padicValNat 2 n
-    T.card ≤ 18 → (T.filter fun p => 10 ^ 45 < p).card ≤ 5 →
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let V := G.filter (fun p => p ∣ (1 + E) / 122)
+    T.card ≤ 18 → G.card ≤ 5 →
     (∏ p ∈ T.filter (fun p => p ≤ 10 ^ 45), p) ≤ M →
-      ∃ D V : Finset ℕ,
+      ∃ D : Finset ℕ,
         (∀ p ∈ P, 0 < p) ∧ D ⊆ P ∧ (P \ D).card ≤ 3 ∧
         V ⊆ P \ D ∧ V.card ≤ 2 ∧ E ≤ 122 * M * ∏ p ∈ V, p ∧
         (W A * ∏ p ∈ D, W p).den ≤ A * (10 ^ 194 * M) ∧
@@ -62,7 +64,7 @@ private theorem binary_folded_eleven_data {n b M : ℕ} (h : Erdos1052.IsUnitary
   let D := (C ∪ (S \ Q)) ∪ Q
   let F := T.filter (fun p => p ∣ Z)
   let U := F ∩ S
-  let V := F \ S
+  let V := G.filter (fun p => p ∣ Z)
   change T.card ≤ 18 → G.card ≤ 5 → (∏ p ∈ S, p) ≤ M → _
   intro hCount hG hM
   have hQT : Q ⊆ T := Finset.filter_subset _ _
@@ -88,8 +90,9 @@ private theorem binary_folded_eleven_data {n b M : ℕ} (h : Erdos1052.IsUnitary
     simp only [D, Finset.mem_union, Finset.mem_sdiff, not_or]
     exact ⟨⟨hpC, fun hU => hpS hU.1⟩, hpQ⟩
   have hV (p : ℕ) (hpV : p ∈ V) : p ∈ P \ D := by
-    obtain ⟨hpF, hpS⟩ := Finset.mem_sdiff.mp hpV
-    obtain ⟨hpT, hpZ⟩ := Finset.mem_filter.mp hpF
+    obtain ⟨hpG, hpZ⟩ := Finset.mem_filter.mp hpV
+    obtain ⟨hpT, hpBig⟩ := Finset.mem_filter.mp hpG
+    have hpS : p ∉ S := fun hpS => hpBig.not_ge (Finset.mem_filter.mp hpS).2
     exact hInTail p hpT hpS ((hPrime p hpT).coprime_iff_not_dvd.mp
       (hCoprime.coprime_dvd_right hpZ).symm)
   obtain ⟨r, hrG, _, _, hrBinary, hrEleven, _⟩ :=
@@ -99,7 +102,7 @@ private theorem binary_folded_eleven_data {n b M : ℕ} (h : Erdos1052.IsUnitary
     (fun hrS => hrParts.2.not_ge (Finset.mem_filter.mp hrS).2)
     (fun hrX => hrBinary (hrX.trans (Nat.div_dvd_of_dvd (five_dvd_binary_seed hm4))))
   have hrV : r ∉ V := fun hrV =>
-    hrEleven ((Finset.mem_filter.mp (Finset.mem_sdiff.mp hrV).1).2.trans (Nat.div_dvd_of_dvd h122))
+    hrEleven ((Finset.mem_filter.mp hrV).2.trans (Nat.div_dvd_of_dvd h122))
   have hVCard : V.card ≤ 2 := by
     have hSub : insert r V ⊆ P \ D := Finset.insert_subset hr hV
     have hCard := (Finset.card_le_card hSub).trans hTail
@@ -112,15 +115,19 @@ private theorem binary_folded_eleven_data {n b M : ℕ} (h : Erdos1052.IsUnitary
   have hFsplit : (∏ p ∈ V, p) * ∏ p ∈ U, p = ∏ p ∈ F, p := by
     have hDiff : V = F \ U := by
       ext p
-      simp only [V, U, Finset.mem_inter, Finset.mem_sdiff]
-      tauto
+      simp only [V, G, F, U, S, Finset.mem_filter, Finset.mem_inter, Finset.mem_sdiff]
+      constructor
+      · rintro ⟨⟨hpT, hpBig⟩, hpZ⟩
+        exact ⟨⟨hpT, hpZ⟩, fun hpU => hpBig.not_ge hpU.2.2⟩
+      · rintro ⟨⟨hpT, hpZ⟩, hpOut⟩
+        exact ⟨⟨hpT, lt_of_not_ge (fun hpSmall => hpOut ⟨⟨hpT, hpZ⟩, hpT, hpSmall⟩)⟩, hpZ⟩
     rw [hDiff, Finset.prod_sdiff (show U ⊆ F from Finset.inter_subset_left)]
   have hSupport : E ≤ 122 * M * ∏ p ∈ V, p := calc
     _ ≤ 1 + E := Nat.le_add_left _ _
     _ = 122 * ∏ p ∈ F, p := by rw [hFProd, Nat.mul_div_cancel' h122]
     _ = (122 * ∏ p ∈ U, p) * ∏ p ∈ V, p := by rw [← hFsplit]; ac_rfl
     _ ≤ _ := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 122 hUProd)
-  exact ⟨D, V, hpPos, hDP, hTail, hV, hVCard, hSupport, hDen, hBalance⟩
+  exact ⟨D, hpPos, hDP, hTail, hV, hVCard, hSupport, hDen, hBalance⟩
 
 /-- The two possible large eleven divisors bound the seed in terms of the
 folded denominator and the product of the small exteriors. -/
@@ -138,8 +145,8 @@ theorem core45_eleven_power_lt_of_five_large {n b M a : ℕ} (h : Erdos1052.IsUn
   dsimp only
   intro hCount hG hSmall
   by_contra! hSeed
-  obtain ⟨D, V, hP, hDP, hTail, hV, hVCard, hSupport, hDen, hBal⟩ :=
-    binary_folded_eleven_data h hS hm4 he4 hb hCore heLarge hCount hG hSmall
+  obtain ⟨D, hP, hDP, hTail, hV, hVCard, hSupport, hDen, hBal⟩ :=
+    core45_binary_folded_eleven_support_data h hS hm4 he4 hb hCore heLarge hCount hG hSmall
   exact no_balance_with_two_eleven_divisors (a := a)
     (zero_lt_one.trans_le (weight_one (2 ^ padicValNat 2 n))) hP hDP hTail hV hVCard
     (Nat.mul_pos (by decide) hM) hSupport ha (hDen.trans hDenBound) hSeed hBal
@@ -196,6 +203,7 @@ theorem core45_near_eleven_lt_32182_of_five_large {n b c : ℕ} (h : Erdos1052.I
     (core45_near_small_exterior_product_le_of_five_large h hS hm4 he4 hb hCore hc hcD hCount hLarge)
   exact hPower.not_ge hSeed
 
+#print axioms core45_binary_folded_eleven_support_data
 #print axioms core45_eleven_power_lt_of_five_large
 #print axioms core45_eleven_lt_38890_of_five_large
 #print axioms core45_near_eleven_lt_32182_of_five_large
