@@ -30,13 +30,18 @@ private theorem weight_at_floor {p L : ℕ} (hL : 0 < L) (hp : L ≤ p) : W p �
   unfold W
   exact add_le_add_right (one_div_le_one_div_of_le hLQ hpQ) _
 
-private theorem tail_weights_le_pow_four {S : Finset ℕ} {L : ℕ}
-    (hL : 0 < L) (hCard : S.card ≤ 4) (hTail : ∀ p ∈ S, L ≤ p) :
-    (∏ p ∈ S, W p) ≤ W L ^ 4 := calc
+private theorem tail_weights_le_pow {S : Finset ℕ} {L k : ℕ}
+    (hL : 0 < L) (hCard : S.card ≤ k) (hTail : ∀ p ∈ S, L ≤ p) :
+    (∏ p ∈ S, W p) ≤ W L ^ k := calc
   _ ≤ ∏ _p ∈ S, W L := Finset.prod_le_prod (fun p _ => zero_le_one.trans (weight_one p))
     fun p hp => weight_at_floor hL (hTail p hp)
   _ = W L ^ S.card := by simp
   _ ≤ _ := pow_le_pow_right₀ (weight_one L) hCard
+
+private theorem tail_weights_le_pow_four {S : Finset ℕ} {L : ℕ}
+    (hL : 0 < L) (hCard : S.card ≤ 4) (hTail : ∀ p ∈ S, L ≤ p) :
+    (∏ p ∈ S, W p) ≤ W L ^ 4 :=
+  tail_weights_le_pow hL hCard hTail
 
 private theorem weight_pow_le_linear {L : ℕ} (hL : 0 < L) (k : ℕ) :
     W L ^ k ≤ 1 + ((2 : ℚ) ^ k - 1) / (L : ℚ) := by
@@ -87,28 +92,33 @@ private theorem no_two_of_small_rational_correction {A B L c : ℕ} {F : ℚ}
     _ < (A : ℚ) / B + 1 / B := add_lt_add_right hMargin _
     _ ≤ 2 := hExactGap
 
-/-- Four large tail primes and two large seed powers contribute only a bounded correction. -/
-theorem large_tail_abundance_factor_le {S : Finset ℕ} {m e L : ℕ}
-    (hL : 0 < L) (hCard : S.card ≤ 4) (hTail : ∀ p ∈ S, L ≤ p)
+private theorem large_tail_abundance_factor_le_of_card {S : Finset ℕ} {m e L k : ℕ}
+    (hL : 0 < L) (hCard : S.card ≤ k) (hTail : ∀ p ∈ S, L ≤ p)
     (hm : L ≤ 2 ^ m) (he : L ≤ 11 ^ e) :
-    seedRatio m e * ∏ p ∈ S, W p ≤ 1 + 63 / (L : ℚ) := by
+    seedRatio m e * ∏ p ∈ S, W p ≤ 1 + ((2 : ℚ) ^ (2 + k) - 1) / (L : ℚ) := by
   have hW (p : ℕ) : 0 < W p := zero_lt_one.trans_le (weight_one p)
   have hSeedLe : seedRatio m e ≤ W L ^ 2 := by
     rw [pow_two]
     simpa only [W, seedRatio, Nat.cast_pow, Nat.cast_ofNat] using
       mul_le_mul (weight_at_floor hL hm) (weight_at_floor hL he) (hW (11 ^ e)).le (hW L).le
   calc
-    _ ≤ W L ^ 2 * W L ^ 4 := mul_le_mul hSeedLe (tail_weights_le_pow_four hL hCard hTail)
+    _ ≤ W L ^ 2 * W L ^ k := mul_le_mul hSeedLe (tail_weights_le_pow hL hCard hTail)
       (Finset.prod_nonneg fun p _ => (hW p).le) (by positivity)
-    _ = W L ^ 6 := (pow_add _ _ _).symm
-    _ ≤ _ := by
-      simpa only [show (2 : ℚ) ^ 6 - 1 = 63 by norm_num] using weight_pow_le_linear hL 6
+    _ = W L ^ (2 + k) := (pow_add _ _ _).symm
+    _ ≤ _ := weight_pow_le_linear hL (2 + k)
 
-/-- A prefix has an integral numerator gap, which six small reciprocal corrections cannot fill. -/
-theorem no_abundance_balance_of_large_tail {P D : Finset ℕ} {m e N L : ℕ}
+/-- Four large tail primes and two large seed powers contribute only a bounded correction. -/
+theorem large_tail_abundance_factor_le {S : Finset ℕ} {m e L : ℕ}
+    (hL : 0 < L) (hCard : S.card ≤ 4) (hTail : ∀ p ∈ S, L ≤ p)
+    (hm : L ≤ 2 ^ m) (he : L ≤ 11 ^ e) :
+    seedRatio m e * ∏ p ∈ S, W p ≤ 1 + 63 / (L : ℚ) := by
+  simpa only [show (2 : ℚ) ^ (2 + 4) - 1 = 63 by norm_num] using
+    large_tail_abundance_factor_le_of_card hL hCard hTail hm he
+
+private theorem no_abundance_balance_of_small_correction {P D : Finset ℕ} {m e N L c : ℕ}
     (hP : ∀ p ∈ P, 0 < p) (hD : D ⊆ P) (hDen : (∏ p ∈ D, p) ≤ N)
-    (hCard : (P \ D).card ≤ 4) (hTail : ∀ p ∈ P \ D, L ≤ p)
-    (hm : L ≤ 2 ^ m) (he : L ≤ 11 ^ e) (hScale : 126 * N < L) :
+    (hFactorBound : seedRatio m e * ∏ p ∈ P \ D, W p ≤ 1 + (c : ℚ) / (L : ℚ))
+    (hScale : 2 * c * N < L) :
     seedRatio m e * ∏ p ∈ P, W p ≠ 2 := by
   intro hEq
   let A := ∏ p ∈ D, (p + 1)
@@ -128,10 +138,28 @@ theorem no_abundance_balance_of_large_tail {P D : Finset ℕ} {m e N L : ℕ}
     simpa only [mul_one] using mul_le_mul_of_nonneg_left hTailOne (seedRatio_nonneg m e)
   have hBalance : (seedRatio m e * ∏ p ∈ P \ D, W p) * ∏ p ∈ D, W p = 2 := by
     rw [mul_assoc, Finset.prod_sdiff hD, hEq]
-  have hFactorBound := large_tail_abundance_factor_le (show 0 < L by omega) hCard hTail hm he
   rw [hRatio] at hBalance
-  exact no_two_of_small_rational_correction (c := 63) hB hFactorOne hFactorBound
-    ((Nat.mul_le_mul_left 126 hDen).trans_lt hScale) hBalance
+  exact no_two_of_small_rational_correction (c := c) hB hFactorOne hFactorBound
+    ((Nat.mul_le_mul_left (2 * c) hDen).trans_lt hScale) hBalance
+
+/-- A prefix has an integral numerator gap, which six small reciprocal corrections cannot fill. -/
+theorem no_abundance_balance_of_large_tail {P D : Finset ℕ} {m e N L : ℕ}
+    (hP : ∀ p ∈ P, 0 < p) (hD : D ⊆ P) (hDen : (∏ p ∈ D, p) ≤ N)
+    (hCard : (P \ D).card ≤ 4) (hTail : ∀ p ∈ P \ D, L ≤ p)
+    (hm : L ≤ 2 ^ m) (he : L ≤ 11 ^ e) (hScale : 126 * N < L) :
+    seedRatio m e * ∏ p ∈ P, W p ≠ 2 :=
+  no_abundance_balance_of_small_correction (c := 63) hP hD hDen
+    (large_tail_abundance_factor_le (show 0 < L by omega) hCard hTail hm he) hScale
+
+/-- The same integral prefix gap excludes a tail of up to seven weights at the larger floor. -/
+theorem no_abundance_balance_of_large_tail_at_seven {P D : Finset ℕ} {m e N L : ℕ}
+    (hP : ∀ p ∈ P, 0 < p) (hD : D ⊆ P) (hDen : (∏ p ∈ D, p) ≤ N)
+    (hCard : (P \ D).card ≤ 7) (hTail : ∀ p ∈ P \ D, L ≤ p)
+    (hm : L ≤ 2 ^ m) (he : L ≤ 11 ^ e) (hScale : 1022 * N < L) :
+    seedRatio m e * ∏ p ∈ P, W p ≠ 2 := by
+  refine no_abundance_balance_of_small_correction (c := 511) hP hD hDen ?_ hScale
+  simpa only [Nat.cast_ofNat, show (2 : ℚ) ^ (2 + 7) - 1 = 511 by norm_num] using
+    large_tail_abundance_factor_le_of_card (show 0 < L by omega) hCard hTail hm he
 
 /-- A divisor of the eleven seed can be folded into the exact rational prefix. -/
 theorem no_abundance_balance_of_large_tail_folding_eleven {P D : Finset ℕ} {m e q N L : ℕ}
@@ -237,5 +265,12 @@ theorem far_ten_small_with_large_tail_impossible {P U : Finset ℕ} {m e b : ℕ
   exact no_abundance_balance_of_large_tail (fun p hp => (hP p hp).1.pos) hD
     (core45_ten_small_product_le hb hDisjoint hUCard hSmall) hTailCard hTail hmLarge heLarge
     (by decide +kernel) (abundance_eq_of_balance hP E)
+
+#print axioms large_tail_abundance_factor_le
+#print axioms no_abundance_balance_of_large_tail
+#print axioms no_abundance_balance_of_large_tail_at_seven
+#print axioms no_abundance_balance_of_large_tail_folding_eleven
+#print axioms core45_ten_small_product_le
+#print axioms far_ten_small_with_large_tail_impossible
 
 end OMA.Erdos1052Z11LargeTailAbundanceGap

@@ -14,17 +14,18 @@ open OMA.Erdos1052Z11HigherBinaryHalfIndices
 open OMA.Erdos1052Z11ExteriorSeedFactors (core45_seed_quotients_dvd_exterior)
 open OMA.Erdos1052Z11Core45SeedSmallOrders (five_dvd_binary_seed)
 open OMA.Erdos1052Z11BinaryIndexSuccessor (binary_seed_dvd_of_odd_index)
-open OMA.Erdos1052Z11SophieBinarySeedQuotientChain (binary_seed_quotient_chain_with_sophie)
+open OMA.Erdos1052Z11SophieBinarySeedQuotientChain (binary_seed_quotient_chain_with_sophie_large)
 open OMA.Erdos1052Z11CoprimeBinarySeedIndices (binary_seed_common_prime_eq_five)
 open OMA.Erdos1052Z11LargeCoprimeBinaryQuotient (large_coprime_binary_quotient)
 open private mem_of_prime_dvd_prime_product from Erdos1052Z11ExteriorSeedQuotients
 
 set_option maxRecDepth 13000
 set_option maxHeartbeats 5500000
+set_option exponentiation.threshold 751
 
 /-- Each coprime side contributes a Sophie Germain split, and the cross quotient
-contributes another block to the binary seed quotient. -/
-theorem core45_coprime_binary_half_blocks_with_sophie {n b a d : ℕ}
+contributes another block to the binary seed quotient. Every block exceeds `10 ^ 751`. -/
+theorem core45_coprime_binary_half_blocks_with_sophie_large {n b a d : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -32,7 +33,7 @@ theorem core45_coprime_binary_half_blocks_with_sophie {n b a d : ℕ}
     (ha : 1 < a) (hd : 1 < d) (had : a.Coprime d) (hMul : a * d = padicValNat 2 n / 2) :
     let m := padicValNat 2 n
     ∃ E : List ℕ, E.length = (m / 2).primeFactorsList.length + 3 ∧
-      (∀ p ∈ E, (10 : ℕ) ^ 264 < p) ∧ E.prod = (2 ^ m + 1) / 5 := by
+      (∀ p ∈ E, (10 : ℕ) ^ 751 < p) ∧ E.prod = (2 ^ m + 1) / 5 := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let T := P \ coreWith2179742219647188991 b
   let m := padicValNat 2 n
@@ -51,9 +52,9 @@ theorem core45_coprime_binary_half_blocks_with_sophie {n b a d : ℕ}
     have hLo := core45_binary_half_prime_ge_2503 h hS hm4 he4 hb hCore hPrime
       ((Nat.dvd_of_mem_primeFactorsList hp).trans hs)
     exact ⟨hPrime.odd_of_ne_two (by omega), hLo⟩
-  obtain ⟨A, hALen, hALarge, hAProd⟩ := binary_seed_quotient_chain_with_sophie
+  obtain ⟨A, hALen, hALarge, hAProd⟩ := binary_seed_quotient_chain_with_sophie_large
     (fun p hp => prime_bounds haHalf hp) ((Nat.primeFactorsList_ne_nil a).mpr ha)
-  obtain ⟨D, hDLen, hDLarge, hDProd⟩ := binary_seed_quotient_chain_with_sophie
+  obtain ⟨D, hDLen, hDLarge, hDProd⟩ := binary_seed_quotient_chain_with_sophie_large
     (fun p hp => prime_bounds hdHalf hp) ((Nat.primeFactorsList_ne_nil d).mpr hd)
   rw [Nat.prod_primeFactorsList (by omega : a ≠ 0)] at hAProd
   rw [Nat.prod_primeFactorsList (by omega : d ≠ 0)] at hDProd
@@ -103,10 +104,10 @@ theorem core45_coprime_binary_half_blocks_with_sophie {n b a d : ℕ}
       _ = 2 ^ m + 1 := Nat.mul_div_cancel' hB
       _ = 5 * X := hFull
   let E := A ++ D ++ [Q]
-  have hQuotientFloor : (10 : ℕ) ^ 264 ≤ ((10 : ℕ) ^ 107) ^ 14 := by
+  have hQuotientFloor : (10 : ℕ) ^ 751 ≤ ((10 : ℕ) ^ 107) ^ 14 := by
     simpa only [pow_mul] using
-      Nat.pow_le_pow_right (by decide : 0 < (10 : ℕ)) (by decide : 264 ≤ 107 * 14)
-  have hELarge (u : ℕ) (hu : u ∈ E) : (10 : ℕ) ^ 264 < u := by
+      Nat.pow_le_pow_right (by decide : 0 < (10 : ℕ)) (by decide : 751 ≤ 107 * 14)
+  have hELarge (u : ℕ) (hu : u ∈ E) : (10 : ℕ) ^ 751 < u := by
     simp only [E, List.mem_append, List.mem_singleton] at hu
     rcases hu with (hu | hu) | rfl
     · exact hALarge u hu
@@ -121,6 +122,23 @@ theorem core45_coprime_binary_half_blocks_with_sophie {n b a d : ℕ}
     simp only [E, List.length_append, hALen, hDLen, hLength, List.length_cons, List.length_nil]
     ring
   exact ⟨E, hELen, hELarge, hEProd⟩
+
+/-- Each coprime side contributes a Sophie Germain split, and the cross quotient
+contributes another block to the binary seed quotient. -/
+theorem core45_coprime_binary_half_blocks_with_sophie {n b a d : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (ha : 1 < a) (hd : 1 < d) (had : a.Coprime d) (hMul : a * d = padicValNat 2 n / 2) :
+    let m := padicValNat 2 n
+    ∃ E : List ℕ, E.length = (m / 2).primeFactorsList.length + 3 ∧
+      (∀ p ∈ E, (10 : ℕ) ^ 264 < p) ∧ E.prod = (2 ^ m + 1) / 5 := by
+  obtain ⟨E, hLen, hLarge, hFactor⟩ :=
+    core45_coprime_binary_half_blocks_with_sophie_large h hS hm4 he4 hb hCore ha hd had hMul
+  have hFloor : (10 : ℕ) ^ 264 ≤ 10 ^ 751 :=
+    Nat.pow_le_pow_right (by decide : 0 < (10 : ℕ)) (by decide : 264 ≤ 751)
+  exact ⟨E, hLen, fun x hx => hFloor.trans_lt (hLarge x hx), hFactor⟩
 
 #print axioms core45_coprime_binary_half_blocks_with_sophie
 
