@@ -36,10 +36,10 @@ private theorem W_pow_le {k L : ℕ} (hL : 0 < L)
   have h := mul_le_mul_of_nonneg_left hRecipPow (pow_nonneg hWPos.le k)
   simpa only [mul_inv_cancel₀ (pow_ne_zero _ hWPos.ne')] using h
 
-/-- A uniform cutoff from the remaining number of weights and the raw abundance floor. -/
-theorem near_exact_ten_count_cap {A N k : ℕ}
-    (hN : 0 < N) (hGap : A < 2 * N) (hT : lowerThreshold (A, N) ≤ 10 ^ 30)
-    (hk : 0 < k) (hk10 : k ≤ 10) :
+/-- The same cutoff works for up to twelve remaining weights and a threshold of at most `10^37`. -/
+theorem near_count_cap_through_10_pow_37_at_twelve {A N k : ℕ}
+    (hN : 0 < N) (hGap : A < 2 * N) (hT : lowerThreshold (A, N) ≤ 10 ^ 37)
+    (hk : 0 < k) (hk12 : k ≤ 12) :
     let L := k * (lowerThreshold (A, N) + 2) + 1
     3 ≤ L ∧ seedRatio 414 78 * ((A : ℚ) / N) * W L ^ k < 2 := by
   let T := lowerThreshold (A, N)
@@ -58,14 +58,14 @@ theorem near_exact_ten_count_cap {A N k : ℕ}
   have hLCast : (L : ℚ) + 1 = (k : ℚ) * ((T : ℚ) + 2) + 2 := by
     simp only [L, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
     ring
-  have hK' : (k : ℚ) ≤ 10 := by exact_mod_cast hk10
-  have hT' : (T : ℚ) ≤ 10 ^ 30 := by exact_mod_cast hT
-  have hTUpper : (T : ℚ) + 2 ≤ (10 : ℚ) ^ 30 + 2 := add_le_add hT' le_rfl
-  have hLUpper : (L : ℚ) + 1 ≤ 10 * ((10 : ℚ) ^ 30 + 2) + 2 := by
+  have hK' : (k : ℚ) ≤ 12 := by exact_mod_cast hk12
+  have hT' : (T : ℚ) ≤ 10 ^ 37 := by exact_mod_cast hT
+  have hTUpper : (T : ℚ) + 2 ≤ (10 : ℚ) ^ 37 + 2 := add_le_add hT' le_rfl
+  have hLUpper : (L : ℚ) + 1 ≤ 12 * ((10 : ℚ) ^ 37 + 2) + 2 := by
     rw [hLCast]
     exact add_le_add (mul_le_mul hK' hTUpper hTPos.le (by norm_num)) le_rfl
   have hDenUpper : ((T : ℚ) + 2) * ((L : ℚ) + 1) ≤
-      ((10 : ℚ) ^ 30 + 2) * (10 * (10 ^ 30 + 2) + 2) :=
+      ((10 : ℚ) ^ 37 + 2) * (12 * (10 ^ 37 + 2) + 2) :=
     mul_le_mul hTUpper hLUpper hLPos.le (by positivity)
   have hηNonneg : 0 ≤ η := by norm_num [η]
   have hMargin : η < 2 / (((T : ℚ) + 2) * ((L : ℚ) + 1)) := by
@@ -113,5 +113,17 @@ theorem near_exact_ten_count_cap {A N k : ℕ}
         (mul_nonneg (seedRatio_nonneg 414 78) (mul_nonneg (by norm_num) hfNonneg))
     _ = (2 * (seedRatio 414 78 * f)) / (1 - x) := by ring
     _ < _ := (div_lt_iff₀ (sub_pos.mpr hxLt)).mpr (by linarith only [hSeedBudget])
+
+/-- A uniform cutoff from the remaining number of weights and the raw abundance floor. -/
+theorem near_exact_ten_count_cap {A N k : ℕ}
+    (hN : 0 < N) (hGap : A < 2 * N) (hT : lowerThreshold (A, N) ≤ 10 ^ 30)
+    (hk : 0 < k) (hk10 : k ≤ 10) :
+    let L := k * (lowerThreshold (A, N) + 2) + 1
+    3 ≤ L ∧ seedRatio 414 78 * ((A : ℚ) / N) * W L ^ k < 2 :=
+  near_count_cap_through_10_pow_37_at_twelve hN hGap (hT.trans (by decide +kernel))
+    hk (hk10.trans (by decide))
+
+#print axioms near_count_cap_through_10_pow_37_at_twelve
+#print axioms near_exact_ten_count_cap
 
 end OMA.Erdos1052Z11NearExactTenCountGap
