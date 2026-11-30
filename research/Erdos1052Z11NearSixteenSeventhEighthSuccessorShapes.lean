@@ -15,7 +15,7 @@ set_option maxHeartbeats 2500000
 set_option exponentiation.threshold 512
 
 private theorem successor_shape_with_bounds
-    {m e b c x L aCore jCore aSingle jSingle aMixed jMixed fMax : ℕ} {P U : Finset ℕ}
+    {m e b c x L aCore jCore aSingle jSingle aMixed jMixed fMax coreSlots : ℕ} {P U : Finset ℕ}
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
@@ -25,7 +25,8 @@ private theorem successor_shape_with_bounds
     (hUFloor : ∀ d ∈ U, 41000000000000000000 ≤ d)
     (hx : x ∈ P \ (insert c (coreWith2179742219647188991 b) ∪ U))
     (hxMin : ∀ q ∈ P \ (insert c (coreWith2179742219647188991 b) ∪ U), x ≤ q)
-    (hxHi : x < L) (hLCap : L ≤ 301 * 10 ^ 29)
+    (hxHi : x < L) (hLCap : L ≤ 7 * 10 ^ 37 + 15)
+    (hCoreCardCut : L < 2 * (907039141 : ℕ) ^ (coreSlots + 1))
     (hCoreCuts : L < 2 ^ (aCore + 1) * 1 ∧ L < 2 * 11 ^ (jCore + 1) * 1)
     (hSingleCuts : L < 2 ^ (aSingle + 1) * 41000000000000000000 ∧
       L < 2 * 11 ^ (jSingle + 1) * 41000000000000000000)
@@ -33,7 +34,7 @@ private theorem successor_shape_with_bounds
       L < 2 * 11 ^ (jMixed + 1) * (41000000000000000000 * 907039141))
     (hFactorCut : ∀ f ∈ availableFactors b c, f ≤ L / (2 * 41000000000000000000) → f ≤ fMax) :
     (∃ a j : ℕ, ∃ F : Finset ℕ, 1 ≤ a ∧ a ≤ aCore ∧ j ≤ jCore ∧ F ⊆ availableFactors b c ∧
-      F.card ≤ 3 ∧ x + 1 = 2 ^ a * 11 ^ j * ∏ d ∈ F, d) ∨
+      F.card ≤ coreSlots ∧ x + 1 = 2 ^ a * 11 ^ j * ∏ d ∈ F, d) ∨
     (∃ a j d : ℕ, 1 ≤ a ∧ a ≤ aSingle ∧ j ≤ jSingle ∧ d ∈ U ∧ x + 1 = 2 ^ a * 11 ^ j * d) ∨
     (∃ a j d f : ℕ, 1 ≤ a ∧ a ≤ aMixed ∧ j ≤ jMixed ∧ d ∈ U ∧ f ∈ availableFactors b c ∧
       f ≤ fMax ∧ x + 1 = 2 ^ a * 11 ^ j * d * f) := by
@@ -93,11 +94,28 @@ private theorem successor_shape_with_bounds
       rwa [mul_assoc, hProdSplit]
     have hRestCard : G.card ≤ 1 := by
       by_contra! hLarge
-      have hPower : (907039141 : ℕ) ^ 2 ≤ 907039141 ^ G.card :=
-        Nat.pow_le_pow_right (by decide) hLarge
-      have hLower := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hdFloor)
-        (hPower.trans (hProdFloor G hGSub))
-      have hTooLarge : L < 2 * 41000000000000000000 * (907039141 : ℕ) ^ 2 :=
+      have hSecondFloor : ∀ b ∈ partners, ∀ c ∈ closePrimes, ∀ f ∈ availableFactors b c,
+          f ≠ 907039141 → 2147477503 ≤ f := by decide +kernel
+      have hNonLeast (f : ℕ) (hf : f ∈ F) (hfNe : f ≠ 907039141) : 2147477503 ≤ f := by
+        rcases Finset.mem_union.mp (hF hf) with hfS | hfU
+        · exact hSecondFloor b hb c hc f hfS hfNe
+        · exact (by decide : 2147477503 ≤ 41000000000000000000).trans (hUFloor f hfU)
+      obtain ⟨f, hf, g, hg, hfg⟩ := Finset.one_lt_card.mp hLarge
+      have hPair : (907039141 : ℕ) * 2147477503 ≤ f * g := by
+        by_cases hfLeast : f = 907039141
+        · subst f
+          exact Nat.mul_le_mul_left _ (hNonLeast g (hGSub hg) hfg.symm)
+        · calc
+            _ ≤ g * f := Nat.mul_le_mul (hFFloor g (hGSub hg)) (hNonLeast f (hGSub hf) hfLeast)
+            _ = _ := Nat.mul_comm _ _
+      have hPairSub : ({f, g} : Finset ℕ) ⊆ G :=
+        Finset.insert_subset hf (Finset.singleton_subset_iff.mpr hg)
+      have hPairProd : f * g ≤ ∏ q ∈ G, q := calc
+        _ = ∏ q ∈ ({f, g} : Finset ℕ), q := (Finset.prod_pair hfg).symm
+        _ ≤ _ := Finset.prod_le_prod_of_subset_of_one_le hPairSub (fun q _ => Nat.zero_le q)
+          (fun q hq _ => (by decide : 1 ≤ 907039141).trans (hFFloor q (hGSub hq)))
+      have hLower := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hdFloor) (hPair.trans hPairProd)
+      have hTooLarge : L < 2 * 41000000000000000000 * (907039141 * 2147477503 : ℕ) :=
         hLCap.trans_lt (by decide +kernel)
       exact hTooLarge.not_ge (hLower.trans hRestBound)
     by_cases hEmpty : G = ∅
@@ -130,12 +148,11 @@ private theorem successor_shape_with_bounds
   · have hFCore : F ⊆ S := by
       intro d hd
       exact (Finset.mem_union.mp (hF hd)).resolve_right (fun hdU => hEarlier ⟨d, hd, hdU⟩)
-    have hCard : F.card ≤ 3 := by
+    have hCard : F.card ≤ coreSlots := by
       by_contra! hLarge
-      have hPower : (907039141 : ℕ) ^ 4 ≤ 907039141 ^ F.card :=
+      have hPower : (907039141 : ℕ) ^ (coreSlots + 1) ≤ 907039141 ^ F.card :=
         Nat.pow_le_pow_right (by decide) hLarge
-      have hTooLarge : L < 2 * (907039141 : ℕ) ^ 4 := hLCap.trans_lt (by decide +kernel)
-      exact hTooLarge.not_ge
+      exact hCoreCardCut.not_ge
         ((Nat.mul_le_mul_left 2 (hPower.trans (hProdFloor F (fun _ hd => hd)))).trans hTwice)
     obtain ⟨haMax, hjMax⟩ := bounded_successor_exponents
       ha hProdPos hBound hCoreCuts.1 hCoreCuts.2
@@ -159,7 +176,8 @@ theorem near_sixteen_seventh_successor_shape {m e b c v : ℕ} {P U : Finset ℕ
     (∃ a j d f : ℕ, 1 ≤ a ∧ a ≤ 5 ∧ j ≤ 1 ∧ d ∈ U ∧ f ∈ availableFactors b c ∧
       f ≤ 3429742051 ∧ v + 1 = 2 ^ a * 11 ^ j * d * f) := by
   refine successor_shape_with_bounds hP E hm4 he4 hb hc hD hU hUFloor hv hvMin hvHi
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) ?_
   exact (by decide +kernel : ∀ b ∈ partners, ∀ c ∈ closePrimes, ∀ f ∈ availableFactors b c,
     f ≤ (1191 * 10 ^ 27) / (2 * 41000000000000000000) → f ≤ 3429742051) b hb c hc
 
@@ -181,8 +199,32 @@ theorem near_sixteen_eighth_successor_shape {m e b c w : ℕ} {P U : Finset ℕ}
     (∃ a j d f : ℕ, 1 ≤ a ∧ a ≤ 9 ∧ j ≤ 2 ∧ d ∈ U ∧ f ∈ availableFactors b c ∧
       f ≤ 165030587263 ∧ w + 1 = 2 ^ a * 11 ^ j * d * f) := by
   refine successor_shape_with_bounds hP E hm4 he4 hb hc hD hU hUFloor hw hwMin hwHi
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) ?_
   exact (by decide +kernel : ∀ b ∈ partners, ∀ c ∈ closePrimes, ∀ f ∈ availableFactors b c,
     f ≤ (301 * 10 ^ 29) / (2 * 41000000000000000000) → f ≤ 165030587263) b hb c hc
+
+/-- Successor forms at the ninth cutoff for sixteen exteriors. -/
+theorem near_sixteen_ninth_successor_shape {m e b c z : ℕ} {P U : Finset ℕ}
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ q ∈ P, q)
+    (hm4 : m % 4 = 2) (he4 : e % 4 = 2) (hb : b ∈ partners) (hc : c ∈ closePrimes)
+    (hD : insert c (coreWith2179742219647188991 b) ⊆ P)
+    (hU : U ⊆ P \ insert c (coreWith2179742219647188991 b))
+    (hUFloor : ∀ d ∈ U, 41000000000000000000 ≤ d)
+    (hz : z ∈ P \ (insert c (coreWith2179742219647188991 b) ∪ U))
+    (hzMin : ∀ q ∈ P \ (insert c (coreWith2179742219647188991 b) ∪ U), z ≤ q)
+    (hzHi : z < 7 * 10 ^ 37 + 15) :
+    (∃ a j : ℕ, ∃ F : Finset ℕ, 1 ≤ a ∧ a ≤ 125 ∧ j ≤ 36 ∧ F ⊆ availableFactors b c ∧
+      F.card ≤ 4 ∧ z + 1 = 2 ^ a * 11 ^ j * ∏ d ∈ F, d) ∨
+    (∃ a j d : ℕ, 1 ≤ a ∧ a ≤ 60 ∧ j ≤ 17 ∧ d ∈ U ∧ z + 1 = 2 ^ a * 11 ^ j * d) ∨
+    (∃ a j d f : ℕ, 1 ≤ a ∧ a ≤ 30 ∧ j ≤ 8 ∧ d ∈ U ∧ f ∈ availableFactors b c ∧
+      f ≤ b ∧ z + 1 = 2 ^ a * 11 ^ j * d * f) := by
+  refine successor_shape_with_bounds hP E hm4 he4 hb hc hD hU hUFloor hz hzMin hzHi
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) ?_
+  exact (by decide +kernel : ∀ b ∈ partners, ∀ c ∈ closePrimes, ∀ f ∈ availableFactors b c,
+    f ≤ (7 * 10 ^ 37 + 15) / (2 * 41000000000000000000) → f ≤ b) b hb c hc
 
 end OMA.Erdos1052Z11NearSixteenSeventhEighthSuccessorShapes
