@@ -1,0 +1,71 @@
+import Erdos1052Z11NearExactTenSeedFourthSlice
+
+namespace OMA.Erdos1052Z11NearExactTenSeedTraversal
+
+set_option maxRecDepth 42000
+set_option maxHeartbeats 0
+
+private def seedRow315 : SeedHeadRow :=
+  (seedHeadRows 57541523968855453 25364273089539473407).get ⟨315, by decide +kernel⟩
+
+private theorem seedRow315_checked : fullHeadCheck 57541523968855453 25364273089539473407 seedRow315 = true := by
+  decide +kernel
+
+private def seedRow316 : SeedHeadRow :=
+  (seedHeadRows 57541523968855453 25364273089539473407).get ⟨316, by decide +kernel⟩
+
+private theorem seedRow316_checked : fullHeadCheck 57541523968855453 25364273089539473407 seedRow316 = true := by
+  decide +kernel
+
+private def seedRow317 : SeedHeadRow :=
+  (seedHeadRows 57541523968855453 25364273089539473407).get ⟨317, by decide +kernel⟩
+
+private theorem seedRow317_checked : fullHeadCheck 57541523968855453 25364273089539473407 seedRow317 = true := by
+  decide +kernel
+
+private def seedRow318 : SeedHeadRow :=
+  (seedHeadRows 57541523968855453 25364273089539473407).get ⟨318, by decide +kernel⟩
+
+private theorem seedRow318_checked : fullHeadCheck 57541523968855453 25364273089539473407 seedRow318 = true := by
+  decide +kernel
+
+private def seedRow319 : SeedHeadRow :=
+  (seedHeadRows 57541523968855453 25364273089539473407).get ⟨319, by decide +kernel⟩
+
+private theorem seedRow319_checked : fullHeadCheck 57541523968855453 25364273089539473407 seedRow319 = true := by
+  decide +kernel
+
+private def seedRow320 : SeedHeadRow :=
+  (seedHeadRows 57541523968855453 25364273089539473407).get ⟨320, by decide +kernel⟩
+
+private theorem seedRow320_checked : fullHeadCheck 57541523968855453 25364273089539473407 seedRow320 = true := by
+  decide +kernel
+
+private def seedRow321 : SeedHeadRow :=
+  (seedHeadRows 57541523968855453 25364273089539473407).get ⟨321, by decide +kernel⟩
+
+private theorem seedRow321_checked : fullHeadCheck 57541523968855453 25364273089539473407 seedRow321 = true := by
+  decide +kernel
+
+private def seedRow322 : SeedHeadRow :=
+  (seedHeadRows 57541523968855453 25364273089539473407).get ⟨322, by decide +kernel⟩
+
+private theorem seedRow322_checked : fullHeadCheck 57541523968855453 25364273089539473407 seedRow322 = true := by
+  decide +kernel
+
+theorem secondNear_suffix_slice_047 :
+    (((seedHeadRows 57541523968855453 25364273089539473407).drop 315).take 8).all (fullHeadCheck 57541523968855453 25364273089539473407) = true := by
+  apply List.all_eq_true.mpr
+  intro row hRow
+  obtain ⟨i,rfl⟩ := List.mem_iff_get.mp hRow
+  fin_cases i
+  · exact seedRow315_checked
+  · exact seedRow316_checked
+  · exact seedRow317_checked
+  · exact seedRow318_checked
+  · exact seedRow319_checked
+  · exact seedRow320_checked
+  · exact seedRow321_checked
+  · exact seedRow322_checked
+
+end OMA.Erdos1052Z11NearExactTenSeedTraversal
