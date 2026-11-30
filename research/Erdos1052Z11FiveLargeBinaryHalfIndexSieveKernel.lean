@@ -1,0 +1,86 @@
+import Erdos1052PrimeIndexCertificates
+import Batteries.Tactic.OpenPrivate
+
+namespace OMA.Erdos1052Z11FiveLargeBinaryHalfIndexSieve
+
+open private squarePower squarePower_modEq from Erdos1052PrimeIndexCertificates
+
+set_option maxRecDepth 24000
+
+def extensionSurvivors : List ℕ := [
+    4463, 4561, 4861, 4871, 4903, 4957, 4967, 5021, 5023, 5081, 5101,
+    5147, 5227, 5279, 5323, 5381, 5399, 5419, 5471, 5479, 5813, 5827,
+    5939, 6067, 6163, 6199, 6287, 6299, 6301, 6311, 6323, 6421, 6529,
+    6553, 6563, 6569, 6619, 6691, 6719, 6733, 6781, 6961, 7039, 7103,
+    7151, 7211, 7219, 7229, 7243, 7321, 7349, 7433, 7517, 7529, 7561,
+    7591, 7607, 7691, 7699, 7817, 7873, 7901, 8087, 8089, 8171, 8191,
+    8231, 8377, 8431, 8527, 8543, 8581, 8677, 8707, 8803, 8821, 8831,
+    8923, 8929, 8933, 9041, 9049, 9199, 9277, 9403, 9419, 9437, 9439,
+    9473, 9497, 9533, 9539, 9661, 9677, 9697]
+
+def witnessCheck (row : ℕ × ℕ) : Bool :=
+  decide (1 < row.2 ∧ row.2 < 10 ^ 19 ∧ 2 * row.1 < 2 ^ 15 ∧
+    squarePower (5 * row.2) 2 15 (2 * row.1) = 5 * row.2 - 1)
+
+private theorem witness_dvd {s d : ℕ} (h : witnessCheck (s, d) = true) :
+    1 < d ∧ d < 10 ^ 19 ∧ d ∣ (2 ^ (2 * s) + 1) / 5 := by
+  have hData : 1 < d ∧ d < 10 ^ 19 ∧ 2 * s < 2 ^ 15 ∧
+      squarePower (5 * d) 2 15 (2 * s) = 5 * d - 1 := of_decide_eq_true h
+  obtain ⟨hd, hdHi, hBits, hResidue⟩ := hData
+  have hMod := (squarePower_modEq (5 * d) 2 15 (2 * s) hBits).add_right 1
+  rw [hResidue, Nat.sub_add_cancel (by omega : 1 ≤ 5 * d)] at hMod
+  have hDvd : 5 * d ∣ 2 ^ (2 * s) + 1 :=
+    Nat.modEq_zero_iff_dvd.mp (hMod.symm.trans (Nat.modEq_zero_iff_dvd.mpr dvd_rfl))
+  exact ⟨hd, hdHi, Nat.dvd_div_of_mul_dvd hDvd⟩
+
+theorem small_divisor_of_mem_witnesses {s : ℕ} {rows : List (ℕ × ℕ)}
+    (hChecked : rows.all witnessCheck = true) (hs : s ∈ rows.map Prod.fst) :
+    ∃ d : ℕ, 1 < d ∧ d < 10 ^ 19 ∧ d ∣ (2 ^ (2 * s) + 1) / 5 := by
+  obtain ⟨⟨s', d⟩, hRow, hs'⟩ := List.mem_map.mp hs
+  change s' = s at hs'
+  subst s'
+  exact ⟨d, witness_dvd (List.all_eq_true.mp hChecked (s, d) hRow)⟩
+
+private def compositeCheck (s : ℕ) : Bool :=
+  ([3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67,
+    71, 73, 79, 83, 89, 97] : List ℕ).any fun d => decide (1 < d ∧ d < s ∧ d ∣ s)
+
+private theorem not_prime_of_composite_check {s : ℕ} (h : compositeCheck s = true) :
+    ¬ s.Prime := by
+  obtain ⟨d, _, hd⟩ := List.any_eq_true.mp h
+  obtain ⟨hdOne, hdLt, hdDvd⟩ : 1 < d ∧ d < s ∧ d ∣ s := of_decide_eq_true hd
+  intro hp
+  exact ((Nat.dvd_prime hp).mp hdDvd).elim hdOne.ne' hdLt.ne
+
+private def candidateCheck (witnessIndices : List ℕ) (s : ℕ) : Bool :=
+  if s < 9751 then
+    decide (compositeCheck s = true ∨ s ∈ extensionSurvivors ∨ s ∈ witnessIndices)
+  else true
+
+/-- The witnesses and coverage of one block of 64 odd indices. -/
+def binarySliceCheck (start : ℕ) (rows : List (ℕ × ℕ)) : Bool :=
+  let indices := rows.map Prod.fst
+  rows.all witnessCheck &&
+    (List.range 64).all (fun offset => candidateCheck indices (start + 2 * offset))
+
+/-- A checked block covers all prime indices in its part of the sieve window. -/
+theorem binary_slice_cases_of_checked {s start : ℕ}
+    (hChecked : ∃ rows, binarySliceCheck start rows = true)
+    (hOdd : start % 2 = 1) (hp : s.Prime) (hLo : start ≤ s) (hHi : s < start + 128)
+    (hRange : s < 9751) (hTwo : s ≠ 2) :
+    s ∈ extensionSurvivors ∨ ∃ d : ℕ, 1 < d ∧ d < 10 ^ 19 ∧ d ∣ (2 ^ (2 * s) + 1) / 5 := by
+  obtain ⟨j, hj⟩ := hp.odd_of_ne_two hTwo
+  let offset := j - start / 2
+  have hOffset : offset < 64 := by dsimp only [offset]; omega
+  have hEq : start + 2 * offset = s := by dsimp only [offset]; omega
+  obtain ⟨rows, hRows⟩ := hChecked
+  simp only [binarySliceCheck, Bool.and_eq_true] at hRows
+  have hCandidate := List.all_eq_true.mp hRows.2 offset (List.mem_range.mpr hOffset)
+  unfold candidateCheck at hCandidate
+  rw [hEq, if_pos hRange] at hCandidate
+  rcases of_decide_eq_true hCandidate with hComposite | hSurvivor | hWitness
+  · exact (not_prime_of_composite_check hComposite hp).elim
+  · exact Or.inl hSurvivor
+  · exact Or.inr (small_divisor_of_mem_witnesses hRows.1 hWitness)
+
+end OMA.Erdos1052Z11FiveLargeBinaryHalfIndexSieve

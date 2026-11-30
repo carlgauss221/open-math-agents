@@ -55,21 +55,23 @@ private theorem binary_weight_fold_den_dvd {m : ℕ} {Q : Finset ℕ}
   rw [hFold]
   exact den_nat_ratio_dvd _ _
 
-private theorem no_balance_after_binary_fold {n b M a : ℕ} {Q : Finset ℕ}
+private theorem binary_folded_prefix_data {n b M : ℕ} {Q : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2)
-    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (ha : 2 ≤ a)
-    (hDen : 2 ^ padicValNat 2 n * (10 ^ 194 * M) ≤ 10 ^ (a - 2))
-    (he : 10 ^ (a * 2 ^ 3) ≤ 11 ^ n.factorization 11) :
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
-    let T := P \ coreWith2179742219647188991 b
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
     let S := T.filter (fun p => p ≤ 10 ^ 45)
     let G := T.filter (fun p => 10 ^ 45 < p)
+    let D := (C ∪ (S \ Q)) ∪ Q
+    let A := (2 : ℕ) ^ padicValNat 2 n
     Q ⊆ T → (∏ p ∈ Q, p) = (2 ^ padicValNat 2 n + 1) / 5 →
       2 ≤ (Q.filter (fun p => 10 ^ 45 < p)).card → G.card ≤ 5 →
-      (∏ p ∈ S, p) ≤ M → False := by
+      (∏ p ∈ S, p) ≤ M → (∀ p ∈ P, 0 < p) ∧ D ⊆ P ∧ (P \ D).card ≤ 3 ∧
+        (W A * ∏ p ∈ D, W p).den ≤ A * (10 ^ 194 * M) ∧
+        W (11 ^ n.factorization 11) * W A * ∏ p ∈ P, W p = 2 := by
   dsimp only
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
@@ -81,7 +83,9 @@ private theorem no_balance_after_binary_fold {n b M a : ℕ} {Q : Finset ℕ}
   let A := (2 : ℕ) ^ padicValNat 2 n
   let GQ := Q.filter (fun p => 10 ^ 45 < p)
   change Q ⊆ T → (∏ p ∈ Q, p) = (A + 1) / 5 → 2 ≤ GQ.card →
-    G.card ≤ 5 → (∏ p ∈ S, p) ≤ M → False
+    G.card ≤ 5 → (∏ p ∈ S, p) ≤ M → (∀ p ∈ P, 0 < p) ∧ D ⊆ P ∧ (P \ D).card ≤ 3 ∧
+        (W A * ∏ p ∈ D, W p).den ≤ A * (10 ^ 194 * M) ∧
+        W (11 ^ n.factorization 11) * W A * ∏ p ∈ P, W p = 2
   intro hQT hQProd hGQ hG hSProd
   obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
   have hpPos (p : ℕ) (hp : p ∈ P) : 0 < p := (hP p hp).1.pos
@@ -123,7 +127,7 @@ private theorem no_balance_after_binary_fold {n b M a : ℕ} {Q : Finset ℕ}
     (fun p hp => hpPos p (hTP (hUT hp))) hUProd
   have hFoldDen : (W A * ∏ p ∈ Q, W p).den ≤ A := Nat.le_of_dvd (by positivity)
     (binary_weight_fold_den_dvd hm4 (fun p hp => hpPos p (hTP (hQT hp))) hQProd)
-  have hDenD : (W A * ∏ p ∈ D, W p).den ≤ 10 ^ (a - 2) := calc
+  have hDenD : (W A * ∏ p ∈ D, W p).den ≤ A * (10 ^ 194 * M) := calc
     _ = ((W A * ∏ p ∈ Q, W p) * ∏ p ∈ C ∪ U, W p).den := by
       change (W A * ∏ p ∈ (C ∪ U) ∪ Q, W p).den = _
       rw [Finset.prod_union hCUQ]
@@ -132,12 +136,33 @@ private theorem no_balance_after_binary_fold {n b M a : ℕ} {Q : Finset ℕ}
     _ ≤ (W A * ∏ p ∈ Q, W p).den * (∏ p ∈ C ∪ U, W p).den :=
       Nat.le_of_dvd (Nat.mul_pos (Rat.den_pos _) (Rat.den_pos _)) (Rat.mul_den_dvd _ _)
     _ ≤ A * (10 ^ 194 * M) := Nat.mul_le_mul hFoldDen hCoreDen
-    _ ≤ _ := hDen
   have hBalance : W (11 ^ n.factorization 11) * W A * ∏ p ∈ P, W p = 2 := by
     rw [mul_comm (W (11 ^ n.factorization 11)) (W A)]
     simpa only [A, W, seedRatio, Nat.cast_pow, Nat.cast_ofNat] using abundance_eq_of_balance hP E
-  exact no_abundance_balance_with_fixed_factor (zero_lt_one.trans_le (weight_one A)) hpPos hDP hTail
-    (by decide) ha hDenD he hBalance
+  exact ⟨hpPos, hDP, hTail, hDenD, hBalance⟩
+
+private theorem no_balance_after_binary_fold {n b M a : ℕ} {Q : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (ha : 2 ≤ a)
+    (hDen : 2 ^ padicValNat 2 n * (10 ^ 194 * M) ≤ 10 ^ (a - 2))
+    (he : 10 ^ (a * 2 ^ 3) ≤ 11 ^ n.factorization 11) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    Q ⊆ T → (∏ p ∈ Q, p) = (2 ^ padicValNat 2 n + 1) / 5 →
+      2 ≤ (Q.filter (fun p => 10 ^ 45 < p)).card → G.card ≤ 5 →
+      (∏ p ∈ S, p) ≤ M → False := by
+  dsimp only
+  intro hQT hQProd hGQ hG hSProd
+  obtain ⟨hpPos, hDP, hTail, hDenD, hBalance⟩ :=
+    binary_folded_prefix_data h hS hm4 hb hCore hQT hQProd hGQ hG hSProd
+  exact no_abundance_balance_with_fixed_factor
+    (zero_lt_one.trans_le (weight_one (2 ^ padicValNat 2 n))) hpPos hDP hTail
+    (by decide) ha (hDenD.trans hDen) he hBalance
 
 /-- Folding the binary support leaves at most three primes outside the prefix. -/
 theorem core45_eleven_lt_51101_of_five_large {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
