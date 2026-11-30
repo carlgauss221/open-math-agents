@@ -26,9 +26,7 @@ set_option maxRecDepth 12000
 set_option maxHeartbeats 6000000
 set_option exponentiation.threshold 1024
 
-/-- With a close prime and four large exterior primes, the small exterior
-product is bounded by the six-prime prefix and at most eight other factors. -/
-theorem core45_near_small_exterior_product_le {n b c : ℕ}
+private theorem near_small_exterior_product_le_of_large_count {n b c k : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -40,23 +38,22 @@ theorem core45_near_small_exterior_product_le {n b c : ℕ}
     (hLarge :
       let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
       let T := P \ coreWith2179742219647188991 b
-      4 ≤ (T.filter (fun p => 10 ^ 45 < p)).card) :
+      k ≤ (T.filter (fun p => 10 ^ 45 < p)).card) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
-    (∏ p ∈ T.filter (fun p => p ≤ 10 ^ 45), p) ≤ 10 ^ 503 := by
+    (∏ p ∈ T.filter (fun p => p ≤ 10 ^ 45), p) ≤ ((10 : ℕ) ^ 45) ^ (12 - k) * 10 ^ 143 := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
   let T := P \ C
   let D := insert c C
   let S := T.filter (fun p => p ≤ 10 ^ 45)
   let G := T.filter (fun p => 10 ^ 45 < p)
-  change (∏ p ∈ S, p) ≤ 10 ^ 503
+  change (∏ p ∈ S, p) ≤ ((10 : ℕ) ^ 45) ^ (12 - k) * 10 ^ 143
   change T.card ≤ 18 at hCount
-  change 4 ≤ G.card at hLarge
+  change k ≤ G.card at hLarge
   have hPartition : S.card + G.card = T.card := by
     simpa only [S, G, not_le] using
       Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
-  have hSmallCount : S.card ≤ 14 := by omega
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, hpList, hqList, hrList, hsList, _,
       hpq, hqr, hrs, hst, _, htHi, _, _, _, _, _⟩ :=
     near_fifth_exterior_cases h hS hm4 he4 hb hCore hc hcD
@@ -129,18 +126,60 @@ theorem core45_near_small_exterior_product_le {n b c : ℕ}
         Nat.mul_le_mul hcHi (Nat.mul_le_mul hpHi (Nat.mul_le_mul hqHi.le
           (Nat.mul_le_mul hrHi.le (Nat.mul_le_mul hsHi.le htHi.le))))
       _ ≤ _ := by decide +kernel
-  have hRestCount : (S \ U).card ≤ 8 := by
+  have hRestCount : (S \ U).card ≤ 12 - k := by
     rw [Finset.card_sdiff_of_subset hUS, hUCard]
     omega
-  have hRestProd : (∏ x ∈ S \ U, x) ≤ ((10 : ℕ) ^ 45) ^ 8 := calc
+  have hRestProd : (∏ x ∈ S \ U, x) ≤ ((10 : ℕ) ^ 45) ^ (12 - k) := calc
     _ ≤ ∏ _x ∈ S \ U, (10 : ℕ) ^ 45 :=
       Finset.prod_le_prod (fun _ _ => Nat.zero_le _) fun x hx =>
         (Finset.mem_filter.mp (Finset.mem_sdiff.mp hx).1).2
     _ = ((10 : ℕ) ^ 45) ^ (S \ U).card := Finset.prod_const _
     _ ≤ _ := Nat.pow_le_pow_right (by decide +kernel) hRestCount
   rw [← Finset.prod_sdiff hUS]
-  exact (Nat.mul_le_mul hRestProd hUProd).trans (by decide +kernel)
+  exact Nat.mul_le_mul hRestProd hUProd
+
+/-- With a close prime and four large exterior primes, the small exterior
+product is bounded by the six-prime prefix and at most eight other factors. -/
+theorem core45_near_small_exterior_product_le {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n)
+    (hCount :
+      let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+      (P \ coreWith2179742219647188991 b).card ≤ 18)
+    (hLarge :
+      let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+      let T := P \ coreWith2179742219647188991 b
+      4 ≤ (T.filter (fun p => 10 ^ 45 < p)).card) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    (∏ p ∈ T.filter (fun p => p ≤ 10 ^ 45), p) ≤ 10 ^ 503 := by
+  exact (near_small_exterior_product_le_of_large_count
+    h hS hm4 he4 hb hCore hc hcD hCount hLarge).trans (by decide +kernel)
+
+/-- Five large exteriors leave at most seven factors beyond the short prefix. -/
+theorem core45_near_small_exterior_product_le_of_five_large {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n)
+    (hCount :
+      let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+      (P \ coreWith2179742219647188991 b).card ≤ 18)
+    (hLarge :
+      let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+      let T := P \ coreWith2179742219647188991 b
+      5 ≤ (T.filter (fun p => 10 ^ 45 < p)).card) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    (∏ p ∈ T.filter (fun p => p ≤ 10 ^ 45), p) ≤ 10 ^ 458 := by
+  exact (near_small_exterior_product_le_of_large_count
+    h hS hm4 he4 hb hCore hc hcD hCount hLarge).trans (by decide +kernel)
 
 #print axioms core45_near_small_exterior_product_le
+#print axioms core45_near_small_exterior_product_le_of_five_large
 
 end OMA.Erdos1052Z11NearSmallExteriorProduct
