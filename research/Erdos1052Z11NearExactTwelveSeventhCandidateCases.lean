@@ -3,6 +3,8 @@ import Erdos1052Z11NearExactTwelveSeventhCoreCandidates
 import Erdos1052Z11NearExactTwelveSeventhSourceCandidates
 import Batteries.Tactic.OpenPrivate
 
+open scoped BigOperators
+
 namespace OMA.Erdos1052Z11NearExactTwelveSeventhCandidateCases
 
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
@@ -48,6 +50,58 @@ def nearExactTwelveSeventhCandidates (b c p q r s t u : ℕ) : Finset ℕ :=
     U.biUnion (nearExactTwelveSeventhSourceCandidates b c)).filter
     fun v => u < v ∧ lowerThreshold R < v ∧ v < remainingCountCutoff 5 R ∧ v < 851 * 10 ^ 27 ∧
       ¬ excludedFactor c ∣ v + 1 ∧ ∀ d ∈ seventhUsedFactors b c U, ¬ d ∣ v + 1
+
+/-- The successor shape and unique sources suffice for seventh-catalog membership. -/
+theorem seventh_catalog_of_successor_shape {P : Finset ℕ} {m e b c p q r s t u v : ℕ}
+    (hP : ∀ k ∈ P, k.Prime ∧ k ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ k ∈ P, (k + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ k ∈ P, k)
+    (hNoEleven : 11 ∉ P) (hb : b ∈ partners) (hc : c ∈ closePrimes)
+    (hDP : insert c (coreWith2179742219647188991 b) ⊆ P)
+    (hUP : ([p,q,r,s,t,u] : List ℕ).toFinset ⊆ P)
+    (hv : v ∈ P \ (insert c (coreWith2179742219647188991 b) ∪
+      ([p,q,r,s,t,u] : List ℕ).toFinset))
+    (hvFloor : 41000000000000000000 < v)
+    (huv : u < v)
+    (hvThreshold : lowerThreshold (nearPrefixProducts b c [p,q,r,s,t,u]) < v)
+    (hvCut : v < remainingCountCutoff 5 (nearPrefixProducts b c [p,q,r,s,t,u]))
+    (hvHi : v < 851 * 10 ^ 27)
+    (hShape :
+      (∃ a j : ℕ, ∃ F : Finset ℕ, 1 ≤ a ∧ a ≤ 99 ∧ j ≤ 28 ∧ F ⊆ availableFactors b c ∧
+        F.card ≤ 3 ∧ v + 1 = 2 ^ a * 11 ^ j * ∏ d ∈ F, d) ∨
+      (∃ a j d : ℕ, 1 ≤ a ∧ a ≤ 34 ∧ j ≤ 9 ∧ d ∈ ([p,q,r,s,t,u] : List ℕ).toFinset ∧
+        v + 1 = 2 ^ a * 11 ^ j * d) ∨
+      (∃ a j d f : ℕ, 1 ≤ a ∧ a ≤ 4 ∧ j ≤ 1 ∧ d ∈ ([p,q,r,s,t,u] : List ℕ).toFinset ∧
+        f ∈ availableFactors b c ∧ f ≤ 3429742051 ∧ v + 1 = 2 ^ a * 11 ^ j * d * f)) :
+    v ∈ nearExactTwelveSeventhCandidates b c p q r s t u := by
+  let D := insert c (coreWith2179742219647188991 b)
+  let U := ([p,q,r,s,t,u] : List ℕ).toFinset
+  have hDuP : D ∪ U ⊆ P := Finset.union_subset hDP hUP
+  have hvPrime := (hP v (Finset.mem_sdiff.mp hv).1).1
+  have hCatalog : v ∈ nearExactTwelveSeventhCoreCandidates b c ∪
+      U.biUnion (nearExactTwelveSeventhSourceCandidates b c) := by
+    rcases hShape with ⟨a, j, F, ha, hA, hJ, hF, hCard, hEq⟩ |
+      ⟨a, j, d, ha, hA, hJ, hd, hEq⟩ | ⟨a, j, d, f, ha, hA, hJ, hd, hf, hfHi, hEq⟩
+    · exact Finset.mem_union_left _ (near_exact_twelve_seventh_core_cases hb hc
+        hvPrime hvFloor hvHi hF hCard ha hA hJ hEq)
+    · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr
+        ⟨d, hd, near_exact_twelve_seventh_source_cases hvPrime hvFloor hvHi ha hA hJ hEq⟩)
+    · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr
+        ⟨d, hd, near_exact_twelve_seventh_mixed_source_cases hvPrime hvFloor hvHi ha hA hJ hf hfHi hEq⟩)
+  have hNoClose := excluded_factor_not_dvd_seventh_successor hP E hb hc hDP hv
+  have hDF : availableFactors b c ⊆ D := (available_factors_data hb hc).2.1
+  have hAvailable : availableFactors b c ∪ U ⊆ D ∪ U :=
+    Finset.union_subset (hDF.trans Finset.subset_union_left) Finset.subset_union_right
+  have hUnique := (facts hP (supported_eleven (e := e)) E).2.2.1
+  have hNoUsed (d : ℕ) (hd : d ∈ seventhUsedFactors b c U) (hDvd : d ∣ v + 1) : False := by
+    obtain ⟨hdSet, x, hxU, hxDvd⟩ := Finset.mem_filter.mp hd
+    have hdP := hDuP (hAvailable hdSet)
+    obtain ⟨hdPrime, hdTwo⟩ := hP d hdP
+    have hdEleven : d ≠ 11 := fun hEq => hNoEleven (hEq ▸ hdP)
+    have hEq := hUnique d hdPrime hdTwo (by simpa using hdEleven)
+      v (Finset.mem_sdiff.mp hv).1 x (hUP hxU) hDvd hxDvd
+    exact (Finset.mem_sdiff.mp hv).2 (hEq.symm ▸ Finset.mem_union_right D hxU)
+  exact Finset.mem_filter.mpr ⟨hCatalog, huv, hvThreshold, hvCut, hvHi, hNoClose, hNoUsed⟩
 
 /-- The seventh ordered exterior satisfies the algebraic catalog and the
 distinct-source tests directly on a number with exactly twelve original exteriors. -/
@@ -121,37 +175,12 @@ theorem near_exact_twelve_seventh_exterior_cases {n b c : ℕ} (h : Erdos1052.Is
     (threshold_lt_of_balance hDP hp (hP p (Finset.mem_sdiff.mp hp).1).1.pos hDen0
       (near_weight_eq hb hc hP hDP) (abundance_eq_of_balance hP E))
   have hvFloor := hpFloor.trans (hpq.trans (hqr.trans (hrs.trans (hst.trans (htu.trans huv)))))
-  have hvPrime := (hP v (Finset.mem_sdiff.mp hv).1).1
-  have hCatalog : v ∈ nearExactTwelveSeventhCoreCandidates b c ∪
-      U.biUnion (nearExactTwelveSeventhSourceCandidates b c) := by
-    rcases hShape with ⟨a, j, F, ha, hA, hJ, hF, hCard, hEq⟩ |
-      ⟨a, j, d, ha, hA, hJ, hd, hEq⟩ | ⟨a, j, d, f, ha, hA, hJ, hd, hf, hfHi, hEq⟩
-    · exact Finset.mem_union_left _ (near_exact_twelve_seventh_core_cases hb hc
-        hvPrime hvFloor hvHi hF hCard ha hA hJ hEq)
-    · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr
-        ⟨d, hd, near_exact_twelve_seventh_source_cases hvPrime hvFloor hvHi ha hA hJ hEq⟩)
-    · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr
-        ⟨d, hd, near_exact_twelve_seventh_mixed_source_cases hvPrime hvFloor hvHi ha hA hJ hf hfHi hEq⟩)
+  have hUP : U ⊆ P := fun x hx => hDuP (hUnion ▸ Finset.mem_union_right D hx)
   have hvOuter : v ∈ P \ (D ∪ U) := by
     rw [hUnion]
     exact hv
-  have hNoClose := excluded_factor_not_dvd_seventh_successor hP E hb hc hDP hvOuter
-  have hDF : availableFactors b c ⊆ D := (available_factors_data hb hc).2.1
-  have hAvailable : availableFactors b c ∪ U ⊆ Du := by
-    rw [← hUnion]
-    exact Finset.union_subset (hDF.trans Finset.subset_union_left) Finset.subset_union_right
-  have hNoUsed (d : ℕ) (hd : d ∈ seventhUsedFactors b c U) (hDvd : d ∣ v + 1) : False := by
-    obtain ⟨hdSet, x, hxU, hxDvd⟩ := Finset.mem_filter.mp hd
-    have hdP := hDuP (hAvailable hdSet)
-    obtain ⟨hdPrime, hdTwo⟩ := hP d hdP
-    have hdEleven : d ≠ 11 := by simpa using (Finset.mem_filter.mp hdP).2
-    have hxDu : x ∈ Du := hUnion ▸ Finset.mem_union_right D hxU
-    have hUnique := (facts hP (supported_eleven (e := n.factorization 11)) E).2.2.1
-    have hEq := hUnique d hdPrime hdTwo (by simpa using hdEleven)
-      v (Finset.mem_sdiff.mp hv).1 x (hDuP hxDu) hDvd hxDvd
-    exact (Finset.mem_sdiff.mp hv).2 (hEq.symm ▸ hxDu)
-  have hvList : v ∈ nearExactTwelveSeventhCandidates b c p q r s t u :=
-    Finset.mem_filter.mpr ⟨hCatalog, huv, hvThreshold, hvCut, hvHi, hNoClose, hNoUsed⟩
+  have hvList := seventh_catalog_of_successor_shape hP E (by simp) hb hc hDP hUP hvOuter hvFloor
+    huv hvThreshold hvCut hvHi hShape
   exact ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, v, hv, hpList, hqList, hrList, hsList,
     htList, huList, hvList, hpq, hqr, hrs, hst, htu, huv, hpCut, hqCut, hrCut, hsCut, htCut,
     huCut, huHi, hT, hvThreshold, hvCut, hvHi, hFour, hpMin, hqMin, hrMin, hsMin,
