@@ -24,6 +24,50 @@ open private binary_weight_le_of_bound from Erdos1052Z11LargeNonseedAtFourteen
 set_option maxRecDepth 14000
 set_option maxHeartbeats 6500000
 
+/-- A large exterior prime outside both seeds divides the successor of a
+larger exterior prime. -/
+theorem core45_large_nonseed_has_successor_supplier {n b p : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ t, t.Prime ∧ t ≠ 2 ∧ t ^ 2 ∣ n ↔ t = 11)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun t => ¬ t ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun t => 10 ^ 45 < t)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun t => (¬ t ∣ 2 ^ m + 1) ∧ (¬ t ∣ 1 + 11 ^ e))
+    p ∈ N → ∃ q ∈ G, p + 1 ≤ q ∧ p ∣ q + 1 := by
+  let P := (n.primeFactors.erase 2).filter (fun t => ¬ t ∈ ({11} : Finset ℕ))
+  let C := coreWith2179742219647188991 b
+  let T := P \ C
+  let G := T.filter (fun t => 10 ^ 45 < t)
+  let m := padicValNat 2 n
+  let e := n.factorization 11
+  let N := G.filter (fun t => (¬ t ∣ 2 ^ m + 1) ∧ (¬ t ∣ 1 + 11 ^ e))
+  change p ∈ N → ∃ q ∈ G, p + 1 ≤ q ∧ p ∣ q + 1
+  intro hpN
+  obtain ⟨hP, E, _⟩ := balance_of_n_with_core h hS hb hCore
+  obtain ⟨hpG, hpB, hpE⟩ := Finset.mem_filter.mp hpN
+  obtain ⟨hpT, hpBig⟩ := Finset.mem_filter.mp hpG
+  have hpP := (Finset.mem_sdiff.mp hpT).1
+  obtain ⟨hpPrime, hpTwo⟩ := hP p hpP
+  have hDvd : p ∣ (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) := by
+    rw [E]
+    exact (Finset.dvd_prod_of_mem (fun q : ℕ => q) hpP).mul_left _
+  have hSucc := (hpPrime.dvd_mul.mp hDvd).resolve_left
+    (fun hSeeds => (hpPrime.dvd_mul.mp hSeeds).elim hpB hpE)
+  obtain ⟨q, hqP, hqDvd⟩ := (hpPrime.prime.dvd_finsetProd_iff (fun q => q + 1)).mp hSucc
+  have hAfter : p + 1 ≤ q := by
+    have hTwice := two_mul_le hpPrime hpTwo (hP q hqP).1 (hP q hqP).2 hqDvd
+    have hpLo := hpPrime.two_le
+    omega
+  have hqBig := hpBig.trans_le ((Nat.le_succ p).trans hAfter)
+  have hCoreSmall : ∀ b ∈ partners, ∀ t ∈ coreWith2179742219647188991 b, t < 10 ^ 45 := by
+    decide +kernel
+  have hqT : q ∈ T := Finset.mem_sdiff.mpr ⟨hqP, fun hqC =>
+    hqBig.not_ge (hCoreSmall b hb q hqC).le⟩
+  exact ⟨q, Finset.mem_filter.mpr ⟨hqT, hqBig⟩, hAfter, hqDvd⟩
+
 private theorem core45_eleven_supplier_with_unique_case {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
@@ -41,7 +85,8 @@ private theorem core45_eleven_supplier_with_unique_case {n b : ℕ}
       (¬ r ∣ 2 ^ m + 1) ∧ (¬ r ∣ 1 + 11 ^ e) ∧ y ∣ 1 + 11 ^ e ∧ r + 1 ≤ y ∧
       2 ^ (m / 2 - 1160) ∣ r + 1 ∧
       (r ∣ y + 1 ∨ ∃ q ∈ G, r + 1 ≤ q ∧ q + 1 ≤ y ∧ r ∣ q + 1 ∧ q ∣ y + 1) ∧
-      (N.card ≤ 1 → 2 ^ (m - 2320) ∣ r + 1 ∧ r ∣ y + 1) := by
+      (N.card ≤ 1 → 2 ^ (m - 2320) ∣ r + 1 ∧ r ∣ y + 1) ∧
+      (∀ q ∈ N, padicValNat 2 (q + 1) ≤ padicValNat 2 (r + 1)) := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
   let T := P \ C
@@ -136,31 +181,11 @@ private theorem core45_eleven_supplier_with_unique_case {n b : ℕ}
     have hOne : (∑ p ∈ N, w p) ≤ w r := by
       simpa only [one_mul] using hMaxSum.trans (Nat.mul_le_mul_right (w r) hUnique)
     exact (pow_dvd_pow 2 (show m - 2320 ≤ w r by omega)).trans pow_padicValNat_dvd
-  have hCoreSmall : ∀ b ∈ partners, ∀ p ∈ coreWith2179742219647188991 b, p < 10 ^ 45 := by
-    decide +kernel
-  have hSupplier {p : ℕ} (hpN : p ∈ N) : ∃ q ∈ G, p + 1 ≤ q ∧ p ∣ q + 1 := by
-    obtain ⟨hpG, hpB, hpE⟩ := Finset.mem_filter.mp hpN
-    have hpP := hGP hpG
-    obtain ⟨hpPrime, hpTwo⟩ := hP p hpP
-    have hDvd : p ∣ (2 ^ m + 1) * (1 + 11 ^ e) * ∏ q ∈ P, (q + 1) := by
-      rw [E]
-      exact (Finset.dvd_prod_of_mem (fun q : ℕ => q) hpP).mul_left _
-    have hSucc := (hpPrime.dvd_mul.mp hDvd).resolve_left
-      (fun hSeeds => (hpPrime.dvd_mul.mp hSeeds).elim hpB hpE)
-    obtain ⟨q, hqP, hqDvd⟩ := (hpPrime.prime.dvd_finsetProd_iff (fun q => q + 1)).mp hSucc
-    have hAfter : p + 1 ≤ q := by
-      have hTwice := two_mul_le hpPrime hpTwo (hP q hqP).1 (hP q hqP).2 hqDvd
-      have hpLo := hpPrime.two_le
-      omega
-    have hqBig := (Finset.mem_filter.mp hpG).2.trans_le ((Nat.le_succ p).trans hAfter)
-    have hqT : q ∈ T := Finset.mem_sdiff.mpr ⟨hqP, fun hqC =>
-      hqBig.not_ge (hCoreSmall b hb q hqC).le⟩
-    exact ⟨q, Finset.mem_filter.mpr ⟨hqT, hqBig⟩, hAfter, hqDvd⟩
   obtain ⟨hrG, hrNotB, hrNotE⟩ := Finset.mem_filter.mp hrN
-  obtain ⟨q, hqG, hrq, hrqDvd⟩ := hSupplier hrN
+  obtain ⟨q, hqG, hrq, hrqDvd⟩ := core45_large_nonseed_has_successor_supplier h hS hb hCore hrN
   by_cases hqEleven : q ∣ 1 + 11 ^ e
   · exact ⟨r, hrG, q, hqG, hrNotB, hrNotE, hqEleven, hrq, hrPow, Or.inl hrqDvd,
-      fun hUnique => ⟨hrUniquePow hUnique, hrqDvd⟩⟩
+      fun hUnique => ⟨hrUniquePow hUnique, hrqDvd⟩, hrMax⟩
   obtain ⟨X, Y, hFact, hXLo, hYLo, hXHi, hYHi, hXMod, hYMod⟩ :=
     binary_seed_two_factor_bounds_with_mod hm4 (by omega : 6 ≤ m)
   obtain ⟨hrPrime, hrTwo⟩ := hP r (hGP hrG)
@@ -182,7 +207,7 @@ private theorem core45_eleven_supplier_with_unique_case {n b : ℕ}
     exact Finset.card_le_card hPair
   have hNPair : N = {r, q} := (Finset.eq_of_subset_of_card_le hPair (hNCard.trans hPairCard.ge)).symm
   have hTwoSum : m ≤ 2320 + (w r + w q) := by simpa [hNPair, hrqNe] using hBudget
-  obtain ⟨y, hyG, hqy, hqyDvd⟩ := hSupplier hqN
+  obtain ⟨y, hyG, hqy, hqyDvd⟩ := core45_large_nonseed_has_successor_supplier h hS hb hCore hqN
   have hyAboveBinary : (2 : ℕ) ^ (m / 2 + 1) < y :=
     two_nonseed_chain_exceeds_bounds hrPrime hrTwo hrqDvd hqy (by
       change m / 2 + 1 + 1 < w r + w q
@@ -200,7 +225,7 @@ private theorem core45_eleven_supplier_with_unique_case {n b : ℕ}
   have hyEleven := (hSeed y hyG hyNotN).resolve_left hyNotB
   exact ⟨r, hrG, y, hyG, hrNotB, hrNotE, hyEleven, hrq.trans (by omega), hrPow,
     Or.inr ⟨q, hqG, hrq, hqy, hrqDvd, hqyDvd⟩,
-    fun hUnique => False.elim ((by decide : ¬ (2 : ℕ) ≤ 1) (hNLo.trans hUnique))⟩
+    fun hUnique => False.elim ((by decide : ¬ (2 : ℕ) ≤ 1) (hNLo.trans hUnique)), hrMax⟩
 
 /-- A large successor valuation forces a supplier from the eleven seed
 after at most two links among five large exteriors. -/
@@ -222,7 +247,7 @@ theorem core45_eleven_supplier_of_five_large {n b : ℕ}
       (r ∣ y + 1 ∨ ∃ q ∈ G, r + 1 ≤ q ∧ q + 1 ≤ y ∧ r ∣ q + 1 ∧ q ∣ y + 1) := by
   dsimp only
   intro hCount hGCount
-  obtain ⟨r, hrG, y, hyG, hrB, hrE, hyE, hry, hrPow, hPath, _⟩ :=
+  obtain ⟨r, hrG, y, hyG, hrB, hrE, hyE, hry, hrPow, hPath, _, _⟩ :=
     core45_eleven_supplier_with_unique_case h hS hm4 he4 hb hCore he838 hCount hGCount
   exact ⟨r, hrG, y, hyG, hrB, hrE, hyE, hry, hrPow, hPath⟩
 
@@ -246,11 +271,36 @@ theorem core45_direct_eleven_supplier_of_unique_large_nonseed {n b : ℕ}
       2 ^ (m - 2320) ∣ r + 1 ∧ r ∣ y + 1 := by
   dsimp only
   intro hCount hGCount hN
-  obtain ⟨r, hrG, y, hyG, hrB, hrE, hyE, hry, _, _, hDirect⟩ :=
+  obtain ⟨r, hrG, y, hyG, hrB, hrE, hyE, hry, _, _, hDirect, _⟩ :=
     core45_eleven_supplier_with_unique_case h hS hm4 he4 hb hCore he838 hCount hGCount
   obtain ⟨hrPow, hrDvd⟩ := hDirect hN
   exact ⟨r, hrG, y, hyG, hrB, hrE, hyE, hry, hrPow, hrDvd⟩
 
+/-- A large prime outside both seeds with maximal binary successor valuation
+has an eleven-seed supplier above it. -/
+theorem core45_max_nonseed_eleven_supplier_of_five_large {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (he838 : 838 ≤ n.factorization 11) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
+    T.card ≤ 18 → G.card ≤ 5 →
+    ∃ r ∈ N, ∃ y ∈ G, y ∣ 1 + 11 ^ e ∧ r + 1 ≤ y ∧
+      ∀ q ∈ N, padicValNat 2 (q + 1) ≤ padicValNat 2 (r + 1) := by
+  dsimp only
+  intro hCount hGCount
+  obtain ⟨r, hrG, y, hyG, hrB, hrE, hyE, hry, _, _, _, hrMax⟩ :=
+    core45_eleven_supplier_with_unique_case h hS hm4 he4 hb hCore he838 hCount hGCount
+  exact ⟨r, Finset.mem_filter.mpr ⟨hrG, hrB, hrE⟩, y, hyG, hyE, hry, hrMax⟩
+
+#print axioms core45_large_nonseed_has_successor_supplier
+#print axioms core45_max_nonseed_eleven_supplier_of_five_large
 #print axioms core45_direct_eleven_supplier_of_unique_large_nonseed
 #print axioms core45_eleven_supplier_of_five_large
 
