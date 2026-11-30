@@ -27,7 +27,7 @@ open OMA.Erdos1052Z11NearExactTenSixthSupport (near_prefix_products_data)
 open OMA.Erdos1052Z11NearExactTenSixthCandidateCases (nearExactTenSixthCandidates)
 open OMA.Erdos1052Z11NearExactTwelveFifthThresholds (near_exact_twelve_fifth_threshold)
 open OMA.Erdos1052Z11NearExactTwelveSixthSuccessorShapes (near_exact_twelve_sixth_successor_shape)
-open OMA.Erdos1052Z11NearExactTwelveSixthCandidateCases (sixth_candidate_memberships_of_cut)
+open OMA.Erdos1052Z11NearExactTwelveSixthCandidateCases (nearExactTwelveSixthCandidates sixth_candidate_memberships_of_cut)
 open OMA.Erdos1052Z11NearExactTwelveSeventhThresholds (near_exact_twelve_seventh_threshold)
 open OMA.Erdos1052Z11NearSixteenSeventhEighthSuccessorShapes (near_sixteen_seventh_successor_shape)
 open OMA.Erdos1052Z11EighteenFiveGroupedTail (near_eighteen_five_grouped_tail_cap)
@@ -44,6 +44,81 @@ open private W from Erdos1052Z11Without240283
 
 set_option maxRecDepth 22000
 set_option maxHeartbeats 7500000
+
+/-- The sixth minimum clears its prefix threshold. The narrower sixth
+catalog then controls the six-prime prefix and the next threshold. -/
+private theorem near_grouped_sixth_threshold_data {n b c p q r s t u : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
+    let D := insert c (coreWith2179742219647188991 b)
+    let U := ([p, q, r, s, t] : List ℕ).toFinset
+    let R₅ := nearPrefixProducts b c [p, q, r, s, t]
+    let R₆ := nearPrefixProducts b c [p, q, r, s, t, u]
+    p ∈ P \ D → q ∈ P \ insert p D → r ∈ P \ insert q (insert p D) →
+    s ∈ P \ insert r (insert q (insert p D)) →
+    t ∈ P \ insert s (insert r (insert q (insert p D))) → u ∈ P \ (D ∪ U) →
+    p ∈ nearMinimumCandidates b c → q ∈ nearSecondCandidates b c p →
+    r ∈ nearThirdCandidates b c p q → s ∈ nearFourthCandidates b c p q r →
+    t ∈ nearFifthCandidates b c p q r s → p < q → q < r → r < s → s < t → t < u →
+    (∀ x ∈ P \ D, p ≤ x) → (∀ x ∈ P \ (D ∪ U), u ≤ x) →
+    lowerThreshold R₅ < u ∧ lowerThreshold R₆ ≤ 17 * 10 ^ 28 ∧
+      (u < remainingCountCutoff 6 R₅ → u ∈ nearExactTwelveSixthCandidates b c p q r s t) := by
+  let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({11} : Finset ℕ))
+  let C := coreWith2179742219647188991 b
+  let D := insert c C
+  let xs : List ℕ := [p, q, r, s, t]
+  let U := xs.toFinset
+  let A := D ∪ U
+  let R₅ := nearPrefixProducts b c xs
+  change p ∈ P \ D → _
+  intro hp hq hr hs ht hu hpList hqList hrList hsList htList hpq hqr hrs hst htu hpMin huMin
+  change u ∈ P \ A at hu
+  change ∀ x ∈ P \ A, u ≤ x at huMin
+  obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
+  have hcT : c ∈ P \ C := close_mem_exterior h hb hc hcD
+  have hDP : D ⊆ P := Finset.insert_subset (Finset.mem_sdiff.mp hcT).1 hCoreP
+  have hAInsert : A = insert t (insert s (insert r (insert q (insert p D)))) := by
+    ext x
+    simp [A, U, xs, or_left_comm]
+  have hOuter : ∀ x ∈ xs, x ∈ P \ D := near_five_mem_base_tail hp hq hr hs ht
+  have hU : U ⊆ P \ D := fun x hx => hOuter x (List.mem_toFinset.mp hx)
+  have hAP : A ⊆ P := Finset.union_subset hDP (hU.trans Finset.sdiff_subset)
+  have hDistinct : xs.Nodup := by
+    simp [xs]
+    omega
+  obtain ⟨hDen, hW⟩ := near_prefix_products_data hP hb hc hDP hDistinct hOuter
+  have huPos := (hP u (Finset.mem_sdiff.mp hu).1).1.pos
+  have huAbove : lowerThreshold R₅ < u :=
+    threshold_lt_of_balance hAP hu huPos hDen hW (abundance_eq_of_balance hP E)
+  have hpFloor : 41000000000000000000 ≤ p :=
+    (by decide : 41000000000000000000 ≤ 58922351164924629223).trans
+      (near_first_candidate_floor hb hc hpList)
+  have hFloor (x : ℕ) (hx : x ∈ U) : 41000000000000000000 ≤ x :=
+    hpFloor.trans (hpMin x (hU hx))
+  have hT₅ : lowerThreshold R₅ ≤ 8 * 10 ^ 27 :=
+    near_exact_twelve_fifth_threshold hb hc hpList hqList hrList hsList htList
+  have hMembership (huCut₆ : u < remainingCountCutoff 6 R₅) :
+      u ∈ nearExactTwelveSixthCandidates b c p q r s t ∧
+        (u < remainingCountCutoff 4 R₅ → u ∈ nearExactTenSixthCandidates b c p q r s t) := by
+    have huAbs : u < 481 * 10 ^ 26 :=
+      (huCut₆.trans_le (remaining_count_cutoff_mono (k := 6) hT₅)).trans
+        (by decide : 6 * (8 * 10 ^ 27 + 2) + 1 < 481 * 10 ^ 26)
+    have huShape := near_exact_twelve_sixth_successor_shape hP E hm4 he4 hb hc
+      hDP hU hFloor hu huMin huAbs
+    exact sixth_candidate_memberships_of_cut h hS hm4 he4 hb hCore hc hcD
+      hpq hqr hrs hst htu hp hq hr hs ht (hAInsert ▸ hu) hpMin (hAInsert ▸ huMin)
+      hT₅ huAbove huCut₆ huAbs huShape
+  have huOld (huCut₄ : u < remainingCountCutoff 4 R₅) :
+      u ∈ nearExactTenSixthCandidates b c p q r s t := by
+    have hCutLe : remainingCountCutoff 4 R₅ ≤ remainingCountCutoff 6 R₅ :=
+      Nat.add_le_add_right (Nat.mul_le_mul_right _ (by decide : 4 ≤ 6)) 1
+    exact (hMembership (huCut₄.trans_le hCutLe)).2 huCut₄
+  exact ⟨huAbove, near_exact_twelve_seventh_threshold hb hc hpList hqList hrList hsList htList htu huOld,
+    fun huCut₆ => (hMembership huCut₆).1⟩
 
 /-- Six exterior minima beyond the close prime give a seventh minimum below
 the grouped cutoff and determine its possible successor shapes. -/
@@ -94,9 +169,6 @@ theorem near_grouped_seventh_cut_of_sixth {n b c p q r s t u : ℕ}
   have hDP : D ⊆ P := Finset.insert_subset hcP hCoreP
   have hDA₅ : D ⊆ A₅ := Finset.subset_union_left
   have hDA₆ : D ⊆ A₆ := Finset.subset_union_left
-  have hA₅Insert : A₅ = insert t (insert s (insert r (insert q (insert p D)))) := by
-    ext x
-    simp [A₅, U₅, xs₅, or_left_comm]
   have hA₆Insert : A₆ = insert u A₅ := by
     ext x
     simp [A₆, A₅, U₆, U₅, xs₆, List.toFinset_append]
@@ -106,13 +178,8 @@ theorem near_grouped_seventh_cut_of_sixth {n b c p q r s t u : ℕ}
     · exact hOuter₅ x hxOld
     · obtain rfl := List.mem_singleton.mp hxLast
       exact mem_base_tail hDA₅ hu
-  have hU₅ : U₅ ⊆ P \ D := fun x hx => hOuter₅ x (List.mem_toFinset.mp hx)
   have hU₆ : U₆ ⊆ P \ D := fun x hx => hOuter₆ x (List.mem_toFinset.mp hx)
-  have hA₅P : A₅ ⊆ P := Finset.union_subset hDP (hU₅.trans Finset.sdiff_subset)
   have hA₆P : A₆ ⊆ P := Finset.union_subset hDP (hU₆.trans Finset.sdiff_subset)
-  have hDistinct₅ : xs₅.Nodup := by
-    simp [xs₅]
-    omega
   have hDistinct₆ : xs₆.Nodup := by
     simp [xs₆, xs₅]
     omega
@@ -120,37 +187,16 @@ theorem near_grouped_seventh_cut_of_sixth {n b c p q r s t u : ℕ}
     (Finset.card_union_of_disjoint (Finset.disjoint_left.mpr fun x hxD hxU =>
       (Finset.mem_sdiff.mp (hU₆ hxU)).2 hxD)).trans
       (congrArg (D.card + ·) (List.toFinset_card_of_nodup hDistinct₆))
-  let R₅ := nearPrefixProducts b c xs₅
   let R₆ := nearPrefixProducts b c xs₆
-  obtain ⟨hDen₅, hW₅⟩ := near_prefix_products_data hP hb hc hDP hDistinct₅ hOuter₅
   obtain ⟨hDen₆, hW₆⟩ := near_prefix_products_data hP hb hc hDP hDistinct₆ hOuter₆
-  have huPos := (hP u (Finset.mem_sdiff.mp hu).1).1.pos
-  have huAbove : lowerThreshold R₅ < u :=
-    threshold_lt_of_balance hA₅P hu huPos hDen₅ hW₅ (abundance_eq_of_balance hP E)
   have hpFloor : 41000000000000000000 ≤ p :=
     (by decide : 41000000000000000000 ≤ 58922351164924629223).trans
       (near_first_candidate_floor hb hc hpList)
-  have hFloor₅ (x : ℕ) (hx : x ∈ U₅) : 41000000000000000000 ≤ x :=
-    hpFloor.trans (hpMin x (hU₅ hx))
   have hFloor₆ (x : ℕ) (hx : x ∈ U₆) : 41000000000000000000 ≤ x :=
     hpFloor.trans (hpMin x (hU₆ hx))
-  have hT₅ : lowerThreshold R₅ ≤ 8 * 10 ^ 27 :=
-    near_exact_twelve_fifth_threshold hb hc hpList hqList hrList hsList htList
-  have huOld (huCut₄ : u < remainingCountCutoff 4 R₅) :
-      u ∈ nearExactTenSixthCandidates b c p q r s t := by
-    have hCutLe : remainingCountCutoff 4 R₅ ≤ remainingCountCutoff 6 R₅ :=
-      Nat.add_le_add_right (Nat.mul_le_mul_right _ (by decide : 4 ≤ 6)) 1
-    have huCut₆ := huCut₄.trans_le hCutLe
-    have huAbs : u < 481 * 10 ^ 26 :=
-      (huCut₆.trans_le (remaining_count_cutoff_mono (k := 6) hT₅)).trans
-        (by decide : 6 * (8 * 10 ^ 27 + 2) + 1 < 481 * 10 ^ 26)
-    have huShape := near_exact_twelve_sixth_successor_shape hP E hm4 he4 hb hc
-      hDP hU₅ hFloor₅ hu huMin huAbs
-    exact (sixth_candidate_memberships_of_cut h hS hm4 he4 hb hCore hc hcD
-      hpq hqr hrs hst htu hp hq hr hs ht (hA₅Insert ▸ hu) hpMin (hA₅Insert ▸ huMin)
-      hT₅ huAbove huCut₆ huAbs huShape).2 huCut₄
   have hT₆ : lowerThreshold R₆ ≤ 17 * 10 ^ 28 :=
-    near_exact_twelve_seventh_threshold hb hc hpList hqList hrList hsList htList htu huOld
+    (near_grouped_sixth_threshold_data h hS hm4 he4 hb hCore hc hcD
+      hp hq hr hs ht hu hpList hqList hrList hsList htList hpq hqr hrs hst htu hpMin huMin).2.1
   have hcSmall : c ≤ 10 ^ 45 := (close_prime_bounds hc).2.1.trans (by decide +kernel)
   have huSmall : u ≤ 10 ^ 45 := huHi.le.trans (by decide +kernel)
   have hShort (x : ℕ) (hx : x ∈ A₆ \ D) : x ≤ 10 ^ 45 := by

@@ -12,6 +12,12 @@ import Batteries.Tactic.OpenPrivate
 namespace OMA.Erdos1052Z11NearFirstSevenValuationBounds
 
 open scoped BigOperators
+open OMA.Erdos1052Z11NearMinimumSupport (availableFactors)
+open OMA.Erdos1052Z11NearMinimumCandidates (nearMinimumCandidates)
+open OMA.Erdos1052Z11NearSecondCandidates (nearSecondCandidates)
+open OMA.Erdos1052Z11NearThirdCandidates (nearThirdCandidates)
+open OMA.Erdos1052Z11NearFourthExterior (nearFourthCandidates)
+open OMA.Erdos1052Z11NearFifthCandidateCases (nearFifthCandidates)
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
 open OMA.Erdos1052Z11NearFirstSixValuationBounds
@@ -47,9 +53,8 @@ set_option maxRecDepth 18000
 set_option maxHeartbeats 8500000
 set_option exponentiation.threshold 1024
 
-/-- The close prime and the seven least exteriors after it lie outside
-the binary seed in the five-large window. -/
-theorem core45_near_eight_small_exteriors_outside_binary {n b c : ℕ}
+/-- An ordered witness for the eight small exteriors outside the binary seed. -/
+theorem core45_near_seven_prefix_outside_binary {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -57,9 +62,29 @@ theorem core45_near_eight_small_exteriors_outside_binary {n b c : ℕ}
     (hc : c ∈ closePrimes) (hcD : c ∣ n) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
+    let D := insert c (coreWith2179742219647188991 b)
     let S := T.filter (fun p => p ≤ 10 ^ 45)
     T.card ≤ 18 → (T.filter (fun p => 10 ^ 45 < p)).card ≤ 5 →
-      ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 8 ∧ ∀ p ∈ U, ¬ p ∣ 2 ^ padicValNat 2 n + 1 := by
+      ∃ p ∈ P \ D, ∃ q ∈ P \ insert p D, ∃ r ∈ P \ insert q (insert p D),
+        ∃ s ∈ P \ insert r (insert q (insert p D)),
+        ∃ t ∈ P \ insert s (insert r (insert q (insert p D))),
+        ∃ u ∈ P \ (D ∪ ([p, q, r, s, t] : List ℕ).toFinset),
+        ∃ v ∈ P \ (D ∪ ([p,q,r,s,t,u] : List ℕ).toFinset),
+        p ∈ nearMinimumCandidates b c ∧ q ∈ nearSecondCandidates b c p ∧
+        r ∈ nearThirdCandidates b c p q ∧ s ∈ nearFourthCandidates b c p q r ∧
+        t ∈ nearFifthCandidates b c p q r s ∧
+        p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ u < v ∧ t < 22 * 10 ^ 26 ∧ u < 10 ^ 29 ∧ v < 1191 * 10 ^ 27 ∧
+        (∀ x ∈ P \ D, p ≤ x) ∧
+        (∀ x ∈ P \ (D ∪ ([p,q,r,s,t] : List ℕ).toFinset), u ≤ x) ∧
+        (∀ x ∈ P \ (D ∪ ([p,q,r,s,t,u] : List ℕ).toFinset), v ≤ x) ∧
+        (∀ d ∈ ([p,q,r,s,t,u] : List ℕ).toFinset, d ∈ nearSixPrimeList) ∧
+        ((∃ a j : ℕ, ∃ F : Finset ℕ, 1 ≤ a ∧ a ≤ 99 ∧ j ≤ 28 ∧ F ⊆ availableFactors b c ∧
+          F.card ≤ 3 ∧ v + 1 = 2 ^ a * 11 ^ j * ∏ d ∈ F, d) ∨
+        (∃ a j d : ℕ, 1 ≤ a ∧ a ≤ 34 ∧ j ≤ 9 ∧ d ∈ ([p,q,r,s,t,u] : List ℕ).toFinset ∧ v + 1 = 2 ^ a * 11 ^ j * d) ∨
+        (∃ a j d f : ℕ, 1 ≤ a ∧ a ≤ 5 ∧ j ≤ 1 ∧ d ∈ ([p,q,r,s,t,u] : List ℕ).toFinset ∧ f ∈ availableFactors b c ∧
+          f ≤ 3429742051 ∧ v + 1 = 2 ^ a * 11 ^ j * d * f)) ∧
+        let V := insert v (insert c (insert u ([p,q,r,s,t] : List ℕ).toFinset))
+        V ⊆ S ∧ V.card = 8 ∧ ∀ x ∈ V, ¬ x ∣ 2 ^ padicValNat 2 n + 1 := by
   dsimp only
   intro hCount hG
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
@@ -70,7 +95,7 @@ theorem core45_near_eight_small_exteriors_outside_binary {n b c : ℕ}
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, hpList, hqList, hrList, hsList, htList,
     hpq, hqr, hrs, hst, htu, htHi, huHi, hpMin, huMin, hVS, hVCard, hVNo⟩ :=
     core45_near_six_prefix_outside_binary h hS hm4 he4 hb hCore hc hcD hCount hG
-  obtain ⟨v, hv, huv, hvHi, _, hvShape⟩ :=
+  obtain ⟨v, hv, huv, hvHi, hvMin, hvShape⟩ :=
     near_grouped_seventh_cut_of_sixth h hS hm4 he4 hb hCore hc hcD hCount
       hp hq hr hs ht hu hpList hqList hrList hsList htList hpq hqr hrs hst htu huHi hpMin huMin
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
@@ -201,12 +226,34 @@ theorem core45_near_eight_small_exteriors_outside_binary {n b c : ℕ}
       change v ∈ U₆
       rw [hSixInsert]
       exact hvU
-  refine ⟨insert v V, Finset.insert_subset hvS hVS, ?_, ?_⟩
+  refine ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, v, hv,
+    hpList, hqList, hrList, hsList, htList, hpq, hqr, hrs, hst, htu, huv, htHi, huHi, hvHi,
+    hpMin, huMin, hvMin, (fun _ hd => hSixCatalog hd), hvShape, ?_⟩
+  change (insert v V) ⊆ S ∧ (insert v V).card = 8 ∧ ∀ x ∈ insert v V, ¬ x ∣ 2 ^ padicValNat 2 n + 1
+  refine ⟨Finset.insert_subset hvS hVS, ?_, ?_⟩
   · rw [Finset.card_insert_of_notMem hvFresh, hVCard]
   · intro x hx
     rcases Finset.mem_insert.mp hx with rfl | hx
     · exact hvNo
     · exact hVNo x hx
+
+/-- Eight small exteriors in the close five-large window lie outside the binary seed. -/
+theorem core45_near_eight_small_exteriors_outside_binary {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    T.card ≤ 18 → (T.filter (fun p => 10 ^ 45 < p)).card ≤ 5 →
+      ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 8 ∧ ∀ p ∈ U, ¬ p ∣ 2 ^ padicValNat 2 n + 1 := by
+  dsimp only
+  intro hCount hG
+  obtain ⟨p, _, q, _, r, _, s, _, t, _, u, _, v, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hEight⟩ :=
+    core45_near_seven_prefix_outside_binary h hS hm4 he4 hb hCore hc hcD hCount hG
+  exact ⟨insert v (insert c (insert u ([p,q,r,s,t] : List ℕ).toFinset)), hEight⟩
 
 /-- The seventh exclusion bounds the two exponents and the number of
 small binary divisors in the four close profiles. -/
@@ -254,6 +301,7 @@ theorem core45_five_large_requires_close_and_four_indices {n b : ℕ}
   · have hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n := fun c hc hcD => hClose ⟨c, hc, hcD⟩
     exact (core45_far_exclude_five_large_at_eighteen h hS hm4 he4 hb hCore hAbsent hCount hG).elim
 
+#print axioms core45_near_seven_prefix_outside_binary
 #print axioms core45_near_eight_small_exteriors_outside_binary
 #print axioms core45_near_first_seven_valuation_bounds
 #print axioms core45_five_large_requires_close_and_four_indices
