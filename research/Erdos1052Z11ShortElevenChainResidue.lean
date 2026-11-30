@@ -87,6 +87,18 @@ private theorem no_terminal_of_residue {r y Y M B K C : ℕ}
   rw [Nat.add_mod, Nat.mod_eq_of_lt hCorrectionLt, Nat.mod_eq_of_lt hNoCarry] at hZero
   omega
 
+/-- A small positive correction to the residue excludes a divisor at the
+end of a chain of at most three successors. -/
+theorem no_terminal_of_chain_of_residue {r y Y M B : ℕ}
+    (hM : 5 ≤ M) (hrWeight : M ∣ r + 1) (hYPos : 0 < Y)
+    (hYBound : Y ≤ (M - 4) * B) (hYResidue : Y % M + 4 * B < M) (hy : y ∣ Y)
+    (hChain : (r < y ∧ r ∣ y + 1) ∨
+      (∃ q : ℕ, r < q ∧ q < y ∧ r ∣ q + 1 ∧ q ∣ y + 1) ∨
+      (∃ q s : ℕ, r < q ∧ q < s ∧ s < y ∧ r ∣ q + 1 ∧ q ∣ s + 1 ∧ s ∣ y + 1)) :
+    False := by
+  obtain ⟨K, C, hKPos, hC, hEq⟩ := chain_multiplier hChain
+  exact no_terminal_of_residue hM hrWeight hYPos hYBound hYResidue hy hKPos hC hEq
+
 set_option exponentiation.threshold 1600
 
 /-- A short eleven seed cannot supply the end of a chain of at most three
@@ -104,9 +116,9 @@ theorem no_short_eleven_terminal_of_chain {r y e : ℕ}
     rcases he with rfl | rfl <;> decide +kernel
   have hYResidue : Y % (2 ^ 666) + 4 * 2 ^ 663 < 2 ^ 666 := by
     rcases he with rfl | rfl <;> decide +kernel
-  obtain ⟨K, C, hKPos, hC, hEq⟩ := chain_multiplier hChain
-  exact no_terminal_of_residue (by decide +kernel) hrWeight hYPos hYBound hYResidue hy hKPos hC hEq
+  exact no_terminal_of_chain_of_residue (by decide +kernel) hrWeight hYPos hYBound hYResidue hy hChain
 
+#print axioms no_terminal_of_chain_of_residue
 #print axioms no_short_eleven_terminal_of_chain
 
 end OMA.Erdos1052Z11ShortElevenChainResidue
