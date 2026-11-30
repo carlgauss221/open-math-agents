@@ -17,12 +17,13 @@ open OMA.Erdos1052Z11SixthCoreSieve (sixthCoreFloor sixthCoreCandidates)
 open OMA.Erdos1052Z11SixthSourceSieve (sixthSourcePairs)
 open OMA.Erdos1052Z11SixthExteriorCandidateCases (sixthCandidates)
 open OMA.Erdos1052Z11SeventhSourceSieve (seventhSourcePairs)
-open OMA.Erdos1052Z11SeventhCoreSieve (seventhCoreFloor seventhCoreCandidates)
+open OMA.Erdos1052Z11SeventhCoreMultiplier (shape_in_seventh_multipliers)
+open OMA.Erdos1052Z11SeventhCoreSieve (seventhCoreFloor seventhCoreCandidates seventh_core_cases)
 open OMA.Erdos1052Z11SeventhExteriorCandidateCases (seventhCandidates)
 open OMA.Erdos1052Z11EighthSourceSieve (eighthSourcePairs)
 open OMA.Erdos1052Z11ShortNinthExterior (far_ninth_short_minimum)
 open OMA.Erdos1052Z11TenEighthCandidates (tenEighthCandidates ten_eighth_candidates_of_support)
-open OMA.Erdos1052Z11TwelveEighthCandidates (twelveEighthCandidates twelve_eighth_candidates_of_support)
+open OMA.Erdos1052Z11TwelveEighthCandidates (twelveEighthCandidates)
 open OMA.Erdos1052Z11NinthSourceShapeOnTwelve (ninth_source_shape_on_twelve)
 open OMA.Erdos1052Z11FifthExteriorAfterCore45 (four_prefix_weighted_gap)
 open OMA.Erdos1052Z11SixthExteriorAfterCore45 (five_prefix_weighted_gap)
@@ -34,16 +35,19 @@ open OMA.Erdos1052Z11ExteriorCore45Certificates (seed_exponents_ge)
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
 open private W weight_one from Erdos1052Z11Without240283
 open private far_floor from Erdos1052Z11SuppliesFirstShape
+open private seventh_floor from Erdos1052Z11TenEighthCandidates
+open private candidateTable from Erdos1052Z11SeventhCoreSieve
+open private pairTable from Erdos1052Z11EighthSourceSieve
 
 set_option maxRecDepth 24000
 set_option maxHeartbeats 10000000
 
-private theorem min_lt_of_tail_cap {m e k L x : ℕ} {P D : Finset ℕ} {G : ℚ}
+private theorem min_lt_of_tail_cap {m e L x : ℕ} {P D : Finset ℕ} {G B : ℚ}
     (hm : 382 ≤ m) (he : 78 ≤ e) (hD : D ⊆ P)
     (hMin : ∀ y ∈ P \ D, x ≤ y) (hGap : seedRatio 382 78 * (∏ p ∈ D, W p) ≤ G)
     (hAbundance : seedRatio m e * (∏ p ∈ P, W p) = 2)
-    (hTailBound : (∀ y ∈ P \ D, L ≤ y) → (∏ y ∈ P \ D, W y) ≤ W L ^ k)
-    (hG : 0 ≤ G) (hNumeric : G * W L ^ k < 2) : x < L := by
+    (hTailBound : (∀ y ∈ P \ D, L ≤ y) → (∏ y ∈ P \ D, W y) ≤ B)
+    (hG : 0 ≤ G) (hNumeric : G * B < 2) : x < L := by
   by_contra hNot
   have hFloor := Nat.le_of_not_gt hNot
   have hW (y : ℕ) : 0 ≤ W y := zero_le_one.trans (weight_one y)
@@ -55,8 +59,25 @@ private theorem min_lt_of_tail_cap {m e k L x : ℕ} {P D : Finset ℕ} {G : ℚ
   have hLess := (mul_le_mul hBase hTail (Finset.prod_nonneg (fun y _ => hW y)) hG).trans_lt hNumeric
   exact hLess.ne hSplit
 
-/-- A bound on the remaining prime weights sharpens the fifth through ninth exterior minima. -/
-theorem refined_far_nine_of_tail_cap {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+-- The eighth-prime candidate sets omit the interval needed to absorb the correction.
+private theorem eighth_catalog_gap (b : ℕ) :
+    ∀ w ∈ seventhCoreCandidates b ∪ (eighthSourcePairs b).image Prod.snd,
+      w < 10 ^ 27 ∨ 10 ^ 27 + 10 ^ 16 ≤ w := by
+  intro w hw
+  rcases Finset.mem_union.mp hw with hwCore | hwSource
+  · obtain ⟨row, hRow, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hwCore)
+    have hCheck : candidateTable.all
+        (fun row => decide (row.1 < 10 ^ 27 ∨ 10 ^ 27 + 10 ^ 16 ≤ row.1)) = true := by decide +kernel
+    exact of_decide_eq_true (List.all_eq_true.mp hCheck row (List.mem_filter.mp hRow).1)
+  · obtain ⟨row, hRow, rfl⟩ := Finset.mem_image.mp hwSource
+    have hCheck : pairTable.all
+        (fun row => decide (row.2 < 10 ^ 27 ∨ 10 ^ 27 + 10 ^ 16 ≤ row.2)) = true := by decide +kernel
+    exact of_decide_eq_true (List.all_eq_true.mp hCheck row
+      (List.mem_toFinset.mp (Finset.mem_filter.mp hRow).1))
+
+/-- A corrected bound on the remaining prime weights sharpens the fifth through ninth
+exterior minima. -/
+theorem refined_far_nine_of_tail_cap_with_correction {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
@@ -65,7 +86,7 @@ theorem refined_far_nine_of_tail_cap {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect
     let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
     (∀ (D : Finset ℕ) (j L : ℕ), D ⊆ P → D.card = C.card + j →
       (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
-      (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j)) →
+      (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j) * ((1 : ℚ) + 1 / 10 ^ 38)) →
     ∃ p ∈ P \ C,
       ∃ q ∈ P \ insert p (C),
       ∃ r ∈ P \ insert q (insert p (C)),
@@ -100,7 +121,7 @@ theorem refined_far_nine_of_tail_cap {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect
   let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
   change (∀ (D : Finset ℕ) (j L : ℕ), D ⊆ P → D.card = C.card + j →
     (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
-    (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j)) → _
+    (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j) * ((1 : ℚ) + 1 / 10 ^ 38)) → _
   intro hTail
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, v, hv, w, hw, y, hy, hPair, hrList, hsList, htList,
     huList, hvList, hsFloor, htFloor, huFloor, hpq, hqr, hrs, hst, htu, huv, hvw, hwy, _, _, _, hyBroad,
@@ -194,22 +215,42 @@ theorem refined_far_nine_of_tail_cap {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect
   have hGap8 := eight_prefix_weighted_gap hP E hb hCoreP hp hq hr hs ht hu hv hw hPair hrList hsList
     htList huList hvList hsFloor hpq hqr hrs hst htu huv hvw huEligible hvEligible hwData
   have htHi : t < 134000000000000000000000 :=
-    min_lt_of_tail_cap (k := 8) hm he hD4P hFifth hGap4 hAbundance
+    min_lt_of_tail_cap hm he hD4P hFifth hGap4 hAbundance
       (hTail D4 4 _ hD4P hD4card hD4High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
   have huHi : u < 2340000000000000000000000 :=
-    min_lt_of_tail_cap (k := 7) hm he hD5P hSixth hGap5 hAbundance
+    min_lt_of_tail_cap hm he hD5P hSixth hGap5 hAbundance
       (hTail D5 5 _ hD5P hD5card hD5High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
   have hvHi : v < 134000000000000000000000000 :=
-    min_lt_of_tail_cap (k := 6) hm he hD6P hSeventh hGap6 hAbundance
+    min_lt_of_tail_cap hm he hD6P hSeventh hGap6 hAbundance
       (hTail D6 6 _ hD6P hD6card hD6High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
-  have hwHi : w < 1000000000000000000000000000 :=
-    min_lt_of_tail_cap (k := 5) hm he hD7P hEighth hGap7 hAbundance
+  have hwCorrectedHi : w < (10 : ℕ) ^ 27 + 10 ^ 16 :=
+    min_lt_of_tail_cap hm he hD7P hEighth hGap7 hAbundance
       (hTail D7 7 _ hD7P hD7card hD7High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
   have hyHi : y < 13400000000000000000000000000 :=
-    min_lt_of_tail_cap (k := 4) hm he hD8P hNinth hGap8 hAbundance
+    min_lt_of_tail_cap hm he hD8P hNinth hGap8 hAbundance
       (hTail D8 8 _ hD8P hD8card hD8High (by decide) (by decide)) (by decide +kernel) (by decide +kernel)
-  obtain ⟨hwList, hwEligible⟩ := twelve_eighth_candidates_of_support hP E hm4 he4 hb hCoreP hwP hwOut hvList
-    huFloor huv hvw hwHi hwCore (fun d hd hDiv => (hwSource d hd hDiv).1)
+  have hwEligible : w ∈ seventhCoreCandidates b ∨
+      ∃ d ∈ ({p, q, r, s, t, u, v} : Finset ℕ), (d, w) ∈ eighthSourcePairs b := by
+    by_cases hSupplied : ∃ d ∈ ({p, q, r, s, t, u, v} : Finset ℕ), d ∣ w + 1
+    · obtain ⟨d, hd, hDiv⟩ := hSupplied
+      exact Or.inr ⟨d, hd, (hwSource d hd hDiv).1⟩
+    · have hwOutC : w ∉ C := fun hwC =>
+        hwOut (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
+          (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
+            (Finset.mem_insert_of_mem hwC)))))))
+      have hwHi : w < 1200000000000000000000000000 := hwCorrectedHi.trans (by decide)
+      obtain ⟨a, j, d, ha, hd, hEq⟩ := shape_in_seventh_multipliers hP E hm4 he4 hb hCoreP
+        hwP hwOutC (hwCore (fun d hd hDiv => hSupplied ⟨d, hd, hDiv⟩)) hwHi
+      exact Or.inl (seventh_core_cases hb hd ha hEq (huFloor.trans_lt (huv.trans hvw))
+        hwHi (hP w hwP).1)
+  have hwCatalog : w ∈ seventhCoreCandidates b ∪ (eighthSourcePairs b).image Prod.snd := by
+    obtain hCoreList | ⟨d, _, hPair⟩ := hwEligible
+    · exact Finset.mem_union_left _ hCoreList
+    · exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(d, w), hPair, rfl⟩)
+  have hwHi : w < 1000000000000000000000000000 :=
+    (eighth_catalog_gap b w hwCatalog).resolve_right (not_le_of_gt hwCorrectedHi)
+  have hwList : w ∈ twelveEighthCandidates b :=
+    Finset.mem_filter.mpr ⟨hwCatalog, (seventh_floor hb hvList).trans_lt hvw, hwHi⟩
   let U := ({p,q,r,s,t,u,v,w} : Finset ℕ)
   have hUnion : C ∪ U = D8 := by
     ext a
@@ -252,6 +293,64 @@ theorem refined_far_nine_of_tail_cap {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect
     hvw, hwy, htHi, huHi, hvHi, hwHi, hyHi, hFirst, hSecond, hThird, hFourth,
     hFifth, hSixth, hSeventh, hEighth, hNinth, hwEligible, hySource, hyUnique, hyCore⟩
 
+/-- An uncorrected tail cap implies the same exterior bounds. -/
+theorem refined_far_nine_of_tail_cap {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let C := coreWith2179742219647188991 b
+    let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+    (∀ (D : Finset ℕ) (j L : ℕ), D ⊆ P → D.card = C.card + j →
+      (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
+      (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j)) →
+    ∃ p ∈ P \ C,
+      ∃ q ∈ P \ insert p (C),
+      ∃ r ∈ P \ insert q (insert p (C)),
+      ∃ s ∈ P \ insert r (insert q (insert p (C))),
+      ∃ t ∈ P \ insert s (insert r (insert q (insert p (C)))),
+      ∃ u ∈ P \ insert t (insert s (insert r (insert q (insert p (C))))),
+      ∃ v ∈ P \ insert u (insert t (insert s (insert r (insert q (insert p (C)))))),
+      ∃ w ∈ P \ insert v (insert u (insert t (insert s (insert r (insert q (insert p (C))))))),
+      ∃ y ∈ P \ insert w (insert v (insert u (insert t (insert s (insert r (insert q (insert p (C)))))))),
+      (p, q) ∈ weightedSecondPairs b ∧ r ∈ secondCandidates b ∧ s ∈ shortFourthCandidates b ∧
+      t ∈ fifthCandidates b ∧ u ∈ sixthCandidates b ∧ v ∈ seventhCandidates b ∧ w ∈ twelveEighthCandidates b ∧
+      fifthCoreFloor b ≤ s ∧ sixthCoreFloor b ≤ t ∧ seventhCoreFloor b ≤ u ∧
+      p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ u < v ∧ v < w ∧ w < y ∧
+      t < 134000000000000000000000 ∧ u < 2340000000000000000000000 ∧
+      v < 134000000000000000000000000 ∧ w < 1000000000000000000000000000 ∧ y < 13400000000000000000000000000 ∧
+      (∀ a ∈ P \ C, p ≤ a) ∧
+      (∀ a ∈ P \ insert p (C), q ≤ a) ∧
+      (∀ a ∈ P \ insert q (insert p (C)), r ≤ a) ∧
+      (∀ a ∈ P \ insert r (insert q (insert p (C))), s ≤ a) ∧
+      (∀ a ∈ P \ insert s (insert r (insert q (insert p (C)))), t ≤ a) ∧
+      (∀ a ∈ P \ insert t (insert s (insert r (insert q (insert p (C))))), u ≤ a) ∧
+      (∀ a ∈ P \ insert u (insert t (insert s (insert r (insert q (insert p (C)))))), v ≤ a) ∧
+      (∀ a ∈ P \ insert v (insert u (insert t (insert s (insert r (insert q (insert p (C))))))), w ≤ a) ∧
+      (∀ a ∈ P \ insert w (insert v (insert u (insert t (insert s (insert r (insert q (insert p (C)))))))), y ≤ a) ∧
+      (w ∈ seventhCoreCandidates b ∨ ∃ d ∈ ({p, q, r, s, t, u, v} : Finset ℕ), (d, w) ∈ eighthSourcePairs b) ∧
+      (∀ d ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), d ∣ y + 1 →
+        ∃ a j : ℕ, 1 ≤ a ∧ a ≤ 27 ∧ j ≤ 7 ∧ y + 1 = 2 ^ a * 11 ^ j * d) ∧
+      (∀ d ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), ∀ e ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), d ∣ y + 1 → e ∣ y + 1 → d = e) ∧
+      ((∀ d ∈ ({p, q, r, s, t, u, v, w} : Finset ℕ), ¬ d ∣ y + 1) →
+        ∀ d : ℕ, d.Prime → d ≠ 2 → d ≠ 11 → d ∣ y + 1 → d ∈ C) := by
+  let C := coreWith2179742219647188991 b
+  let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+  change (∀ (D : Finset ℕ) (j L : ℕ), D ⊆ P → D.card = C.card + j →
+    (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
+    (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j)) → _
+  intro hTail
+  apply refined_far_nine_of_tail_cap_with_correction h hS hm4 he4 hb hCore hAbsent
+  intro D j L hDP hCard hSmall hL hLHi hFloor
+  calc
+    (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j) :=
+      hTail D j L hDP hCard hSmall hL hLHi hFloor
+    _ = W L ^ (12 - j) * 1 := (mul_one _).symm
+    _ ≤ W L ^ (12 - j) * ((1 : ℚ) + 1 / 10 ^ 38) :=
+      mul_le_mul_of_nonneg_left (by decide +kernel)
+        (pow_nonneg (zero_le_one.trans (weight_one L)) _)
+
+#print axioms refined_far_nine_of_tail_cap_with_correction
 #print axioms refined_far_nine_of_tail_cap
 
 end OMA.Erdos1052Z11RefinedFarNineWithTailCap

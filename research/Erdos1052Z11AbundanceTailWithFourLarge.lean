@@ -6,21 +6,21 @@ open scoped BigOperators
 open private W weight_one from Erdos1052Z11Without240283
 open private weight_antitone_of_pos from Erdos1052Z11SingleExteriorGap
 
+private theorem weight_product_le_of_floor {S : Finset ℕ} {L : ℕ}
+    (hL : 0 < L) (hFloor : ∀ p ∈ S, L ≤ p) : (∏ p ∈ S, W p) ≤ W L ^ S.card := calc
+  _ ≤ ∏ _p ∈ S, W L := Finset.prod_le_prod (fun p _ => zero_le_one.trans (weight_one p))
+    (fun p hp => weight_antitone_of_pos hL (hFloor p hp))
+  _ = _ := Finset.prod_const _
+
 private theorem abundance_tail_le_pow_of_grouped_weights {Q H : Finset ℕ} {B L k : ℕ}
     (hH : H ⊆ Q) (hCard : Q.card + 1 ≤ k + H.card)
     (hBig : ∀ p ∈ H, B ≤ p) (hB : 0 < B) (hL : 0 < L)
     (hFloor : ∀ p ∈ Q, L ≤ p) (hGroup : W B ^ H.card ≤ W L) :
     (∏ p ∈ Q, W p) ≤ W L ^ k := by
   have hNonneg (p : ℕ) : 0 ≤ W p := zero_le_one.trans (weight_one p)
-  have hLarge : (∏ p ∈ H, W p) ≤ W L := calc
-    _ ≤ ∏ _p ∈ H, W B := Finset.prod_le_prod (fun p _ => hNonneg p)
-      (fun p hp => weight_antitone_of_pos hB (hBig p hp))
-    _ = W B ^ H.card := Finset.prod_const _
-    _ ≤ W L := hGroup
-  have hOther : (∏ p ∈ Q \ H, W p) ≤ W L ^ (Q \ H).card := calc
-    _ ≤ ∏ _p ∈ Q \ H, W L := Finset.prod_le_prod (fun p _ => hNonneg p)
-      (fun p hp => weight_antitone_of_pos hL (hFloor p (Finset.mem_sdiff.mp hp).1))
-    _ = W L ^ (Q \ H).card := Finset.prod_const _
+  have hLarge : (∏ p ∈ H, W p) ≤ W L := (weight_product_le_of_floor hB hBig).trans hGroup
+  have hOther : (∏ p ∈ Q \ H, W p) ≤ W L ^ (Q \ H).card :=
+    weight_product_le_of_floor hL fun p hp => hFloor p (Finset.mem_sdiff.mp hp).1
   have hCount : (Q \ H).card + 1 ≤ k := by
     have hSize := Finset.card_sdiff_add_card_eq_card hH
     omega
@@ -91,5 +91,26 @@ theorem abundance_tail_le_pow_of_five_large_at_eleventh_cut {Q H : Finset ℕ}
     (by decide) (by decide) hFloor ?_
   rw [hHCard]
   decide +kernel
+
+/-- Four large weights can be absorbed into a fixed multiplicative correction. -/
+theorem abundance_tail_le_pow_of_four_large_with_correction {Q H : Finset ℕ} {L k : ℕ}
+    (hH : H ⊆ Q) (hHCard : H.card = 4) (hCard : Q.card ≤ k + 4)
+    (hBig : ∀ p ∈ H, 10 ^ 39 ≤ p) (hL : 0 < L) (hFloor : ∀ p ∈ Q, L ≤ p) :
+    (∏ p ∈ Q, W p) ≤ W L ^ k * ((1 : ℚ) + 1 / 10 ^ 38) := by
+  have hLarge : (∏ p ∈ H, W p) ≤ (1 : ℚ) + 1 / 10 ^ 38 := calc
+    _ ≤ W (10 ^ 39) ^ H.card := weight_product_le_of_floor (by decide) hBig
+    _ = W (10 ^ 39) ^ 4 := by rw [hHCard]
+    _ ≤ _ := by decide +kernel
+  have hOtherCard : (Q \ H).card ≤ k := by
+    have hSize := Finset.card_sdiff_add_card_eq_card hH
+    omega
+  have hOther : (∏ p ∈ Q \ H, W p) ≤ W L ^ k := calc
+    _ ≤ W L ^ (Q \ H).card :=
+      weight_product_le_of_floor hL fun p hp => hFloor p (Finset.mem_sdiff.mp hp).1
+    _ ≤ _ := pow_le_pow_right₀ (weight_one L) hOtherCard
+  rw [← Finset.prod_sdiff hH]
+  exact mul_le_mul hOther hLarge
+    (Finset.prod_nonneg fun p _ => zero_le_one.trans (weight_one p))
+    (pow_nonneg (zero_le_one.trans (weight_one L)) _)
 
 end OMA.Erdos1052Z11AbundanceTailWithFourLarge
