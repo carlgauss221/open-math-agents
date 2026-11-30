@@ -115,9 +115,14 @@ private theorem nine_prefix_product_bound {p q r s t u v w y : ℕ}
         (Nat.mul_le_mul ht.le (Nat.mul_le_mul hs.le (Nat.mul_le_mul hr.le (Nat.mul_le_mul hq.le hp.le)))))))
     _ ≤ _ := by decide +kernel
 
-/-- Three large exteriors suffice to transfer the certified tenth cut.
-Stronger bounds on the three exteriors after the nine-prime prefix transfer the eleventh cut. -/
-theorem far_fourteen_prefix_bounds {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+private theorem tail_card_after_prefix {P C D : Finset ℕ} {j : ℕ}
+    (hCP : C ⊆ P) (hCount : (P \ C).card ≤ 14) (hDP : D ⊆ P)
+    (hDC : D.card = C.card + j) : (P \ D).card ≤ (12 - j) + 2 := by
+  have hSizeC := Finset.card_sdiff_add_card_eq_card hCP
+  have hSizeD := Finset.card_sdiff_add_card_eq_card hDP
+  omega
+
+private theorem far_prefix_bounds_with_tail_cap {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
@@ -125,30 +130,24 @@ theorem far_fourteen_prefix_bounds {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n
     let C := coreWith2179742219647188991 b
     let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
     let T := P \ C
-    T.card ≤ 14 → (∃ H ⊆ T, H.card = 3 ∧ ∀ p ∈ H, 10 ^ 39 ≤ p) →
+    (∀ (D : Finset ℕ), D ⊆ P → D.card = C.card + 9 →
+      (∀ p ∈ D \ C, p < 10 ^ 39) → (P \ D).Nonempty) →
+    (∀ (D : Finset ℕ) (j L : ℕ), D ⊆ P → D.card = C.card + j →
+      (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
+      (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j)) →
     (∃ U ⊆ T, U.card = 10 ∧ (∀ p ∈ U, p < 52 * 10 ^ 28) ∧
       (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 806) ∧
-    ((∀ U ⊆ T, U.card = 9 → (∀ p ∈ U, p < 10 ^ 39) → (∏ p ∈ U, p) ≤ 7 * 10 ^ 213 →
+    (T.card ≤ 14 → (∀ U ⊆ T, U.card = 9 → (∀ p ∈ U, p < 10 ^ 39) → (∏ p ∈ U, p) ≤ 7 * 10 ^ 213 →
       ∃ H ⊆ T, H.card = 3 ∧ ∀ p ∈ H, 4 * 10 ^ 60 ≤ p) →
     ∃ U ⊆ T, U.card = 11 ∧ (∀ p ∈ U, p < 5 * 10 ^ 59) ∧
       (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 1004 ∧ (∏ p ∈ U, p) ≤ 10 ^ 304) := by
   let C := coreWith2179742219647188991 b
   let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
   let T := P \ C
-  change T.card ≤ 14 → _
-  rintro hCount ⟨H, hH, hHCard, hHBig⟩
+  change (∀ (D : Finset ℕ), D ⊆ P → D.card = C.card + 9 →
+      (∀ p ∈ D \ C, p < 10 ^ 39) → (P \ D).Nonempty) → _
+  intro hNext hTail
   obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
-  have hCardAfter (D : Finset ℕ) (j : ℕ) (hDP : D ⊆ P) (hDC : D.card = C.card + j) :
-      (P \ D).card ≤ (12 - j) + 2 := by
-    have hSizeC : T.card + C.card = P.card := Finset.card_sdiff_add_card_eq_card hCoreP
-    have hSizeD := Finset.card_sdiff_add_card_eq_card hDP
-    omega
-  have hTail (D : Finset ℕ) (j L : ℕ) (hDP : D ⊆ P) (hDC : D.card = C.card + j)
-      (hSmall : ∀ p ∈ D \ C, p < 10 ^ 39) (hL : 0 < L) (hLHi : L ≤ 10 ^ 30)
-      (hFloor : ∀ p ∈ P \ D, L ≤ p) :
-      (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j) := by
-    exact abundance_tail_le_pow_of_three_large (large_exteriors_after_prefix hH hHBig hSmall)
-      hHCard (hCardAfter D j hDP hDC) hHBig hL hLHi hFloor
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, v, hv, w, hw, y, hy,
     hPair, hrList, hsList, htList, huList, hvList, hwList, hsFloor, htFloor, huFloor,
     hpq, hqr, hrs, hst, htu, huv, hvw, hwy, htHi, huHi, hvHi, hwHi, hyHi,
@@ -365,10 +364,7 @@ theorem far_fourteen_prefix_bounds {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n
   have hChecks := twelve_prefix_checks hb hPair hrList hsList htList huList hvList hwList hyList hsFloor
     hqr hrs hst htu huv hvw hwy htHi huHi hvHi hyHi hDisjoint hvEligible hwEligible hyEligible
     hF1 hF2 hF3 hF4 hF5 hF6 hF7 hF8 hF9
-  have hNonempty : (P \ D9).Nonempty := by
-    have hHNE : H.Nonempty := Finset.card_pos.mp (by rw [hHCard]; decide)
-    obtain ⟨p, hp⟩ := hHNE
-    exact ⟨p, large_exteriors_after_prefix hH hHBig (fun a ha => (hSmall9 a ha).trans_lt hy39) hp⟩
+  have hNonempty := hNext D9 hD9P hD9Card (fun a ha => (hSmall9 a ha).trans_lt hy39)
   obtain ⟨x, hx, hxMin⟩ := exists_least_exterior hNonempty
   let L : ℕ := 52 * 10 ^ 28
   have hxHi : x < L := by
@@ -423,7 +419,7 @@ theorem far_fourteen_prefix_bounds {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n
     ten_prefix_properties hC9 hD9P hD9Card hx hxHi
       (fun a ha => (hSmall9 a ha).trans_lt hyL) hSum9 hVx
   refine ⟨⟨U10, hU10, hU10Card, hU10Small, hU10Weight⟩, ?_⟩
-  intro hImprove
+  intro hCount hImprove
   have hPairCuts : ∀ b ∈ partners, ∀ a ∈ weightedSecondPairs b,
       a.1 < 6 * 10 ^ 20 ∧ a.2 < 9 * 10 ^ 20 := by decide +kernel
   have hCorePos : 0 < (∏ a ∈ C, a) :=
@@ -478,7 +474,7 @@ theorem far_fourteen_prefix_bounds {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n
   have hzHi : z < K := by
     by_contra! hFloor
     have hBound := abundance_tail_le_pow_of_three_large_at_eleventh_cut hGAfter hGCard
-      (hCardAfter D10 10 hD10P hD10Card) hGBig
+      (tail_card_after_prefix hCoreP hCount hD10P hD10Card) hGBig
       (fun a ha => hFloor.trans (hzMin a ha))
     have hUpper := abundance_upper_of_tail_bound hm he hD10P hAbundance hBound
     change 2 ≤ seedRatio 382 78 * (∏ a ∈ insert x D9, W a) * W K ^ 2 at hUpper
@@ -500,6 +496,71 @@ theorem far_fourteen_prefix_bounds {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n
     exact (Nat.add_le_add hzWeight hU10Weight).trans (by decide)
   · rw [Finset.prod_insert hzOut, show U10 = insert x U9 from rfl, Finset.prod_insert hxNot]
     exact (Nat.mul_le_mul hzHi.le (Nat.mul_le_mul hxHi.le hProd9Bound)).trans (by decide +kernel)
+
+/-- The certified tenth cutoff follows from the tail weight bound and the existence of a tenth exterior. -/
+theorem far_tenth_bound_of_tail_cap {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let C := coreWith2179742219647188991 b
+    let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+    let T := P \ C
+    10 ≤ T.card →
+    (∀ (D : Finset ℕ) (j L : ℕ), D ⊆ P → D.card = C.card + j →
+      (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
+      (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j)) →
+    (∃ U ⊆ T, U.card = 10 ∧ (∀ p ∈ U, p < 52 * 10 ^ 28) ∧
+      (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 806) := by
+  let C := coreWith2179742219647188991 b
+  let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+  let T := P \ C
+  change 10 ≤ T.card → _
+  intro hCardLo hTail
+  obtain ⟨_, _, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
+  have hNext (D : Finset ℕ) (hDP : D ⊆ P) (hDC : D.card = C.card + 9)
+      (_hSmall : ∀ p ∈ D \ C, p < 10 ^ 39) : (P \ D).Nonempty := by
+    have hSizeC : T.card + C.card = P.card := Finset.card_sdiff_add_card_eq_card hCoreP
+    have hSizeD := Finset.card_sdiff_add_card_eq_card hDP
+    exact Finset.card_pos.mp (by omega)
+  exact (far_prefix_bounds_with_tail_cap h hS hm4 he4 hb hCore hAbsent hNext hTail).1
+
+/-- Three large exteriors suffice to transfer the certified tenth cut.
+Stronger bounds on the three exteriors after the nine-prime prefix transfer the eleventh cut. -/
+theorem far_fourteen_prefix_bounds {n b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let C := coreWith2179742219647188991 b
+    let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+    let T := P \ C
+    T.card ≤ 14 → (∃ H ⊆ T, H.card = 3 ∧ ∀ p ∈ H, 10 ^ 39 ≤ p) →
+    (∃ U ⊆ T, U.card = 10 ∧ (∀ p ∈ U, p < 52 * 10 ^ 28) ∧
+      (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 806) ∧
+    ((∀ U ⊆ T, U.card = 9 → (∀ p ∈ U, p < 10 ^ 39) → (∏ p ∈ U, p) ≤ 7 * 10 ^ 213 →
+      ∃ H ⊆ T, H.card = 3 ∧ ∀ p ∈ H, 4 * 10 ^ 60 ≤ p) →
+    ∃ U ⊆ T, U.card = 11 ∧ (∀ p ∈ U, p < 5 * 10 ^ 59) ∧
+      (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 1004 ∧ (∏ p ∈ U, p) ≤ 10 ^ 304) := by
+  let C := coreWith2179742219647188991 b
+  let P := (n.primeFactors.erase 2).filter (fun x => ¬ x ∈ ({11} : Finset ℕ))
+  let T := P \ C
+  change T.card ≤ 14 → _
+  rintro hCount ⟨H, hH, hHCard, hHBig⟩
+  obtain ⟨_, _, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
+  have hNext (D : Finset ℕ) (_hDP : D ⊆ P) (_hDC : D.card = C.card + 9)
+      (hSmall : ∀ p ∈ D \ C, p < 10 ^ 39) : (P \ D).Nonempty := by
+    have hHNE : H.Nonempty := Finset.card_pos.mp (by rw [hHCard]; decide)
+    obtain ⟨p, hp⟩ := hHNE
+    exact ⟨p, large_exteriors_after_prefix hH hHBig hSmall hp⟩
+  have hTail (D : Finset ℕ) (j L : ℕ) (hDP : D ⊆ P) (hDC : D.card = C.card + j)
+      (hSmall : ∀ p ∈ D \ C, p < 10 ^ 39) (hL : 0 < L) (hLHi : L ≤ 10 ^ 30)
+      (hFloor : ∀ p ∈ P \ D, L ≤ p) :
+      (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j) := by
+    exact abundance_tail_le_pow_of_three_large (large_exteriors_after_prefix hH hHBig hSmall)
+      hHCard (tail_card_after_prefix hCoreP hCount hDP hDC) hHBig hL hLHi hFloor
+  have hBoth := far_prefix_bounds_with_tail_cap h hS hm4 he4 hb hCore hAbsent hNext hTail
+  exact ⟨hBoth.1, hBoth.2 hCount⟩
 
 /-- Four large exteriors make the certified twelve-exterior prefix cuts
 applicable in the far fourteen-exterior window when the binary half-exponent is composite. -/
