@@ -22,7 +22,7 @@ set_option exponentiation.threshold 512
 
 /-- If all prime factors of the eleven seed are small, at least nine of the
 small exteriors contribute exactly one to the binary valuation. -/
-theorem core45_twenty_small_binary_budget_without_large_eleven {n b : ℕ}
+theorem core45_small_binary_budget_without_large_eleven {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -34,9 +34,9 @@ theorem core45_twenty_small_binary_budget_without_large_eleven {n b : ℕ}
     let Y := (1 + 11 ^ n.factorization 11) / 122
     let E := G.filter (fun p => p ∣ Y)
     let U := S.filter (fun p => p ∣ Y)
-    T.card ≤ 20 → G.card = 4 → E.card = 0 →
-      9 ≤ U.card ∧ (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ 1059 := by
-  intro P T S G Y E U hCount hG hE
+    E.card = 0 →
+      9 ≤ U.card ∧ (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ 9 + 150 * (S.card - 9) := by
+  intro P T S G Y E U hE
   let e := n.factorization 11
   let X := (2 ^ padicValNat 2 n + 1) / 5
   let w (p : ℕ) := padicValNat 2 (p + 1)
@@ -81,10 +81,6 @@ theorem core45_twenty_small_binary_budget_without_large_eleven {n b : ℕ}
         Nat.pow_le_pow_right (by decide : 0 < (10 : ℕ) ^ 45) (by omega)
       _ = _ := by decide +kernel
     exact hYLo.not_ge (hYProduct ▸ hProdLe)
-  have hSumCard : S.card + G.card = T.card := by
-    simpa only [S, G, not_le] using
-      Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
-  have hSCard : S.card ≤ 16 := by omega
   have h122 : 122 ∣ 1 + 11 ^ e := by
     rw [Nat.add_comm 1]
     exact (by decide : 122 ∣ (11 : ℕ) ^ (2 * 1) + 1).trans
@@ -113,8 +109,33 @@ theorem core45_twenty_small_binary_budget_without_large_eleven {n b : ℕ}
   have hCards := Finset.card_le_card hUS
   have hPartition : (∑ p ∈ S \ U, w p) + ∑ p ∈ U, w p = ∑ p ∈ S, w p :=
     Finset.sum_sdiff hUS
-  exact ⟨hUCard, by change (∑ p ∈ S, w p) ≤ 1059; omega⟩
+  exact ⟨hUCard, by change (∑ p ∈ S, w p) ≤ 9 + 150 * (S.card - 9); omega⟩
 
+/-- With exactly four large exteriors, the small-exterior valuation budget is 1059. -/
+theorem core45_twenty_small_binary_budget_without_large_eleven {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let Y := (1 + 11 ^ n.factorization 11) / 122
+    let E := G.filter (fun p => p ∣ Y)
+    let U := S.filter (fun p => p ∣ Y)
+    T.card ≤ 20 → G.card = 4 → E.card = 0 →
+      9 ≤ U.card ∧ (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ 1059 := by
+  intro P T S G Y E U hCount hG hE
+  obtain ⟨hU, hWeight⟩ :=
+    core45_small_binary_budget_without_large_eleven h hS hm4 he4 hb hCore hE
+  change (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ 9 + 150 * (S.card - 9) at hWeight
+  have hSumCard : S.card + G.card = T.card := by
+    simpa only [S, G, not_le] using
+      Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
+  exact ⟨hU, by omega⟩
+
+#print axioms core45_small_binary_budget_without_large_eleven
 #print axioms core45_twenty_small_binary_budget_without_large_eleven
 
 end OMA.Erdos1052Z11Core45TwentyNoLargeEleven

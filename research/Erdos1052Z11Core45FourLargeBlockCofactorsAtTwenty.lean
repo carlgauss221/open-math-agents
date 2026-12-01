@@ -9,6 +9,8 @@ open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (coreWith2179742219647188991)
 open OMA.Erdos1052Z11Core45FourLargeAtTwenty (core45_four_large_at_twenty)
+open OMA.Erdos1052Z11Core45FourLargeAtTwentyExponents (core45_four_large_at_twenty_exponents)
+open OMA.Erdos1052Z11NearEighteenBinaryHalfCatalog (nearEighteenBinaryHalfIndices)
 open OMA.Erdos1052Z11Core45FourLargeSuccessorsAtTwenty (core45_four_large_binary_successors_at_twenty)
 open OMA.Erdos1052Z11Core45FourLargeAtTwentyBinarySplit
 open OMA.Erdos1052Z11FarBinarySuccessorProductsWithoutLarge (core45_far_binary_successor_cofactors_without_large)
@@ -55,8 +57,8 @@ private theorem no_single_large_factor {C x d A j k cap : ℕ}
 
 /-- Disjoint supports bound the joint cofactor product of the two Sophie
 blocks and their large factors' successors. If both blocks satisfy the residue
-bounds at the square-root cap, the four-large case is impossible. -/
-theorem core45_four_large_impossible_with_block_caps_at_twenty {n b cap : ℕ}
+bounds at the square-root cap, one binary successor uses a large exterior. -/
+theorem core45_two_large_binary_impossible_with_block_caps_at_twenty {n b cap : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -65,20 +67,20 @@ theorem core45_four_large_impossible_with_block_caps_at_twenty {n b cap : ℕ}
     let T := P \ coreWith2179742219647188991 b
     let G := T.filter (fun p => 10 ^ 45 < p)
     let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let B := G.filter (fun p => p ∣ (2 ^ padicValNat 2 n + 1) / 5)
     let C := sophieNormalizedBlock (padicValNat 2 n / 2)
-    T.card ≤ 20 → G.card = 4 → 10 ^ 194 * (∏ p ∈ S, p) ≤ cap * cap →
+    T.card ≤ 20 → 4 ≤ G.card → B.card = 2 → padicValNat 2 n / 2 ∈ nearEighteenBinaryHalfIndices →
+      (∀ p ∈ B, ∀ q ∈ G, ¬ q ∣ p + 1) → 10 ^ 194 * (∏ p ∈ S, p) ≤ cap * cap →
       (∀ sign : Bool, ∃ k : ℕ,
         C sign % 11 ^ k + cap < 11 ^ k ∧ 2 * 11 ^ (k - 1) * cap < C sign) → False := by
-  intro P T G S C hCount hG hJoint hResidues
+  intro P T G S B C hCount hG hBCard hIndex hNoLarge hJoint hResidues
   let m := padicValNat 2 n
   let e := n.factorization 11
   let X := (2 ^ m + 1) / 5
-  let B := G.filter (fun p => p ∣ X)
   let U (sign : Bool) := S.filter (fun p => p ∣ C sign)
   let F := free b ∪ S
-  have hNoLarge := core45_four_large_binary_successors_at_twenty h hS hm4 he4 hb hCore hCount hG
   obtain ⟨hC, hUDisjoint, x, y, hx, hy, hxy, hCx, hCy⟩ :=
-    core45_four_large_at_twenty_binary_split h hS hm4 he4 hb hCore hCount hG
+    core45_two_large_binary_at_twenty_split h hS hm4 he4 hb hCore hCount hG hBCard hIndex
   change C true * C false = X at hC
   change Disjoint (U true) (U false) at hUDisjoint
   change C true = (∏ p ∈ U true, p) * x at hCx
@@ -162,6 +164,27 @@ theorem core45_four_large_impossible_with_block_caps_at_twenty {n b cap : ℕ}
       (Nat.mul_lt_mul_of_pos_right (lt_of_not_ge hxSmall) hyPos)
   exact hBig.not_ge hBound
 
+theorem core45_four_large_impossible_with_block_caps_at_twenty {n b cap : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let C := sophieNormalizedBlock (padicValNat 2 n / 2)
+    T.card ≤ 20 → G.card = 4 → 10 ^ 194 * (∏ p ∈ S, p) ≤ cap * cap →
+      (∀ sign : Bool, ∃ k : ℕ,
+        C sign % 11 ^ k + cap < 11 ^ k ∧ 2 * 11 ^ (k - 1) * cap < C sign) → False := by
+  intro P T G S C hCount hG hJoint hResidues
+  have hBCard := ((core45_four_large_at_twenty h hS hm4 he4 hb hCore hCount).2 hG).1
+  have hIndex := (core45_four_large_at_twenty_exponents h hS hm4 he4 hb hCore hCount hG).2.2
+  have hNoLarge := core45_four_large_binary_successors_at_twenty h hS hm4 he4 hb hCore hCount hG
+  exact core45_two_large_binary_impossible_with_block_caps_at_twenty h hS hm4 he4 hb hCore
+    hCount (show 4 ≤ G.card by omega) hBCard hIndex hNoLarge hJoint hResidues
+
+#print axioms core45_two_large_binary_impossible_with_block_caps_at_twenty
 #print axioms core45_four_large_impossible_with_block_caps_at_twenty
 
 end OMA.Erdos1052Z11Core45FourLargeBlockCofactorsAtTwenty

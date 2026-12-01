@@ -14,8 +14,8 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts)
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
 open private supported_eleven from Erdos1052Z11UniqueSource862117
 
-/-- At four large exteriors, neither binary successor can contain a large exterior factor. -/
-theorem core45_four_large_binary_successors_at_twenty {n b : ℕ}
+/-- If the large nonseed is unique, no large binary successor can contain a large exterior factor. -/
+theorem core45_single_large_nonseed_no_binary_supplier_at_twenty {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -25,11 +25,10 @@ theorem core45_four_large_binary_successors_at_twenty {n b : ℕ}
     let G := T.filter (fun p => 10 ^ 45 < p)
     let m := padicValNat 2 n
     let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
-    T.card ≤ 20 → G.card = 4 → ∀ p ∈ B, ∀ q ∈ G, ¬ q ∣ p + 1 := by
-  intro P T G m B hCount hG p hp q hq hDiv
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ n.factorization 11)
+    T.card ≤ 20 → N.card = 1 → ∀ p ∈ B, ∀ q ∈ G, ¬ q ∣ p + 1 := by
+  intro P T G m B N hCount hN p hp q hq hDiv
   let e := n.factorization 11
-  let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
-  have hN : N.card = 1 := ((core45_four_large_at_twenty h hS hm4 he4 hb hCore hCount).2 hG).2.2
   have hGP : G ⊆ P := (Finset.filter_subset _ _).trans Finset.sdiff_subset
   have hpG := Finset.mem_of_mem_filter _ hp
   have hpP := hGP hpG
@@ -51,6 +50,23 @@ theorem core45_four_large_binary_successors_at_twenty {n b : ℕ}
   exact hReject q hqN (by change m / 3 - 0 ≤ padicValNat 2 (q + 1); omega)
     p hpG hDiv ((Finset.mem_filter.mp hp).2.trans (Nat.div_dvd_of_dvd (five_dvd_binary_seed hm4)))
 
+/-- At four large exteriors, neither binary successor can contain a large exterior factor. -/
+theorem core45_four_large_binary_successors_at_twenty {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
+    T.card ≤ 20 → G.card = 4 → ∀ p ∈ B, ∀ q ∈ G, ¬ q ∣ p + 1 := by
+  intro P T G m B hCount hG
+  exact core45_single_large_nonseed_no_binary_supplier_at_twenty h hS hm4 he4 hb hCore hCount
+    (((core45_four_large_at_twenty h hS hm4 he4 hb hCore hCount).2 hG).2.2)
+
+#print axioms core45_single_large_nonseed_no_binary_supplier_at_twenty
 #print axioms core45_four_large_binary_successors_at_twenty
 
 end OMA.Erdos1052Z11Core45FourLargeSuccessorsAtTwenty

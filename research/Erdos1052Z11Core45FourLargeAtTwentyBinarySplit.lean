@@ -2,6 +2,7 @@ import Erdos1052Z11Core45FourLargeAtTwenty
 import Erdos1052Z11Core45FourLargeAtTwentyExponents
 import Erdos1052Z11FarFourLargeAtTwentyResidues
 import Erdos1052Z11NearNormalizedSophieBlocks
+import Erdos1052Z11NearEighteenBinaryHalfCatalog
 import Batteries.Tactic.OpenPrivate
 
 namespace OMA.Erdos1052Z11Core45FourLargeAtTwentyBinarySplit
@@ -15,6 +16,7 @@ open OMA.Erdos1052Z11Core45BinaryAtTwenty (core45_binary_half_ge_2657)
 open OMA.Erdos1052Z11FarFourLargeAtTwentyResidues (far_four_large_at_twenty_residues_of_mem)
 open OMA.Erdos1052Z11NearSophieSuccessorRows (sophieNormalizedBlock sophie_normalized_block_eq)
 open OMA.Erdos1052Z11NearNormalizedSophieBlocks (normalized_sophie_blocks_large_product)
+open OMA.Erdos1052Z11NearEighteenBinaryHalfCatalog (nearEighteenBinaryHalfIndices)
 open OMA.Erdos1052Z11BinaryHalfModEight (core45_binary_half_mod_eight_one_or_three)
 open OMA.Erdos1052Z11ExteriorSeedFactors (core45_seed_quotients_dvd_exterior)
 open OMA.Erdos1052Z11ExteriorSeedQuotients (coprime_of_mul_dvd_prime_product)
@@ -26,10 +28,10 @@ set_option maxRecDepth 18000
 set_option maxHeartbeats 8000000
 set_option exponentiation.threshold 5000
 
-/-- With four large exterior primes, each Sophie block has exactly one
-of the two large binary factors. The remaining prime factors of the blocks
-lie in disjoint subsets of the small exteriors. -/
-theorem core45_four_large_at_twenty_binary_split {n b : ℕ}
+/-- If there are two large binary factors, each Sophie block contains one of
+them. The other prime factors belong to disjoint subsets of the small
+exteriors. -/
+theorem core45_two_large_binary_at_twenty_split {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -43,11 +45,11 @@ theorem core45_four_large_at_twenty_binary_split {n b : ℕ}
     let B := G.filter (fun p => p ∣ X)
     let C := sophieNormalizedBlock (m / 2)
     let U := fun sign => S.filter (fun p => p ∣ C sign)
-    T.card ≤ 20 → G.card = 4 →
+    T.card ≤ 20 → 4 ≤ G.card → B.card = 2 → m / 2 ∈ nearEighteenBinaryHalfIndices →
       C true * C false = X ∧ Disjoint (U true) (U false) ∧
         ∃ x y : ℕ, x ∈ B ∧ y ∈ B ∧ x ≠ y ∧
           C true = (∏ p ∈ U true, p) * x ∧ C false = (∏ p ∈ U false, p) * y := by
-  intro P T S G m X B C U hCount hG
+  intro P T S G m X B C U hCount hG hBCard hsCatalog
   have hPartition : S.card + G.card = T.card := by
     simpa only [S, G, not_le] using
       Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
@@ -64,10 +66,6 @@ theorem core45_four_large_at_twenty_binary_split {n b : ℕ}
   have hPrime (p : ℕ) (hp : p ∈ T) : p.Prime := (hP p (Finset.mem_sdiff.mp hp).1).1
   have hST : S ⊆ T := Finset.filter_subset _ _
   have hBT : B ⊆ T := (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
-  have hBCard : B.card = 2 :=
-    ((core45_four_large_at_twenty h hS hm4 he4 hb hCore hCount).2 hG).1
-  have hsCatalog :=
-    (core45_four_large_at_twenty_exponents h hS hm4 he4 hb hCore hCount hG).2.2
   have hsLo : 2503 ≤ m / 2 :=
     (by decide : 2503 ≤ 2657).trans (core45_binary_half_ge_2657 h hS hm4 he4 hb hCore)
   have hsOdd : Odd (m / 2) := Nat.odd_iff.mpr (by omega)
@@ -146,6 +144,36 @@ theorem core45_four_large_at_twenty_binary_split {n b : ℕ}
     hFactor true hxB hyB hxC hyC hPair,
     hFactor false hyB hxB hyC hxC (hPair.trans (Finset.pair_comm _ _))⟩
 
+/-- With four large exterior primes, each Sophie block has exactly one
+of the two large binary factors. The remaining prime factors of the blocks
+lie in disjoint subsets of the small exteriors. -/
+theorem core45_four_large_at_twenty_binary_split {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let X := (2 ^ m + 1) / 5
+    let B := G.filter (fun p => p ∣ X)
+    let C := sophieNormalizedBlock (m / 2)
+    let U := fun sign => S.filter (fun p => p ∣ C sign)
+    T.card ≤ 20 → G.card = 4 →
+      C true * C false = X ∧ Disjoint (U true) (U false) ∧
+        ∃ x y : ℕ, x ∈ B ∧ y ∈ B ∧ x ≠ y ∧
+          C true = (∏ p ∈ U true, p) * x ∧ C false = (∏ p ∈ U false, p) * y := by
+  intro P T S G m X B C U hCount hG
+  have hBCard : B.card = 2 :=
+    ((core45_four_large_at_twenty h hS hm4 he4 hb hCore hCount).2 hG).1
+  have hsCatalog :=
+    (core45_four_large_at_twenty_exponents h hS hm4 he4 hb hCore hCount hG).2.2
+  exact core45_two_large_binary_at_twenty_split h hS hm4 he4 hb hCore hCount
+    hG.ge hBCard hsCatalog
+
+#print axioms core45_two_large_binary_at_twenty_split
 #print axioms core45_four_large_at_twenty_binary_split
 
 end OMA.Erdos1052Z11Core45FourLargeAtTwentyBinarySplit

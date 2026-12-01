@@ -33,9 +33,9 @@ set_option maxRecDepth 12000
 set_option maxHeartbeats 6000000
 set_option exponentiation.threshold 1024
 
-/-- The six short exteriors give a product bound for the small exteriors when
-there are at most twenty exteriors and four large ones. -/
-theorem core45_near_four_large_at_twenty_small_product {n b c : ℕ}
+/-- The close prime and the first five exterior primes give a product bound
+for any upper bound on the small-prime count. -/
+theorem core45_near_small_product_of_card {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -44,15 +44,10 @@ theorem core45_near_four_large_at_twenty_small_product {n b c : ℕ}
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     let S := T.filter (fun p => p ≤ 10 ^ 45)
-    let G := T.filter (fun p => 10 ^ 45 < p)
-    T.card ≤ 20 → G.card = 4 → S.card ≤ 16 ∧ (∏ p ∈ S, p) ≤ 10 ^ 593 := by
-  intro P T S G hCount hG
+    ∀ k : ℕ, S.card ≤ k → (∏ p ∈ S, p) ≤ 10 ^ (45 * (k - 6) + 143) := by
+  intro P T S k hSmallCard
   let C := coreWith2179742219647188991 b
   let D := insert c C
-  have hPartition : S.card + G.card = T.card := by
-    simpa only [S, G, not_le] using
-      Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
-  have hSmallCard : S.card ≤ 16 := by omega
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, hpList, hqList, hrList, hsList, _,
       hpq, hqr, hrs, hst, _, htHi, _, _, _, _, _⟩ :=
     near_fifth_exterior_cases h hS hm4 he4 hb hCore hc hcD
@@ -125,19 +120,37 @@ theorem core45_near_four_large_at_twenty_small_product {n b c : ℕ}
         Nat.mul_le_mul hcHi (Nat.mul_le_mul hpHi (Nat.mul_le_mul hqHi.le
           (Nat.mul_le_mul hrHi.le (Nat.mul_le_mul hsHi.le htHi.le))))
       _ ≤ _ := by decide +kernel
-  have hRestCount : (S \ U).card ≤ 10 := by
+  have hRestCount : (S \ U).card ≤ k - 6 := by
     rw [Finset.card_sdiff_of_subset hUS, hUCard]
     omega
-  have hRestProd : (∏ x ∈ S \ U, x) ≤ ((10 : ℕ) ^ 45) ^ 10 := calc
+  have hRestProd : (∏ x ∈ S \ U, x) ≤ ((10 : ℕ) ^ 45) ^ (k - 6) := calc
     _ ≤ ∏ _x ∈ S \ U, (10 : ℕ) ^ 45 :=
       Finset.prod_le_prod' fun x hx => (Finset.mem_filter.mp (Finset.mem_sdiff.mp hx).1).2
     _ = ((10 : ℕ) ^ 45) ^ (S \ U).card := Finset.prod_const _
     _ ≤ _ := Nat.pow_le_pow_right (by decide) hRestCount
-  refine ⟨hSmallCard, ?_⟩
   rw [← Finset.prod_sdiff hUS]
   calc
-    _ ≤ ((10 : ℕ) ^ 45) ^ 10 * 10 ^ 143 := Nat.mul_le_mul hRestProd hUProd
-    _ = 10 ^ 593 := by rw [← pow_mul, ← pow_add]
+    _ ≤ ((10 : ℕ) ^ 45) ^ (k - 6) * 10 ^ 143 := Nat.mul_le_mul hRestProd hUProd
+    _ = _ := by rw [← pow_mul, ← pow_add]
+
+/-- In the four-large case, at most ten small primes remain after the close prefix. -/
+theorem core45_near_four_large_at_twenty_small_product {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 20 → G.card = 4 → S.card ≤ 16 ∧ (∏ p ∈ S, p) ≤ 10 ^ 593 := by
+  intro P T S G hCount hG
+  have hPartition : S.card + G.card = T.card := by
+    simpa only [S, G, not_le] using
+      Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
+  have hSmallCard : S.card ≤ 16 := by omega
+  exact ⟨hSmallCard, core45_near_small_product_of_card h hS hm4 he4 hb hCore hc hcD 16 hSmallCard⟩
 
 private theorem two_close_products_ge_two : ∀ b ∈ partners, ∀ c ∈ closePrimes,
     ∀ d ∈ closePrimes, d ≠ c →
@@ -171,6 +184,7 @@ theorem core45_near_close_prime_unique {n b c d : ℕ}
     (extend_weight_eq hdPos hdOut (near_weight_eq hb hc hP hDP))
   exact hRaw.not_ge (two_close_products_ge_two b hb c hc d hd hNe)
 
+#print axioms core45_near_small_product_of_card
 #print axioms core45_near_four_large_at_twenty_small_product
 #print axioms core45_near_close_prime_unique
 
