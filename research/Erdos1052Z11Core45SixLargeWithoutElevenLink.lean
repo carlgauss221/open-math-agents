@@ -20,9 +20,39 @@ open private split_successor_clusters from Erdos1052Z11Core45FiveLargeElevenSupp
 set_option maxRecDepth 16000
 set_option maxHeartbeats 7000000
 
-/-- When the three large nonseeds reach only two binary terminal primes,
-they form clusters of one and two members. -/
-theorem core45_six_large_nonseed_weight_le_of_no_eleven_link {n b : ℕ}
+private theorem two_member_cluster_topology {C : Finset ℕ} {v : ℕ} (hCard : C.card = 2)
+    (hNext : ∀ r ∈ C, ∃ z ∈ insert v C, r + 1 ≤ z ∧ r ∣ z + 1) :
+    ∃ p q : ℕ, p ≠ q ∧ C = {p, q} ∧
+      ((p ∣ v + 1 ∧ q ∣ v + 1) ∨ (p ∣ v + 1 ∧ q ∣ p + 1)) := by
+  obtain ⟨a, b, hab, hAB⟩ := Finset.card_eq_two.mp hCard
+  have hOrdered : ∃ p q : ℕ, C = {p, q} ∧ q < p := by
+    by_cases h : b < a
+    · exact ⟨a, b, hAB, h⟩
+    · exact ⟨b, a, hAB.trans (Finset.pair_comm _ _), by omega⟩
+  obtain ⟨p, q, hPair, hOrder⟩ := hOrdered
+  have hpC : p ∈ C := hPair.symm ▸ Finset.mem_insert_self _ _
+  have hqC : q ∈ C := hPair.symm ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
+  have hpDvd : p ∣ v + 1 := by
+    obtain ⟨z, hz, hBefore, hDvd⟩ := hNext p hpC
+    have hzV : z = v := by
+      rcases Finset.mem_insert.mp hz with h | hzC
+      · exact h
+      · rw [hPair] at hzC
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hzC
+        omega
+    exact hzV ▸ hDvd
+  obtain ⟨z, hz, hBefore, hDvd⟩ := hNext q hqC
+  refine ⟨p, q, (ne_of_lt hOrder).symm, hPair, ?_⟩
+  rcases Finset.mem_insert.mp hz with h | hzC
+  · exact Or.inl ⟨hpDvd, h ▸ hDvd⟩
+  · rw [hPair] at hzC
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hzC
+    have hzP : z = p := by omega
+    exact Or.inr ⟨hpDvd, hzP ▸ hDvd⟩
+
+/-- The three large nonseeds split between the two binary suppliers.
+One supplier has one nonseed. The other has two direct links or a two-step chain. -/
+theorem core45_six_large_no_eleven_link_topology {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -37,7 +67,11 @@ theorem core45_six_large_nonseed_weight_le_of_no_eleven_link {n b : ℕ}
     let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
     T.card ≤ 20 → G.card = 6 → B.card = 2 → N.card = 3 →
       (∀ r ∈ N, ∀ y ∈ E, ¬ r ∣ y + 1) →
-      (∑ r ∈ N, padicValNat 2 (r + 1)) ≤ m / 2 + m / 4 + 9 := by
+      (∑ r ∈ N, padicValNat 2 (r + 1)) ≤ m / 2 + m / 4 + 9 ∧
+        ∃ u ∈ B, ∃ v ∈ B, ∃ s ∈ N, ∃ p ∈ N, ∃ q ∈ N,
+          u ≠ v ∧ B = {u, v} ∧ s ≠ p ∧ s ≠ q ∧ p ≠ q ∧ N = {s, p, q} ∧
+          s ∣ u + 1 ∧ padicValNat 2 (s + 1) ≤ m / 4 + 5 ∧
+          ((p ∣ v + 1 ∧ q ∣ v + 1) ∨ (p ∣ v + 1 ∧ q ∣ p + 1)) := by
   intro P T G m e B E N hCount hG hB hN hNoLink
   let S := T.filter (fun p => p ≤ 10 ^ 45)
   let U := S.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
@@ -105,7 +139,7 @@ theorem core45_six_large_nonseed_weight_le_of_no_eleven_link {n b : ℕ}
     exact ⟨q, hq, hDvd⟩
   have hSingle {C : Finset ℕ} {z : ℕ} (hCN : C ⊆ N) (hz : z ∈ B) (hC : C.card = 1)
       (hNextC : ∀ p ∈ C, ∃ q ∈ insert z C, p + 1 ≤ q ∧ p ∣ q + 1) :
-      (∑ p ∈ C, w p) ≤ m / 4 + 5 := by
+      ∃ s, C = {s} ∧ s ∣ z + 1 ∧ w s ≤ m / 4 + 5 := by
     obtain ⟨p, rfl⟩ := Finset.card_eq_one.mp hC
     have hp : p ∈ ({p} : Finset ℕ) := Finset.mem_singleton_self p
     obtain ⟨q, hq, hAfter, hDvd⟩ := hNextC p hp
@@ -115,7 +149,7 @@ theorem core45_six_large_nonseed_weight_le_of_no_eleven_link {n b : ℕ}
       · have hEq := Finset.mem_singleton.mp h
         omega
     subst q
-    rw [Finset.sum_singleton]
+    refine ⟨p, rfl, hDvd, ?_⟩
     by_contra! hHeavy
     change m / 4 + 5 < padicValNat 2 (p + 1) at hHeavy
     exact high_weight_nonseed_supplier_not_binary hm4 (by omega)
@@ -133,14 +167,56 @@ theorem core45_six_large_nonseed_weight_le_of_no_eleven_link {n b : ℕ}
     have hEmpty := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hD)
     rw [hEmpty, Finset.sum_empty] at hBudget
     omega
-  have hTotal : (∑ p ∈ A, w p) + (∑ p ∈ D, w p) ≤ m / 2 + m / 4 + 9 := by
+  have hOriented :
+      ∃ u ∈ B, ∃ v ∈ B, ∃ A D : Finset ℕ,
+        u ≠ v ∧ B = {u, v} ∧ N = A ∪ D ∧ Disjoint A D ∧ A.card = 1 ∧ D.card = 2 ∧
+        (∀ p ∈ A, ∃ q ∈ insert u A, p + 1 ≤ q ∧ p ∣ q + 1) ∧
+        (∀ p ∈ D, ∃ q ∈ insert v D, p + 1 ≤ q ∧ p ∣ q + 1) := by
     by_cases hA : A.card = 1
-    · have hFirst := hSingle hAN huB hA hNextA
-      omega
-    · have hSecond := hSingle hDN hvB (by omega) hNextD
-      omega
-  rw [hSplit, Finset.sum_union hDisjoint]
-  exact hTotal
+    · exact ⟨u, huB, v, hvB, A, D, huv, hBPair, hSplit, hDisjoint, hA, by omega, hNextA, hNextD⟩
+    · exact ⟨v, hvB, u, huB, D, A, huv.symm, hBPair.trans (Finset.pair_comm _ _),
+        hSplit.trans (Finset.union_comm _ _), hDisjoint.symm, by omega, by omega, hNextD, hNextA⟩
+  obtain ⟨x, hxB, y, hyB, C, F, hxy, hBinary, hPart, hSep, hC, hF, hNextC, hNextF⟩ := hOriented
+  have hCN : C ⊆ N := hPart.symm ▸ Finset.subset_union_left
+  have hFN : F ⊆ N := hPart.symm ▸ Finset.subset_union_right
+  obtain ⟨s, hSingleSet, hsDvd, hsWeight⟩ := hSingle hCN hxB hC hNextC
+  obtain ⟨p, q, hpq, hPairSet, hCase⟩ := two_member_cluster_topology hF hNextF
+  have hsC : s ∈ C := hSingleSet.symm ▸ Finset.mem_singleton_self _
+  have hpF : p ∈ F := hPairSet.symm ▸ Finset.mem_insert_self _ _
+  have hqF : q ∈ F := hPairSet.symm ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
+  have hsp : s ≠ p := fun hEq => Finset.disjoint_left.mp hSep hsC (hEq.symm ▸ hpF)
+  have hsq : s ≠ q := fun hEq => Finset.disjoint_left.mp hSep hsC (hEq.symm ▸ hqF)
+  have hTriple : N = {s, p, q} := by
+    rw [hPart, hSingleSet, hPairSet]
+    ext r
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
+  have hFWeight := hCluster hFN hyB hNextF
+  have hWeight : (∑ r ∈ N, w r) ≤ m / 2 + m / 4 + 9 := by
+    rw [hPart, Finset.sum_union hSep, hSingleSet, Finset.sum_singleton]
+    omega
+  exact ⟨hWeight, x, hxB, y, hyB, s, hCN hsC, p, hFN hpF, q, hFN hqF,
+    hxy, hBinary, hsp, hsq, hpq, hTriple, hsDvd, hsWeight, hCase⟩
+
+/-- When the three large nonseeds reach only two binary terminal primes,
+they form clusters of one and two members. -/
+theorem core45_six_large_nonseed_weight_le_of_no_eleven_link {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
+    let E := G.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    T.card ≤ 20 → G.card = 6 → B.card = 2 → N.card = 3 →
+      (∀ r ∈ N, ∀ y ∈ E, ¬ r ∣ y + 1) →
+      (∑ r ∈ N, padicValNat 2 (r + 1)) ≤ m / 2 + m / 4 + 9 := by
+  intro P T G m e B E N hCount hG hB hN hNoLink
+  exact (core45_six_large_no_eleven_link_topology h hS hm4 he4 hb hCore hCount hG hB hN hNoLink).1
 
 /-- With two large binary factors and no edge to a large eleven factor,
 the three large nonseeds split into clusters of sizes one and two.
@@ -176,6 +252,7 @@ theorem core45_six_large_bound_of_no_eleven_link {n b : ℕ}
     ∑ p ∈ N, w p at hVal
   omega
 
+#print axioms core45_six_large_no_eleven_link_topology
 #print axioms core45_six_large_nonseed_weight_le_of_no_eleven_link
 #print axioms core45_six_large_bound_of_no_eleven_link
 

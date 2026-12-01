@@ -20,8 +20,9 @@ open private exterior_binary_weight from Erdos1052Z11ExteriorBinaryBudget
 set_option maxRecDepth 15000
 set_option maxHeartbeats 9500000
 
-/-- The binary weight left to the nonseed supplied by the eleven factor. -/
-theorem core45_low_eleven_linked_weight_budget {n b : ℕ}
+/-- The binary weight splits into small exteriors, the three large
+nonseeds and the fixed contribution 382. -/
+theorem core45_six_large_three_nonseed_exterior_weight {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -31,15 +32,11 @@ theorem core45_low_eleven_linked_weight_budget {n b : ℕ}
     let G := T.filter (fun p => 10 ^ 45 < p)
     let m := padicValNat 2 n
     let e := n.factorization 11
-    let E := G.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
     let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
     let S := T.filter (fun p => p ≤ 10 ^ 45)
-    let W := ∑ p ∈ S, padicValNat 2 (p + 1)
-    T.card ≤ 20 → G.card = 6 → E.card = 1 → N.card = 3 → e ≤ 386 →
-      ∀ y ∈ E, ∀ r ∈ N, r ∣ y + 1 →
-        m / 2 ≤ 392 + W + padicValNat 2 (r + 1) ∧
-          padicValNat 2 (r + 1) ≤ (if e ≤ 382 then 1315 else 1329) := by
-  intro P T G m e E N S W hCount hG hE hN he y hyE r hrN hrDvd
+    G.card = 6 → N.card = 3 →
+      m = (∑ p ∈ S, padicValNat 2 (p + 1)) + (∑ p ∈ N, padicValNat 2 (p + 1)) + 382 := by
+  intro P T G m e N S hG hN
   let w (p : ℕ) := padicValNat 2 (p + 1)
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
@@ -66,8 +63,35 @@ theorem core45_low_eleven_linked_weight_budget {n b : ℕ}
     ext p
     simp only [G, S, Finset.mem_sdiff, Finset.mem_filter, ← not_le]
     tauto
-  rw [← Finset.sum_sdiff hST, hSplit, ← Finset.sum_sdiff hNG, hRest,
-    ← Finset.sum_erase_add N w hrN] at hVal
+  rw [← Finset.sum_sdiff hST, hSplit, ← Finset.sum_sdiff hNG, hRest] at hVal
+  change m = (∑ p ∈ S, w p) + (∑ p ∈ N, w p) + 382
+  omega
+
+
+/-- The binary weight left to the nonseed supplied by the eleven factor. -/
+theorem core45_low_eleven_linked_weight_budget {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let E := G.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let W := ∑ p ∈ S, padicValNat 2 (p + 1)
+    T.card ≤ 20 → G.card = 6 → E.card = 1 → N.card = 3 → e ≤ 386 →
+      ∀ y ∈ E, ∀ r ∈ N, r ∣ y + 1 →
+        m / 2 ≤ 392 + W + padicValNat 2 (r + 1) ∧
+          padicValNat 2 (r + 1) ≤ (if e ≤ 382 then 1315 else 1329) := by
+  intro P T G m e E N S W hCount hG hE hN he y hyE r hrN hrDvd
+  let w (p : ℕ) := padicValNat 2 (p + 1)
+  have hVal := core45_six_large_three_nonseed_exterior_weight h hS hm4 he4 hb hCore hG hN
+  change m = (∑ p ∈ S, w p) + (∑ p ∈ N, w p) + 382 at hVal
+  rw [← Finset.sum_erase_add N w hrN] at hVal
   obtain ⟨hBinary, hrW⟩ := core45_low_eleven_remaining_nonseed_weight h hS hm4 he4 hb hCore
     hCount hG hE hN he y hyE r hrN hrDvd
   change (∑ p ∈ N.erase r, w p) ≤ m / 2 + 10 at hBinary
@@ -142,6 +166,7 @@ theorem core45_six_large_low_eleven_linked_binary_cases {n b : ℕ}
       [2657, 2659, 2897] by decide +kernel] at hFarMem
     exact hFarMem
 
+#print axioms core45_six_large_three_nonseed_exterior_weight
 #print axioms core45_low_eleven_linked_weight_budget
 #print axioms core45_six_large_low_eleven_linked_binary_cases
 
