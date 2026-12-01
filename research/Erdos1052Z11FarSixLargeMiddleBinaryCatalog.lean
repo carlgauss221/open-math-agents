@@ -40,24 +40,26 @@ set_option exponentiation.threshold 5000
 
 /-- The isolated and clustered eleven successor cases obey the same
 bound on the binary half-index in terms of the small binary weight. -/
-theorem core45_far_six_large_middle_binary_half_cap {n b M : ℕ}
+theorem core45_six_large_middle_binary_half_cap_of_seed_counts {n b M : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
-    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     let S := T.filter (fun p => p ≤ 10 ^ 45)
     let G := T.filter (fun p => 10 ^ 45 < p)
     let m := padicValNat 2 n
     let e := n.factorization 11
-    T.card ≤ 20 → G.card = 6 → e < 1574 → (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ M →
+    let Y := (1 + 11 ^ e) / 122
+    let BSeed := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
+    let E := G.filter (fun p => p ∣ Y)
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    T.card ≤ 20 → G.card = 6 → (e = 1214 ∨ e = 1294) →
+      BSeed.card = 2 → E.card = 1 → N.card = 3 →
+      (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ M →
       m / 2 ≤ M + 391 + middleElevenDirectWeightCutoff e := by
-  intro P T S G m e hCount hG heHi hW
-  let Y := (1 + 11 ^ e) / 122
-  let E := G.filter (fun p => p ∣ Y)
-  let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+  intro P T S G m e Y BSeed E N hCount hG he hB hE hN hW
   let w (p : ℕ) := padicValNat 2 (p + 1)
   let D := middleElevenDirectWeightCutoff e
   let C := middleElevenChainWeightCutoff e
@@ -65,11 +67,6 @@ theorem core45_far_six_large_middle_binary_half_cap {n b M : ℕ}
   change m % 4 = 2 at hm4
   change (∑ p ∈ S, w p) ≤ M at hW
   change m / 2 ≤ M + 391 + D
-  obtain ⟨he, hB, hE, hN⟩ := core45_far_six_large_twenty_eleven_cases_below1574
-    h hS hm4 he4 hb hCore hAbsent hCount hG heHi
-  change e = 1214 ∨ e = 1294 at he
-  change E.card = 1 at hE
-  change N.card = 3 at hN
   have hVal : m = (∑ p ∈ S, w p) + (∑ p ∈ N, w p) + 382 :=
     core45_six_large_three_nonseed_exterior_weight h hS hm4 he4 hb hCore hG hN
   obtain ⟨y, hyE, r, hrN, hrDvd⟩ := (core45_six_large_three_nonseed_requires_eleven_link
@@ -120,6 +117,26 @@ theorem core45_far_six_large_middle_binary_half_cap {n b M : ℕ}
       core45_middle_eleven_successor_weight_lt h hS hm4 he4 hb hCore he hE y hyE hrDvd
     rw [← Finset.sum_erase_add N w hrN] at hVal
     omega
+
+theorem core45_far_six_large_middle_binary_half_cap {n b M : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    T.card ≤ 20 → G.card = 6 → e < 1574 → (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ M →
+      m / 2 ≤ M + 391 + middleElevenDirectWeightCutoff e := by
+  intro P T S G m e hCount hG heHi hW
+  obtain ⟨he, hB, hE, hN⟩ := core45_far_six_large_twenty_eleven_cases_below1574
+    h hS hm4 he4 hb hCore hAbsent hCount hG heHi
+  exact core45_six_large_middle_binary_half_cap_of_seed_counts h hS hm4 he4 hb hCore
+    hCount hG he hB hE hN hW
 
 /-- Eight binary half-indices remain for each of the two eleven exponents. -/
 def farMiddleBinaryHalves : List ℕ := [2657,2659,2897,2971,3011,3083,3217,3251]
@@ -190,6 +207,7 @@ theorem core45_far_six_large_middle_binary_pairs {n b : ℕ}
   refine List.mem_flatMap.mpr ⟨e, heMem, List.mem_filterMap.mpr ⟨s, hsInitial, ?_⟩⟩
   simp [hsLo, hsCap']
 
+#print axioms core45_six_large_middle_binary_half_cap_of_seed_counts
 #print axioms core45_far_six_large_middle_binary_half_cap
 #print axioms core45_far_six_large_middle_binary_pairs
 
