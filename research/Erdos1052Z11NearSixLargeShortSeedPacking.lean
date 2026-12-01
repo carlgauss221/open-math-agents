@@ -54,9 +54,9 @@ private theorem short_indices_checked {e s : ℕ} (hPair : (e, s) ∈ shortEleve
       of_decide_eq_true (List.all_eq_true.mp hChecked (e, s) hPair)
     exact ⟨hsMem, (index_data hs).2.1, htLo, htHi, (index_data ht).2.1⟩
 
-/-- The eighth small exterior avoids both seeds. Every small seed factor
-requires a successor divisor outside the first seven small exteriors. -/
-theorem core45_near_six_large_short_eleven_eighth_and_seed_packing {n b c : ℕ}
+/-- The verified seed indices let the eighth small exterior avoid both
+seeds and force each small seed factor to supply a further small exterior. -/
+theorem core45_near_six_large_eighth_and_seed_packing_of_indices {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -71,13 +71,14 @@ theorem core45_near_six_large_short_eleven_eighth_and_seed_packing {n b c : ℕ}
     let X := (2 ^ m + 1) / 5
     let Y := (1 + 11 ^ e) / 122
     let K := S.filter (fun p => p ∣ X ∨ p ∣ Y)
-    T.card ≤ 20 → G.card = 6 → e < 1138 →
+    T.card ≤ 20 → G.card = 6 → m / 2 ∈ nearEighteenBinaryHalfIndices → (m / 2).Prime →
+    191 ≤ e / 2 → e / 2 ≤ 62317 → (e / 2).Prime →
       ∃ U ⊆ S, U.card = 8 ∧ c ∈ U ∧ (∀ p ∈ U, p < 1191 * 10 ^ 27) ∧
         (∀ p ∈ U, p ∈ closePrimes ∨ p ∈ nearNinePrimeList) ∧
         (∀ p ∈ U, (¬ p ∣ X) ∧ (¬ p ∣ Y)) ∧ (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 577 ∧
         (∀ x ∈ K, ∃ d ∈ S \ U, d ∣ x + 1) ∧ 2 * K.card ≤ (S \ U).card ∧ K.card ≤ 3 ∧
         (3 ≤ K.card → (S \ U).card = 6 ∧ ∀ d ∈ (S \ U) \ K, ∃ x ∈ K, d ∣ x + 1) := by
-  intro P T S G m e X Y K hCount hG heHi
+  intro P T S G m e X Y K hCount hG hsMem hsPrime htLo htHi htPrime
   let C := coreWith2179742219647188991 b
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
@@ -141,9 +142,6 @@ theorem core45_near_six_large_short_eleven_eighth_and_seed_packing {n b c : ℕ}
   have hR11 : 11 ∉ R := fun hp => by
     have hIn := hRP hp
     simp [P] at hIn
-  have hPair := (core45_near_six_large_short_eleven_binary_cases
-    h hS hm4 he4 hb hCore hc hcD hCount hG heHi).2
-  obtain ⟨hsMem, hsPrime, htLo, htHi, htPrime⟩ := short_indices_checked hPair
   have hsOdd : Odd (m / 2) := Nat.odd_iff.mpr (by omega)
   have hm : 2 * (m / 2) = m := by omega
   have he : 2 * (e / 2) = e := by omega
@@ -251,6 +249,37 @@ theorem core45_near_six_large_short_eleven_eighth_and_seed_packing {n b c : ℕ}
   rw [hErase, Finset.card_erase_of_mem hdR, hSat] at hPackErase
   omega
 
+/-- The eighth small exterior avoids both seeds. Every small seed factor
+requires a successor divisor outside the first seven small exteriors. -/
+theorem core45_near_six_large_short_eleven_eighth_and_seed_packing {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let X := (2 ^ m + 1) / 5
+    let Y := (1 + 11 ^ e) / 122
+    let K := S.filter (fun p => p ∣ X ∨ p ∣ Y)
+    T.card ≤ 20 → G.card = 6 → e < 1138 →
+      ∃ U ⊆ S, U.card = 8 ∧ c ∈ U ∧ (∀ p ∈ U, p < 1191 * 10 ^ 27) ∧
+        (∀ p ∈ U, p ∈ closePrimes ∨ p ∈ nearNinePrimeList) ∧
+        (∀ p ∈ U, (¬ p ∣ X) ∧ (¬ p ∣ Y)) ∧ (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 577 ∧
+        (∀ x ∈ K, ∃ d ∈ S \ U, d ∣ x + 1) ∧ 2 * K.card ≤ (S \ U).card ∧ K.card ≤ 3 ∧
+        (3 ≤ K.card → (S \ U).card = 6 ∧ ∀ d ∈ (S \ U) \ K, ∃ x ∈ K, d ∣ x + 1) := by
+  intro P T S G m e X Y K hCount hG heHi
+  have hPair := (core45_near_six_large_short_eleven_binary_cases
+    h hS hm4 he4 hb hCore hc hcD hCount hG heHi).2
+  obtain ⟨hsMem, hsPrime, htLo, htHi, htPrime⟩ := short_indices_checked hPair
+  exact core45_near_six_large_eighth_and_seed_packing_of_indices h hS hm4 he4 hb hCore
+    hc hcD hCount hG hsMem hsPrime htLo htHi htPrime
+
+#print axioms core45_near_six_large_eighth_and_seed_packing_of_indices
 #print axioms core45_near_six_large_short_eleven_eighth_and_seed_packing
 
 end OMA.Erdos1052Z11NearSixLargeShortSeedPacking
