@@ -29,15 +29,15 @@ open private two_le_support_card disjoint_support_of_coprime from Erdos1052Z11Sm
 set_option maxRecDepth 16000
 set_option maxHeartbeats 5000000
 
-/-- For a large binary divisor in a close profile, odd primes away from
-11 smaller than the first available core factor cannot divide its successor. -/
-theorem core45_near_large_binary_successor_no_small_prime {n b c q r : ℕ}
+private theorem core45_near_large_seed_successor_no_small_prime {n b c q r : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (hc : c ∈ closePrimes) (hcD : c ∣ n)
-    (hqPrime : q.Prime) (hqLarge : 10 ^ 45 < q) (hqSeed : q ∣ 2 ^ padicValNat 2 n + 1)
+    (hqPrime : q.Prime) (hqLarge : 10 ^ 45 < q)
+    (hqSeed : q ∣ ((2 ^ padicValNat 2 n + 1) / 5) *
+      ((1 + 11 ^ n.factorization 11) / 122))
     (hrPrime : r.Prime) (hrTwo : r ≠ 2) (hrEleven : r ≠ 11) (hrSmall : r < 907039141) :
     ¬ r ∣ q + 1 := by
   intro hrDvd
@@ -45,14 +45,10 @@ theorem core45_near_large_binary_successor_no_small_prime {n b c q r : ℕ}
   let C := coreWith2179742219647188991 b
   let D := insert c C
   let T := P \ C
-  let X := (2 ^ padicValNat 2 n + 1) / 5
-  let Y := (1 + 11 ^ n.factorization 11) / 122
   obtain ⟨hP, hBalance, hCP⟩ := balance_of_n_with_core h hS hb hCore
-  have hXDvd : X ∣ ∏ p ∈ T, p :=
-    (dvd_mul_right X Y).trans (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).1
-  have hqXDvd : q ∣ X :=
-    (binary_normalized_dvd_iff hm4 hqPrime ((by decide : 5 ≤ (10 : ℕ) ^ 45).trans_lt hqLarge)).mpr hqSeed
-  obtain ⟨p, hpT, hqp⟩ := (Prime.dvd_finsetProd_iff hqPrime.prime _).mp (hqXDvd.trans hXDvd)
+  have hqDvd : q ∣ ∏ p ∈ T, p :=
+    hqSeed.trans (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).1
+  obtain ⟨p, hpT, hqp⟩ := (Prime.dvd_finsetProd_iff hqPrime.prime _).mp hqDvd
   have hpPrime := (hP p (Finset.mem_sdiff.mp hpT).1).1
   have hqT : q ∈ T := ((Nat.prime_dvd_prime_iff_eq hqPrime hpPrime).mp hqp).symm ▸ hpT
   obtain ⟨hqP, hqNotC⟩ := Finset.mem_sdiff.mp hqT
@@ -84,6 +80,35 @@ theorem core45_near_large_binary_successor_no_small_prime {n b c q r : ℕ}
   · exact hrSmall.not_ge (hFreeLower r hrFree)
   · have hqEq := hUnique r hrPrime hrTwo hrNo11 q hqP z (hDP hz) hrDvd hzDvd
     exact hqNotD (hqEq.symm ▸ hz)
+
+/-- For a large binary divisor in a close profile, odd primes away from
+11 smaller than the first available core factor cannot divide its successor. -/
+theorem core45_near_large_binary_successor_no_small_prime {n b c q r : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n)
+    (hqPrime : q.Prime) (hqLarge : 10 ^ 45 < q) (hqSeed : q ∣ 2 ^ padicValNat 2 n + 1)
+    (hrPrime : r.Prime) (hrTwo : r ≠ 2) (hrEleven : r ≠ 11) (hrSmall : r < 907039141) :
+    ¬ r ∣ q + 1 := by
+  have hqNormalized : q ∣ (2 ^ padicValNat 2 n + 1) / 5 :=
+    (binary_normalized_dvd_iff hm4 hqPrime ((by decide : 5 ≤ (10 : ℕ) ^ 45).trans_lt hqLarge)).mpr hqSeed
+  exact core45_near_large_seed_successor_no_small_prime h hS hm4 he4 hb hCore hc hcD
+    hqPrime hqLarge (hqNormalized.trans (dvd_mul_right _ _)) hrPrime hrTwo hrEleven hrSmall
+
+/-- The same successor cutoff applies to a prime divisor of the normalized eleven seed. -/
+theorem core45_near_large_eleven_successor_no_small_prime {n b c q r : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n)
+    (hqPrime : q.Prime) (hqLarge : 10 ^ 45 < q) (hqSeed : q ∣ (1 + 11 ^ n.factorization 11) / 122)
+    (hrPrime : r.Prime) (hrTwo : r ≠ 2) (hrEleven : r ≠ 11) (hrSmall : r < 907039141) :
+    ¬ r ∣ q + 1 := by
+  exact core45_near_large_seed_successor_no_small_prime h hS hm4 he4 hb hCore hc hcD
+    hqPrime hqLarge (hqSeed.trans (dvd_mul_left _ _)) hrPrime hrTwo hrEleven hrSmall
 
 /-- The Goldilocks prime is below the exterior floor and absent from either core. -/
 theorem core45_binary_successor_no_goldilocks {n b q : ℕ}
@@ -169,6 +194,7 @@ theorem core45_near_binary_factors_prime_of_four_large_nonseeds {n b c : ℕ}
   exact prime_factors_of_two_prime_product hPrimeB hB hADProd hALo hDLo
 
 #print axioms core45_near_large_binary_successor_no_small_prime
+#print axioms core45_near_large_eleven_successor_no_small_prime
 #print axioms core45_binary_successor_no_goldilocks
 #print axioms core45_near_binary_factors_prime_of_four_large_nonseeds
 
