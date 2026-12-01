@@ -27,6 +27,7 @@ open OMA.Erdos1052Z11FarPrefixSeedsThrough1294
   (far_prefix_prime_not_dvd_eleven_through_1294 far_prefix_prime_not_dvd_binary_through_1294)
 open OMA.Erdos1052Z11NearTenPrefixValuationBounds (core45_near_ten_small_prefix_weight_le_726)
 open OMA.Erdos1052Z11FarNineSmallPrefixWeight (core45_far_nine_small_prefix_weight)
+open OMA.Erdos1052Z11FarNineCatalogData (farNinePrimeList)
 open OMA.Erdos1052Z11SixLargeSmallSupport (core45_small_support_product_at_eighteen)
 open OMA.Erdos1052Z11SmallPrimesOfCompositeSeedBlocks (three_distinct_small_primes_of_composite_seed_blocks)
 open OMA.Erdos1052Z11ExteriorSeedFactors (core45_seed_quotients_dvd_exterior)
@@ -38,8 +39,9 @@ set_option maxHeartbeats 9500000
 set_option exponentiation.threshold 1400
 
 /-- At eleven exponents through 1294 the small seed factors exclude the
-close profiles. The far profiles require all eighteen exterior primes. -/
-theorem core45_far_exactly_eighteen_through_1294 {n b : ℕ}
+close profiles. In the far profiles, the three small exteriors beyond
+the catalog prefix divide the normalized seeds. -/
+theorem core45_far_eighteen_prefix_through_1294 {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -51,7 +53,9 @@ theorem core45_far_exactly_eighteen_through_1294 {n b : ℕ}
     let G := T.filter (fun p => 10 ^ 45 < p)
     T.card ≤ 18 → G.card ≤ 6 →
       (∀ c ∈ closePrimes, ¬ c ∣ n) ∧ T.card = 18 ∧
-        (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ 570 := by
+        (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ 570 ∧
+        ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 9 ∧ (∀ p ∈ U, p ∈ farNinePrimeList) ∧
+          ∀ p ∈ S \ U, p ∣ (2 ^ padicValNat 2 n + 1) / 5 ∨ p ∣ (1 + 11 ^ n.factorization 11) / 122 := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let T := P \ coreWith2179742219647188991 b
   let S := T.filter (fun p => p ≤ 10 ^ 45)
@@ -63,7 +67,9 @@ theorem core45_far_exactly_eighteen_through_1294 {n b : ℕ}
   let Y := (1 + 11 ^ e) / 122
   let W := fun p : ℕ => padicValNat 2 (p + 1)
   change T.card ≤ 18 → G.card ≤ 6 →
-    (∀ c ∈ closePrimes, ¬ c ∣ n) ∧ T.card = 18 ∧ (∑ p ∈ S, W p) ≤ 570
+    (∀ c ∈ closePrimes, ¬ c ∣ n) ∧ T.card = 18 ∧ (∑ p ∈ S, W p) ≤ 570 ∧
+      ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 9 ∧ (∀ p ∈ U, p ∈ farNinePrimeList) ∧
+        ∀ p ∈ S \ U, p ∣ X ∨ p ∣ Y
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
   change e ≤ 1294 at heHi
@@ -170,8 +176,31 @@ theorem core45_far_exactly_eighteen_through_1294 {n b : ℕ}
   change (∑ p ∈ U, W p) ≤ 567 at hUWeight
   have hSum := Finset.sum_sdiff (f := W) hU
   rw [← hEq, hKWeight] at hSum
-  exact ⟨hNotClose, by omega, by omega⟩
+  refine ⟨hNotClose, by omega, by omega, U, hU, hUCard, hUCatalog, ?_⟩
+  simpa only [← hEq] using hKSeed
 
+/-- At eleven exponents through 1294 the small seed factors exclude the
+close profiles. The far profiles require all eighteen exterior primes. -/
+theorem core45_far_exactly_eighteen_through_1294 {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (heHi : n.factorization 11 ≤ 1294) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 18 → G.card ≤ 6 →
+      (∀ c ∈ closePrimes, ¬ c ∣ n) ∧ T.card = 18 ∧
+        (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ 570 := by
+  dsimp only
+  intro hCount hG
+  obtain ⟨hAbsent, hTCard, hWeight, _⟩ :=
+    core45_far_eighteen_prefix_through_1294 h hS hm4 he4 hb hCore heHi hCount hG
+  exact ⟨hAbsent, hTCard, hWeight⟩
+
+#print axioms core45_far_eighteen_prefix_through_1294
 #print axioms core45_far_exactly_eighteen_through_1294
 
 end OMA.Erdos1052Z11CountsThrough1294
