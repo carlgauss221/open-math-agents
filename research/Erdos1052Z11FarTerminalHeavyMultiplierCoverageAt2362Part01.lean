@@ -1,0 +1,11 @@
+import Erdos1052Z11FarTerminalHeavyMultiplierCoverageAt2362Kernel
+
+namespace OMA.Erdos1052Z11FarTerminalHeavyMultiplierCoverageAt2362
+
+set_option maxRecDepth 24000
+set_option maxHeartbeats 20000000
+
+theorem far_terminal_heavy_multiplier_slice_01_checked : farTerminalHeavyMultiplierSlice 1 3 = true := by
+  decide +kernel
+
+end OMA.Erdos1052Z11FarTerminalHeavyMultiplierCoverageAt2362
