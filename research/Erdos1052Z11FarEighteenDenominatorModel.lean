@@ -1,6 +1,5 @@
 import Erdos1052Z11FarSevenLargeAndElevenSmall
 import Erdos1052Z11FarSmallExteriorProduct
-import Erdos1052Z11Core45ElevenExponentCases
 import Erdos1052Z11MixedDenominatorGap
 import Batteries.Tactic.OpenPrivate
 
@@ -12,7 +11,6 @@ open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith21797
 open OMA.Erdos1052Z11FarSevenLargeAndElevenSmall (core45_far_seven_large_and_eleven_small)
 open OMA.Erdos1052Z11FarSmallExteriorProduct (core45_far_nine_small_prefix)
 open OMA.Erdos1052Z11FarTenSmallOfSevenLarge (core45_far_ten_small_of_seven_large)
-open OMA.Erdos1052Z11Core45ElevenExponentCases (fourteen_exterior_and_eleven_cases)
 open OMA.Erdos1052Z11ExteriorSeedBounds (abundance_eq_of_balance seedRatio)
 open OMA.Erdos1052Z11Core45ReducedDenominator (core45_prefix_reduced_den_le_of_product)
 open OMA.Erdos1052Z11MixedDenominatorGap (mixed_denominator_all_bounded)
@@ -62,14 +60,13 @@ theorem core45_far_eleven_small_product {n b : ℕ}
     _ ≤ 10 ^ 34 * (10 ^ 30 * 10 ^ 220) := Nat.mul_le_mul hRem (Nat.mul_le_mul hxShort hUProd)
     _ = _ := by rw [← pow_add, ← pow_add]
 
-/-- The core and eleven small exteriors form a rational prefix. The remaining
-nine denominators are the seven large primes and the two seed powers. -/
-theorem core45_far_eighteen_denominator_model {n b : ℕ}
+/-- The core and small exteriors form a rational prefix. Seven large
+exteriors and the two seed powers provide nine distinct denominators. -/
+theorem core45_eighteen_denominator_model_of_small_product {n b M : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
-    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let C := coreWith2179742219647188991 b
     let T := P \ C
@@ -79,21 +76,17 @@ theorem core45_far_eighteen_denominator_model {n b : ℕ}
     let e := n.factorization 11
     let R := ∏ p ∈ C ∪ S, W p
     let D := insert (2 ^ m) (insert (11 ^ e) G)
-    T.card ≤ 18 → D.card = 9 ∧ (∀ p ∈ D, 0 < p) ∧ 0 ≤ R ∧
-      R.den ≤ 10 ^ 478 ∧ R * (∏ p ∈ D, W p) = 2 := by
-  intro P C T S G m e R D hCount
+    G.card = 7 → (∏ p ∈ S, p) ≤ M → D.card = 9 ∧ (∀ p ∈ D, 0 < p) ∧ 0 ≤ R ∧
+      R.den ≤ 10 ^ 194 * M ∧ R * (∏ p ∈ D, W p) = 2 := by
+  intro P C T S G m e R D hGCard hSProd
+  change m % 4 = 2 at hm4
+  change e % 4 = 2 at he4
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
   change C ⊆ P at hCP
   have hSP : S ⊆ P := fun p hp => (Finset.mem_sdiff.mp (Finset.mem_filter.mp hp).1).1
   have hGP : G ⊆ P := fun p hp => (Finset.mem_sdiff.mp (Finset.mem_filter.mp hp).1).1
   have hNoCore : Disjoint C S := Finset.disjoint_left.mpr fun p hpC hpS =>
     (Finset.mem_sdiff.mp (Finset.mem_filter.mp hpS).1).2 hpC
-  have hGCard : G.card = 7 :=
-    (core45_far_seven_large_and_eleven_small h hS hm4 he4 hb hCore hAbsent hCount).2.1
-  obtain ⟨_, hm, he⟩ := fourteen_exterior_and_eleven_cases h hS hm4 he4 hb hCore
-  change 2406 ≤ m at hm
-  change e = 382 ∨ e = 386 ∨ 838 ≤ e at he
-  have heLo : 382 ≤ e := by omega
   have h2G : (2 : ℕ) ^ m ∉ G := by
     intro hp
     have hpPrime := (hP _ (hGP hp)).1
@@ -128,11 +121,8 @@ theorem core45_far_eighteen_denominator_model {n b : ℕ}
   have hSeed : W (2 ^ m) * W (11 ^ e) = seedRatio m e := by
     simp only [W, seedRatio, Nat.cast_pow, Nat.cast_ofNat]
   have hR : 0 ≤ R := Finset.prod_nonneg fun p _ => zero_le_one.trans (weight_one p)
-  have hDen : R.den ≤ 10 ^ 478 := calc
-    _ ≤ 10 ^ 194 * 10 ^ 284 := core45_prefix_reduced_den_le_of_product hb hNoCore
-      (fun p hp => (hP p (hSP hp)).1.pos)
-      (core45_far_eleven_small_product h hS hm4 he4 hb hCore hAbsent hCount)
-    _ = _ := by rw [← pow_add]
+  have hDen : R.den ≤ 10 ^ 194 * M :=
+    core45_prefix_reduced_den_le_of_product hb hNoCore (fun p hp => (hP p (hSP hp)).1.pos) hSProd
   refine ⟨hDCard, hPos, hR, hDen, ?_⟩
   change R * (∏ p ∈ insert (2 ^ m) (insert (11 ^ e) G), W p) = 2
   rw [Finset.prod_insert h2D, Finset.prod_insert h11G, ← mul_assoc (W (2 ^ m)), hSeed]
@@ -141,6 +131,34 @@ theorem core45_far_eighteen_denominator_model {n b : ℕ}
     _ = 2 := by
       rw [← hSplit, Finset.prod_sdiff (Finset.union_subset hCP hSP)]
       exact abundance_eq_of_balance hP E
+
+/-- The far core and its eleven small exteriors bound the reduced prefix
+denominator by `10^478`. -/
+theorem core45_far_eighteen_denominator_model {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let R := ∏ p ∈ C ∪ S, W p
+    let D := insert (2 ^ m) (insert (11 ^ e) G)
+    T.card ≤ 18 → D.card = 9 ∧ (∀ p ∈ D, 0 < p) ∧ 0 ≤ R ∧
+      R.den ≤ 10 ^ 478 ∧ R * (∏ p ∈ D, W p) = 2 := by
+  intro P C T S G m e R D hCount
+  have hG : G.card = 7 :=
+    (core45_far_seven_large_and_eleven_small h hS hm4 he4 hb hCore hAbsent hCount).2.1
+  have hSProd : (∏ p ∈ S, p) ≤ 10 ^ 284 :=
+    core45_far_eleven_small_product h hS hm4 he4 hb hCore hAbsent hCount
+  obtain ⟨hDCard, hDPos, hR, hDen, hBal⟩ :=
+    core45_eighteen_denominator_model_of_small_product h hS hm4 he4 hb hCore hG hSProd
+  exact ⟨hDCard, hDPos, hR, hDen.trans_eq (pow_add 10 194 284).symm, hBal⟩
 
 /-- A far profile with eighteen exteriors has an effective eleven-exponent bound. -/
 theorem core45_far_eighteen_eleven_exponent_lt_118488 {n b : ℕ}
@@ -167,6 +185,7 @@ theorem core45_far_eighteen_eleven_exponent_lt_118488 {n b : ℕ}
     (Nat.pow_le_pow_right (by decide) hBig))
 
 #print axioms core45_far_eleven_small_product
+#print axioms core45_eighteen_denominator_model_of_small_product
 #print axioms core45_far_eighteen_denominator_model
 #print axioms core45_far_eighteen_eleven_exponent_lt_118488
 

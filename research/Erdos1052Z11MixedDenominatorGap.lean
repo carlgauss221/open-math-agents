@@ -53,18 +53,19 @@ theorem mixed_denominator_prefix_den_le {U : Finset ℕ} {R : ℚ}
   _ ≤ _ := Nat.mul_le_mul_left _
     (Nat.le_of_dvd (Finset.prod_pos hPos) (den_weight_product_dvd hPos))
 
-/-- Successively absorb the small denominators given by the rational gap. -/
-theorem exists_mixed_denominator_prefix {D : Finset ℕ} {R : ℚ} {k : ℕ}
+/-- Starting above the rational gap scale, successively absorb the small denominators. -/
+theorem exists_mixed_denominator_prefix_of_scale {D : Finset ℕ} {R : ℚ} {k L : ℕ}
     (hDCard : D.card ≤ 9) (hK : k ≤ D.card) (hPos : ∀ p ∈ D, 0 < p)
-    (hR : 0 ≤ R) (hDen : R.den ≤ 10 ^ 478) (hBalance : R * (∏ p ∈ D, W p) = 2) :
-    ∃ U ⊆ D, U.card = k ∧ (∀ p ∈ U, p < 10 ^ (482 * 2 ^ (k - 1))) ∧
-      (∏ p ∈ U, p) ≤ 10 ^ (482 * (2 ^ k - 1)) := by
+    (hR : 0 ≤ R) (hScale : 1022 * R.den < L) (hBalance : R * (∏ p ∈ D, W p) = 2) :
+    ∃ U ⊆ D, U.card = k ∧ (∀ p ∈ U, p < L ^ (2 ^ (k - 1))) ∧
+      (∏ p ∈ U, p) ≤ L ^ (2 ^ k - 1) := by
+  have hL : 0 < L := (Nat.zero_le _).trans_lt hScale
   induction k with
   | zero => exact ⟨∅, Finset.empty_subset _, rfl, by simp, by simp⟩
   | succ k ih =>
     obtain ⟨U, hUD, hUCard, hUSmall, hUProd⟩ := ih (by omega)
     let R' := R * ∏ p ∈ U, W p
-    let L := (10 : ℕ) ^ (482 * 2 ^ k)
+    let nextFloor := L ^ (2 ^ k)
     have hRemCard := Finset.card_sdiff_add_card_eq_card hUD
     have hRem : (D \ U).Nonempty := Finset.card_pos.mp (by omega)
     have hRemHi : (D \ U).card ≤ 9 := by omega
@@ -72,51 +73,74 @@ theorem exists_mixed_denominator_prefix {D : Finset ℕ} {R : ℚ} {k : ℕ}
       (Finset.prod_nonneg fun p _ => zero_le_one.trans (weight_one p))
     have hDen' := mixed_denominator_prefix_den_le (R := R) (fun p hp => hPos p (hUD hp))
     have hTwo : 0 < (2 : ℕ) ^ k := pow_pos (by decide) _
-    have hScale : 1022 * R'.den < L := calc
+    have hNextScale : 1022 * R'.den < nextFloor := calc
       _ ≤ 1022 * (R.den * (∏ p ∈ U, p)) := Nat.mul_le_mul_left _ hDen'
-      _ ≤ 1022 * (10 ^ 478 * 10 ^ (482 * (2 ^ k - 1))) :=
-        Nat.mul_le_mul_left _ (Nat.mul_le_mul hDen hUProd)
-      _ = (1022 * 10 ^ 478) * 10 ^ (482 * (2 ^ k - 1)) := (mul_assoc _ _ _).symm
-      _ < 10 ^ 482 * 10 ^ (482 * (2 ^ k - 1)) :=
-        Nat.mul_lt_mul_of_pos_right (by decide +kernel) (pow_pos (by decide) _)
-      _ = L := by
-        rw [← pow_add]
+      _ ≤ 1022 * (R.den * L ^ (2 ^ k - 1)) :=
+        Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hUProd)
+      _ = (1022 * R.den) * L ^ (2 ^ k - 1) := (mul_assoc _ _ _).symm
+      _ < L * L ^ (2 ^ k - 1) := Nat.mul_lt_mul_of_pos_right hScale (pow_pos hL _)
+      _ = nextFloor := by
+        rw [← pow_succ']
         congr 1
         omega
     have hBal' : R' * (∏ p ∈ D \ U, W p) = 2 := calc
       _ = R * ((∏ p ∈ D \ U, W p) * ∏ p ∈ U, W p) := by dsimp only [R']; ring
       _ = 2 := by rw [Finset.prod_sdiff hUD, hBalance]
     obtain ⟨x, hx, hxL⟩ := mixed_denominator_correction_has_small hRem hRemHi
-      (fun p hp => hPos p (Finset.mem_sdiff.mp hp).1) hPosR' hScale hBal'
+      (fun p hp => hPos p (Finset.mem_sdiff.mp hp).1) hPosR' hNextScale hBal'
     obtain ⟨hxD, hxU⟩ := Finset.mem_sdiff.mp hx
     refine ⟨insert x U, Finset.insert_subset hxD hUD, ?_, ?_, ?_⟩
     · rw [Finset.card_insert_of_notMem hxU, hUCard]
     · intro p hp
       rcases Finset.mem_insert.mp hp with rfl | hpU
       · exact hxL
-      · refine (hUSmall p hpU).trans_le (Nat.pow_le_pow_right (by decide) ?_)
-        exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) (by omega))
+      · exact (hUSmall p hpU).trans_le
+          (Nat.pow_le_pow_right hL (Nat.pow_le_pow_right Nat.zero_lt_two (by omega)))
     · rw [Finset.prod_insert hxU]
       calc
-        _ ≤ 10 ^ (482 * 2 ^ k) * 10 ^ (482 * (2 ^ k - 1)) := Nat.mul_le_mul hxL.le hUProd
+        _ ≤ L ^ (2 ^ k) * L ^ (2 ^ k - 1) := Nat.mul_le_mul hxL.le hUProd
         _ = _ := by
           rw [← pow_add, pow_succ 2 k]
           congr 1
           omega
 
-/-- Nine denominators with the given prefix bound all lie below `10^123392`. -/
-theorem mixed_denominator_all_bounded {D : Finset ℕ} {R : ℚ}
+/-- The nine mixed denominators all lie below the initial floor raised to `2^8`. -/
+theorem mixed_denominator_all_bounded_of_scale {D : Finset ℕ} {R : ℚ} {L : ℕ}
     (hCard : D.card = 9) (hPos : ∀ p ∈ D, 0 < p) (hR : 0 ≤ R)
-    (hDen : R.den ≤ 10 ^ 478) (hBalance : R * (∏ p ∈ D, W p) = 2) :
-    ∀ p ∈ D, p < 10 ^ 123392 := by
+    (hScale : 1022 * R.den < L) (hBalance : R * (∏ p ∈ D, W p) = 2) :
+    ∀ p ∈ D, p < L ^ (2 ^ 8) := by
   obtain ⟨U, hUD, hUCard, hSmall, _⟩ :=
-    exists_mixed_denominator_prefix (k := 9) hCard.le hCard.ge hPos hR hDen hBalance
+    exists_mixed_denominator_prefix_of_scale (k := 9) hCard.le hCard.ge hPos hR hScale hBalance
   have hEq : U = D := Finset.eq_of_subset_of_card_le hUD (hCard.trans_le hUCard.ge)
   intro p hp
   exact hSmall p (hEq ▸ hp)
 
+/-- Successively absorb the small denominators given by the rational gap for
+the far-profile prefix denominator bound. -/
+theorem exists_mixed_denominator_prefix {D : Finset ℕ} {R : ℚ} {k : ℕ}
+    (hDCard : D.card ≤ 9) (hK : k ≤ D.card) (hPos : ∀ p ∈ D, 0 < p)
+    (hR : 0 ≤ R) (hDen : R.den ≤ 10 ^ 478) (hBalance : R * (∏ p ∈ D, W p) = 2) :
+    ∃ U ⊆ D, U.card = k ∧ (∀ p ∈ U, p < 10 ^ (482 * 2 ^ (k - 1))) ∧
+      (∏ p ∈ U, p) ≤ 10 ^ (482 * (2 ^ k - 1)) := by
+  have hScale : 1022 * R.den < (10 : ℕ) ^ 482 :=
+    (Nat.mul_le_mul_left 1022 hDen).trans_lt (by decide +kernel)
+  simpa only [← pow_mul] using
+    exists_mixed_denominator_prefix_of_scale hDCard hK hPos hR hScale hBalance
+
+/-- Nine denominators with the far-profile prefix bound all lie below `10^123392`. -/
+theorem mixed_denominator_all_bounded {D : Finset ℕ} {R : ℚ}
+    (hCard : D.card = 9) (hPos : ∀ p ∈ D, 0 < p) (hR : 0 ≤ R)
+    (hDen : R.den ≤ 10 ^ 478) (hBalance : R * (∏ p ∈ D, W p) = 2) :
+    ∀ p ∈ D, p < 10 ^ 123392 := by
+  have hScale : 1022 * R.den < (10 : ℕ) ^ 482 :=
+    (Nat.mul_le_mul_left 1022 hDen).trans_lt (by decide +kernel)
+  simpa only [← pow_mul, show 482 * 2 ^ 8 = 123392 by decide] using
+    mixed_denominator_all_bounded_of_scale hCard hPos hR hScale hBalance
+
 #print axioms mixed_denominator_correction_has_small
 #print axioms mixed_denominator_prefix_den_le
+#print axioms exists_mixed_denominator_prefix_of_scale
+#print axioms mixed_denominator_all_bounded_of_scale
 #print axioms exists_mixed_denominator_prefix
 #print axioms mixed_denominator_all_bounded
 
