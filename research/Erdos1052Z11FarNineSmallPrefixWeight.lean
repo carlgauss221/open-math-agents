@@ -40,8 +40,9 @@ set_option maxRecDepth 18000
 set_option maxHeartbeats 8500000
 set_option exponentiation.threshold 1024
 
-/-- The first nine far exteriors with their rank constraints and total binary weight bound. -/
-theorem core45_far_ordered_nine_small_prefix {n b : ℕ}
+/-- The ordered prefix includes every rank minimum and the individual
+catalogue membership and upper bounds for ranks seven through nine. -/
+theorem core45_far_nine_prefix_with_minima {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -58,25 +59,19 @@ theorem core45_far_ordered_nine_small_prefix {n b : ℕ}
         p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ u < v ∧ v < w ∧ w < y ∧
         u < 10 ^ 26 ∧
         (padicValNat 2 (v + 1) + padicValNat 2 (w + 1) + padicValNat 2 (y + 1) ≤ 246) ∧
-        (∀ x ∈ S, x ≠ p → x ≠ q → r ≤ x) := by
-  let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
-  let C := coreWith2179742219647188991 b
-  let S := (P \ C).filter (fun p => p ≤ 10 ^ 45)
-  change ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 9 ∧
-    (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 528 ∧ (∀ p ∈ U, p ∈ farNinePrimeList) ∧
-      ∃ p q r s t u v w y : ℕ,
-        U = ([p, q, r, s, t, u, v, w, y] : List ℕ).toFinset ∧
-        (p, q) ∈ weightedSecondPairs b ∧ r ∈ secondCandidates b ∧ s ∈ shortFourthCandidates b ∧
-        t ∈ fifthCandidates b ∧ u ∈ sixthCandidates b ∧
-        p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ u < v ∧ v < w ∧ w < y ∧
-        u < 10 ^ 26 ∧
-        (padicValNat 2 (v + 1) + padicValNat 2 (w + 1) + padicValNat 2 (y + 1) ≤ 246) ∧
         (∀ x ∈ S, x ≠ p → x ≠ q → r ≤ x)
+        ∧ v ∈ seventhCandidates b ∧ w ∈ farEighthPrimeList ∧ y ∈ farNinePrimeList ∧
+        v < 12 * 10 ^ 26 ∧ w < 11 * 10 ^ 27 ∧ y < 18 * 10 ^ 28 ∧
+        (let xs : List ℕ := [p, q, r, s, t, u, v, w, y]
+         ∀ (k : ℕ) (hk : k < 9), ∀ x ∈ S \ (xs.take k).toFinset, xs[k]'hk ≤ x) := by
+  intro P S
+  let C := coreWith2179742219647188991 b
   obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, v, hv, w, hw, y, hy,
       hPair, hrList, hsList, htList, huList, hvList, _, _, huFloor,
       hpq, hqr, hrs, hst, htu, huv, hvw, hwy, huHi, hvHi, hwHi, hyHi,
-      _, _, hRMin, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
+      hPMin, hQMin, hRMin, hSMin, hTMin, hUMin, hVMin, hWMin, hYMin,
+      _, _, _, _, _, _, _, _, _, _, _, _,
       hWSupport, hWSource, _, _, hYSupport⟩ := far_ninth_short_minimum h hS hm4 he4 hb hCore hAbsent
   have hpFirst : p ∈ farFirsts b := by
     obtain ⟨hIndependent, hpHi, _⟩ := Finset.mem_filter.mp hPair
@@ -255,13 +250,60 @@ theorem core45_far_ordered_nine_small_prefix {n b : ℕ}
   have hMinRest (x : ℕ) (hx : x ∈ S) (hxp : x ≠ p) (hxq : x ≠ q) : r ≤ x := by
     obtain ⟨hxP, hxC⟩ := Finset.mem_sdiff.mp (Finset.mem_filter.mp hx).1
     exact hRMin x (Finset.mem_sdiff.mpr ⟨hxP, by simpa [hxp, hxq] using hxC⟩)
+  have hRankMin (k : ℕ) (hk : k < 9) (x : ℕ)
+      (hx : x ∈ S \ (xs.take k).toFinset) : xs[k]'hk ≤ x := by
+    obtain ⟨hxS, hxEarlier⟩ := Finset.mem_sdiff.mp hx
+    obtain ⟨hxP, hxC⟩ := Finset.mem_sdiff.mp (Finset.mem_filter.mp hxS).1
+    have hxRemaining : x ∈ P \ (C ∪ (xs.take k).toFinset) :=
+      Finset.mem_sdiff.mpr ⟨hxP, Finset.notMem_union.mpr ⟨hxC, hxEarlier⟩⟩
+    interval_cases k <;>
+      first
+      | apply hPMin
+      | apply hQMin
+      | apply hRMin
+      | apply hSMin
+      | apply hTMin
+      | apply hUMin
+      | apply hVMin
+      | apply hWMin
+      | apply hYMin
+    all_goals
+      simpa [xs, P, C, List.take, Finset.mem_sdiff, or_assoc, or_left_comm, or_comm,
+        and_assoc, and_left_comm, and_comm] using hxRemaining
   refine ⟨U₉, hU₉S, hU₉Card, ?_, hCatalog, p, q, r, s, t, u, v, w, y,
     rfl, hPair, hrList, hsList, htList, huList,
-    hpq, hqr, hrs, hst, htu, huv, hvw, hwy, huHi, by omega, hMinRest⟩
+    hpq, hqr, hrs, hst, htu, huv, hvw, hwy, huHi, by omega, hMinRest,
+    hvList, hwCatalog, hyCatalog, hvCut, hwHi, hyHiCut, hRankMin⟩
   dsimp only [U₉]
   rw [List.sum_toFinset _ (hOrdered.imp ne_of_lt)]
   simp only [xs, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
   omega
+
+/-- The first nine far exteriors with their rank constraints and total binary weight bound. -/
+theorem core45_far_ordered_nine_small_prefix {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let S := (P \ coreWith2179742219647188991 b).filter (fun p => p ≤ 10 ^ 45)
+    ∃ U : Finset ℕ, U ⊆ S ∧ U.card = 9 ∧
+      (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 528 ∧ (∀ p ∈ U, p ∈ farNinePrimeList) ∧
+      ∃ p q r s t u v w y : ℕ,
+        U = ([p, q, r, s, t, u, v, w, y] : List ℕ).toFinset ∧
+        (p, q) ∈ weightedSecondPairs b ∧ r ∈ secondCandidates b ∧ s ∈ shortFourthCandidates b ∧
+        t ∈ fifthCandidates b ∧ u ∈ sixthCandidates b ∧
+        p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ u < v ∧ v < w ∧ w < y ∧
+        u < 10 ^ 26 ∧
+        (padicValNat 2 (v + 1) + padicValNat 2 (w + 1) + padicValNat 2 (y + 1) ≤ 246) ∧
+        (∀ x ∈ S, x ≠ p → x ≠ q → r ≤ x) := by
+  obtain ⟨U, hUS, hCard, hWeight, hCatalog, p, q, r, s, t, u, v, w, y,
+      hUEq, hPair, hrList, hsList, htList, huList, hpq, hqr, hrs, hst, htu, huv, hvw, hwy,
+      huHi, hLate, hMinRest, _⟩ := core45_far_nine_prefix_with_minima h hS hm4 he4 hb hCore hAbsent
+  exact ⟨U, hUS, hCard, hWeight, hCatalog, p, q, r, s, t, u, v, w, y,
+    hUEq, hPair, hrList, hsList, htList, huList, hpq, hqr, hrs, hst, htu, huv, hvw, hwy,
+    huHi, hLate, hMinRest⟩
 
 /-- The ordered certificate gives the original estimate for the weight of the nine primes. -/
 theorem core45_far_nine_small_prefix_weight_le_528 {n b : ℕ}
@@ -293,6 +335,7 @@ theorem core45_far_nine_small_prefix_weight {n b : ℕ}
     core45_far_nine_small_prefix_weight_le_528 h hS hm4 he4 hb hCore hAbsent
   exact ⟨U, hUS, hCard, hWeight.trans (by decide), hCatalog⟩
 
+#print axioms core45_far_nine_prefix_with_minima
 #print axioms core45_far_ordered_nine_small_prefix
 #print axioms core45_far_nine_small_prefix_weight
 #print axioms core45_far_nine_small_prefix_weight_le_528

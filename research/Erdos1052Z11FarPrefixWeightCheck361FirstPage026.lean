@@ -1,0 +1,84 @@
+import Erdos1052Z11FarPrefixWeightTraversal361
+
+namespace OMA.Erdos1052Z11FarPrefixWeightCheck361
+
+open OMA.Erdos1052Z11TenPrefixProducts (prefixProducts)
+
+set_option maxRecDepth 32000
+set_option maxHeartbeats 35000000
+set_option exponentiation.threshold 1000
+
+theorem far_prefix_first_numeric_202_361 :
+    farPrefixWeightCheck361 57541523965341613 4 5 383634630657928331263
+    (prefixProducts 57541523965341613 [58922351164924629223, 62331255119565671263, 177917354031751407391, 383634630657928331263]) 71 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_203_361 :
+    farPrefixWeightCheck361 57541523965341613 4 5 421232720687428272127
+    (prefixProducts 57541523965341613 [58922351164924629223, 62331255119565671263, 177917354031751407391, 421232720687428272127]) 36 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_204_361 :
+    farPrefixWeightCheck361 57541523965341613 4 5 487300670404803166207
+    (prefixProducts 57541523965341613 [58922351164924629223, 62331255119565671263, 177917354031751407391, 487300670404803166207]) 41 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_205_361 :
+    farPrefixWeightCheck361 57541523965341613 4 5 498650091216252698623
+    (prefixProducts 57541523965341613 [58922351164924629223, 62331255119565671263, 177917354031751407391, 498650091216252698623]) 34 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_206_361 :
+    farPrefixWeightCheck361 57541523965341613 4 5 527497616439822516223
+    (prefixProducts 57541523965341613 [58922351164924629223, 62331255119565671263, 177917354031751407391, 527497616439822516223]) 34 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_207_361 :
+    farPrefixWeightCheck361 57541523965341613 4 5 574669824898593973831
+    (prefixProducts 57541523965341613 [58922351164924629223, 62331255119565671263, 177917354031751407391, 574669824898593973831]) 16 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_208_361 :
+    farPrefixWeightCheck361 57541523965341613 4 5 648147725985517666303
+    (prefixProducts 57541523965341613 [58922351164924629223, 62331255119565671263, 177917354031751407391, 648147725985517666303]) 51 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_209_361 :
+    farPrefixWeightCheck361 57541523965341613 4 5 842465452428012702013
+    (prefixProducts 57541523965341613 [58922351164924629223, 62331255119565671263, 177917354031751407391, 842465452428012702013]) 14 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_210_361 :
+    farPrefixWeightCheck361 57541523965341613 4 5 921302829984080986111
+    (prefixProducts 57541523965341613 [58922351164924629223, 62331255119565671263, 177917354031751407391, 921302829984080986111]) 35 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_211_361 :
+    farPrefixWeightCheck361 57541523965341613 4 5 935394667426513682431
+    (prefixProducts 57541523965341613 [58922351164924629223, 62331255119565671263, 177917354031751407391, 935394667426513682431]) 41 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_212_361 :
+    farPrefixWeightCheck361 57541523965341613 4 5 942757631008264484863
+    (prefixProducts 57541523965341613 [58922351164924629223, 62331255119565671263, 177917354031751407391, 942757631008264484863]) 24 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_213_361 :
+    farPrefixWeightCheck361 57541523965341613 4 5 222800780807521697791
+    (prefixProducts 57541523965341613 [58922351164924629223, 62331255119565671263, 202913604079687311403, 222800780807521697791]) 43 = true := by
+  decide +kernel
+
+#print axioms far_prefix_first_numeric_202_361
+#print axioms far_prefix_first_numeric_203_361
+#print axioms far_prefix_first_numeric_204_361
+#print axioms far_prefix_first_numeric_205_361
+#print axioms far_prefix_first_numeric_206_361
+#print axioms far_prefix_first_numeric_207_361
+#print axioms far_prefix_first_numeric_208_361
+#print axioms far_prefix_first_numeric_209_361
+#print axioms far_prefix_first_numeric_210_361
+#print axioms far_prefix_first_numeric_211_361
+#print axioms far_prefix_first_numeric_212_361
+#print axioms far_prefix_first_numeric_213_361
+
+end OMA.Erdos1052Z11FarPrefixWeightCheck361
