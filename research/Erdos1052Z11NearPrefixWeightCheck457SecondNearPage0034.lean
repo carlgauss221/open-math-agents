@@ -1,0 +1,24 @@
+import Erdos1052Z11NearPrefixWeightTraversal457
+
+namespace OMA.Erdos1052Z11NearPrefixWeightCheck457
+
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+
+set_option maxRecDepth 36000
+set_option maxHeartbeats 35000000
+set_option exponentiation.threshold 1000
+
+theorem near_prefix_2_numeric_00202_457 : nearPrefixHeadCheck457 57541523968855453 25364273089539473407 117845041088275939327 1729323243444820508671 3011361496229313396223 39212932150208625594367 = true := by
+  decide +kernel
+
+theorem near_prefix_2_numeric_00203_457 : nearPrefixHeadCheck457 57541523968855453 25364273089539473407 117845041088275939327 1729323243444820508671 3011361496229313396223 43881208024350580539391 = true := by
+  decide +kernel
+
+theorem near_prefix_2_numeric_00204_457 : nearPrefixHeadCheck457 57541523968855453 25364273089539473407 117845041088275939327 1729323243444820508671 3011361496229313396223 45546842034530097485311 = true := by
+  decide +kernel
+
+#print axioms near_prefix_2_numeric_00202_457
+#print axioms near_prefix_2_numeric_00203_457
+#print axioms near_prefix_2_numeric_00204_457
+
+end OMA.Erdos1052Z11NearPrefixWeightCheck457

@@ -1,0 +1,97 @@
+import Erdos1052Z11NearPrefixWeightTraversal457
+import Erdos1052Z11NearPrefixWeightCheck457FirstFartherPage0064
+import Erdos1052Z11NearPrefixWeightCheck457FirstFartherPage0065
+import Erdos1052Z11NearPrefixWeightCheck457FirstFartherPage0066
+import Erdos1052Z11NearPrefixWeightCheck457FirstFartherPage0067
+import Erdos1052Z11NearPrefixWeightCheck457FirstFartherPage0068
+import Erdos1052Z11NearPrefixWeightCheck457FirstFartherPage0069
+
+namespace OMA.Erdos1052Z11NearPrefixWeightCheck457
+
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+open OMA.Erdos1052Z11NearPrefixWeightCheck488 (nearPrefixWeight488)
+open OMA.Erdos1052Z11NearPrefixWeightCheck488 (nearPrefixFirstChoices488 nearPrefixSecondChoices488
+  nearPrefixThirdChoices488 nearPrefixFourthChoices488)
+
+set_option maxRecDepth 36000
+set_option maxHeartbeats 35000000
+set_option exponentiation.threshold 1000
+
+theorem near_prefix_1_join_00022_457 : nearPrefixHeadCheck457 57541523965341613 40509232342592651263 81018465710462545231 117845041088275939327 383634630657928331263 1371287748987116736511 = true := by
+  unfold nearPrefixHeadCheck457
+  have hVeto : nearPrefixVeto457 81018465710462545231 117845041088275939327 = false := by decide +kernel
+  have hWeight : ([81018465710462545231, 117845041088275939327, 383634630657928331263, 1371287748987116736511].map nearPrefixWeight488).sum +
+      nearPrefixWeight488 40509232342592651263 + 31 = 174 := by decide +kernel
+  rewrite [hVeto, hWeight]
+  refine near_prefix_late_check_of_choices_457 (veto := false) (fuel := 3)
+    (k := 5) (prev := 1371287748987116736511) (R := (nearPrefixProducts 57541523965341613 40509232342592651263 [81018465710462545231, 117845041088275939327, 383634630657928331263, 1371287748987116736511])) (acc := 174)
+    (rows := [(235853524475924732444413,1,263), (239461034749679768948911,4,266), (241345950371531281301503,15,277), (249497943131077687665343,6,268), (255308116139494302809983,7,269), (264999785091355018394623,10,272), (271981677421906042716751,4,266), (296547835363798594927867,2,264), (296547839236551427688413,1,263), (313703467884924846486031,4,266), (331851631195988541304831,12,274), (331851635537959957370323,2,264), (331851635704416170934271,20,282), (371358321973635051420991,6,268), (371358322303947430166527,30,292), (404567556728610157576627,2,264), (407753232717003907530751,17,279), (415567061348713106505727,44,306), (442706750321874050220031,26,288), (456295952696918576534533,1,263), (540157559966330609481727,11,273), (543963354843812085433501,1,263), (560660694985880372854783,14,276), (571404709088399468910847,8,270), (593095670727597189855691,2,264), (593095678509320931910591,6,268), (627406935769849692972061,1,263), (627406998753661823172607,14,276), (658515961526949865406407,3,265), (663703262391977082609661,1,263), (728749472552481559764967,3,265), (742716643947270102843391,28,290), (742716644607516903211183,4,266), (753362440862735168443087,4,266), (770908455605585512674931,2,264), (785683723539058710806527,42,304), (791219425227363033347071,10,272), (809135113457220315153253,1,263), (836992449827293126197247,20,282), (855944496988117465063423,13,275), (884853459267654991628287,11,273), (885413500643748100440061,1,263), (1159193297435673647611903,15,277), (1176923785993362137022463,17,279), (1176923801435214492729343,21,283), (1184353236669837087358207,8,270), (1186191341455798014309631,8,270), (1254813997384964160260863,8,270), (1254813997507323646333951,10,272), (1327406542818340180588543,11,273), (1377791971544535448930687,7,269), (1571367446443149456510463,9,271), (1571367446443149456572173,1,263), (1571367447174874444857343,70,332), (1631012930868015630123007,19,281), (1686099172564303536038911,10,272), (1725364309386117604118881,1,263), (1725369245707127747109217,1,263), (1825183993901852376292147,2,264), (1886828195807397859555327,11,273), (1915688278889500021618687,11,273), (1995983545048621501322707,2,264), (1995983545048621501322743,3,265)]) ?_ ?_
+  · decide +kernel
+  · simp only [List.all_cons, List.all_nil, Bool.and_eq_true_iff]
+    exact ⟨near_prefix_1_numeric_00330_457,
+      near_prefix_1_numeric_00331_457,
+      near_prefix_1_numeric_00332_457,
+      near_prefix_1_numeric_00333_457,
+      near_prefix_1_numeric_00334_457,
+      near_prefix_1_numeric_00335_457,
+      near_prefix_1_numeric_00336_457,
+      near_prefix_1_numeric_00337_457,
+      near_prefix_1_numeric_00338_457,
+      near_prefix_1_numeric_00339_457,
+      near_prefix_1_numeric_00340_457,
+      near_prefix_1_numeric_00341_457,
+      near_prefix_1_numeric_00342_457,
+      near_prefix_1_numeric_00343_457,
+      near_prefix_1_numeric_00344_457,
+      near_prefix_1_numeric_00345_457,
+      near_prefix_1_numeric_00346_457,
+      near_prefix_1_numeric_00347_457,
+      near_prefix_1_numeric_00348_457,
+      near_prefix_1_numeric_00349_457,
+      near_prefix_1_numeric_00350_457,
+      near_prefix_1_numeric_00351_457,
+      near_prefix_1_numeric_00352_457,
+      near_prefix_1_numeric_00353_457,
+      near_prefix_1_numeric_00354_457,
+      near_prefix_1_numeric_00355_457,
+      near_prefix_1_numeric_00356_457,
+      near_prefix_1_numeric_00357_457,
+      near_prefix_1_numeric_00358_457,
+      near_prefix_1_numeric_00359_457,
+      near_prefix_1_numeric_00360_457,
+      near_prefix_1_numeric_00361_457,
+      near_prefix_1_numeric_00362_457,
+      near_prefix_1_numeric_00363_457,
+      near_prefix_1_numeric_00364_457,
+      near_prefix_1_numeric_00365_457,
+      near_prefix_1_numeric_00366_457,
+      near_prefix_1_numeric_00367_457,
+      near_prefix_1_numeric_00368_457,
+      near_prefix_1_numeric_00369_457,
+      near_prefix_1_numeric_00370_457,
+      near_prefix_1_numeric_00371_457,
+      near_prefix_1_numeric_00372_457,
+      near_prefix_1_numeric_00373_457,
+      near_prefix_1_numeric_00374_457,
+      near_prefix_1_numeric_00375_457,
+      near_prefix_1_numeric_00376_457,
+      near_prefix_1_numeric_00377_457,
+      near_prefix_1_numeric_00378_457,
+      near_prefix_1_numeric_00379_457,
+      near_prefix_1_numeric_00380_457,
+      near_prefix_1_numeric_00381_457,
+      near_prefix_1_numeric_00382_457,
+      near_prefix_1_numeric_00383_457,
+      near_prefix_1_numeric_00384_457,
+      near_prefix_1_numeric_00385_457,
+      near_prefix_1_numeric_00386_457,
+      near_prefix_1_numeric_00387_457,
+      near_prefix_1_numeric_00388_457,
+      near_prefix_1_numeric_00389_457,
+      near_prefix_1_numeric_00390_457,
+      near_prefix_1_numeric_00391_457,
+      near_prefix_1_numeric_00392_457, trivial⟩
+
+#print axioms near_prefix_1_join_00022_457
+
+end OMA.Erdos1052Z11NearPrefixWeightCheck457

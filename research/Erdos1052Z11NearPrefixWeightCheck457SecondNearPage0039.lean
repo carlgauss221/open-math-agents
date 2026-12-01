@@ -1,0 +1,40 @@
+import Erdos1052Z11NearPrefixWeightTraversal457
+
+namespace OMA.Erdos1052Z11NearPrefixWeightCheck457
+
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+
+set_option maxRecDepth 36000
+set_option maxHeartbeats 35000000
+set_option exponentiation.threshold 1000
+
+theorem near_prefix_2_numeric_00227_457 : nearPrefixHeadCheck457 57541523968855453 25364273089539473407 117845041088275939327 1729323243444820508671 4633559988187553595391 45546842632128360292351 = true := by
+  decide +kernel
+
+theorem near_prefix_2_numeric_00228_457 : nearPrefixHeadCheck457 57541523968855453 25364273089539473407 117845041088275939327 1729323243444820508671 4633559988187553595391 60336654983836014215167 = true := by
+  decide +kernel
+
+theorem near_prefix_2_numeric_00229_457 : nearPrefixAtThirdCheck457 57541523968855453 25364273089539473407 117845041088275939327 1729323243444820508671 6586324892829310687651 = true := by
+  decide +kernel
+
+theorem near_prefix_2_numeric_00230_457 : nearPrefixAtThirdCheck457 57541523968855453 25364273089539473407 117845041088275939327 1729323243444820508671 8439961874473915773151 = true := by
+  decide +kernel
+
+theorem near_prefix_2_numeric_00231_457 : nearPrefixAtThirdCheck457 57541523968855453 25364273089539473407 117845041088275939327 1729323243444820508671 9803234355530954362111 = true := by
+  decide +kernel
+
+theorem near_prefix_2_numeric_00232_457 : nearPrefixAtThirdCheck457 57541523968855453 25364273089539473407 117845041088275939327 1729323243444820508671 10884592478940280645777 = true := by
+  decide +kernel
+
+theorem near_prefix_2_numeric_00233_457 : nearPrefixAtThirdCheck457 57541523968855453 25364273089539473407 117845041088275939327 1729323243444820508671 10953302443211727306751 = true := by
+  decide +kernel
+
+#print axioms near_prefix_2_numeric_00227_457
+#print axioms near_prefix_2_numeric_00228_457
+#print axioms near_prefix_2_numeric_00229_457
+#print axioms near_prefix_2_numeric_00230_457
+#print axioms near_prefix_2_numeric_00231_457
+#print axioms near_prefix_2_numeric_00232_457
+#print axioms near_prefix_2_numeric_00233_457
+
+end OMA.Erdos1052Z11NearPrefixWeightCheck457

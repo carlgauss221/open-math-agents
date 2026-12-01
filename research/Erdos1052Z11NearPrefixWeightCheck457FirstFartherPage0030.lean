@@ -1,0 +1,60 @@
+import Erdos1052Z11NearPrefixWeightTraversal457
+
+namespace OMA.Erdos1052Z11NearPrefixWeightCheck457
+
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+
+set_option maxRecDepth 36000
+set_option maxHeartbeats 35000000
+set_option exponentiation.threshold 1000
+
+theorem near_prefix_1_numeric_00162_457 : nearPrefixAtThirdCheck457 57541523965341613 40509232342592651263 70243201813508792023 111400390403704158943 1994594657339799240703 = true := by
+  decide +kernel
+
+theorem near_prefix_1_numeric_00163_457 : nearPrefixAtThirdCheck457 57541523965341613 40509232342592651263 70243201813508792023 111400390403704158943 2721148123422585257983 = true := by
+  decide +kernel
+
+theorem near_prefix_1_numeric_00164_457 : nearPrefixAtThirdCheck457 57541523965341613 40509232342592651263 70243201813508792023 111400390403704158943 3011361496229313396223 = true := by
+  decide +kernel
+
+theorem near_prefix_1_numeric_00165_457 : nearPrefixAtThirdCheck457 57541523965341613 40509232342592651263 70243201813508792023 111400390403704158943 4380161736887551497871 = true := by
+  decide +kernel
+
+theorem near_prefix_1_numeric_00166_457 : nearPrefixAtThirdCheck457 57541523965341613 40509232342592651263 70243201813508792023 111400390403704158943 4633559988187553595391 = true := by
+  decide +kernel
+
+theorem near_prefix_1_numeric_00167_457 : nearPrefixAtThirdCheck457 57541523965341613 40509232342592651263 70243201813508792023 111400390403704158943 5185181805469602894847 = true := by
+  decide +kernel
+
+theorem near_prefix_1_numeric_00168_457 : nearPrefixAtThirdCheck457 57541523965341613 40509232342592651263 70243201813508792023 111400390403704158943 6493253910922105192447 = true := by
+  decide +kernel
+
+theorem near_prefix_1_numeric_00169_457 : nearPrefixAtThirdCheck457 57541523965341613 40509232342592651263 70243201813508792023 111400390403704158943 6586324892829310687651 = true := by
+  decide +kernel
+
+theorem near_prefix_1_numeric_00170_457 : nearPrefixAtThirdCheck457 57541523965341613 40509232342592651263 70243201813508792023 111400390403704158943 7542082625862726303871 = true := by
+  decide +kernel
+
+theorem near_prefix_1_numeric_00171_457 : nearPrefixAtThirdCheck457 57541523965341613 40509232342592651263 70243201813508792023 111400390403704158943 8439961874473915773151 = true := by
+  decide +kernel
+
+theorem near_prefix_1_numeric_00172_457 : nearPrefixAtThirdCheck457 57541523965341613 40509232342592651263 70243201813508792023 111400390403704158943 9803234355530954362111 = true := by
+  decide +kernel
+
+theorem near_prefix_1_numeric_00173_457 : nearPrefixAtThirdCheck457 57541523965341613 40509232342592651263 70243201813508792023 111400390403704158943 10884592478940280645777 = true := by
+  decide +kernel
+
+#print axioms near_prefix_1_numeric_00162_457
+#print axioms near_prefix_1_numeric_00163_457
+#print axioms near_prefix_1_numeric_00164_457
+#print axioms near_prefix_1_numeric_00165_457
+#print axioms near_prefix_1_numeric_00166_457
+#print axioms near_prefix_1_numeric_00167_457
+#print axioms near_prefix_1_numeric_00168_457
+#print axioms near_prefix_1_numeric_00169_457
+#print axioms near_prefix_1_numeric_00170_457
+#print axioms near_prefix_1_numeric_00171_457
+#print axioms near_prefix_1_numeric_00172_457
+#print axioms near_prefix_1_numeric_00173_457
+
+end OMA.Erdos1052Z11NearPrefixWeightCheck457
