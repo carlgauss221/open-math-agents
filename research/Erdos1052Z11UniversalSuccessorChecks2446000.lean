@@ -1,0 +1,102 @@
+import Erdos1052Z11UniversalSuccessorChecks2446Kernel
+
+namespace OMA.Erdos1052Z11UniversalSuccessorChecks2446
+
+set_option maxRecDepth 15000
+set_option maxHeartbeats 9500000
+
+def checkedBases000 : List ℕ :=
+  [1]
+
+private def witnesses : List SuccessorWitness2446 :=
+  [.factor 151, .factor 7, .factor 601, .factor 89, .factor 7, .factor 17,
+   .fermat 2, .factor 7001, .factor 7, .included, .fermat 2, .factor 7,
+   .factor 7, .factor 1279, .factor 71, .factor 7, .factor 17, .factor 257,
+   .factor 5, .factor 5, .factor 5, .factor 5, .factor 5, .factor 5,
+   .included, .factor 7, .factor 17, .fermat 2, .factor 7, .included,
+   .factor 19, .factor 7, .fermat 2, .factor 19, .factor 7, .factor 17,
+   .fermat 2, .factor 7, .factor 31, .fermat 2, .factor 7, .factor 5,
+   .factor 5, .factor 5, .factor 5, .factor 5, .factor 5, .factor 7,
+   .factor 23, .factor 409, .factor 7, .factor 263, .factor 229, .factor 7,
+   .factor 2243, .factor 1531, .factor 7, .factor 509, .factor 233, .factor 127,
+   .factor 7, .factor 23, .factor 8761, .factor 7, .factor 5, .factor 5,
+   .factor 5, .factor 5, .factor 5, .factor 7, .included, .factor 719,
+   .factor 7, .factor 23, .factor 241, .factor 53, .factor 7, .factor 709,
+   .factor 43, .factor 7, .factor 6037, .factor 89, .factor 7, .factor 281,
+   .fermat 2, .factor 7, .factor 23, .factor 5, .factor 5, .factor 5,
+   .factor 5, .factor 5, .factor 5, .factor 7, .factor 479, .fermat 2,
+   .factor 7, .factor 47, .factor 31, .factor 7, .fermat 2, .included,
+   .factor 7, .factor 43, .fermat 2, .fermat 2, .factor 7, .factor 31,
+   .fermat 2, .factor 7, .fermat 2, .factor 5, .factor 5, .factor 5,
+   .factor 5, .factor 5, .factor 71, .included, .factor 7, .factor 1303,
+   .factor 17, .factor 7, .factor 7, .factor 919, .fermat 2, .factor 7,
+   .included, .factor 83, .factor 7, .fermat 2, .factor 17, .factor 7,
+   .factor 113, .factor 5, .factor 5, .factor 5, .factor 5, .factor 5,
+   .factor 5, .factor 89, .factor 17, .factor 7, .factor 127, .factor 71,
+   .factor 7, .factor 43, .fermat 2, .factor 7, .included, .factor 739,
+   .factor 7, .factor 823, .factor 23, .factor 7, .factor 89, .fermat 2,
+   .factor 5, .factor 5, .factor 5, .factor 5, .factor 5, .factor 5,
+   .included, .factor 7, .factor 1039, .factor 23, .factor 7, .factor 17,
+   .factor 19, .factor 229, .factor 7, .factor 19, .fermat 2, .factor 7,
+   .factor 7, .factor 31, .factor 89, .factor 7, .factor 17, .factor 23,
+   .factor 5, .factor 5, .factor 5, .factor 5, .factor 5, .factor 5,
+   .included, .factor 7, .factor 17, .factor 337, .factor 7, .fermat 2,
+   .factor 131, .factor 7, .factor 269, .factor 43, .factor 7, .factor 17,
+   .fermat 2, .factor 7, .included, .fermat 2, .factor 7, .factor 5,
+   .factor 5, .factor 5, .factor 5, .factor 5, .factor 5, .factor 7,
+   .fermat 2, .fermat 2, .factor 7, .fermat 2, .included, .factor 7,
+   .factor 3917, .factor 641, .factor 7, .factor 43, .included, .factor 4649,
+   .factor 7, .factor 2081, .factor 1847, .factor 7, .factor 5, .factor 5,
+   .factor 5, .factor 5, .factor 5, .factor 7, .factor 89, .factor 31,
+   .factor 7, .factor 881, .factor 41, .factor 19, .factor 7, .factor 3469,
+   .factor 19, .factor 7, .factor 1109, .fermat 2, .factor 7, .factor 71,
+   .factor 41, .factor 7, .factor 89, .factor 5, .factor 5, .factor 5,
+   .factor 5, .factor 5, .factor 5, .factor 7, .factor 191, .factor 41,
+   .factor 7, .factor 719, .fermat 2, .factor 7, .factor 43, .included,
+   .factor 7, .factor 5167, .factor 3301, .factor 41, .factor 7, .fermat 2,
+   .factor 89, .factor 7, .included, .factor 5, .factor 5, .factor 5,
+   .factor 5, .factor 5, .factor 5, .fermat 2, .factor 233, .factor 7,
+   .factor 47, .factor 17, .factor 7, .factor 7, .fermat 2, .factor 53,
+   .factor 7, .fermat 2, .factor 83, .factor 7, .fermat 2, .factor 17,
+   .factor 7, .factor 7393, .factor 5, .factor 5, .factor 5, .factor 5,
+   .factor 5, .factor 5, .factor 257, .factor 17, .factor 7, .factor 151,
+   .included, .factor 7, .fermat 2, .fermat 2, .factor 7, .fermat 2,
+   .factor 43, .factor 7, .fermat 2, .factor 1433, .factor 7, .factor 11161,
+   .factor 191, .factor 5, .factor 5, .factor 5, .factor 5, .factor 5,
+   .factor 5, .factor 11399, .factor 7, .factor 89, .fermat 2, .factor 7,
+   .included, .fermat 2, .factor 7, .factor 127, .fermat 2, .factor 7,
+   .factor 7, .factor 23, .factor 47, .factor 7, .factor 17, .included,
+   .factor 5, .factor 5, .factor 5, .factor 5, .factor 5, .factor 5,
+   .factor 89, .factor 7, .factor 17, .fermat 2, .factor 7, .factor 31,
+   .factor 139, .factor 43, .factor 7, .factor 53, .included, .factor 7,
+   .factor 17, .fermat 2, .factor 7, .factor 23, .factor 89, .factor 7,
+   .factor 5, .factor 5, .factor 5, .factor 5, .factor 5, .factor 5,
+   .factor 7, .fermat 2, .factor 7873, .factor 7, .factor 23, .fermat 2,
+   .factor 7, .factor 19, .factor 1237, .factor 7, .factor 19, .fermat 3,
+   .factor 359, .factor 7, .factor 41, .factor 1567, .factor 7, .factor 5,
+   .factor 5, .factor 5, .factor 5, .factor 5, .factor 7, .factor 41,
+   .factor 257, .factor 7, .fermat 2, .factor 113, .factor 7, .included,
+   .factor 229, .factor 7, .fermat 2, .fermat 3, .factor 7, .fermat 2,
+   .included, .factor 7, .factor 5, .factor 5, .factor 5, .factor 5,
+   .factor 5, .factor 439, .factor 241, .factor 7, .factor 31, .included,
+   .factor 131, .factor 739, .factor 7, .included, .factor 43, .factor 7,
+   .factor 409, .included, .factor 7, .factor 6481, .factor 5, .factor 5,
+   .factor 5, .factor 5, .factor 23, .factor 7, .fermat 2, .factor 17,
+   .factor 7, .factor 19, .factor 7, .factor 359, .factor 19, .factor 2687,
+   .factor 17, .factor 7, .factor 617, .factor 5, .factor 5, .factor 5,
+   .factor 5, .factor 7, .factor 47, .factor 23, .factor 7, .factor 7,
+   .included, .fermat 2, .factor 167, .factor 7, .factor 367, .factor 23,
+   .factor 5, .factor 5, .factor 5, .factor 31, .fermat 2, .factor 7,
+   .factor 43, .factor 53, .factor 7, .factor 7, .factor 17, .factor 281,
+   .factor 5, .factor 5, .factor 5, .included, .factor 7, .factor 89,
+   .factor 229, .factor 7, .factor 127, .included, .factor 7, .factor 5,
+   .factor 5, .factor 7, .fermat 2, .factor 7, .fermat 2, .factor 31,
+   .factor 7, .factor 5, .factor 11447, .factor 241, .factor 53, .factor 7,
+   .factor 5, .fermat 3, .fermat 3, .factor 7]
+
+theorem checked_bases_000 : SuccessorBasesCovered2446 checkedBases000 :=
+  successor_bases_covered_of_rows2446 (rows := witnesses) (by decide +kernel)
+
+#print axioms checked_bases_000
+
+end OMA.Erdos1052Z11UniversalSuccessorChecks2446

@@ -16,10 +16,9 @@ open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
 open private supported_eleven from Erdos1052Z11UniqueSource862117
 open private free free_data free_lower from Erdos1052Z11Core45FarSieveData
 
-/-- If the odd successor part is smaller than the product of the least
-exterior and least free core prime, its factors other than eleven lie
-entirely in the free core or consist of one exterior prime. -/
-theorem core45_exterior_odd_part_core_or_single {n b r q : ℕ}
+/-- The odd part of an exterior successor is a power of eleven times
+a squarefree product of free core primes and other exterior primes. -/
+theorem core45_exterior_successor_factorization {n b r q : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -27,10 +26,9 @@ theorem core45_exterior_odd_part_core_or_single {n b r q : ℕ}
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     r ∈ T → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q →
-      q < 25364273089539473407 * 907039141 →
-      ∃ j A : ℕ, 0 < A ∧ A ≤ q ∧ q = 11 ^ j * A ∧
-        ((∃ F : Finset ℕ, F ⊆ free b ∧ A = ∏ p ∈ F, p) ∨ A ∈ T) := by
-  intro P T hr hPow hQ
+      ∃ (j : ℕ) (F : Finset ℕ), 1 ≤ padicValNat 2 (r + 1) ∧ F ⊆ free b ∪ T.erase r ∧
+        0 < (∏ p ∈ F, p) ∧ q = 11 ^ j * (∏ p ∈ F, p) := by
+  intro P T hr hPow
   let C := coreWith2179742219647188991 b
   let U := T.erase r
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
@@ -69,7 +67,7 @@ theorem core45_exterior_odd_part_core_or_single {n b r q : ℕ}
         rintro rfl
         exact hd.not_dvd_one ((Nat.dvd_add_right (dvd_refl d)).mp hdSucc)
       exact Finset.mem_union_right _ (Finset.mem_erase.mpr ⟨hdNe, Finset.mem_sdiff.mpr ⟨hdP, hdC⟩⟩)
-  obtain ⟨a, j, _, F, hF, hShape⟩ :=
+  obtain ⟨a, j, haPos, F, hF, hShape⟩ :=
     successor_shape_for_core hP E hm4 he4 hAllP hAllFree hAllNoEleven hAllCover hrP hrOutAll hFactors
   let A := ∏ p ∈ F, p
   have hPrime (p : ℕ) (hp : p ∈ F) : p.Prime ∧ p ≠ 2 := hP p (hAllP (hAllFree (hF hp)))
@@ -92,6 +90,31 @@ theorem core45_exterior_odd_part_core_or_single {n b r q : ℕ}
   have hqShape : q = 11 ^ j * A := Nat.eq_of_mul_eq_mul_left hTwoPos (by
     rw [ha] at hPow
     exact hPow.symm.trans hShape')
+  exact ⟨j, F, ha.symm ▸ haPos, hF, hAPos, hqShape⟩
+
+/-- If the odd successor part is smaller than the product of the least
+exterior and least free core prime, its factors other than eleven lie
+entirely in the free core or consist of one exterior prime. -/
+theorem core45_exterior_odd_part_core_or_single {n b r q : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    r ∈ T → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q →
+      q < 25364273089539473407 * 907039141 →
+      ∃ j A : ℕ, 0 < A ∧ A ≤ q ∧ q = 11 ^ j * A ∧
+        ((∃ F : Finset ℕ, F ⊆ free b ∧ A = ∏ p ∈ F, p) ∨ A ∈ T) := by
+  intro P T hr hPow hQ
+  let U := T.erase r
+  obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
+  have hUT : U ⊆ T := Finset.erase_subset _ _
+  have hUP : U ⊆ P := fun d hd => (Finset.mem_sdiff.mp (hUT hd)).1
+  obtain ⟨j, F, _, hF, hAPos, hqShape⟩ :=
+    core45_exterior_successor_factorization h hS hm4 he4 hb hCore hr hPow
+  let A := ∏ p ∈ F, p
+  have hElevenPos : 0 < (11 : ℕ) ^ j := Nat.pow_pos (by decide)
   have hALe : A ≤ q :=
     (Nat.le_mul_of_pos_left A hElevenPos).trans_eq hqShape.symm
   have hUFloor (p : ℕ) (hp : p ∈ U) : 25364273089539473407 ≤ p :=
@@ -161,6 +184,7 @@ theorem core45_exterior_odd_part_shape_through_4e26 {n b r q : ℕ}
     exact Or.inl (far_two_free_multiplier_mem hb hFCore hCard)
   · exact Or.inr ⟨hAT, hALe.trans hQ⟩
 
+#print axioms core45_exterior_successor_factorization
 #print axioms core45_exterior_odd_part_core_or_single
 #print axioms core45_exterior_odd_part_shape_through_4e26
 
