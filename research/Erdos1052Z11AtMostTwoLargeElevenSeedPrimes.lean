@@ -34,30 +34,25 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 6500000
 set_option exponentiation.threshold 3200
 
-/-- When the only large exterior prime outside both seeds is too large to
-divide a binary seed divisor's successor, the correction for its raw
-Sophie factor is bounded by the available core and small primes. -/
-theorem core45_sophie_correction_bound_of_single_large_nonseed {n b p F d : ℕ}
+/-- If the large exterior prime outside both seeds is unique, it is
+larger than the successor of every large binary seed divisor. -/
+theorem core45_no_large_nonseed_divisor_of_single {n b p : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ q, q.Prime ∧ q ≠ 2 ∧ q ^ 2 ∣ n ↔ q = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
     let P := (n.primeFactors.erase 2).filter (fun q => ¬ q ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
-    let S := T.filter (fun q => q ≤ 10 ^ 45)
     let G := T.filter (fun q => 10 ^ 45 < q)
     let m := padicValNat 2 n
     let e := n.factorization 11
     let X := (2 ^ m + 1) / 5
-    let Q := T.filter (fun q => q ∣ X)
     let N := G.filter (fun q => ¬ q ∣ 2 ^ m + 1 ∧ ¬ q ∣ 1 + 11 ^ e)
     T.card ≤ 18 → G.card ≤ 6 → N.card = 1 → p ∈ G.filter (fun q => q ∣ X) →
-      F = p * d → d ≤ 5 * (∏ q ∈ S ∩ Q, q) →
-        ∃ j : ℕ, 11 ^ j ∣ F + d ∧ F + d ≤ 10 * 11 ^ j * 10 ^ 555 := by
-  intro P T S G m e X Q N hCount hG hN hpB hF hd
-  let U := S \ Q
+      ∀ q ∈ N, ¬ q ∣ p + 1 := by
+  intro P T G m e X N hCount hG hN hpB q hq hqDiv
   let s := m / 2
-  obtain ⟨hP, E, _⟩ := balance_of_n_with_core h hS hb hCore
+  obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
   have hTP (q : ℕ) (hq : q ∈ T) : q ∈ P := (Finset.mem_sdiff.mp hq).1
   obtain ⟨hpG, hpX⟩ := Finset.mem_filter.mp hpB
   have hpT : p ∈ T := Finset.mem_of_mem_filter _ hpG
@@ -91,6 +86,37 @@ theorem core45_sophie_correction_bound_of_single_large_nonseed {n b p F d : ℕ}
     have hPower : 3 ≤ (2 : ℕ) ^ (s + 1) := (by decide : (3 : ℕ) ≤ 2 ^ 2).trans
       (Nat.pow_le_pow_right (by decide) (by omega))
     omega
+  have hqEq := Finset.mem_singleton.mp (hr ▸ hq)
+  exact hpBefore.not_ge (hqEq ▸ Nat.le_of_dvd (Nat.succ_pos p) hqDiv)
+
+/-- If no large exterior prime outside both seeds divides a binary
+seed divisor's successor, its Sophie factor correction uses only the
+available core primes and small exterior primes. -/
+theorem core45_sophie_correction_bound_of_no_large_nonseed_divisor {n b p F d : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ q, q.Prime ∧ q ≠ 2 ∧ q ^ 2 ∣ n ↔ q = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun q => ¬ q ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun q => q ≤ 10 ^ 45)
+    let G := T.filter (fun q => 10 ^ 45 < q)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let X := (2 ^ m + 1) / 5
+    let Q := T.filter (fun q => q ∣ X)
+    let N := G.filter (fun q => ¬ q ∣ 2 ^ m + 1 ∧ ¬ q ∣ 1 + 11 ^ e)
+    T.card ≤ 18 → p ∈ G.filter (fun q => q ∣ X) →
+      (∀ q ∈ N, ¬ q ∣ p + 1) → F = p * d → d ≤ 5 * (∏ q ∈ S ∩ Q, q) →
+        ∃ j : ℕ, 11 ^ j ∣ F + d ∧ F + d ≤ 10 * 11 ^ j * 10 ^ 555 := by
+  intro P T S G m e X Q N hCount hpB hNo hF hd
+  let U := S \ Q
+  obtain ⟨hP, E, _⟩ := balance_of_n_with_core h hS hb hCore
+  have hTP (q : ℕ) (hq : q ∈ T) : q ∈ P := (Finset.mem_sdiff.mp hq).1
+  obtain ⟨hpG, hpX⟩ := Finset.mem_filter.mp hpB
+  have hpT : p ∈ T := Finset.mem_of_mem_filter _ hpG
+  have hFive : 5 ∣ 2 ^ m + 1 := five_dvd_binary_seed hm4
+  have hpRaw : p ∣ 2 ^ m + 1 := hpX.trans (Nat.div_dvd_of_dvd hFive)
   obtain ⟨_, _, _, hNoB, _, _, _, hNoE⟩ := facts hP (supported_eleven (e := e)) E
   have hFactors (q : ℕ) (hqT : q ∈ T) (hqDiv : q ∣ p + 1) : q ∈ U := by
     have hqP := hTP q hqT
@@ -104,8 +130,7 @@ theorem core45_sophie_correction_bound_of_single_large_nonseed {n b p F d : ℕ}
       by_contra! hqLarge
       have hqN : q ∈ N := Finset.mem_filter.mpr
         ⟨Finset.mem_filter.mpr ⟨hqT, hqLarge⟩, hqNotBinary, hqNotEleven⟩
-      have hqEq := Finset.mem_singleton.mp (hr ▸ hqN)
-      exact hpBefore.not_ge (hqEq ▸ Nat.le_of_dvd (Nat.succ_pos p) hqDiv)
+      exact hNo q hqN hqDiv
     refine Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨hqT, hqSmall⟩, ?_⟩
     exact fun hqQ => hqNotBinary ((Finset.mem_filter.mp hqQ).2.trans (Nat.div_dvd_of_dvd hFive))
   have hUT : U ⊆ T := Finset.sdiff_subset.trans (Finset.filter_subset _ _)
@@ -132,6 +157,31 @@ theorem core45_sophie_correction_bound_of_single_large_nonseed {n b p F d : ℕ}
     _ = (2 * 5) * 11 ^ j * (10 ^ 194 * 10 ^ 361) := by ac_rfl
     _ = _ := by rw [← pow_add]
 
+/-- When the only large exterior prime outside both seeds is too large to
+divide a binary seed divisor's successor, the correction for its raw
+Sophie factor is bounded by the available core and small primes. -/
+theorem core45_sophie_correction_bound_of_single_large_nonseed {n b p F d : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ q, q.Prime ∧ q ≠ 2 ∧ q ^ 2 ∣ n ↔ q = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun q => ¬ q ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun q => q ≤ 10 ^ 45)
+    let G := T.filter (fun q => 10 ^ 45 < q)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let X := (2 ^ m + 1) / 5
+    let Q := T.filter (fun q => q ∣ X)
+    let N := G.filter (fun q => ¬ q ∣ 2 ^ m + 1 ∧ ¬ q ∣ 1 + 11 ^ e)
+    T.card ≤ 18 → G.card ≤ 6 → N.card = 1 → p ∈ G.filter (fun q => q ∣ X) →
+      F = p * d → d ≤ 5 * (∏ q ∈ S ∩ Q, q) →
+        ∃ j : ℕ, 11 ^ j ∣ F + d ∧ F + d ≤ 10 * 11 ^ j * 10 ^ 555 := by
+  intro P T S G m e X Q N hCount hG hN hpB hF hd
+  exact core45_sophie_correction_bound_of_no_large_nonseed_divisor
+    h hS hm4 he4 hb hCore hCount hpB
+      (core45_no_large_nonseed_divisor_of_single h hS hm4 he4 hb hCore hCount hG hN hpB) hF hd
+
 private theorem eleven_190_dvd_of_sophie_correction_bound {F d j : ℕ}
     (hFLo : (2 : ℕ) ^ 2502 ≤ F) (hDvd : 11 ^ j ∣ F + d)
     (hBound : F + d ≤ 10 * 11 ^ j * 10 ^ 555) : 11 ^ 190 ∣ F + d := by
@@ -143,54 +193,33 @@ private theorem eleven_190_dvd_of_sophie_correction_bound {F d j : ℕ}
     exact hNumeric.not_ge ((hFLo.trans (Nat.le_add_right F d)).trans hBound')
   exact (pow_dvd_pow _ hj).trans hDvd
 
-/-- With a single large exterior prime outside both seeds, there cannot be
-three large divisors of the normalized eleven seed. -/
-theorem core45_single_nonseed_has_at_most_two_large_eleven_primes {n b : ℕ}
+/-- With exactly two large binary seed divisors, at least one has a
+large exterior prime outside both seeds dividing its successor. -/
+theorem core45_two_large_binary_has_nonseed_successor_divisor {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
-    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hS : ∀ q, q.Prime ∧ q ≠ 2 ∧ q ^ 2 ∣ n ↔ q = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
-    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    :
-    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun q => ¬ q ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
-    let G := T.filter (fun p => 10 ^ 45 < p)
+    let G := T.filter (fun q => 10 ^ 45 < q)
     let m := padicValNat 2 n
     let e := n.factorization 11
-    let Y := (1 + 11 ^ e) / 122
-    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
-    T.card ≤ 18 → G.card ≤ 6 → N.card = 1 → (G.filter (fun p => p ∣ Y)).card < 3 := by
-  intro P T G m e Y N hCount hG hN
+    let X := (2 ^ m + 1) / 5
+    let N := G.filter (fun q => ¬ q ∣ 2 ^ m + 1 ∧ ¬ q ∣ 1 + 11 ^ e)
+    let B := G.filter (fun q => q ∣ X)
+    T.card ≤ 18 → G.card ≤ 6 → B.card = 2 → ∃ p ∈ B, ∃ q ∈ N, q ∣ p + 1 := by
+  intro P T G m e X N B hCount hG hBCard
   let S := T.filter (fun p => p ≤ 10 ^ 45)
   let s := m / 2
-  let X := (2 ^ m + 1) / 5
   let Q := T.filter (fun p => p ∣ X)
-  let B := G.filter (fun p => p ∣ X)
-  let GY := G.filter (fun p => p ∣ Y)
-  change GY.card < 3
-  by_contra! hYCard
-  obtain ⟨hP, E, _⟩ := balance_of_n_with_core h hS hb hCore
-  have hTP (p : ℕ) (hp : p ∈ T) : p ∈ P := (Finset.mem_sdiff.mp hp).1
-  have hTPrime (p : ℕ) (hp : p ∈ T) : p.Prime := (hP p (hTP p hp)).1
+  by_contra hNone
+  have hNo (p : ℕ) (hp : p ∈ B) (q : ℕ) (hq : q ∈ N) : ¬ q ∣ p + 1 :=
+    fun hDiv => hNone ⟨p, hp, q, hq, hDiv⟩
+  obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
+  have hTPrime (p : ℕ) (hp : p ∈ T) : p.Prime := (hP p (Finset.mem_sdiff.mp hp).1).1
   have hST : S ⊆ T := Finset.filter_subset _ _
-  have hGT : G ⊆ T := Finset.filter_subset _ _
-  have hGPrime (p : ℕ) (hp : p ∈ G) : p.Prime := hTPrime p (hGT hp)
-  have hGSize (p : ℕ) (hp : p ∈ G) : 122 < p :=
-    (by decide : (122 : ℕ) ≤ 10 ^ 45).trans_lt (Finset.mem_filter.mp hp).2
-  have hCoprime := (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).2
-  obtain ⟨hCover, hBinaryEleven, hBinaryFree, hElevenFree⟩ :
-      G = (B ∪ GY) ∪ N ∧ Disjoint B GY ∧ Disjoint B N ∧ Disjoint GY N :=
-    large_seed_support_partition hGPrime hGSize hm4 he4 hCoprime
-  have hSum : B.card + GY.card + N.card = G.card := by
-    rw [hCover, Finset.card_union_of_disjoint (Finset.disjoint_union_left.mpr ⟨hBinaryFree, hElevenFree⟩),
-      Finset.card_union_of_disjoint hBinaryEleven]
-  have hBMin : 2 ≤ B.card := by
-    have hEq : B = Q.filter (fun p => 10 ^ 45 < p) := by
-      ext p
-      simp only [B, G, Q, Finset.mem_filter]
-      tauto
-    rw [hEq]
-    exact (core45_binary_support_at_eighteen h hS hm4 he4 hb hCore hCount).2
-  have hBCard : B.card = 2 := by omega
+  have hGPrime (p : ℕ) (hp : p ∈ G) : p.Prime := hTPrime p (Finset.mem_of_mem_filter _ hp)
   have hSProd : (∏ p ∈ S, p) ≤ 10 ^ 361 :=
     (core45_small_support_product_at_eighteen h hS hm4 he4 hb hCore hCount).2
   obtain ⟨u, v, du, dv, hBSet, _, hduPos, _, hdvPos, _, hMinus, hPlus, hProduct⟩ :=
@@ -225,8 +254,8 @@ theorem core45_single_nonseed_has_at_most_two_large_eleven_primes {n b : ℕ}
     exact Nat.mul_le_mul_left _ ((Nat.le_of_dvd hSPos hInt).trans hSProd)
   have hCorrection {p F d : ℕ} (hpB : p ∈ B) (hFLo : (2 : ℕ) ^ 2502 ≤ F)
       (hF : F = p * d) (hdProd : d ≤ du * dv) : 11 ^ 190 ∣ F + d := by
-    obtain ⟨j, hDvd, hBound⟩ := core45_sophie_correction_bound_of_single_large_nonseed
-      h hS hm4 he4 hb hCore hCount hG hN hpB hF (hdProd.trans hCofactors.le)
+    obtain ⟨j, hDvd, hBound⟩ := core45_sophie_correction_bound_of_no_large_nonseed_divisor
+      h hS hm4 he4 hb hCore hCount hpB (hNo p hpB) hF (hdProd.trans hCofactors.le)
     exact eleven_190_dvd_of_sophie_correction_bound hFLo hDvd hBound
   obtain ⟨hMinusLo, hPlusLo, _, _⟩ := sophie_pair_bounds (by omega : 3 ≤ s)
   have hFloor : (2 : ℕ) ^ 2502 ≤ 2 ^ (s - 1) := Nat.pow_le_pow_right (by decide) (by omega)
@@ -241,7 +270,59 @@ theorem core45_single_nonseed_has_at_most_two_large_eleven_primes {n b : ℕ}
     exact (sophie_correction_not_dvd_at_190 hsOdd hsLo hsHi hdvPos hdvCap).2
       (hCorrection hv (hFloor.trans hPlusLo) hPlus (Nat.le_mul_of_pos_left _ hduPos))
 
+/-- With a single large exterior prime outside both seeds, there cannot be
+three large divisors of the normalized eleven seed. -/
+theorem core45_single_nonseed_has_at_most_two_large_eleven_primes {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let Y := (1 + 11 ^ e) / 122
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    T.card ≤ 18 → G.card ≤ 6 → N.card = 1 → (G.filter (fun p => p ∣ Y)).card < 3 := by
+  intro P T G m e Y N hCount hG hN
+  let X := (2 ^ m + 1) / 5
+  let Q := T.filter (fun p => p ∣ X)
+  let B := G.filter (fun p => p ∣ X)
+  let GY := G.filter (fun p => p ∣ Y)
+  change GY.card < 3
+  by_contra! hYCard
+  obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
+  have hTP (p : ℕ) (hp : p ∈ T) : p ∈ P := (Finset.mem_sdiff.mp hp).1
+  have hTPrime (p : ℕ) (hp : p ∈ T) : p.Prime := (hP p (hTP p hp)).1
+  have hGT : G ⊆ T := Finset.filter_subset _ _
+  have hGPrime (p : ℕ) (hp : p ∈ G) : p.Prime := hTPrime p (hGT hp)
+  have hGSize (p : ℕ) (hp : p ∈ G) : 122 < p :=
+    (by decide : (122 : ℕ) ≤ 10 ^ 45).trans_lt (Finset.mem_filter.mp hp).2
+  have hCoprime := (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).2
+  obtain ⟨hCover, hBinaryEleven, hBinaryFree, hElevenFree⟩ :
+      G = (B ∪ GY) ∪ N ∧ Disjoint B GY ∧ Disjoint B N ∧ Disjoint GY N :=
+    large_seed_support_partition hGPrime hGSize hm4 he4 hCoprime
+  have hSum : B.card + GY.card + N.card = G.card := by
+    rw [hCover, Finset.card_union_of_disjoint (Finset.disjoint_union_left.mpr ⟨hBinaryFree, hElevenFree⟩),
+      Finset.card_union_of_disjoint hBinaryEleven]
+  have hBMin : 2 ≤ B.card := by
+    have hEq : B = Q.filter (fun p => 10 ^ 45 < p) := by
+      ext p
+      simp only [B, G, Q, Finset.mem_filter]
+      tauto
+    rw [hEq]
+    exact (core45_binary_support_at_eighteen h hS hm4 he4 hb hCore hCount).2
+  have hBCard : B.card = 2 := by omega
+  obtain ⟨p, hp, q, hq, hDvd⟩ :=
+    core45_two_large_binary_has_nonseed_successor_divisor h hS hm4 he4 hb hCore hCount hG hBCard
+  exact core45_no_large_nonseed_divisor_of_single h hS hm4 he4 hb hCore hCount hG hN hp q hq hDvd
+
+#print axioms core45_no_large_nonseed_divisor_of_single
+#print axioms core45_sophie_correction_bound_of_no_large_nonseed_divisor
 #print axioms core45_sophie_correction_bound_of_single_large_nonseed
+#print axioms core45_two_large_binary_has_nonseed_successor_divisor
 #print axioms core45_single_nonseed_has_at_most_two_large_eleven_primes
 
 end OMA.Erdos1052Z11AtMostTwoLargeElevenSeedPrimes
