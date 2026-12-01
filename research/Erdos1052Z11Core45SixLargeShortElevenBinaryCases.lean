@@ -74,8 +74,24 @@ private theorem checked_short_far_pairs :
       shortElevenBinaryPairsFar := by
   decide +kernel
 
-/-- The short eleven window leaves the displayed finite pairs in both cores. -/
-theorem core45_six_large_short_eleven_binary_cases {n b : ℕ}
+/-- The remaining pairs under the seven-prime close-profile weight budget. -/
+def shortElevenBinaryPairsNear : List (ℕ × ℕ) :=
+  [(838,2657),(838,2659),(838,2897),(838,3041),
+   (842,2657),(842,2659),(842,2897),(842,3041),
+   (898,2657),(898,2659),(898,2897),(898,2971),(898,3011),(898,3041),
+   (914,2657),(914,2659),(914,2897),(914,2971),(914,3011),(914,3041)]
+
+theorem short_eleven_binary_pairs_near_length : shortElevenBinaryPairsNear.length = 20 := by
+  decide
+
+private theorem checked_short_near_pairs :
+    (shortElevenExponents.product earlyBinaryIndices).filter (fun row => decide (rowAdmissible 1081 row)) =
+      shortElevenBinaryPairsNear := by
+  decide +kernel
+
+/-- The short eleven window gives the common catalogs and the refined
+close catalog under the tighter joint weight budget. -/
+theorem core45_six_large_short_eleven_binary_cases_with_near_budget {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -87,7 +103,14 @@ theorem core45_six_large_short_eleven_binary_cases {n b : ℕ}
     let e := n.factorization 11
     T.card ≤ 20 → G.card = 6 → e < 1138 →
       (e, m / 2) ∈ shortElevenBinaryPairs ∧
-        ((∀ c ∈ closePrimes, ¬ c ∣ n) → (e, m / 2) ∈ shortElevenBinaryPairsFar) := by
+        ((∀ c ∈ closePrimes, ¬ c ∣ n) → (e, m / 2) ∈ shortElevenBinaryPairsFar) ∧
+        (let S := T.filter (fun p => p ≤ 10 ^ 45)
+          let U := S.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
+          let V := S.filter (fun p => p ∣ (2 ^ m + 1) / 5)
+          let W := ∑ p ∈ S, padicValNat 2 (p + 1)
+          W + 149 * (U.card + V.card) ≤ 1528 →
+            W ≤ 1081 + (if m / 2 = 3041 then 149 else 0) ∧
+              (e, m / 2) ∈ shortElevenBinaryPairsNear) := by
   intro P T G m e hCount hG heHi
   let s := m / 2
   let S := T.filter (fun p => p ≤ 10 ^ 45)
@@ -180,13 +203,41 @@ theorem core45_six_large_short_eleven_binary_cases {n b : ℕ}
     omega
   have hGrid : (e, s) ∈ shortElevenExponents.product earlyBinaryIndices :=
     List.mem_product.mpr ⟨by simpa [shortElevenExponents] using heCases, hsShort⟩
-  constructor
+  refine ⟨?_, ?_, ?_⟩
   · rw [← checked_short_pairs]
     exact List.mem_filter.mpr ⟨hGrid, decide_eq_true (hRow (hCap hAll))⟩
   · intro hAbsent
     rw [← checked_short_far_pairs]
     exact List.mem_filter.mpr ⟨hGrid, decide_eq_true (hRow (hCap (hFar hAbsent)))⟩
+  · change W + 149 * (U.card + V.card) ≤ 1528 →
+      W ≤ shortWeightCap 1081 s ∧ (e, s) ∈ shortElevenBinaryPairsNear
+    intro hNearBudget
+    have hNear := hCap (w₀ := 1081) hNearBudget
+    refine ⟨hNear, ?_⟩
+    rw [← checked_short_near_pairs]
+    exact List.mem_filter.mpr ⟨hGrid, decide_eq_true (hRow hNear)⟩
 
+/-- The short eleven window leaves the displayed finite pairs in both cores. -/
+theorem core45_six_large_short_eleven_binary_cases {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    T.card ≤ 20 → G.card = 6 → e < 1138 →
+      (e, m / 2) ∈ shortElevenBinaryPairs ∧
+        ((∀ c ∈ closePrimes, ¬ c ∣ n) → (e, m / 2) ∈ shortElevenBinaryPairsFar) := by
+  intro P T G m e hCount hG heHi
+  obtain ⟨hAll, hFar, _⟩ :=
+    core45_six_large_short_eleven_binary_cases_with_near_budget h hS hm4 he4 hb hCore hCount hG heHi
+  exact ⟨hAll, hFar⟩
+
+#print axioms short_eleven_binary_pairs_near_length
+#print axioms core45_six_large_short_eleven_binary_cases_with_near_budget
 #print axioms core45_six_large_short_eleven_binary_cases
 
 end OMA.Erdos1052Z11Core45SixLargeShortElevenBinaryCases
