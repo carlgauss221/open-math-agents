@@ -45,9 +45,9 @@ private theorem raw_multiples {s : ℕ} (hs : Odd s) :
     exact ⟨⟨1, by decide, by simp [plusBlock, hPlus]⟩,
       ⟨5, by decide, by rw [minusBlock, if_neg hPlus, Nat.mul_div_cancel' hMinus]⟩⟩
 
-/-- At the short-eleven indices with two composite binary blocks, the
-cofactor in each block tightens every large binary successor weight. -/
-theorem core45_short_eleven_binary_link_weight_le {n b : ℕ}
+/-- Two early composite binary blocks with one large factor each bound
+the binary weight at every large prime they supply. -/
+theorem core45_binary_link_weight_le_of_two_large_early_blocks {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -56,11 +56,13 @@ theorem core45_short_eleven_binary_link_weight_le {n b : ℕ}
     let T := P \ coreWith2179742219647188991 b
     let G := T.filter (fun p => 10 ^ 45 < p)
     let m := padicValNat 2 n
-    let e := n.factorization 11
     let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
-    T.card ≤ 20 → G.card = 6 → e < 1138 → m / 2 ≠ 3041 →
+    T.card ≤ 20 → G.card = 6 → B.card = 2 →
+    m / 2 ∈ ({2557,2591,2657,2659,2897,2971,3011,3041,3083,3217,3251} : Finset ℕ) →
+    m / 2 ≠ 3041 →
       ∀ y ∈ B, ∀ r ∈ G, r ∣ y + 1 → padicValNat 2 (r + 1) ≤ m / 4 - 15 := by
-  intro P T G m e B hCount hG heHi hsNe y hy r hr hrDvd
+  intro P T G m B hCount hG hB hsCatalog hsNe y hy r hr hrDvd
+  let e := n.factorization 11
   let s := m / 2
   let k := m / 4
   let A := plusBlock s
@@ -73,18 +75,10 @@ theorem core45_short_eleven_binary_link_weight_le {n b : ℕ}
   have hsOdd : Odd s := Nat.odd_iff.mpr (by omega)
   have hsLo : 2657 ≤ s := core45_binary_half_ge_2657 h hS hm4 he4 hb hCore
   have hkLo : 1328 ≤ k := by omega
-  have hsGrid := (core45_six_large_short_eleven_binary_cases h hS hm4 he4 hb hCore hCount hG heHi).1
-  change (e, s) ∈ shortElevenBinaryPairs at hsGrid
-  have hsCatalog : s ∈ ({2557,2591,2657,2659,2897,2971,3011,3041,3083,3217,3251} : Finset ℕ) := by
-    simp [shortElevenBinaryPairs] at hsGrid
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    omega
   obtain ⟨hAC, hA, hC⟩ := row_checks hsCatalog hsNe
   change A * C = (2 ^ (2 * s) + 1) / 5 at hAC
   rw [← hsRel.1] at hAC
   change A * C = X at hAC
-  obtain ⟨hB, _, _, _⟩ := core45_six_large_short_eleven_cases h hS hm4 he4 hb hCore hCount hG heHi
-  change B.card = 2 at hB
   obtain ⟨hP, hBalance, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
   have hPrimeT (p : ℕ) (hp : p ∈ T) : p.Prime := (hP p (Finset.mem_sdiff.mp hp).1).1
   have hPrimeQ (p : ℕ) (hp : p ∈ Q) : p.Prime := hPrimeT p (Finset.mem_of_mem_filter _ hp)
@@ -172,6 +166,34 @@ theorem core45_short_eleven_binary_link_weight_le {n b : ℕ}
     rw [one_mul, ← pow_two] at hQSquare
     omega
 
+/-- At the short-eleven indices with two composite binary blocks, the
+cofactor in each block tightens every large binary successor weight. -/
+theorem core45_short_eleven_binary_link_weight_le {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
+    T.card ≤ 20 → G.card = 6 → e < 1138 → m / 2 ≠ 3041 →
+      ∀ y ∈ B, ∀ r ∈ G, r ∣ y + 1 → padicValNat 2 (r + 1) ≤ m / 4 - 15 := by
+  intro P T G m e B hCount hG heHi hsNe
+  let s := m / 2
+  have hsGrid := (core45_six_large_short_eleven_binary_cases h hS hm4 he4 hb hCore hCount hG heHi).1
+  change (e, s) ∈ shortElevenBinaryPairs at hsGrid
+  have hsCatalog : s ∈ ({2557,2591,2657,2659,2897,2971,3011,3041,3083,3217,3251} : Finset ℕ) := by
+    simp [shortElevenBinaryPairs] at hsGrid
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    omega
+  obtain ⟨hB, _, _, _⟩ := core45_six_large_short_eleven_cases h hS hm4 he4 hb hCore hCount hG heHi
+  exact core45_binary_link_weight_le_of_two_large_early_blocks h hS hm4 he4 hb hCore
+    hCount hG hB hsCatalog hsNe
+
+#print axioms core45_binary_link_weight_le_of_two_large_early_blocks
 #print axioms core45_short_eleven_binary_link_weight_le
 
 end OMA.Erdos1052Z11Core45SophieCofactorLinkCutoff

@@ -1,6 +1,7 @@
 import Erdos1052Z11BinaryWeightAt1138
 import Erdos1052Z11NearSixLargeEightSmallWeight
 import Erdos1052Z11NearSixLargeEighthSeedSupport
+import Erdos1052Z11NearPrefixRankWeightBounds
 import Erdos1052Z11SixLargeEarlySmallBinarySupport
 import Erdos1052Z11NearPrefixSeedsThrough1294
 import Erdos1052Z11CompositeSeedBlocksThrough1294
@@ -18,6 +19,7 @@ open OMA.Erdos1052Z11NearSixLargeEightSmallWeight (core45_near_six_large_eight_s
 open OMA.Erdos1052Z11NearSixLargeEighthSeedSupport
   (near_seven_catalogued_prime_mem_six near_eighth_candidate_mem_of_catalogued_minimum)
 open OMA.Erdos1052Z11NearMinimumAfterCore45 (near_minimum_cases)
+open OMA.Erdos1052Z11NearPrefixRankWeightBounds (near_seven_weight_le_91)
 open OMA.Erdos1052Z11NearGroupedSixthSuccessorShapes (near_first_candidate_floor)
 open OMA.Erdos1052Z11NearSixCatalogData (nearSixPrimeList)
 open OMA.Erdos1052Z11NearSevenCatalogData (near_six_prime_list_subset_seven)
@@ -59,10 +61,10 @@ private theorem near_eight_small_exterior_catalog {n b c : ℕ}
     let G := T.filter (fun p => 10 ^ 45 < p)
     T.card ≤ 20 → G.card = 6 → ∃ U ⊆ S, U.card = 8 ∧
         (∀ p ∈ U, p ∈ closePrimes ∨ p ∈ nearNinePrimeList) ∧
-        (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 577 := by
+        (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 569 := by
   intro P T S G hCount hG
   let C := coreWith2179742219647188991 b
-  obtain ⟨A, hAS, hACard, hcA, hAHi, _, hForm, v, hv, hvHi, hvMin, hWeight⟩ :=
+  obtain ⟨A, hAS, hACard, hcA, hAHi, hWeight, hForm, v, hv, hvHi, hvMin, _⟩ :=
     core45_near_six_large_eight_small_weight_at_twenty h hS hm4 he4 hb hCore hc hcD hCount hG
   obtain ⟨hP, hBalance, hCP⟩ := balance_of_n_with_core h hS hb hCore
   have hST : S ⊆ T := Finset.filter_subset _ _
@@ -99,7 +101,8 @@ private theorem near_eight_small_exterior_catalog {n b c : ℕ}
         fun hpA => hpCA (Finset.mem_union_right _ hpA)⟩)
   have hvCat := near_eighth_candidate_mem_of_catalogued_minimum
     hP hBalance hm4 he4 hb hc hD hV hCatV hvNext hvLeast hvLo hvHi
-  refine ⟨insert v A, Finset.insert_subset hvS hAS, ?_, ?_, hWeight⟩
+  have hvWeight := near_seven_weight_le_91 hvCat
+  refine ⟨insert v A, Finset.insert_subset hvS hAS, ?_, ?_, ?_⟩
   · rw [Finset.card_insert_of_notMem hvNotA, hACard]
   · intro p hp
     rcases Finset.mem_insert.mp hp with rfl | hpA
@@ -108,6 +111,8 @@ private theorem near_eight_small_exterior_catalog {n b c : ℕ}
       · exact Or.inl hc
       · exact Or.inr (near_eight_prime_list_subset_nine p
           (near_seven_prime_list_subset_eight p (near_six_prime_list_subset_seven p hpSix)))
+  · rw [Finset.sum_insert hvNotA]
+    omega
 
 private theorem binary_half_mem_prior_catalog {s : ℕ} (hs : s ∈ nearEighteenBinaryHalfIndices)
     (hHi : s ≤ 3829) (hNe : s ≠ 3041) : s ∈ binaryHalvesThrough1294 := by
@@ -120,7 +125,7 @@ private theorem binary_half_mem_prior_catalog {s : ℕ} (hs : s ∈ nearEighteen
 /-- At exponent 1138 the first eight small exteriors avoid both seeds.
 The two composite binary blocks and the eleven seed contribute at least
 three other small primes of binary weight one. -/
-theorem core45_near_six_large_small_weight_le_1030_at_1138 {n b c : ℕ}
+theorem core45_near_six_large_small_weight_le_1019_at_1138 {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -131,7 +136,7 @@ theorem core45_near_six_large_small_weight_le_1030_at_1138 {n b c : ℕ}
     let S := T.filter (fun p => p ≤ 10 ^ 45)
     let G := T.filter (fun p => 10 ^ 45 < p)
     let e := n.factorization 11
-    T.card ≤ 20 → G.card = 6 → e = 1138 → (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ 1030 := by
+    T.card ≤ 20 → G.card = 6 → e = 1138 → (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ 1019 := by
   intro P T S G e hCount hG he
   let m := padicValNat 2 n
   let X := (2 ^ m + 1) / 5
@@ -144,11 +149,12 @@ theorem core45_near_six_large_small_weight_le_1030_at_1138 {n b c : ℕ}
   obtain ⟨A, hAS, hACard, hCatalog, hWeight⟩ :=
     near_eight_small_exterior_catalog h hS hm4 he4 hb hCore hc hcD hCount hG
   have hSCard : S.card ≤ 14 := small_card_le_fourteen hCount hG
-  have hSmall (p : ℕ) (hp : p ∈ S) : w p ≤ 150 :=
+  have hSmall (p : ℕ) (hp : p ∈ S) : w p ≤ 149 :=
     binary_weight_le_of_bound (Nat.lt_succ_of_le (Finset.mem_filter.mp hp).2) (by decide +kernel)
   have hBase : (∑ p ∈ S, w p) ≤ 1477 := by
     have hc := weight_le_of_disjoint_prefix (U := ∅) hAS (Finset.empty_subset _) (by simp)
-      hSCard hWeight (by simp) hSmall
+      hSCard (hWeight.trans (by decide : 569 ≤ 577)) (by simp)
+      (fun p hp => (hSmall p hp).trans (by decide : 149 ≤ 150))
     rw [hACard] at hc
     simpa only [Finset.card_empty, Nat.mul_zero, Nat.add_zero] using hc
   have hsHi : m / 2 ≤ 3829 :=
@@ -205,12 +211,39 @@ theorem core45_near_six_large_small_weight_le_1030_at_1138 {n b c : ℕ}
         ((Finset.mem_filter.mp hpU).2.trans hYDvd)
     · exact binary_weight_of_even_seed hpPrime hpTwo (by omega : m % 2 = 0)
         ((Finset.mem_filter.mp hpV).2.trans (Nat.div_dvd_of_dvd (five_dvd_binary_seed hm4)))
-  have hBudget := weight_le_of_disjoint_prefix hAS (Finset.union_subset hUS hVS) hSep
-    hSCard hWeight hSeedWeight hSmall
-  rw [hACard, Finset.card_union_of_disjoint hUV] at hBudget
-  change (∑ p ∈ S, w p) + 149 * (U.card + V.card) ≤ 1477 at hBudget
-  change (∑ p ∈ S, w p) ≤ 1030
+  have hCover : A ∪ (U ∪ V) ⊆ S := Finset.union_subset hAS (Finset.union_subset hUS hVS)
+  have hCard := Finset.card_sdiff_add_card_eq_card hCover
+  rw [Finset.card_union_of_disjoint hSep, hACard, Finset.card_union_of_disjoint hUV] at hCard
+  have hSeedTotal : (∑ p ∈ U ∪ V, w p) = (U ∪ V).card := calc
+    _ = ∑ _p ∈ U ∪ V, (1 : ℕ) := Finset.sum_congr rfl hSeedWeight
+    _ = _ := by simp
+  have hRest : (∑ p ∈ S \ (A ∪ (U ∪ V)), w p) ≤ (S \ (A ∪ (U ∪ V))).card * 149 := calc
+    _ ≤ ∑ _p ∈ S \ (A ∪ (U ∪ V)), (149 : ℕ) :=
+      Finset.sum_le_sum fun p hp => hSmall p (Finset.mem_sdiff.mp hp).1
+    _ = _ := by simp
+  have hSum := Finset.sum_sdiff (f := w) hCover
+  rw [Finset.sum_union hSep, hSeedTotal, Finset.card_union_of_disjoint hUV] at hSum
+  change (∑ p ∈ S \ (A ∪ (U ∪ V)), w p) + ((∑ p ∈ A, w p) + (U.card + V.card)) =
+    (∑ p ∈ S, w p) at hSum
+  change (∑ p ∈ A, w p) ≤ 569 at hWeight
+  change (∑ p ∈ S, w p) ≤ 1019
   omega
+
+theorem core45_near_six_large_small_weight_le_1030_at_1138 {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let e := n.factorization 11
+    T.card ≤ 20 → G.card = 6 → e = 1138 → (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ 1030 := by
+  intro P T S G e hCount hG he
+  exact (core45_near_six_large_small_weight_le_1019_at_1138
+    h hS hm4 he4 hb hCore hc hcD hCount hG he).trans (by decide)
 
 /-- The remaining close-profile binary half-indices at eleven exponent 1138. -/
 def nearBinaryHalvesAt1138 : List ℕ := [2657, 2659, 2897, 2971, 3011, 3083, 3217, 3251]
@@ -291,6 +324,7 @@ theorem core45_near_binary_half_mem_of_eleven_cluster_at_1138 {n b c : ℕ}
   rw [← hChecked]
   exact List.mem_filter.mpr ⟨hs, decide_eq_true hHi⟩
 
+#print axioms core45_near_six_large_small_weight_le_1019_at_1138
 #print axioms core45_near_six_large_small_weight_le_1030_at_1138
 #print axioms near_binary_half_counts_at_1138
 #print axioms core45_near_binary_half_mem_at_1138
