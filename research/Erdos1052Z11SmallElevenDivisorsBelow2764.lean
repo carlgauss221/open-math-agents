@@ -1,0 +1,44 @@
+import Erdos1052Z11Core45NoSmallSeedDivisor
+
+namespace OMA.Erdos1052Z11SmallElevenDivisorsBelow2764
+
+open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
+open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (coreWith2179742219647188991)
+open OMA.Erdos1052Z11Core45NoSmallSeedDivisor (core45_no_small_normalized_seed_divisor)
+
+set_option exponentiation.threshold 2800
+
+/-- The normalized eleven seed at half-index 1283 has a nontrivial
+divisor below the common exterior floor. -/
+theorem core45_eleven_half_ne_1283 {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    n.factorization 11 / 2 ≠ 1283 := by
+  intro ht
+  have he : n.factorization 11 = 2566 := by omega
+  have hNo := (core45_no_small_normalized_seed_divisor (d := 1406093395607933)
+    h hS hm4 he4 hb hCore (by decide) (by decide)).2
+  rw [he] at hNo
+  exact hNo (by decide +kernel)
+
+/-- The normalized eleven seed at half-index 1361 has a nontrivial
+divisor below the common exterior floor. -/
+theorem core45_eleven_half_ne_1361 {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    n.factorization 11 / 2 ≠ 1361 := by
+  intro ht
+  have he : n.factorization 11 = 2722 := by omega
+  have hNo := (core45_no_small_normalized_seed_divisor (d := 36391028049197)
+    h hS hm4 he4 hb hCore (by decide) (by decide)).2
+  rw [he] at hNo
+  exact hNo (by decide +kernel)
+
+#print axioms core45_eleven_half_ne_1283
+#print axioms core45_eleven_half_ne_1361
+
+end OMA.Erdos1052Z11SmallElevenDivisorsBelow2764
