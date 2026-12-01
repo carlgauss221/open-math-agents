@@ -1,0 +1,26 @@
+import Erdos1052Z11TerminalExclusion4018Fermat
+import Erdos1052Z11TerminalExclusion4009WitnessData
+
+namespace OMA.Erdos1052Z11TerminalExclusion4009
+
+open OMA.Erdos1052Z11TerminalExclusion4018 (terminalFermatRowGood4018)
+
+set_option maxRecDepth 26000
+set_option maxHeartbeats 20000000
+set_option exponentiation.threshold 7000
+
+private theorem witness_2615523816766157 : terminalFermatRowGood4018 4012 2615523816766157 2 := by
+  decide +kernel
+private theorem witness_6596844648150713 : terminalFermatRowGood4018 4012 6596844648150713 2 := by
+  decide +kernel
+
+theorem terminal_fermat_checked_4012_part1 :
+    (terminalFermatRows4009 4012 |>.drop 4).all (fun row => decide (terminalFermatRowGood4018 4012 row.1 row.2)) = true := by
+  change ([(2615523816766157,2), (6596844648150713,2)] : List (ℕ × ℕ)).all
+    (fun row => decide (terminalFermatRowGood4018 4012 row.1 row.2)) = true
+  simp only [List.all_cons, List.all_nil, decide_eq_true witness_2615523816766157,
+      decide_eq_true witness_6596844648150713, Bool.and_true]
+
+#print axioms terminal_fermat_checked_4012_part1
+
+end OMA.Erdos1052Z11TerminalExclusion4009

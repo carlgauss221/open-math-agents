@@ -1,0 +1,11 @@
+import Erdos1052Z11FarTerminalMultiplierCoverage4009Kernel
+
+namespace OMA.Erdos1052Z11FarTerminalMultiplierCoverage4009
+
+set_option maxRecDepth 32000
+set_option maxHeartbeats 28000000
+
+theorem far_terminal_core_first_checked4009 : farTerminalCoreProductCheck4009 57541523965341613 = true := by
+  decide +kernel
+
+end OMA.Erdos1052Z11FarTerminalMultiplierCoverage4009
