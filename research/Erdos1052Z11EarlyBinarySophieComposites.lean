@@ -58,6 +58,19 @@ theorem early_binary_sophie_composite_blocks {s : ℕ}
   exact ⟨plusBlock s, minusBlock s, hProd, hPlus.1, hMinus.1,
     not_prime_of_block_check hPlus, not_prime_of_block_check hMinus⟩
 
+/-- At half-index 3041, the normalized positive Sophie Germain factor
+has a base-three Fermat witness of compositeness. -/
+theorem binary_sophie_plus_composite_at_3041 :
+    ∃ A B : ℕ, A * B = (2 ^ 6082 + 1) / 5 ∧
+      10 ^ 361 < A ∧ 10 ^ 361 < B ∧ ¬ A.Prime := by
+  let A := sophiePlus 3041 / 5
+  let B := sophieMinus 3041
+  have hData : A * B = (2 ^ 6082 + 1) / 5 ∧ BlockCheck A ∧ 10 ^ 361 < B := by
+    dsimp only [A, B]
+    decide +kernel
+  exact ⟨A, B, hData.1, hData.2.1.1, hData.2.2, not_prime_of_block_check hData.2.1⟩
+
 #print axioms early_binary_sophie_composite_blocks
+#print axioms binary_sophie_plus_composite_at_3041
 
 end OMA.Erdos1052Z11EarlyBinarySophieComposites

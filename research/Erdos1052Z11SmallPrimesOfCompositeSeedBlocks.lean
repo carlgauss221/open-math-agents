@@ -67,39 +67,30 @@ theorem small_prime_of_composite_with_one_large {T : Finset ℕ} {Y : ℕ}
   rw [hSupport, hSingleton, Finset.prod_singleton] at hYEq
   exact hYNotPrime (hYEq ▸ hPrime p hpT)
 
-/-- Two composite binary blocks with two large prime divisors between them
-and a composite eleven block with one large prime divisor force three
-distinct small prime divisors. -/
-theorem three_distinct_small_primes_of_composite_seed_blocks {T : Finset ℕ} {A B Y : ℕ}
-    (hPrime : ∀ p ∈ T, p.Prime) (hProductDvd : A * B * Y ∣ ∏ p ∈ T, p)
+/-- Two binary blocks larger than the small exterior product, with exactly
+two large prime divisors between them, each have one large prime divisor. -/
+theorem binary_blocks_have_one_large_each {T : Finset ℕ} {A B : ℕ}
+    (hPrime : ∀ p ∈ T, p.Prime) (hABDvd : A * B ∣ ∏ p ∈ T, p)
     (hSmall : (∏ p ∈ T.filter (fun p => p ≤ 10 ^ 45), p) ≤ 10 ^ 361)
     (hALarge : 10 ^ 361 < A) (hBLarge : 10 ^ 361 < B)
-    (hANotPrime : ¬ A.Prime) (hBNotPrime : ¬ B.Prime)
-    (hYNotPrime : ¬ Y.Prime) (hYOne : 1 < Y)
-    (hABCard : ((T.filter (fun p => 10 ^ 45 < p)).filter (fun p => p ∣ A * B)).card = 2)
-    (hYCard : ((T.filter (fun p => 10 ^ 45 < p)).filter (fun p => p ∣ Y)).card = 1) :
-    let S := T.filter (fun p => p ≤ 10 ^ 45)
-    ∃ pA ∈ S, ∃ pB ∈ S, ∃ pY ∈ S,
-      pA ∣ A ∧ pB ∣ B ∧ pY ∣ Y ∧ pA ≠ pB ∧ pA ≠ pY ∧ pB ≠ pY := by
+    (hABCard : ((T.filter (fun p => 10 ^ 45 < p)).filter (fun p => p ∣ A * B)).card = 2) :
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    (G.filter (fun p => p ∣ A)).card = 1 ∧ (G.filter (fun p => p ∣ B)).card = 1 := by
   let S := T.filter (fun p => p ≤ 10 ^ 45)
   let G := T.filter (fun p => 10 ^ 45 < p)
   let Q := G.filter (fun p => p ∣ A * B)
   change (∏ p ∈ S, p) ≤ 10 ^ 361 at hSmall
   change Q.card = 2 at hABCard
-  change ∃ pA ∈ S, ∃ pB ∈ S, ∃ pY ∈ S,
-    pA ∣ A ∧ pB ∣ B ∧ pY ∣ Y ∧ pA ≠ pB ∧ pA ≠ pY ∧ pB ≠ pY
+  change (G.filter (fun p => p ∣ A)).card = 1 ∧ (G.filter (fun p => p ∣ B)).card = 1
   have hPrimeG (p : ℕ) (hp : p ∈ G) : p.Prime := hPrime p (Finset.mem_filter.mp hp).1
   have hSTD : S ⊆ T := Finset.filter_subset _ _
   have hOutside : T \ S = G := by
     ext p
     simp only [S, G, Finset.mem_sdiff, Finset.mem_filter, not_and, not_le]
     tauto
-  have hABDvd : A * B ∣ ∏ p ∈ T, p := (dvd_mul_right (A * B) Y).trans hProductDvd
   have hADvd : A ∣ ∏ p ∈ T, p := (dvd_mul_right A B).trans hABDvd
   have hBDvd : B ∣ ∏ p ∈ T, p := (dvd_mul_left B A).trans hABDvd
-  have hYDvd : Y ∣ ∏ p ∈ T, p := (dvd_mul_left Y (A * B)).trans hProductDvd
   have hABCoprime := coprime_of_mul_dvd_prime_product hPrime hABDvd
-  have hYCoprime := coprime_of_mul_dvd_prime_product hPrime hProductDvd
   obtain ⟨qA, hqA, hqADvd⟩ :=
     exists_factor_outside_prefix hSTD hPrime hADvd (hSmall.trans_lt hALarge)
   obtain ⟨qB, hqB, hqBDvd⟩ :=
@@ -122,6 +113,33 @@ theorem three_distinct_small_primes_of_composite_seed_blocks {T : Finset ℕ} {A
     exact hPair
   have hBCard : (G.filter (fun p => p ∣ B)).card = 1 :=
     factor_filter_card_one hPrimeG hPairComm hABCoprime.symm hqB hqBDvd hqADvd
+  exact ⟨hACard, hBCard⟩
+
+/-- Two composite binary blocks with two large prime divisors between them
+and a composite eleven block with one large prime divisor force three
+distinct small prime divisors. -/
+theorem three_distinct_small_primes_of_composite_seed_blocks {T : Finset ℕ} {A B Y : ℕ}
+    (hPrime : ∀ p ∈ T, p.Prime) (hProductDvd : A * B * Y ∣ ∏ p ∈ T, p)
+    (hSmall : (∏ p ∈ T.filter (fun p => p ≤ 10 ^ 45), p) ≤ 10 ^ 361)
+    (hALarge : 10 ^ 361 < A) (hBLarge : 10 ^ 361 < B)
+    (hANotPrime : ¬ A.Prime) (hBNotPrime : ¬ B.Prime)
+    (hYNotPrime : ¬ Y.Prime) (hYOne : 1 < Y)
+    (hABCard : ((T.filter (fun p => 10 ^ 45 < p)).filter (fun p => p ∣ A * B)).card = 2)
+    (hYCard : ((T.filter (fun p => 10 ^ 45 < p)).filter (fun p => p ∣ Y)).card = 1) :
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    ∃ pA ∈ S, ∃ pB ∈ S, ∃ pY ∈ S,
+      pA ∣ A ∧ pB ∣ B ∧ pY ∣ Y ∧ pA ≠ pB ∧ pA ≠ pY ∧ pB ≠ pY := by
+  let S := T.filter (fun p => p ≤ 10 ^ 45)
+  change ∃ pA ∈ S, ∃ pB ∈ S, ∃ pY ∈ S,
+    pA ∣ A ∧ pB ∣ B ∧ pY ∣ Y ∧ pA ≠ pB ∧ pA ≠ pY ∧ pB ≠ pY
+  have hABDvd : A * B ∣ ∏ p ∈ T, p := (dvd_mul_right (A * B) Y).trans hProductDvd
+  have hADvd : A ∣ ∏ p ∈ T, p := (dvd_mul_right A B).trans hABDvd
+  have hBDvd : B ∣ ∏ p ∈ T, p := (dvd_mul_left B A).trans hABDvd
+  have hYDvd : Y ∣ ∏ p ∈ T, p := (dvd_mul_left Y (A * B)).trans hProductDvd
+  have hABCoprime := coprime_of_mul_dvd_prime_product hPrime hABDvd
+  have hYCoprime := coprime_of_mul_dvd_prime_product hPrime hProductDvd
+  obtain ⟨hACard, hBCard⟩ :=
+    binary_blocks_have_one_large_each hPrime hABDvd hSmall hALarge hBLarge hABCard
   have hOne : (1 : ℕ) ≤ 10 ^ 361 := by decide +kernel
   obtain ⟨pA, hpA, hpADvd⟩ := small_prime_of_composite_with_one_large
     hPrime (hOne.trans_lt hALarge) hANotPrime hADvd hACard
@@ -142,6 +160,7 @@ theorem three_distinct_small_primes_of_composite_seed_blocks {T : Finset ℕ} {A
       (hEq.symm ▸ hpYDvd)
 
 #print axioms small_prime_of_composite_with_one_large
+#print axioms binary_blocks_have_one_large_each
 #print axioms three_distinct_small_primes_of_composite_seed_blocks
 
 end OMA.Erdos1052Z11SmallPrimesOfCompositeSeedBlocks
