@@ -45,6 +45,25 @@ theorem terminal_odd_part_le {M r y Y d k q : ℕ}
   rw [Nat.mul_comm q M, ← hq]
   omega
 
+/-- Adding a complement to a nonzero residue determines that complement modulo the divisor. -/
+theorem complement_mod_eq_of_dvd_add {r Y d : ℕ}
+    (hRPos : 0 < r) (hResidue : 0 < Y % r) (hDvd : r ∣ Y + d) :
+    d % r = r - Y % r := by
+  have hd : d % r < r := Nat.mod_lt _ hRPos
+  have hYRem := Nat.mod_lt Y hRPos
+  have hZero : (Y % r + d % r) % r = 0 := by
+    rw [← Nat.add_mod]
+    exact Nat.mod_eq_zero_of_dvd hDvd
+  have hAddDvd : r ∣ Y + d % r := by
+    apply Nat.dvd_iff_mod_eq_zero.mpr
+    rw [Nat.add_mod, Nat.mod_mod]
+    exact hZero
+  have hLow := complement_le_of_dvd_add hResidue hAddDvd
+  have hSumLe : r ≤ Y % r + d % r := by omega
+  have hSubLt : Y % r + d % r - r < r := by omega
+  rw [Nat.mod_eq_sub_mod hSumLe, Nat.mod_eq_of_lt hSubLt] at hZero
+  omega
+
 /-- If a larger divisor supplies r and r squared exceeds the seed, the
 complementary divisor is uniquely determined by a single remainder. -/
 theorem complement_eq_of_large_supplier {r y Y d : ℕ}
@@ -55,16 +74,11 @@ theorem complement_eq_of_large_supplier {r y Y d : ℕ}
     exact hSquare.not_ge (hY.symm ▸ Nat.mul_le_mul hy.le hLarge)
   have hAddDvd : r ∣ Y + d := by
     simpa only [Nat.add_mul, one_mul, ← hY] using hDvd.mul_right d
-  have hLow := complement_le_of_dvd_add hResidue hAddDvd
-  have hYRem := Nat.mod_lt Y hRPos
-  have hSumLe : r ≤ Y % r + d := by omega
-  have hSubLt : Y % r + d - r < r := by omega
-  have hSumRem : (Y + d) % r = Y % r + d - r := by
-    rw [Nat.add_mod, Nat.mod_eq_of_lt hd, Nat.mod_eq_sub_mod hSumLe, Nat.mod_eq_of_lt hSubLt]
-  have hZero := Nat.mod_eq_zero_of_dvd hAddDvd
-  omega
+  simpa only [Nat.mod_eq_of_lt hd] using
+    complement_mod_eq_of_dvd_add hRPos hResidue hAddDvd
 
 #print axioms terminal_odd_part_le
+#print axioms complement_mod_eq_of_dvd_add
 #print axioms complement_eq_of_large_supplier
 
 end OMA.Erdos1052Z11ElevenTerminalOddPart

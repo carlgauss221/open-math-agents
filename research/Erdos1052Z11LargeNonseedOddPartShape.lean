@@ -16,21 +16,20 @@ open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
 open private supported_eleven from Erdos1052Z11UniqueSource862117
 open private free free_data free_lower from Erdos1052Z11Core45FarSieveData
 
-/-- A small odd part of an exterior successor has at most two available
-core factors besides its power of eleven. -/
-theorem core45_large_nonseed_odd_part_shape {n b r q : ℕ}
+private theorem core45_large_nonseed_odd_part_shape_with_cap {n b r q cap jMax : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
-    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hExterior : cap < 25364273089539473407) (hPower : cap < 11 ^ (jMax + 1)) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
-    r ∈ T → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q → q ≤ 3170173119186403184 →
-      ∃ j A : ℕ, j ≤ 17 ∧ A ∈ farTwoFreeMultiplierList ∧ q = 11 ^ j * A := by
+    r ∈ T → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q → q ≤ cap →
+      ∃ j A : ℕ, j ≤ jMax ∧ A ∈ farTwoFreeMultiplierList ∧ q = 11 ^ j * A := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
-  change r ∈ P \ C → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q → q ≤ 3170173119186403184 →
-    ∃ j A : ℕ, j ≤ 17 ∧ A ∈ farTwoFreeMultiplierList ∧ q = 11 ^ j * A
+  change r ∈ P \ C → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q → q ≤ cap →
+    ∃ j A : ℕ, j ≤ jMax ∧ A ∈ farTwoFreeMultiplierList ∧ q = 11 ^ j * A
   intro hr hPow hQ
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
   obtain ⟨hrP, hrOut⟩ := Finset.mem_sdiff.mp hr
@@ -71,13 +70,13 @@ theorem core45_large_nonseed_odd_part_shape {n b r q : ℕ}
   have hqShape : q = 11 ^ j * A := Nat.eq_of_mul_eq_mul_left hTwoPos (by
     rw [ha] at hPow
     exact hPow.symm.trans hShape')
-  have hj : j ≤ 17 := by
+  have hj : j ≤ jMax := by
     by_contra! hLarge
-    have hLower : (11 : ℕ) ^ 18 ≤ q := by
+    have hLower : (11 : ℕ) ^ (jMax + 1) ≤ q := by
       rw [hqShape]
       exact (Nat.pow_le_pow_right (by decide : 0 < (11 : ℕ)) (Nat.succ_le_of_lt hLarge)).trans
         (Nat.le_mul_of_pos_right _ hAPos)
-    exact (not_le_of_gt (by decide +kernel : (3170173119186403184 : ℕ) < 11 ^ 18)) (hLower.trans hQ)
+    exact (not_le_of_gt hPower) (hLower.trans hQ)
   have hFCard : F.card ≤ 2 := by
     by_contra! hLarge
     have hFloor : (907039141 : ℕ) ^ F.card ≤ A := by
@@ -88,9 +87,38 @@ theorem core45_large_nonseed_odd_part_shape {n b r q : ℕ}
       rw [hqShape]
       exact ((Nat.pow_le_pow_right (by decide : 0 < (907039141 : ℕ))
         (Nat.succ_le_of_lt hLarge)).trans hFloor).trans (Nat.le_mul_of_pos_left _ hElevenPos)
-    exact (not_le_of_gt (by decide +kernel : (3170173119186403184 : ℕ) < 907039141 ^ 3)) (hLower.trans hQ)
+    have hCube : cap < (907039141 : ℕ) ^ 3 := hExterior.trans (by decide +kernel)
+    exact (not_le_of_gt hCube) (hLower.trans hQ)
   exact ⟨j, A, hj, far_two_free_multiplier_mem hb hF hFCard, hqShape⟩
 
+/-- A small odd part of an exterior successor has at most two available
+core factors besides its power of eleven. -/
+theorem core45_large_nonseed_odd_part_shape {n b r q : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    r ∈ T → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q → q ≤ 3170173119186403184 →
+      ∃ j A : ℕ, j ≤ 17 ∧ A ∈ farTwoFreeMultiplierList ∧ q = 11 ^ j * A :=
+  core45_large_nonseed_odd_part_shape_with_cap (cap := 3170173119186403184) (jMax := 17)
+    h hS hm4 he4 hb hCore (by decide +kernel) (by decide +kernel)
+
+/-- The larger odd-part cutoff allows one additional power of eleven. -/
+theorem core45_large_nonseed_odd_part_shape_at_2446 {n b r q : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    r ∈ T → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q → q ≤ 22644518167181855207 →
+      ∃ j A : ℕ, j ≤ 18 ∧ A ∈ farTwoFreeMultiplierList ∧ q = 11 ^ j * A :=
+  core45_large_nonseed_odd_part_shape_with_cap (cap := 22644518167181855207) (jMax := 18)
+    h hS hm4 he4 hb hCore (by decide +kernel) (by decide +kernel)
+
 #print axioms core45_large_nonseed_odd_part_shape
+#print axioms core45_large_nonseed_odd_part_shape_at_2446
 
 end OMA.Erdos1052Z11LargeNonseedOddPartShape
