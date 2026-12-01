@@ -1,0 +1,180 @@
+import Erdos1052Z11SixLargePrefixWeightCaps
+import Erdos1052Z11NearSevenSmallExteriorProduct
+import Erdos1052Z11ExcludeNearExactTen
+import Erdos1052Z11AbundanceTailWithFourLarge
+import Erdos1052Z11Core45ElevenExponentCases
+import Erdos1052Z11LargeNonseedAtFourteen
+import Batteries.Tactic.OpenPrivate
+
+namespace OMA.Erdos1052Z11NearSixLargeSevenSmallWeight
+
+open scoped BigOperators
+open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
+open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
+open OMA.Erdos1052Z11NearFifthCandidateCases (near_fifth_exterior_cases)
+open OMA.Erdos1052Z11NearExactTwelveFifthThresholds (near_exact_twelve_fifth_threshold)
+open OMA.Erdos1052Z11NearExactTenSeedFifthCover (beforeSixthList beforeSixthTable)
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts remainingCountCutoff)
+open OMA.Erdos1052Z11NearExactTenSixthSupport (near_prefix_products_data)
+open OMA.Erdos1052Z11NearGroupedCountCuts (minimum_lt_grouped_count_cutoff)
+open OMA.Erdos1052Z11NearSixteenTwelveWithClose (close_prime_bounds)
+open OMA.Erdos1052Z11TenPrefixRanges (lowerThreshold)
+open OMA.Erdos1052Z11ExteriorCore45Certificates (seed_exponents_ge)
+open OMA.Erdos1052Z11FourExteriorPrimesAfterCore45 (near_count_of_balance)
+open OMA.Erdos1052Z11Core45ElevenExponentCases (fourteen_exterior_and_eleven_cases)
+open private W from Erdos1052Z11Without240283
+open private weight_antitone_of_pos from Erdos1052Z11SingleExteriorGap
+open private abundance_tail_le_pow_of_grouped_weights from Erdos1052Z11AbundanceTailWithFourLarge
+open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
+open private close_mem_exterior near_five_mem_base_tail from Erdos1052Z11NearSevenSmallExteriorProduct
+open private first_five_covered from Erdos1052Z11ExcludeNearExactTen
+open private remaining_count_cutoff_mono from Erdos1052Z11NearExactTenPrefixCuts
+open private sum_weights_le_of_catalog_excess near_catalog_excess from Erdos1052Z11SixLargePrefixWeightCaps
+open private binary_weight_le_of_bound from Erdos1052Z11LargeNonseedAtFourteen
+
+set_option maxRecDepth 18000
+set_option maxHeartbeats 8500000
+set_option exponentiation.threshold 1024
+
+private theorem five_followers_weight_le_353 {b c : ℕ} {V : Finset ℕ}
+    (hb : b ∈ partners) (hc : c ∈ closePrimes) (hCard : V.card = 5)
+    (hMem : ∀ p ∈ V, p ∈ beforeSixthTable b c) :
+    (∑ p ∈ V, padicValNat 2 (p + 1)) ≤ 353 := by
+  have hCons : ((c :: beforeSixthList b c).map (fun p => padicValNat 2 (p + 1) - 49)).sum ≤ 108 := by
+    rw [near_catalog_excess hb hc]
+    split <;> decide
+  change (padicValNat 2 (c + 1) - 49) +
+    ((beforeSixthList b c).map (fun p => padicValNat 2 (p + 1) - 49)).sum ≤ 108 at hCons
+  have hExcess : ((beforeSixthList b c).map (fun p => padicValNat 2 (p + 1) - 49)).sum ≤ 108 := by
+    omega
+  have hWeight := sum_weights_le_of_catalog_excess (base := 49) (extra := 108)
+    (fun p hp => List.mem_toFinset.mp (hMem p hp)) hExcess
+  simpa only [hCard] using hWeight
+
+/-- Six large exteriors give a seven-prime close-profile prefix below
+`2^96`, with binary successor weight at most 478. -/
+theorem core45_near_six_large_seven_small_weight_at_twenty {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 20 → G.card = 6 → ∃ A ⊆ S, A.card = 7 ∧
+      (∀ p ∈ A, p < (2 : ℕ) ^ 96) ∧ (∑ p ∈ A, padicValNat 2 (p + 1)) ≤ 478 := by
+  intro P T S G hCount hG
+  let C := coreWith2179742219647188991 b
+  let D := insert c C
+  obtain ⟨hP, hBalance, hCP⟩ := balance_of_n_with_core h hS hb hCore
+  have hcT : c ∈ T := close_mem_exterior h hb hc hcD
+  obtain ⟨hcP, hcOut⟩ := Finset.mem_sdiff.mp hcT
+  have hDP : D ⊆ P := Finset.insert_subset hcP hCP
+  obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, hpList, hqList, hrList, hsList, htList,
+    hpq, hqr, hrs, hst, _, htHi, _, _, _, _, _⟩ := near_fifth_exterior_cases h hS hm4 he4 hb hCore hc hcD
+  let xs : List ℕ := [p, q, r, s, t]
+  let V := xs.toFinset
+  let D5 := D ∪ V
+  let R := nearPrefixProducts b c xs
+  let L := remainingCountCutoff 9 R
+  have hOuter : ∀ x ∈ xs, x ∈ P \ D := near_five_mem_base_tail hp hq hr hs ht
+  have hVP : V ⊆ P := fun x hx => (Finset.mem_sdiff.mp (hOuter x (List.mem_toFinset.mp hx))).1
+  have hD5P : D5 ⊆ P := Finset.union_subset hDP hVP
+  have hOrder : xs.Pairwise (· < ·) := by simp [xs]; omega
+  have hNodup := hOrder.imp ne_of_lt
+  have hVCard : V.card = 5 := List.toFinset_card_of_nodup hNodup
+  have hDisj : Disjoint D V := Finset.disjoint_left.mpr fun x hxD hxV =>
+    (Finset.mem_sdiff.mp (hOuter x (List.mem_toFinset.mp hxV))).2 hxD
+  have hDCard : D.card = C.card + 1 := Finset.card_insert_of_notMem hcOut
+  have hD5Card : D5.card = C.card + 6 := by
+    change (D ∪ V).card = _
+    rw [Finset.card_union_of_disjoint hDisj, hDCard, hVCard]
+  have hTailCount : (P \ D5).card + 6 = T.card := by
+    have hWhole := Finset.card_sdiff_add_card_eq_card hCP
+    have hTail := Finset.card_sdiff_add_card_eq_card hD5P
+    change T.card + C.card = P.card at hWhole
+    omega
+  have hNE : (P \ D5).Nonempty := by
+    have hLower : 14 ≤ T.card := (fourteen_exterior_and_eleven_cases h hS hm4 he4 hb hCore).1
+    exact Finset.card_pos.mp (by omega)
+  let u := (P \ D5).min' hNE
+  have hu : u ∈ P \ D5 := (P \ D5).min'_mem hNE
+  have huMin (x : ℕ) (hx : x ∈ P \ D5) : u ≤ x := (P \ D5).min'_le x hx
+  have hVHi (x : ℕ) (hx : x ∈ V) : x < 22 * 10 ^ 26 := by
+    have hxList := List.mem_toFinset.mp hx
+    simp only [xs, List.mem_cons, List.not_mem_nil, or_false] at hxList
+    rcases hxList with rfl | rfl | rfl | rfl | rfl <;> omega
+  have hcHi : c < (2 : ℕ) ^ 96 := (close_prime_bounds hc).2.1.trans_lt (by decide +kernel)
+  have hVShort (x : ℕ) (hx : x ∈ V) : x < (2 : ℕ) ^ 96 :=
+    (hVHi x hx).trans (by decide +kernel)
+  have hGSub : G ⊆ P \ D5 := by
+    intro x hx
+    obtain ⟨hxT, hxBig⟩ := Finset.mem_filter.mp hx
+    obtain ⟨hxP, hxC⟩ := Finset.mem_sdiff.mp hxT
+    refine Finset.mem_sdiff.mpr ⟨hxP, ?_⟩
+    intro hxD5
+    rcases Finset.mem_union.mp hxD5 with hxD | hxV
+    · rcases Finset.mem_insert.mp hxD with rfl | hxC'
+      · exact ((hcHi.trans_le (by decide : (2 : ℕ) ^ 96 ≤ 10 ^ 45)).le.not_gt hxBig)
+      · exact hxC hxC'
+    · exact ((hVShort x hxV).trans_le (by decide : (2 : ℕ) ^ 96 ≤ 10 ^ 45)).le.not_gt hxBig
+  have hThreshold : lowerThreshold R ≤ 8 * 10 ^ 27 :=
+    near_exact_twelve_fifth_threshold hb hc hpList hqList hrList hsList htList
+  have hLPos : 0 < L := by unfold L remainingCountCutoff; omega
+  have hLHi : L < (2 : ℕ) ^ 96 :=
+    (remaining_count_cutoff_mono (k := 9) hThreshold).trans_lt (by decide +kernel)
+  have hTail (hFloor : ∀ x ∈ P \ D5, L ≤ x) : (∏ x ∈ P \ D5, W x) ≤ W L ^ 9 := by
+    refine abundance_tail_le_pow_of_grouped_weights hGSub (by omega)
+      (fun x hx => (Finset.mem_filter.mp hx).2.le) (by decide) hLPos hFloor ?_
+    rw [hG]
+    exact (by decide +kernel : W (10 ^ 45) ^ 6 ≤ W (2 ^ 96)).trans
+      (weight_antitone_of_pos hLPos hLHi.le)
+  obtain ⟨hDen, hWeights⟩ := near_prefix_products_data hP hb hc hDP hNodup hOuter
+  change 0 < R.2 at hDen
+  change (∏ x ∈ D5, W x) = (R.1 : ℚ) / R.2 at hWeights
+  have hm := (near_count_of_balance hP hBalance hm4 he4 hb hCP hc hcP).2
+  have he := (seed_exponents_ge hP hBalance hm4 he4 hb hCP).2
+  have huCut : u < L := minimum_lt_grouped_count_cutoff hP hBalance hm he hD5P
+    (by decide) (by decide) hu huMin hDen hWeights (hThreshold.trans (by decide)) hTail
+  have huWeight : padicValNat 2 (u + 1) ≤ 95 := binary_weight_le_of_bound huCut hLHi
+  have huShort := huCut.trans hLHi
+  have hcWeight : padicValNat 2 (c + 1) = 30 := (close_prime_bounds hc).2.2.1
+  have hVWeight : (∑ x ∈ V, padicValNat 2 (x + 1)) ≤ 353 := by
+    apply five_followers_weight_le_353 hb hc hVCard
+    intro x hx
+    apply first_five_covered hb hc hpList hqList hrList hsList htList
+    simpa [V, xs] using hx
+  have hSmall (x : ℕ) (hx : x ∈ T) (hxHi : x < (2 : ℕ) ^ 96) : x ∈ S :=
+    Finset.mem_filter.mpr ⟨hx, hxHi.le.trans (by decide +kernel)⟩
+  have hcNotV : c ∉ V := fun hcV => (Finset.disjoint_left.mp hDisj) (Finset.mem_insert_self c C) hcV
+  have hFront : insert c V ⊆ D5 := by
+    intro x hx
+    rcases Finset.mem_insert.mp hx with hxEq | hxV
+    · rw [hxEq]
+      exact Finset.mem_union_left V (Finset.mem_insert_self c C)
+    · exact Finset.mem_union_right D hxV
+  have hCD5 : C ⊆ D5 := (Finset.subset_insert c C).trans Finset.subset_union_left
+  have huT : u ∈ T := Finset.mem_sdiff.mpr
+    ⟨(Finset.mem_sdiff.mp hu).1, fun huC => (Finset.mem_sdiff.mp hu).2 (hCD5 huC)⟩
+  have huNot : u ∉ insert c V := fun hu' => (Finset.mem_sdiff.mp hu).2 (hFront hu')
+  have hVS : V ⊆ S := fun x hx => hSmall x
+    (Finset.mem_sdiff.mpr ⟨hVP hx, fun hxC =>
+      (Finset.mem_sdiff.mp (hOuter x (List.mem_toFinset.mp hx))).2 (Finset.mem_insert_of_mem hxC)⟩)
+    (hVShort x hx)
+  refine ⟨insert u (insert c V), Finset.insert_subset (hSmall u huT huShort)
+    (Finset.insert_subset (hSmall c hcT hcHi) hVS), ?_, ?_, ?_⟩
+  · rw [Finset.card_insert_of_notMem huNot, Finset.card_insert_of_notMem hcNotV, hVCard]
+  · intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | hx
+    · exact huShort
+    · rcases Finset.mem_insert.mp hx with rfl | hxV
+      · exact hcHi
+      · exact hVShort x hxV
+  · rw [Finset.sum_insert huNot, Finset.sum_insert hcNotV, hcWeight]
+    omega
+
+#print axioms core45_near_six_large_seven_small_weight_at_twenty
+
+end OMA.Erdos1052Z11NearSixLargeSevenSmallWeight
