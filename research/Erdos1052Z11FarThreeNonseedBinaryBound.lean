@@ -38,14 +38,15 @@ set_option exponentiation.threshold 50000
 set_option maxRecDepth 18000
 set_option maxHeartbeats 8000000
 
-/-- Three absorbed denominators and four large exterior primes bound the binary
-exponent when at most three large exterior primes divide neither seed. -/
-theorem core45_far_m_lt_48494_of_at_most_three_large_nonseeds {n b : ℕ}
+/-- A high binary exponent and two very large nonbinary primes leave too few
+weights to meet the fourth rational gap when the eleven power is also large. -/
+theorem core45_far_four_step_gap_of_two_nonbinary_primes {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) (hm : 48494 ≤ padicValNat 2 n)
+    (hElevenBig : (10 : ℕ) ^ 3856 < 11 ^ n.factorization 11) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let C := coreWith2179742219647188991 b
     let T := P \ C
@@ -53,119 +54,26 @@ theorem core45_far_m_lt_48494_of_at_most_three_large_nonseeds {n b : ℕ}
     let G := T.filter (fun p => 10 ^ 45 < p)
     let m := padicValNat 2 n
     let e := n.factorization 11
-    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
     let K := S.filter (fun p => p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e)
-    T.card ≤ 18 → N.card ≤ 3 → (∏ p ∈ K, p) ≤ 10 ^ 68 → m < 48494 := by
-  classical
-  intro P C T S G m e N K hCount hNCard hKProd
-  change m % 4 = 2 at hm4
-  change e % 4 = 2 at he4
-  by_contra! hm
-  let w (p : ℕ) := padicValNat 2 (p + 1)
+    T.card ≤ 18 → (∏ p ∈ K, p) ≤ 10 ^ 68 → ∀ R ⊆ G, R.card = 2 →
+      (∀ p ∈ R, 10 ^ 3856 < p) → (∀ p ∈ R, ¬ p ∣ (2 ^ m + 1) / 5) → False := by
+  intro P C T S G m e K hCount hKProd R hRG hRCard hRBig hNotX
   let X := (2 ^ m + 1) / 5
-  let Y := (1 + 11 ^ e) / 122
   let L := (10 : ℕ) ^ 3856
-  obtain ⟨hP, hBalance, hCP⟩ := balance_of_n_with_core h hS hb hCore
-  change C ⊆ P at hCP
-  obtain ⟨_, hGCard, _, _, hSmallWeight⟩ :=
-    core45_far_seven_large_and_eleven_small h hS hm4 he4 hb hCore hAbsent hCount
-  change G.card = 7 at hGCard
-  change (∑ p ∈ S, w p) ≤ 918 at hSmallWeight
+  change 48494 ≤ m at hm
+  change L < (11 : ℕ) ^ e at hElevenBig
+  have hTwoBig : L < (2 : ℕ) ^ m :=
+    (by decide +kernel : (10 : ℕ) ^ 3856 < 2 ^ 15729).trans_le
+      (Nat.pow_le_pow_right (by decide) (by omega))
+  have hGCard : G.card = 7 :=
+    (core45_far_seven_large_and_eleven_small h hS hm4 he4 hb hCore hAbsent hCount).2.1
   have hST : S ⊆ T := Finset.filter_subset _ _
-  have hGT : G ⊆ T := Finset.filter_subset _ _
-  have hNSub : N ⊆ G := Finset.filter_subset _ _
   have hKS : K ⊆ S := Finset.filter_subset _ _
+  obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
   have hPrimeT (p : ℕ) (hp : p ∈ T) : p.Prime ∧ p ≠ 2 :=
     hP p (Finset.mem_sdiff.mp hp).1
   have hSG : Disjoint S G := Finset.disjoint_left.mpr fun _ hpS hpG =>
     (Finset.mem_filter.mp hpG).2.not_ge (Finset.mem_filter.mp hpS).2
-  have hSplit : S ∪ G = T := by
-    ext p
-    simp only [S, G, Finset.mem_union, Finset.mem_filter]
-    exact ⟨fun hp => hp.elim And.left And.left, fun hp =>
-      (le_or_gt p (10 ^ 45)).elim (fun hLe => Or.inl ⟨hp, hLe⟩)
-        (fun hGt => Or.inr ⟨hp, hGt⟩)⟩
-  obtain ⟨r₀, hr₀, _, _, _, _, _, _, _, hr₀Big, hr₀B, hr₀E, _, _, _, _, _, _⟩ :=
-    core45_seed_representatives_at_eighteen h hS hm4 he4 hb hCore hCount
-  have hNPos : N.Nonempty := ⟨r₀, Finset.mem_filter.mpr
-    ⟨Finset.mem_filter.mpr ⟨hr₀, (by decide : (10 : ℕ) ^ 45 ≤ 10 ^ 77).trans_lt hr₀Big⟩,
-      hr₀B, hr₀E⟩⟩
-  have hSeedCard : (G \ N).card ≤ 6 := by
-    rw [Finset.card_sdiff_of_subset hNSub, hGCard]
-    have hNCardPos := Finset.card_pos.mpr hNPos
-    omega
-  have hSeedWeight (p : ℕ) (hp : p ∈ G \ N) : w p = 1 := by
-    obtain ⟨hpG, hpNotN⟩ := Finset.mem_sdiff.mp hp
-    obtain ⟨hpPrime, hpOdd⟩ := hPrimeT p (hGT hpG)
-    by_cases hpB : p ∣ 2 ^ m + 1
-    · exact binary_weight_of_even_seed hpPrime hpOdd (by omega) hpB
-    · have hpE : p ∣ 1 + 11 ^ e := by
-        by_contra hNoE
-        exact hpNotN (Finset.mem_filter.mpr ⟨hpG, hpB, hNoE⟩)
-      exact binary_weight_of_even_seed (a := 11) (j := e) hpPrime hpOdd (by omega)
-        (by simpa only [Nat.add_comm] using hpE)
-  have hSeedSum : (∑ p ∈ G \ N, w p) ≤ 6 := calc
-    _ = ∑ _p ∈ G \ N, 1 := Finset.sum_congr rfl hSeedWeight
-    _ = (G \ N).card := by simp
-    _ ≤ _ := hSeedCard
-  have hVal : m = (∑ p ∈ T, w p) + 379 :=
-    exterior_binary_weight hP hBalance hm4 he4 hb hCP
-  have hGSum : (∑ p ∈ G \ N, w p) + (∑ p ∈ N, w p) = ∑ p ∈ G, w p :=
-    Finset.sum_sdiff hNSub
-  rw [← hSplit, Finset.sum_union hSG, ← hGSum] at hVal
-  have hBudget : m ≤ 3 * 435 + ∑ p ∈ N, w p := by omega
-  have hGate : 12 * (435 + 6) ≤ m := by omega
-  obtain ⟨hPrimeG, hNext, hNoBinary, hBinaryBound⟩ :=
-    core45_nonseed_supplier_facts_of_weight_cutoff (loss := 435) h hS hm4 he4 hb hCore hGate
-  obtain ⟨r, hrN, y, hyG, hyRaw, hry, hrWeight⟩ :=
-    large_eleven_supplier_of_weight_budget_for (e := e) (loss := 435) (G := G) hGate
-      hNPos hNCard hBudget hPrimeG hNext hNoBinary hBinaryBound
-  have hrG : r ∈ G := hNSub hrN
-  have hPower : 2 ^ (m / 3 - 435) ≤ r + 1 := Nat.le_of_dvd (by omega)
-    ((pow_dvd_pow 2 hrWeight).trans pow_padicValNat_dvd)
-  have hLargePow : (10 : ℕ) ^ 3856 + 2 < 2 ^ 15729 := by decide +kernel
-  have hrBig : L + 1 < r := by
-    have hLower := hLargePow.trans_le
-      ((Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) (by omega : 15729 ≤ m / 3 - 435)).trans hPower)
-    change L + 2 < r + 1 at hLower
-    exact Nat.lt_of_succ_lt_succ hLower
-  have hyBig : L < y := ((Nat.le_succ L).trans_lt hrBig).trans hry
-  have hElevenBig : L < (11 : ℕ) ^ e := by
-    have hyLe : y ≤ 1 + (11 : ℕ) ^ e := Nat.le_of_dvd (by positivity) hyRaw
-    apply Nat.lt_of_succ_lt_succ
-    calc
-      L + 1 < y := hrBig.trans hry
-      _ ≤ 1 + (11 : ℕ) ^ e := hyLe
-      _ = (11 : ℕ) ^ e + 1 := Nat.add_comm _ _
-  have hTwoBig : L < (2 : ℕ) ^ m :=
-    (show L < 2 ^ 15729 from (Nat.lt_add_of_pos_right (by decide : 0 < 2)).trans hLargePow).trans_le
-      (Nat.pow_le_pow_right (by decide) (by omega))
-  let R : Finset ℕ := {r, y}
-  have hRCard : R.card = 2 := Finset.card_pair hry.ne
-  have hRG : R ⊆ G := Finset.insert_subset hrG (Finset.singleton_subset_iff.mpr hyG)
-  have hRBig (p : ℕ) (hp : p ∈ R) : L < p := by
-    simp only [R, Finset.mem_insert, Finset.mem_singleton] at hp
-    rcases hp with rfl | rfl
-    · exact (Nat.le_succ L).trans_lt hrBig
-    · exact hyBig
-  obtain ⟨_, hCoprime⟩ := core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore
-  change X.Coprime Y at hCoprime
-  have hNotX (p : ℕ) (hp : p ∈ R) : ¬ p ∣ X := by
-    simp only [R, Finset.mem_insert, Finset.mem_singleton] at hp
-    rcases hp with hp | hp
-    · rw [hp]
-      have hrNotRaw : ¬ r ∣ 2 ^ m + 1 := (Finset.mem_filter.mp hrN).2.1
-      have hrFive : 5 < r :=
-        (by decide : (5 : ℕ) ≤ 10 ^ 45).trans_lt (Finset.mem_filter.mp hrG).2
-      exact fun hd => hrNotRaw ((binary_normalized_dvd_iff hm4 (hPrimeG r hrG).1 hrFive).mp hd)
-    · rw [hp]
-      have hy122 : 122 < y :=
-        (by decide : (122 : ℕ) ≤ 10 ^ 45).trans_lt (Finset.mem_filter.mp hyG).2
-      have hyY : y ∣ Y :=
-        (eleven_normalized_dvd_iff he4 (hPrimeG y hyG).1 hy122).mpr hyRaw
-      exact ((hPrimeG y hyG).1.coprime_iff_not_dvd).mp
-        (hCoprime.coprime_dvd_right hyY).symm
-
   let D := insert (2 ^ m) (insert (11 ^ e) G)
   let Q := ∏ p ∈ C ∪ S, W p
   have hDData := core45_far_eighteen_denominator_model h hS hm4 he4 hb hCore hAbsent hCount
@@ -273,6 +181,133 @@ theorem core45_far_m_lt_48494_of_at_most_three_large_nonseeds {n b : ℕ}
       (by decide +kernel : (1022 : ℕ) * 10 ^ (478 + 3374) < 10 ^ 3856)) hQ'Balance
   exact hpSmall.not_ge (hFloor p hp)
 
+/-- Three absorbed denominators and four large exterior primes bound the binary
+exponent when at most three large exterior primes divide neither seed. -/
+theorem core45_far_m_lt_48494_of_at_most_three_large_nonseeds {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let K := S.filter (fun p => p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e)
+    T.card ≤ 18 → N.card ≤ 3 → (∏ p ∈ K, p) ≤ 10 ^ 68 → m < 48494 := by
+  classical
+  intro P C T S G m e N K hCount hNCard hKProd
+  change m % 4 = 2 at hm4
+  change e % 4 = 2 at he4
+  by_contra! hm
+  let w (p : ℕ) := padicValNat 2 (p + 1)
+  let X := (2 ^ m + 1) / 5
+  let Y := (1 + 11 ^ e) / 122
+  let L := (10 : ℕ) ^ 3856
+  obtain ⟨hP, hBalance, hCP⟩ := balance_of_n_with_core h hS hb hCore
+  change C ⊆ P at hCP
+  obtain ⟨_, hGCard, _, _, hSmallWeight⟩ :=
+    core45_far_seven_large_and_eleven_small h hS hm4 he4 hb hCore hAbsent hCount
+  change G.card = 7 at hGCard
+  change (∑ p ∈ S, w p) ≤ 918 at hSmallWeight
+  have hGT : G ⊆ T := Finset.filter_subset _ _
+  have hNSub : N ⊆ G := Finset.filter_subset _ _
+  have hPrimeT (p : ℕ) (hp : p ∈ T) : p.Prime ∧ p ≠ 2 :=
+    hP p (Finset.mem_sdiff.mp hp).1
+  have hSG : Disjoint S G := Finset.disjoint_left.mpr fun _ hpS hpG =>
+    (Finset.mem_filter.mp hpG).2.not_ge (Finset.mem_filter.mp hpS).2
+  have hSplit : S ∪ G = T := by
+    ext p
+    simp only [S, G, Finset.mem_union, Finset.mem_filter]
+    exact ⟨fun hp => hp.elim And.left And.left, fun hp =>
+      (le_or_gt p (10 ^ 45)).elim (fun hLe => Or.inl ⟨hp, hLe⟩)
+        (fun hGt => Or.inr ⟨hp, hGt⟩)⟩
+  obtain ⟨r₀, hr₀, _, _, _, _, _, _, _, hr₀Big, hr₀B, hr₀E, _, _, _, _, _, _⟩ :=
+    core45_seed_representatives_at_eighteen h hS hm4 he4 hb hCore hCount
+  have hNPos : N.Nonempty := ⟨r₀, Finset.mem_filter.mpr
+    ⟨Finset.mem_filter.mpr ⟨hr₀, (by decide : (10 : ℕ) ^ 45 ≤ 10 ^ 77).trans_lt hr₀Big⟩,
+      hr₀B, hr₀E⟩⟩
+  have hSeedCard : (G \ N).card ≤ 6 := by
+    rw [Finset.card_sdiff_of_subset hNSub, hGCard]
+    have hNCardPos := Finset.card_pos.mpr hNPos
+    omega
+  have hSeedWeight (p : ℕ) (hp : p ∈ G \ N) : w p = 1 := by
+    obtain ⟨hpG, hpNotN⟩ := Finset.mem_sdiff.mp hp
+    obtain ⟨hpPrime, hpOdd⟩ := hPrimeT p (hGT hpG)
+    by_cases hpB : p ∣ 2 ^ m + 1
+    · exact binary_weight_of_even_seed hpPrime hpOdd (by omega) hpB
+    · have hpE : p ∣ 1 + 11 ^ e := by
+        by_contra hNoE
+        exact hpNotN (Finset.mem_filter.mpr ⟨hpG, hpB, hNoE⟩)
+      exact binary_weight_of_even_seed (a := 11) (j := e) hpPrime hpOdd (by omega)
+        (by simpa only [Nat.add_comm] using hpE)
+  have hSeedSum : (∑ p ∈ G \ N, w p) ≤ 6 := calc
+    _ = ∑ _p ∈ G \ N, 1 := Finset.sum_congr rfl hSeedWeight
+    _ = (G \ N).card := by simp
+    _ ≤ _ := hSeedCard
+  have hVal : m = (∑ p ∈ T, w p) + 379 :=
+    exterior_binary_weight hP hBalance hm4 he4 hb hCP
+  have hGSum : (∑ p ∈ G \ N, w p) + (∑ p ∈ N, w p) = ∑ p ∈ G, w p :=
+    Finset.sum_sdiff hNSub
+  rw [← hSplit, Finset.sum_union hSG, ← hGSum] at hVal
+  have hBudget : m ≤ 3 * 435 + ∑ p ∈ N, w p := by omega
+  have hGate : 12 * (435 + 6) ≤ m := by omega
+  obtain ⟨hPrimeG, hNext, hNoBinary, hBinaryBound⟩ :=
+    core45_nonseed_supplier_facts_of_weight_cutoff (loss := 435) h hS hm4 he4 hb hCore hGate
+  obtain ⟨r, hrN, y, hyG, hyRaw, hry, hrWeight⟩ :=
+    large_eleven_supplier_of_weight_budget_for (e := e) (loss := 435) (G := G) hGate
+      hNPos hNCard hBudget hPrimeG hNext hNoBinary hBinaryBound
+  have hrG : r ∈ G := hNSub hrN
+  have hPower : 2 ^ (m / 3 - 435) ≤ r + 1 := Nat.le_of_dvd (by omega)
+    ((pow_dvd_pow 2 hrWeight).trans pow_padicValNat_dvd)
+  have hLargePow : (10 : ℕ) ^ 3856 + 2 < 2 ^ 15729 := by decide +kernel
+  have hrBig : L + 1 < r := by
+    have hLower := hLargePow.trans_le
+      ((Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) (by omega : 15729 ≤ m / 3 - 435)).trans hPower)
+    change L + 2 < r + 1 at hLower
+    exact Nat.lt_of_succ_lt_succ hLower
+  have hyBig : L < y := ((Nat.le_succ L).trans_lt hrBig).trans hry
+  have hElevenBig : L < (11 : ℕ) ^ e := by
+    have hyLe : y ≤ 1 + (11 : ℕ) ^ e := Nat.le_of_dvd (by positivity) hyRaw
+    apply Nat.lt_of_succ_lt_succ
+    calc
+      L + 1 < y := hrBig.trans hry
+      _ ≤ 1 + (11 : ℕ) ^ e := hyLe
+      _ = (11 : ℕ) ^ e + 1 := Nat.add_comm _ _
+  let R : Finset ℕ := {r, y}
+  have hRCard : R.card = 2 := Finset.card_pair hry.ne
+  have hRG : R ⊆ G := Finset.insert_subset hrG (Finset.singleton_subset_iff.mpr hyG)
+  have hRBig (p : ℕ) (hp : p ∈ R) : L < p := by
+    simp only [R, Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl
+    · exact (Nat.le_succ L).trans_lt hrBig
+    · exact hyBig
+  obtain ⟨_, hCoprime⟩ := core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore
+  change X.Coprime Y at hCoprime
+  have hNotX (p : ℕ) (hp : p ∈ R) : ¬ p ∣ X := by
+    simp only [R, Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with hp | hp
+    · rw [hp]
+      have hrNotRaw : ¬ r ∣ 2 ^ m + 1 := (Finset.mem_filter.mp hrN).2.1
+      have hrFive : 5 < r :=
+        (by decide : (5 : ℕ) ≤ 10 ^ 45).trans_lt (Finset.mem_filter.mp hrG).2
+      exact fun hd => hrNotRaw ((binary_normalized_dvd_iff hm4 (hPrimeG r hrG).1 hrFive).mp hd)
+    · rw [hp]
+      have hy122 : 122 < y :=
+        (by decide : (122 : ℕ) ≤ 10 ^ 45).trans_lt (Finset.mem_filter.mp hyG).2
+      have hyY : y ∣ Y :=
+        (eleven_normalized_dvd_iff he4 (hPrimeG y hyG).1 hy122).mpr hyRaw
+      exact ((hPrimeG y hyG).1.coprime_iff_not_dvd).mp
+        (hCoprime.coprime_dvd_right hyY).symm
+
+  exact core45_far_four_step_gap_of_two_nonbinary_primes h hS hm4 he4 hb hCore hAbsent
+    hm hElevenBig hCount hKProd R hRG hRCard hRBig hNotX
+
+#print axioms core45_far_four_step_gap_of_two_nonbinary_primes
 #print axioms core45_far_m_lt_48494_of_at_most_three_large_nonseeds
 
 end OMA.Erdos1052Z11FarThreeNonseedBinaryBound

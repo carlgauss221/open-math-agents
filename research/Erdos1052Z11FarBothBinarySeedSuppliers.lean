@@ -12,7 +12,7 @@ open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
 open OMA.Erdos1052Z11FarBinarySuccessorResidues52109
-  (raw_sophie_block_successor_obstruction_scaled_52109)
+  (raw_sophie_block_successor_obstruction_scaled_52109 raw_sophie_block_successor_weight_le_69_52109)
 open OMA.Erdos1052Z11FarSevenLargeBinaryBound (core45_far_m_lt_104218_at_seven_large)
 open OMA.Erdos1052Z11FarEighteenDenominatorModel (core45_far_eleven_small_product)
 open OMA.Erdos1052Z11HigherBinaryHalfIndices (core45_binary_5006_and_half_prime_or_ge_12530018)
@@ -31,9 +31,7 @@ set_option maxRecDepth 18000
 set_option maxHeartbeats 10000000
 set_option exponentiation.threshold 5000
 
-/-- With two large binary seed primes and the small seed product bound,
-each of those primes has a large nonseed dividing its successor. -/
-theorem core45_far_both_binary_seed_primes_supply_of_small_seed_product {n b : ℕ}
+private theorem far_binary_successor_weight_and_supplier {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -49,7 +47,7 @@ theorem core45_far_both_binary_seed_primes_supply_of_small_seed_product {n b : �
     let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
     let K := S.filter (fun p => p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e)
     T.card ≤ 18 → (∏ p ∈ K, p) ≤ 10 ^ 68 → B.card = 2 →
-      ∀ p ∈ B, ∃ q ∈ N, q ∣ p + 1 := by
+      ∀ p ∈ B, padicValNat 11 (p + 1) ≤ 69 ∧ ∃ q ∈ N, q ∣ p + 1 := by
   intro P T S G m e B N K hCount hK hB
   let X := (2 ^ m + 1) / 5
   let Y := (1 + 11 ^ e) / 122
@@ -143,8 +141,8 @@ theorem core45_far_both_binary_seed_primes_supply_of_small_seed_product {n b : �
   have hSupplies {Z F d p : ℕ} (hZX : Z ∣ X)
       (hF : F = sophieMinus s ∨ F = sophiePlus s)
       (hdPos : 0 < d) (hdCap : d ≤ 5) (hRaw : F = d * Z)
-      (hp : p ∈ large Z) (hCard : (large Z).card = 1) : ∃ q ∈ N, q ∣ p + 1 := by
-    by_contra! hNone
+      (hp : p ∈ large Z) (hCard : (large Z).card = 1) :
+      padicValNat 11 (p + 1) ≤ 69 ∧ ∃ q ∈ N, q ∣ p + 1 := by
     obtain ⟨hpG, hpZ⟩ := Finset.mem_filter.mp hp
     have hpT : p ∈ T := Finset.mem_of_mem_filter _ hpG
     have hpP := (Finset.mem_sdiff.mp hpT).1
@@ -167,6 +165,12 @@ theorem core45_far_both_binary_seed_primes_supply_of_small_seed_product {n b : �
     have hxCap : x ≤ 10 ^ 68 :=
       (Finset.prod_le_prod_of_subset_of_one_le' hxSub
         (fun q hq _ => (hPrimeS q (Finset.mem_filter.mp hq).1).pos)).trans hK
+    have hBlock := hBlockProd Z hZX
+    rw [hSingle, Finset.prod_singleton] at hBlock
+    have hFactor' : F = d * x * p := by rw [hRaw, ← hBlock, mul_assoc]
+    refine ⟨raw_sophie_block_successor_weight_le_69_52109
+      hsOdd hsLo hsHi hF hFactor' hdPos hdCap hxPos hxCap, ?_⟩
+    by_contra! hNone
     have hFactors (r : ℕ) (hrT : r ∈ T) (hrDvd : r ∣ p + 1) : r ∈ U := by
       have hrP := (Finset.mem_sdiff.mp hrT).1
       obtain ⟨hrPrime, hrTwo⟩ := hP r hrP
@@ -193,9 +197,6 @@ theorem core45_far_both_binary_seed_primes_supply_of_small_seed_product {n b : �
         rw [hProduct]
         exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hSProduct)
       _ = _ := by rw [← pow_add]
-    have hBlock := hBlockProd Z hZX
-    rw [hSingle, Finset.prod_singleton] at hBlock
-    have hFactor' : F = d * x * p := by rw [hRaw, ← hBlock, mul_assoc]
     exact raw_sophie_block_successor_obstruction_scaled_52109
       hsOdd hsLo hsHi hF hFactor' hdPos hdCap hxPos hxCap hjDvd hBound
   intro p hp
@@ -205,6 +206,49 @@ theorem core45_far_both_binary_seed_primes_supply_of_small_seed_product {n b : �
     exact hSupplies hAX (Or.inl rfl) hdPos hdCap hdEq hpA hACard
   · obtain ⟨d, hdCap, hdPos, hdEq⟩ := hDPlus
     exact hSupplies hDX (Or.inr rfl) hdPos hdCap hdEq hpD hDCard
+
+/-- With two large binary seed primes and the small seed product bound,
+each of those primes has a large nonseed dividing its successor. -/
+theorem core45_far_both_binary_seed_primes_supply_of_small_seed_product {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let K := S.filter (fun p => p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e)
+    T.card ≤ 18 → (∏ p ∈ K, p) ≤ 10 ^ 68 → B.card = 2 →
+      ∀ p ∈ B, ∃ q ∈ N, q ∣ p + 1 := by
+  intro P T S G m e B N K hCount hK hB p hp
+  exact (far_binary_successor_weight_and_supplier h hS hm4 he4 hb hCore hAbsent hCount hK hB p hp).2
+
+/-- In the far two-binary-seed configuration, each large binary seed
+prime has successor valuation at most 69 at eleven. -/
+theorem core45_far_binary_successor_weight_le_69 {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
+    let K := S.filter (fun p => p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e)
+    T.card ≤ 18 → (∏ p ∈ K, p) ≤ 10 ^ 68 → B.card = 2 →
+      ∀ p ∈ B, padicValNat 11 (p + 1) ≤ 69 := by
+  intro P T S G m e B K hCount hK hB p hp
+  exact (far_binary_successor_weight_and_supplier h hS hm4 he4 hb hCore hAbsent hCount hK hB p hp).1
 
 /-- The two binary seed primes must use two distinct large nonseeds. -/
 theorem core45_far_two_large_nonseeds_of_two_large_binary {n b : ℕ}
@@ -247,6 +291,7 @@ theorem core45_far_two_large_nonseeds_of_two_large_binary {n b : ℕ}
   rw [← Finset.card_pair hrNe]
   exact Finset.card_le_card hRT
 
+#print axioms core45_far_binary_successor_weight_le_69
 #print axioms core45_far_both_binary_seed_primes_supply_of_small_seed_product
 #print axioms core45_far_two_large_nonseeds_of_two_large_binary
 
