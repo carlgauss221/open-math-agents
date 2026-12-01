@@ -110,9 +110,9 @@ private theorem far_prefix_gate361_of_weights {R : ℕ × ℕ} {rest x : ℕ}
     · rw [Nat.sub_eq_zero_of_le (Nat.le_of_lt (Nat.lt_of_not_ge hDeficit)), Nat.zero_mul]
       exact Nat.zero_le _
 
-/-- Any next small exterior of a distinct prefix passes the two integer
+/-- Any next small exterior of a distinct small prefix passes the two integer
 abundance comparisons when there are six large exteriors. -/
-theorem core45_far_prefix_gate361 {n b x : ℕ} {xs : List ℕ}
+theorem core45_prefix_gate361 {n b x : ℕ} {xs : List ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -121,10 +121,10 @@ theorem core45_far_prefix_gate361 {n b x : ℕ} {xs : List ℕ}
     let T := P \ coreWith2179742219647188991 b
     let S := T.filter (fun p => p ≤ 10 ^ 45)
     let G := T.filter (fun p => 10 ^ 45 < p)
-    T.card ≤ 20 → G.card = 6 → xs.Nodup → xs.length ≤ 8 → xs.toFinset ⊆ S →
+    T.card ≤ 20 → G.card = 6 → xs.Nodup → xs.toFinset ⊆ S →
       x ∈ S \ xs.toFinset → (∀ y ∈ S \ xs.toFinset, x ≤ y) →
       farPrefixGate361 (prefixProducts b xs) (14 - xs.length) x := by
-  intro P T S G hCount hG hNodup hLen hSub hx hMin
+  intro P T S G hCount hG hNodup hSub hx hMin
   let C := coreWith2179742219647188991 b
   let U := xs.toFinset
   let D := C ∪ U
@@ -173,6 +173,7 @@ theorem core45_far_prefix_gate361 {n b x : ℕ} {xs : List ℕ}
       Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
   have hUCard : U.card = xs.length := List.toFinset_card_of_nodup hNodup
   have hSCount : Q.card + U.card = S.card := Finset.card_sdiff_add_card_eq_card hSub
+  have hLen : xs.length ≤ S.card := hUCard ▸ Finset.card_le_card hSub
   have hRestLength : 14 - xs.length + xs.length = 14 := Nat.sub_add_cancel (by omega)
   have hQCard : Q.card ≤ 14 - xs.length := by omega
   have hSmall : (∏ p ∈ Q, W p) ≤ W x ^ (14 - xs.length) :=
@@ -207,6 +208,24 @@ theorem core45_far_prefix_gate361 {n b x : ℕ} {xs : List ℕ}
         (hProductPos Q).le (mul_nonneg (pow_nonneg (hWeightNonneg _) _) (hProductPos D).le)
     _ = _ := by rw [hPrefix]
 
+/-- Any next small exterior of a distinct prefix passes the two integer
+abundance comparisons when there are six large exteriors. -/
+theorem core45_far_prefix_gate361 {n b x : ℕ} {xs : List ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 20 → G.card = 6 → xs.Nodup → xs.length ≤ 8 → xs.toFinset ⊆ S →
+      x ∈ S \ xs.toFinset → (∀ y ∈ S \ xs.toFinset, x ≤ y) →
+      farPrefixGate361 (prefixProducts b xs) (14 - xs.length) x := by
+  intro P T S G hCount hG hNodup _hLen hSub hx hMin
+  exact core45_prefix_gate361 h hS hm4 he4 hb hCore hCount hG hNodup hSub hx hMin
+
+#print axioms core45_prefix_gate361
 #print axioms core45_far_prefix_gate361
 
 end OMA.Erdos1052Z11FarPrefixAbundanceGate361

@@ -1,0 +1,16 @@
+import Erdos1052Z11NearPrefixWeightCheck488SecondNearJoin003
+
+namespace OMA.Erdos1052Z11NearPrefixWeightCheck488
+
+open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts)
+
+set_option maxRecDepth 36000
+set_option maxHeartbeats 35000000
+set_option exponentiation.threshold 1000
+
+theorem near_prefix_profile_2_checked_488 :
+    nearPrefixProfileCheck488 57541523968855453 25364273089539473407 = true := near_prefix_2_join_00066_488
+
+#print axioms near_prefix_profile_2_checked_488
+
+end OMA.Erdos1052Z11NearPrefixWeightCheck488
