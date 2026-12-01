@@ -5,6 +5,9 @@ import Erdos1052Z11AbundanceTailWithFourLarge
 import Erdos1052Z11Core45ElevenExponentCases
 import Erdos1052Z11LargeNonseedAtFourteen
 import Erdos1052Z11NearGroupedSixthSuccessorShapes
+import Erdos1052Z11NearExactTwelveSeventhThresholds
+import Erdos1052Z11NearExactTwelveSixthSuccessorShapes
+import Erdos1052Z11NearExactTwelveSixthCandidateCases
 import Batteries.Tactic.OpenPrivate
 
 namespace OMA.Erdos1052Z11NearSixLargeSevenSmallWeight
@@ -17,6 +20,12 @@ open OMA.Erdos1052Z11NearMinimumSupport (availableFactors)
 open OMA.Erdos1052Z11NearGroupedSixthSuccessorShapes
   (near_first_candidate_floor near_grouped_sixth_successor_shape)
 open OMA.Erdos1052Z11NearExactTwelveFifthThresholds (near_exact_twelve_fifth_threshold)
+open OMA.Erdos1052Z11NearExactTwelveSeventhThresholds (near_exact_twelve_seventh_threshold)
+open OMA.Erdos1052Z11NearExactTwelveSixthSuccessorShapes (near_exact_twelve_sixth_successor_shape)
+open OMA.Erdos1052Z11NearExactTenSixthCandidateCases (nearExactTenSixthCandidates)
+open OMA.Erdos1052Z11NearExactTwelveSixthCandidateCases (sixth_candidate_memberships_of_cut)
+open OMA.Erdos1052Z11NearFourBounds (threshold_lt_of_balance)
+open OMA.Erdos1052Z11ExteriorSeedBounds (abundance_eq_of_balance)
 open OMA.Erdos1052Z11NearExactTenSeedFifthCover (beforeSixthList beforeSixthTable)
 open OMA.Erdos1052Z11NearExactTenPrefixCuts (nearPrefixProducts remainingCountCutoff)
 open OMA.Erdos1052Z11NearExactTenSixthSupport (near_prefix_products_data)
@@ -27,6 +36,7 @@ open OMA.Erdos1052Z11ExteriorCore45Certificates (seed_exponents_ge)
 open OMA.Erdos1052Z11FourExteriorPrimesAfterCore45 (near_count_of_balance)
 open OMA.Erdos1052Z11Core45ElevenExponentCases (fourteen_exterior_and_eleven_cases)
 open private W from Erdos1052Z11Without240283
+open private lt_next from Erdos1052Z11ExcludeNearExactSix
 open private weight_antitone_of_pos from Erdos1052Z11SingleExteriorGap
 open private abundance_tail_le_pow_of_grouped_weights from Erdos1052Z11AbundanceTailWithFourLarge
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
@@ -62,8 +72,9 @@ def NearSixthCataloguedSuccessor (b c u : ℕ) : Prop :=
   (∃ v j d : ℕ, 1 ≤ v ∧ j ≤ 8 ∧ d ∈ beforeSixthTable b c ∧
     u + 1 = 2 ^ v * 11 ^ j * d)
 
-/-- The seven-prime weight bound also gives a catalogued form for each member. -/
-theorem core45_near_six_large_seven_small_weight_with_catalog {n b c : ℕ}
+/-- The seven-prime prefix gives catalogued successor forms and a bound
+on the threshold of its abundance product. -/
+theorem core45_near_six_large_seven_small_weight_with_catalog_and_ratio {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -76,7 +87,10 @@ theorem core45_near_six_large_seven_small_weight_with_catalog {n b c : ℕ}
     T.card ≤ 20 → G.card = 6 → ∃ A ⊆ S, A.card = 7 ∧
       (∀ p ∈ A, p < (2 : ℕ) ^ 96) ∧ (∑ p ∈ A, padicValNat 2 (p + 1)) ≤ 478 ∧
       (∀ p ∈ A, (p = c ∨ p ∈ beforeSixthTable b c) ∨
-        (58922351164924629223 ≤ p ∧ NearSixthCataloguedSuccessor b c p)) := by
+        (58922351164924629223 ≤ p ∧ NearSixthCataloguedSuccessor b c p)) ∧ c ∈ A ∧
+      ∃ R : ℕ × ℕ, 0 < R.2 ∧
+        (∏ p ∈ coreWith2179742219647188991 b ∪ A, W p) = (R.1 : ℚ) / R.2 ∧
+        lowerThreshold R ≤ 17 * 10 ^ 28 := by
   intro P T S G hCount hG
   let C := coreWith2179742219647188991 b
   let D := insert c C
@@ -85,7 +99,7 @@ theorem core45_near_six_large_seven_small_weight_with_catalog {n b c : ℕ}
   obtain ⟨hcP, hcOut⟩ := Finset.mem_sdiff.mp hcT
   have hDP : D ⊆ P := Finset.insert_subset hcP hCP
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, hpList, hqList, hrList, hsList, htList,
-    hpq, hqr, hrs, hst, _, htHi, hpMin, _, _, _, _⟩ := near_fifth_exterior_cases h hS hm4 he4 hb hCore hc hcD
+    hpq, hqr, hrs, hst, _, htHi, hpMin, _, _, _, htMin⟩ := near_fifth_exterior_cases h hS hm4 he4 hb hCore hc hcD
   let xs : List ℕ := [p, q, r, s, t]
   let V := xs.toFinset
   let D5 := D ∪ V
@@ -190,8 +204,47 @@ theorem core45_near_six_large_seven_small_weight_with_catalog {n b c : ℕ}
     (Finset.mem_sdiff.mpr ⟨hVP hx, fun hxC =>
       (Finset.mem_sdiff.mp (hOuter x (List.mem_toFinset.mp hx))).2 (Finset.mem_insert_of_mem hxC)⟩)
     (hVShort x hx)
+  have hD5Insert : D5 = insert t (insert s (insert r (insert q (insert p D)))) := by
+    ext x
+    simp [D5, V, xs, or_left_comm]
+  have htu : t < u := lt_next htMin (hD5Insert ▸ hu)
+  have huAbove : lowerThreshold R < u :=
+    threshold_lt_of_balance hD5P hu (hP u (Finset.mem_sdiff.mp hu).1).1.pos hDen hWeights
+      (abundance_eq_of_balance hP hBalance)
+  have huOld (huCut4 : u < remainingCountCutoff 4 R) :
+      u ∈ nearExactTenSixthCandidates b c p q r s t := by
+    have hCutLe : remainingCountCutoff 4 R ≤ remainingCountCutoff 6 R :=
+      Nat.add_le_add_right (Nat.mul_le_mul_right _ (by decide : 4 ≤ 6)) 1
+    have huCut6 := huCut4.trans_le hCutLe
+    have huAbs : u < 481 * 10 ^ 26 :=
+      (huCut6.trans_le (remaining_count_cutoff_mono (k := 6) hThreshold)).trans
+        (by decide : 6 * (8 * 10 ^ 27 + 2) + 1 < 481 * 10 ^ 26)
+    have hFloor41000 (x : ℕ) (hx : x ∈ V) : 41000000000000000000 ≤ x :=
+      (by decide : 41000000000000000000 ≤ 58922351164924629223).trans (hVFloor x hx)
+    have hShape := near_exact_twelve_sixth_successor_shape hP hBalance hm4 he4 hb hc
+      hDP hVOuter hFloor41000 hu huMin huAbs
+    exact (sixth_candidate_memberships_of_cut h hS hm4 he4 hb hCore hc hcD
+      hpq hqr hrs hst htu hp hq hr hs ht (hD5Insert ▸ hu) hpMin (hD5Insert ▸ huMin)
+      hThreshold huAbove huCut6 huAbs hShape).2 huCut4
+  let ys := xs ++ [u]
+  have hThreshold6 : lowerThreshold (nearPrefixProducts b c ys) ≤ 17 * 10 ^ 28 :=
+    near_exact_twelve_seventh_threshold hb hc hpList hqList hrList hsList htList htu huOld
+  have hNodup6 : ys.Nodup := by
+    simp [ys, xs]
+    omega
+  have hOuter6 (x : ℕ) (hx : x ∈ ys) : x ∈ P \ D := by
+    rcases List.mem_append.mp hx with hxOld | hxLast
+    · exact hOuter x hxOld
+    · obtain rfl := List.mem_singleton.mp hxLast
+      exact huOuter
+  obtain ⟨hDen6, hWeights6⟩ := near_prefix_products_data hP hb hc hDP hNodup6 hOuter6
+  have hCoreUnion : D ∪ ys.toFinset = C ∪ insert u (insert c V) := by
+    ext x
+    simp [D, ys, V, List.toFinset_append, or_assoc, or_comm]
   refine ⟨insert u (insert c V), Finset.insert_subset (hSmall u huT huShort)
-    (Finset.insert_subset (hSmall c hcT hcHi) hVS), ?_, ?_, ?_, ?_⟩
+    (Finset.insert_subset (hSmall c hcT hcHi) hVS), ?_, ?_, ?_, ?_,
+    Finset.mem_insert_of_mem (Finset.mem_insert_self c V), nearPrefixProducts b c ys,
+    hDen6, hCoreUnion ▸ hWeights6, hThreshold6⟩
   · rw [Finset.card_insert_of_notMem huNot, Finset.card_insert_of_notMem hcNotV, hVCard]
   · intro x hx
     rcases Finset.mem_insert.mp hx with rfl | hx
@@ -205,6 +258,26 @@ theorem core45_near_six_large_seven_small_weight_with_catalog {n b c : ℕ}
     rcases Finset.mem_insert.mp hx with rfl | hx
     · exact Or.inr ⟨huLo, huShape⟩
     · exact Or.inl ((Finset.mem_insert.mp hx).imp_right (hVCat x))
+
+/-- The seven-prime weight bound also gives a catalogued form for each member. -/
+theorem core45_near_six_large_seven_small_weight_with_catalog {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 20 → G.card = 6 → ∃ A ⊆ S, A.card = 7 ∧
+      (∀ p ∈ A, p < (2 : ℕ) ^ 96) ∧ (∑ p ∈ A, padicValNat 2 (p + 1)) ≤ 478 ∧
+      (∀ p ∈ A, (p = c ∨ p ∈ beforeSixthTable b c) ∨
+        (58922351164924629223 ≤ p ∧ NearSixthCataloguedSuccessor b c p)) := by
+  intro P T S G hCount hG
+  obtain ⟨A, hAS, hCard, hHi, hWeight, hCat, _, _⟩ :=
+    core45_near_six_large_seven_small_weight_with_catalog_and_ratio h hS hm4 he4 hb hCore hc hcD hCount hG
+  exact ⟨A, hAS, hCard, hHi, hWeight, hCat⟩
 
 /-- Six large exteriors give a seven-prime close-profile prefix below
 `2^96`, with binary successor weight at most 478. -/
@@ -225,6 +298,7 @@ theorem core45_near_six_large_seven_small_weight_at_twenty {n b c : ℕ}
     core45_near_six_large_seven_small_weight_with_catalog h hS hm4 he4 hb hCore hc hcD hCount hG
   exact ⟨A, hAS, hCard, hHi, hWeight⟩
 
+#print axioms core45_near_six_large_seven_small_weight_with_catalog_and_ratio
 #print axioms core45_near_six_large_seven_small_weight_with_catalog
 #print axioms core45_near_six_large_seven_small_weight_at_twenty
 

@@ -18,9 +18,9 @@ open private factors_in_core_of_lt_twice_floor from Erdos1052Z11DivisorsAfterSma
 set_option maxRecDepth 13000
 set_option maxHeartbeats 6000000
 
-/-- A seed divisor at the last small position has one factor of two in
-its successor and uses at most two prior non-close exterior factors. -/
-theorem core45_near_last_small_seed_successor {n b c q : ℕ} {U : Finset ℕ}
+/-- A seed divisor whose successor is supported by the core and a given
+exterior set uses at most two non-close exterior factors. -/
+theorem core45_near_last_small_seed_successor_of_factors {n b c q : ℕ} {U : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -31,11 +31,12 @@ theorem core45_near_last_small_seed_successor {n b c q : ℕ} {U : Finset ℕ}
     let T := P \ C
     let m := padicValNat 2 n
     let e := n.factorization 11
-    U ⊆ T → c ∈ U → q ∈ T \ U → (∀ a ∈ T \ U, q ≤ a) →
+    U ⊆ T → c ∈ U → q ∈ T \ U →
+    (∀ a : ℕ, a.Prime → a ≠ 2 → a ≠ 11 → a ∣ q + 1 → a ∈ C ∪ U) →
     q ≤ 10 ^ 45 → (q ∣ 2 ^ m + 1 ∨ q ∣ 1 + 11 ^ e) →
       ∃ j ≤ 42, ∃ F ⊆ availableFactors b c ∪ U.erase c,
         (F ∩ U.erase c).card ≤ 2 ∧ q + 1 = 2 * 11 ^ j * ∏ d ∈ F, d := by
-  intro P C T m e hUT hcU hqT hqMin hqHi hSeed
+  intro P C T m e hUT hcU hqT hFactors hqHi hSeed
   obtain ⟨hP, hBalance, hCP⟩ := balance_of_n_with_core h hS hb hCore
   change C ⊆ P at hCP
   let D := insert c C
@@ -61,7 +62,6 @@ theorem core45_near_last_small_seed_successor {n b c q : ℕ} {U : Finset ℕ}
     ext a
     simp [T, Finset.mem_sdiff, not_or, and_assoc]
   have hLast : q ∈ P \ (D ∪ V) := hSet.symm ▸ hqT
-  have hLatest (a : ℕ) (ha : a ∈ P \ (D ∪ V)) : q ≤ a := hqMin a (hSet ▸ ha)
   obtain ⟨_, hSD, hSNo, hDCover, _⟩ := available_factors_data hb hc
   change S ⊆ D at hSD
   have hDV : D ∪ V ⊆ P := Finset.union_subset hD ((Finset.erase_subset _ _).trans hUP)
@@ -83,11 +83,9 @@ theorem core45_near_last_small_seed_successor {n b c q : ℕ} {U : Finset ℕ}
     · exact Or.inr (Or.inr (Or.inl (Finset.mem_union_right _ haV)))
   obtain ⟨hqP, hqOut⟩ := Finset.mem_sdiff.mp hLast
   have hqPrime := (hP q hqP).1
-  have hFactorIn := factors_in_core_of_lt_twice_floor hP hBalance
-    (fun p hpP hpOut => hLatest p (Finset.mem_sdiff.mpr ⟨hpP,hpOut⟩)) hqP
-    (by have := hqPrime.two_le; omega : q + 1 < 2 * q)
   obtain ⟨a,j,ha,F,hF,hEq⟩ :=
-    successor_shape_for_core hP hBalance hm4 he4 hDV hFree hNo11 hCover hqP hqOut hFactorIn
+    successor_shape_for_core hP hBalance hm4 he4 hDV hFree hNo11 hCover hqP hqOut
+      (fun a ha ha2 ha11 hd => hJoin.symm ▸ hFactors a ha ha2 ha11 hd)
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
   have hWeight : padicValNat 2 (q + 1) = 1 := by
@@ -132,6 +130,38 @@ theorem core45_near_last_small_seed_successor {n b c q : ℕ} {U : Finset ℕ}
     omega
   exact ⟨j,hJ,F,hF,hJCount,hEq⟩
 
+/-- A seed divisor at the last small position has one factor of two in
+its successor and uses at most two prior non-close exterior factors. -/
+theorem core45_near_last_small_seed_successor {n b c q : ℕ} {U : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    U ⊆ T → c ∈ U → q ∈ T \ U → (∀ a ∈ T \ U, q ≤ a) →
+    q ≤ 10 ^ 45 → (q ∣ 2 ^ m + 1 ∨ q ∣ 1 + 11 ^ e) →
+      ∃ j ≤ 42, ∃ F ⊆ availableFactors b c ∪ U.erase c,
+        (F ∩ U.erase c).card ≤ 2 ∧ q + 1 = 2 * 11 ^ j * ∏ d ∈ F, d := by
+  intro P C T m e hUT hcU hqT hqMin hqHi hSeed
+  obtain ⟨hP, hBalance, _⟩ := balance_of_n_with_core h hS hb hCore
+  have hSet : P \ (C ∪ U) = T \ U := by
+    ext p
+    simp [T, Finset.mem_sdiff, not_or, and_assoc]
+  have hqP : q ∈ P := (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp hqT).1).1
+  have hFloor (p : ℕ) (hp : p ∈ P) (hpOut : p ∉ C ∪ U) : q ≤ p :=
+    hqMin p (hSet ▸ Finset.mem_sdiff.mpr ⟨hp, hpOut⟩)
+  have hHi : q + 1 < 2 * q := by
+    have := (hP q hqP).1.two_le
+    omega
+  exact core45_near_last_small_seed_successor_of_factors h hS hm4 he4 hb hCore hc
+    hUT hcU hqT (factors_in_core_of_lt_twice_floor hP hBalance hFloor hqP hHi) hqHi hSeed
+
+#print axioms core45_near_last_small_seed_successor_of_factors
 #print axioms core45_near_last_small_seed_successor
 
 end OMA.Erdos1052Z11NearLastSmallSeedSuccessor
