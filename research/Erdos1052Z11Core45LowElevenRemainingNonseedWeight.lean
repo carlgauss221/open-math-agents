@@ -18,9 +18,9 @@ set_option maxRecDepth 14000
 set_option maxHeartbeats 7000000
 set_option exponentiation.threshold 1500
 
-/-- When the other two nonseeds do not link to the eleven factor or to its
-nonseed, their combined binary weight is at most m/2+10. -/
-theorem core45_remaining_nonseed_weight_of_isolated_eleven_link {n b : ℕ}
+/-- The two nonseeds outside the eleven cluster either have direct
+binary suppliers or form a chain ending at a binary supplier. -/
+theorem core45_remaining_nonseed_topology_of_isolated_eleven_link {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -30,13 +30,16 @@ theorem core45_remaining_nonseed_weight_of_isolated_eleven_link {n b : ℕ}
     let G := T.filter (fun p => 10 ^ 45 < p)
     let m := padicValNat 2 n
     let e := n.factorization 11
+    let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
     let E := G.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
     let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
     E.card = 1 → N.card = 3 →
       ∀ y ∈ E, ∀ r ∈ N, (∀ q ∈ N, q ≠ r → ¬ (q ∣ y + 1 ∨ q ∣ r + 1)) →
-        (∑ p ∈ N.erase r, padicValNat 2 (p + 1)) ≤ m / 2 + 10 := by
-  intro P T G m e E N hE hN y hyE r hrN hOnly
-  let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
+        (∑ p ∈ N.erase r, padicValNat 2 (p + 1)) ≤ m / 2 + 10 ∧
+          ∃ p q : ℕ, p ≠ q ∧ N.erase r = {p, q} ∧
+            ((∃ a ∈ B, ∃ b ∈ B, p ∣ a + 1 ∧ q ∣ b + 1) ∨
+             (∃ a ∈ B, p ∣ a + 1 ∧ q ∣ p + 1)) := by
+  intro P T G m e B E N hE hN y hyE r hrN hOnly
   let C := N.erase r
   let w (p : ℕ) := padicValNat 2 (p + 1)
   change m % 4 = 2 at hm4
@@ -60,7 +63,6 @@ theorem core45_remaining_nonseed_weight_of_isolated_eleven_link {n b : ℕ}
     obtain ⟨z, hz⟩ := Finset.card_eq_one.mp hE
     rw [hz] at hyE
     rwa [Finset.mem_singleton.mp hyE]
-  change (∑ p ∈ C, w p) ≤ m / 2 + 10
   have hCNext (p : ℕ) (hpC : p ∈ C) :
       ∃ z, (z ∈ B ∨ z ∈ C) ∧ p + 1 ≤ z ∧ p ∣ z + 1 := by
     obtain ⟨hpr, hpN⟩ := Finset.mem_erase.mp hpC
@@ -105,28 +107,52 @@ theorem core45_remaining_nonseed_weight_of_isolated_eleven_link {n b : ℕ}
         · exact ⟨p, Finset.mem_insert_of_mem (hPair.symm ▸ Finset.mem_insert_self _ _), hqp⟩) hzP
     change (∑ p ∈ C, w p) ≤ m / 2 + 2 + C.card at hCluster
     omega
-  obtain ⟨p, q, hpq, hPair⟩ := Finset.card_eq_two.mp hCCard
+  obtain ⟨a, b', hab, hAB⟩ := Finset.card_eq_two.mp hCCard
+  have hOrdered : ∃ p q : ℕ, C = {p, q} ∧ q < p := by
+    by_cases h : b' < a
+    · exact ⟨a, b', hAB, h⟩
+    · exact ⟨b', a, hAB.trans (Finset.pair_comm _ _), by omega⟩
+  obtain ⟨p, q, hPair, hOrder⟩ := hOrdered
+  have hpq : p ≠ q := (ne_of_lt hOrder).symm
   have hpC : p ∈ C := hPair.symm ▸ Finset.mem_insert_self _ _
   have hqC : q ∈ C := hPair.symm ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
   obtain ⟨u, hu, hpu, hpDvd⟩ := hCNext p hpC
+  have huB : u ∈ B := hu.resolve_right fun huC => by
+    simp only [hPair, Finset.mem_insert, Finset.mem_singleton] at huC
+    omega
   obtain ⟨v, hv, hqv, hqDvd⟩ := hCNext q hqC
-  rcases hu with huB | huC <;> rcases hv with hvB | hvC
+  rcases hv with hvB | hvC
   · have hpW := hSingle hpC huB hpDvd
     have hqW := hSingle hqC hvB hqDvd
-    rw [hPair, Finset.sum_pair hpq]
-    omega
+    have hWeight : (∑ t ∈ C, w t) ≤ m / 2 + 10 := by
+      rw [hPair, Finset.sum_pair hpq]
+      omega
+    exact ⟨hWeight, p, q, hpq, hPair, Or.inl ⟨u, huB, v, hvB, hpDvd, hqDvd⟩⟩
   · have hvEq : v = p := by
       simpa only [hPair, Finset.mem_insert, Finset.mem_singleton, show v ≠ q by omega, or_false] using hvC
-    exact hChain hPair huB hpDvd (hvEq ▸ hqDvd)
-  · have huEq : u = q := by
-      simpa only [hPair, Finset.mem_insert, Finset.mem_singleton, show u ≠ p by omega, false_or] using huC
-    have hSwap : C = {q, p} := hPair.trans (Finset.pair_comm _ _)
-    exact hChain hSwap hvB hqDvd (huEq ▸ hpDvd)
-  · have huEq : u = q := by
-      simpa only [hPair, Finset.mem_insert, Finset.mem_singleton, show u ≠ p by omega, false_or] using huC
-    have hvEq : v = p := by
-      simpa only [hPair, Finset.mem_insert, Finset.mem_singleton, show v ≠ q by omega, or_false] using hvC
-    omega
+    have hqp : q ∣ p + 1 := hvEq ▸ hqDvd
+    exact ⟨hChain hPair huB hpDvd hqp, p, q, hpq, hPair, Or.inr ⟨u, huB, hpDvd, hqp⟩⟩
+
+/-- When the other two nonseeds do not link to the eleven factor or to its
+nonseed, their combined binary weight is at most m/2+10. -/
+theorem core45_remaining_nonseed_weight_of_isolated_eleven_link {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let E := G.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    E.card = 1 → N.card = 3 →
+      ∀ y ∈ E, ∀ r ∈ N, (∀ q ∈ N, q ≠ r → ¬ (q ∣ y + 1 ∨ q ∣ r + 1)) →
+        (∑ p ∈ N.erase r, padicValNat 2 (p + 1)) ≤ m / 2 + 10 := by
+  intro P T G m e E N hE hN y hyE r hrN hOnly
+  exact (core45_remaining_nonseed_topology_of_isolated_eleven_link h hS hm4 he4 hb hCore
+    hE hN y hyE r hrN hOnly).1
 
 /-- In the low-exponent linked case, the other two large nonseeds have
 binary terminal suppliers. Their combined binary weight is at most m/2+10. -/
@@ -172,6 +198,7 @@ theorem core45_low_eleven_remaining_nonseed_weight {n b : ℕ}
   exact ⟨core45_remaining_nonseed_weight_of_isolated_eleven_link h hS hm4 he4 hb hCore hE hN
     y hyE r hrN hOnly, hrBound⟩
 
+#print axioms core45_remaining_nonseed_topology_of_isolated_eleven_link
 #print axioms core45_remaining_nonseed_weight_of_isolated_eleven_link
 #print axioms core45_low_eleven_remaining_nonseed_weight
 
