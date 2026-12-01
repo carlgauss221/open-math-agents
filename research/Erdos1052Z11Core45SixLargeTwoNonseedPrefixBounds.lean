@@ -37,6 +37,94 @@ private theorem remaining_eleven_half_indices_below_569 :
     (elevenSurvivors.filter (fun t => 493 ≤ t ∧ t < 569)) = ({503, 521} : Finset ℕ) := by
   decide +kernel
 
+/-- Bounds on the total binary successor weight of the small exteriors. -/
+theorem core45_six_large_small_binary_weight_bounds {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 20 → G.card = 6 →
+      (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ 1528 ∧
+      ((∀ c ∈ closePrimes, ¬ c ∣ n) → (∑ p ∈ S, padicValNat 2 (p + 1)) ≤ 1370) := by
+  intro P T S G hCount hG
+  let w (p : ℕ) := padicValNat 2 (p + 1)
+  have hSCard : S.card ≤ 14 := by
+    have hPart : S.card + G.card = T.card := by
+      simpa only [S, G, not_le] using
+        Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
+    omega
+  have hSmall (p : ℕ) (hp : p ∈ S) : w p ≤ 150 :=
+    binary_weight_le_of_bound (Nat.lt_succ_of_le (Finset.mem_filter.mp hp).2) (by decide +kernel)
+  have hPrefix {A : Finset ℕ} {C : ℕ} (hAS : A ⊆ S) (hWeight : (∑ p ∈ A, w p) ≤ C) :
+      (∑ p ∈ S, w p) ≤ C + 150 * (14 - A.card) := by
+    have hBound := weight_le_of_disjoint_prefix (U := ∅) hAS (by simp) (by simp)
+      hSCard hWeight (by simp) hSmall
+    simpa only [Finset.card_empty, Nat.mul_zero, Nat.add_zero] using hBound
+  have hFar (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) : (∑ p ∈ S, w p) ≤ 1370 := by
+    obtain ⟨A, hAS, hACard, hCat⟩ := core45_far_nine_small_exteriors_catalog h hS hm4 he4 hb hCore hAbsent
+    have hBound := hPrefix hAS (far_six_large_prefix_binary_weight_le hACard.le hCat)
+    rw [hACard] at hBound
+    exact hBound
+  have hSWeight : (∑ p ∈ S, w p) ≤ 1528 := by
+    by_cases hClose : ∃ c ∈ closePrimes, c ∣ n
+    · obtain ⟨c, hc, hcD⟩ := hClose
+      obtain ⟨A, hAS, hACard, _, hWeight⟩ :=
+        core45_near_six_large_seven_small_weight_at_twenty h hS hm4 he4 hb hCore hc hcD hCount hG
+      have hBound := hPrefix hAS hWeight
+      rw [hACard] at hBound
+      exact hBound
+    · exact (hFar (fun c hc hcD => hClose ⟨c, hc, hcD⟩)).trans (by decide)
+  exact ⟨hSWeight, hFar⟩
+
+/-- Each large seed divisor contributes exactly one to the binary weight.
+Separate these contributions from the small exteriors and large nonseeds. -/
+theorem core45_exterior_binary_weight_split {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let w (p : ℕ) := padicValNat 2 (p + 1)
+    m = (∑ p ∈ S, w p) + (G.card - N.card) + (∑ p ∈ N, w p) + 379 := by
+  intro P T S G m e N w
+  change m % 4 = 2 at hm4
+  change e % 4 = 2 at he4
+  obtain ⟨hP, hBalance, hCP⟩ := balance_of_n_with_core h hS hb hCore
+  have hGP : G ⊆ P := (Finset.filter_subset _ _).trans Finset.sdiff_subset
+  have hNG : N ⊆ G := Finset.filter_subset _ _
+  have hSeedWeight (p : ℕ) (hp : p ∈ G \ N) : w p = 1 := by
+    obtain ⟨hpG, hpOut⟩ := Finset.mem_sdiff.mp hp
+    obtain ⟨hpPrime, hpTwo⟩ := hP p (hGP hpG)
+    by_cases hpBin : p ∣ 2 ^ m + 1
+    · exact binary_weight_of_even_seed hpPrime hpTwo (by omega : m % 2 = 0) hpBin
+    have hpEleven : p ∣ 1 + 11 ^ e := by
+      by_contra hpNoEleven
+      exact hpOut (Finset.mem_filter.mpr ⟨hpG, hpBin, hpNoEleven⟩)
+    exact binary_weight_of_even_seed (a := 11) (j := e) hpPrime hpTwo (by omega)
+      (by simpa only [Nat.add_comm] using hpEleven)
+  have hGSum : (∑ p ∈ G, w p) = (G.card - N.card) + ∑ p ∈ N, w p := by
+    have hRest : (∑ p ∈ G \ N, w p) = (G \ N).card := calc
+      _ = ∑ _p ∈ G \ N, (1 : ℕ) := Finset.sum_congr rfl hSeedWeight
+      _ = _ := by simp
+    rw [← Finset.sum_sdiff hNG, hRest, Finset.card_sdiff_of_subset hNG]
+  have hSumSplit : (∑ p ∈ S, w p) + ∑ p ∈ G, w p = ∑ p ∈ T, w p := by
+    simpa only [S, G, not_le] using
+      Finset.sum_filter_add_sum_filter_not T (fun p => p ≤ (10 : ℕ) ^ 45) w
+  have hVal : m = (∑ p ∈ T, w p) + 379 :=
+    exterior_binary_weight hP hBalance hm4 he4 hb hCP
+  rw [← hSumSplit, hGSum] at hVal
+  omega
+
 /-- The prefix weights tighten the relative exponent bounds for two large
 nonseeds and one large eleven factor. Without a binary supplier, the
 first possible eleven half-index lies at or above 569. -/
@@ -65,56 +153,10 @@ theorem core45_six_large_two_nonseed_eleven_prefix_bounds {n b : ℕ}
   let w (p : ℕ) := padicValNat 2 (p + 1)
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
-  have hSCard : S.card ≤ 14 := by
-    have hPart : S.card + G.card = T.card := by
-      simpa only [S, G, not_le] using
-        Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
-    omega
-  have hSmall (p : ℕ) (hp : p ∈ S) : w p ≤ 150 :=
-    binary_weight_le_of_bound (Nat.lt_succ_of_le (Finset.mem_filter.mp hp).2) (by decide +kernel)
-  have hPrefix {A : Finset ℕ} {C : ℕ} (hAS : A ⊆ S) (hWeight : (∑ p ∈ A, w p) ≤ C) :
-      (∑ p ∈ S, w p) ≤ C + 150 * (14 - A.card) := by
-    have hBound := weight_le_of_disjoint_prefix (U := ∅) hAS (by simp) (by simp)
-      hSCard hWeight (by simp) hSmall
-    simpa only [Finset.card_empty, Nat.mul_zero, Nat.add_zero] using hBound
-  have hFar (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) : (∑ p ∈ S, w p) ≤ 1370 := by
-    obtain ⟨A, hAS, hACard, hCat⟩ := core45_far_nine_small_exteriors_catalog h hS hm4 he4 hb hCore hAbsent
-    have hBound := hPrefix hAS (far_six_large_prefix_binary_weight_le hACard.le hCat)
-    rw [hACard] at hBound
-    exact hBound
-  have hSWeight : (∑ p ∈ S, w p) ≤ 1528 := by
-    by_cases hClose : ∃ c ∈ closePrimes, c ∣ n
-    · obtain ⟨c, hc, hcD⟩ := hClose
-      obtain ⟨A, hAS, hACard, _, hWeight⟩ :=
-        core45_near_six_large_seven_small_weight_at_twenty h hS hm4 he4 hb hCore hc hcD hCount hG
-      have hBound := hPrefix hAS hWeight
-      rw [hACard] at hBound
-      exact hBound
-    · exact (hFar (fun c hc hcD => hClose ⟨c, hc, hcD⟩)).trans (by decide)
-  obtain ⟨hP, hBalance, hCP⟩ := balance_of_n_with_core h hS hb hCore
-  have hGP : G ⊆ P := (Finset.filter_subset _ _).trans Finset.sdiff_subset
-  have hNG : N ⊆ G := Finset.filter_subset _ _
-  have hSeedWeight (p : ℕ) (hp : p ∈ G \ N) : w p = 1 := by
-    obtain ⟨hpG, hpOut⟩ := Finset.mem_sdiff.mp hp
-    obtain ⟨hpPrime, hpTwo⟩ := hP p (hGP hpG)
-    by_cases hpBin : p ∣ 2 ^ m + 1
-    · exact binary_weight_of_even_seed hpPrime hpTwo (by omega : m % 2 = 0) hpBin
-    have hpEleven : p ∣ 1 + 11 ^ e := by
-      by_contra hpNoEleven
-      exact hpOut (Finset.mem_filter.mpr ⟨hpG, hpBin, hpNoEleven⟩)
-    exact binary_weight_of_even_seed (a := 11) (j := e) hpPrime hpTwo (by omega)
-      (by simpa only [Nat.add_comm] using hpEleven)
-  have hGSum : (∑ p ∈ G, w p) = 4 + ∑ p ∈ N, w p := by
-    have hRest : (∑ p ∈ G \ N, w p) = (G \ N).card := calc
-      _ = ∑ _p ∈ G \ N, (1 : ℕ) := Finset.sum_congr rfl hSeedWeight
-      _ = _ := by simp
-    rw [← Finset.sum_sdiff hNG, hRest, Finset.card_sdiff_of_subset hNG, hG, hN]
-  have hSumSplit : (∑ p ∈ S, w p) + ∑ p ∈ G, w p = ∑ p ∈ T, w p := by
-    simpa only [S, G, not_le] using
-      Finset.sum_filter_add_sum_filter_not T (fun p => p ≤ (10 : ℕ) ^ 45) w
-  have hVal : m = (∑ p ∈ T, w p) + 379 :=
-    exterior_binary_weight hP hBalance hm4 he4 hb hCP
-  rw [← hSumSplit, hGSum] at hVal
+  obtain ⟨hSWeight, hFar⟩ := core45_six_large_small_binary_weight_bounds h hS hm4 he4 hb hCore hCount hG
+  change (∑ p ∈ S, w p) ≤ 1528 at hSWeight
+  have hVal := core45_exterior_binary_weight_split h hS hm4 he4 hb hCore
+  change m = (∑ p ∈ S, w p) + (G.card - N.card) + (∑ p ∈ N, w p) + 379 at hVal
   obtain ⟨hWeight, hNoWeight⟩ := core45_six_large_two_nonseed_weight_le_of_single_eleven
     h hS hm4 he4 hb hCore hCount hG hE hN
     (eleven_normalized_successor_le_pow (e := e) (by omega) (by omega))
@@ -148,8 +190,11 @@ theorem core45_six_large_two_nonseed_eleven_prefix_bounds {n b : ℕ}
         (hdHi.trans_le (by decide))).2 hdDvd
   · intro hAbsent
     have hFarWeight := hFar hAbsent
+    change (∑ p ∈ S, w p) ≤ 1370 at hFarWeight
     exact ⟨by omega, fun hNo => by have := hNoWeight hNo; omega⟩
 
+#print axioms core45_six_large_small_binary_weight_bounds
+#print axioms core45_exterior_binary_weight_split
 #print axioms core45_six_large_two_nonseed_eleven_prefix_bounds
 
 end OMA.Erdos1052Z11Core45SixLargeTwoNonseedPrefixBounds
