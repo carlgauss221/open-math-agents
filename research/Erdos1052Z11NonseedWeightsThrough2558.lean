@@ -45,16 +45,14 @@ theorem core45_one_or_two_large_nonseed_bounds_through_2558 {n b : ℕ}
     h hS hm4 he4 hb hCore (by omega) (by omega) (by decide) (by decide +kernel)
     (eleven_terminal_data heCases) hCount hG).2
 
-/-- A residue bound for the normalized eleven seed caps the successor
-valuation of a unique large prime outside both seeds. -/
-theorem core45_single_large_nonseed_of_residue {n b A B : ℕ}
+/-- The unique large nonseed has a direct normalized eleven supplier and carries
+the remaining binary successor weight. -/
+theorem core45_single_large_nonseed_with_eleven_supplier {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hmLo : 5006 ≤ padicValNat 2 n) (hMod : 5 ≤ (2 : ℕ) ^ A)
-    (hResidue : let Y := (1 + 11 ^ n.factorization 11) / 122
-      0 < Y ∧ Y ≤ ((2 : ℕ) ^ A - 4) * B ∧ Y % (2 ^ A) + 4 * B < 2 ^ A) :
+    (hmLo : 5006 ≤ padicValNat 2 n) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     let G := T.filter (fun p => 10 ^ 45 < p)
@@ -63,7 +61,7 @@ theorem core45_single_large_nonseed_of_residue {n b A B : ℕ}
     let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
     let Y := (1 + 11 ^ e) / 122
     T.card ≤ 18 → G.card ≤ 6 → N.card = 1 →
-      ∃ r, N = {r} ∧ padicValNat 2 (r + 1) ≤ A - 1 ∧
+      ∃ r, N = {r} ∧ m ≤ 1408 + padicValNat 2 (r + 1) ∧
         ∃ y ∈ G, r < y ∧ r ∣ y + 1 ∧ y ∣ Y ∧ ¬ y ∣ 2 ^ m + 1 := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let T := P \ coreWith2179742219647188991 b
@@ -73,7 +71,7 @@ theorem core45_single_large_nonseed_of_residue {n b A B : ℕ}
   let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
   let Y := (1 + 11 ^ e) / 122
   change T.card ≤ 18 → G.card ≤ 6 → N.card = 1 →
-    ∃ r, N = {r} ∧ padicValNat 2 (r + 1) ≤ A - 1 ∧
+    ∃ r, N = {r} ∧ m ≤ 1408 + padicValNat 2 (r + 1) ∧
       ∃ y ∈ G, r < y ∧ r ∣ y + 1 ∧ y ∣ Y ∧ ¬ y ∣ 2 ^ m + 1
   change 5006 ≤ m at hmLo
   intro hCount hG hNCard
@@ -99,14 +97,40 @@ theorem core45_single_large_nonseed_of_residue {n b A B : ℕ}
   have hyLo : 122 < y :=
     (by decide : (122 : ℕ) ≤ 10 ^ 45).trans_lt (Finset.mem_filter.mp hy).2
   have hyY : y ∣ Y := (eleven_normalized_dvd_iff he4 (hPrime y hy).1 hyLo).2 hyRaw
+  exact ⟨r, hrEq, hBudget, y, hy, Nat.lt_of_succ_le hry, hrDvd, hyY, hyNotB⟩
+
+/-- A residue bound for the normalized eleven seed caps the successor
+valuation of a unique large prime outside both seeds. -/
+theorem core45_single_large_nonseed_of_residue {n b A B : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hmLo : 5006 ≤ padicValNat 2 n) (hMod : 5 ≤ (2 : ℕ) ^ A)
+    (hResidue : let Y := (1 + 11 ^ n.factorization 11) / 122
+      0 < Y ∧ Y ≤ ((2 : ℕ) ^ A - 4) * B ∧ Y % (2 ^ A) + 4 * B < 2 ^ A) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
+    let Y := (1 + 11 ^ e) / 122
+    T.card ≤ 18 → G.card ≤ 6 → N.card = 1 →
+      ∃ r, N = {r} ∧ padicValNat 2 (r + 1) ≤ A - 1 ∧
+        ∃ y ∈ G, r < y ∧ r ∣ y + 1 ∧ y ∣ Y ∧ ¬ y ∣ 2 ^ m + 1 := by
+  dsimp only
+  intro hCount hG hN
+  obtain ⟨r, hr, _, y, hy, hry, hrDvd, hyY, hyNotB⟩ :=
+    core45_single_large_nonseed_with_eleven_supplier h hS hm4 he4 hb hCore hmLo hCount hG hN
   have hrW : padicValNat 2 (r + 1) ≤ A - 1 := by
     by_contra! hrHigh
     obtain ⟨hYPos, hYSize, hYRem⟩ := hResidue
     have hPow : (2 : ℕ) ^ A ∣ r + 1 :=
       (pow_dvd_pow 2 (by omega : A ≤ padicValNat 2 (r + 1))).trans pow_padicValNat_dvd
     exact no_terminal_of_chain_of_residue hMod hPow hYPos hYSize hYRem hyY
-      (Or.inl ⟨Nat.lt_of_succ_le hry, hrDvd⟩)
-  exact ⟨r, hrEq, hrW, y, hy, Nat.lt_of_succ_le hry, hrDvd, hyY, hyNotB⟩
+      (Or.inl ⟨hry, hrDvd⟩)
+  exact ⟨r, hr, hrW, y, hy, hry, hrDvd, hyY, hyNotB⟩
 
 /-- At eleven exponent 2362, a unique large prime outside both seeds has
 valuation at most 4086 and a direct supplier in the normalized eleven seed. -/
@@ -133,5 +157,8 @@ theorem core45_single_large_nonseed_at_2362 {n b : ℕ}
   dsimp only
   rw [he]
   decide +kernel
+
+#print axioms core45_single_large_nonseed_with_eleven_supplier
+#print axioms core45_single_large_nonseed_of_residue
 
 end OMA.Erdos1052Z11NonseedWeightsThrough2558
