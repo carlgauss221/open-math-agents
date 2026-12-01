@@ -21,18 +21,19 @@ open private free free_data free_lower from Erdos1052Z11Core45FarSieveData
 set_option maxRecDepth 16000
 set_option maxHeartbeats 9000000
 
-/-- An odd successor part at most 10^23 uses at most two free core factors,
-or a single smaller exterior prime, besides its power of eleven. -/
-theorem core45_bounded_odd_successor_shapes {n b r q : ℕ}
+/-- Below the cube of the least free core factor, an odd successor part uses
+at most two free core factors or a single smaller exterior prime, besides
+its power of eleven. -/
+theorem core45_odd_successor_shapes_of_lt_free_cube {n b r q : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
-    r ∈ T → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q → q ≤ 10 ^ 23 →
-      (∃ j A : ℕ, j ≤ 22 ∧ A ∈ farTwoFreeMultiplierList ∧ q = 11 ^ j * A) ∨
-      (∃ j d : ℕ, j ≤ 3 ∧ d ∈ T ∧ d < r ∧ q = 11 ^ j * d) := by
+    r ∈ T → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q → q < 907039141 ^ 3 →
+      (∃ j A : ℕ, A ∈ farTwoFreeMultiplierList ∧ q = 11 ^ j * A) ∨
+      (∃ j d : ℕ, d ∈ T ∧ d < r ∧ q = 11 ^ j * d) := by
   intro P T hr hPow hQ
   let C := coreWith2179742219647188991 b
   let D := T.filter (fun p => p ∣ q)
@@ -96,14 +97,7 @@ theorem core45_bounded_odd_successor_shapes {n b r q : ℕ}
     rw [ha] at hPow
     exact hPow.symm.trans hShape')
   by_cases hCoreOnly : F ⊆ free b
-  · have hj : j ≤ 22 := by
-      by_contra! hjLarge
-      have hLower : (11 : ℕ) ^ 23 ≤ q := by
-        rw [hqShape]
-        exact (Nat.pow_le_pow_right (by decide : 0 < (11 : ℕ)) (Nat.succ_le_of_lt hjLarge)).trans
-          (Nat.le_mul_of_pos_right _ hAPos)
-      exact (by decide +kernel : (10 : ℕ) ^ 23 < 11 ^ 23).not_ge (hLower.trans hQ)
-    have hCard : F.card ≤ 2 := by
+  · have hCard : F.card ≤ 2 := by
       by_contra! hMany
       have hProduct : (907039141 : ℕ) ^ F.card ≤ A := by
         change (907039141 : ℕ) ^ F.card ≤ ∏ p ∈ F, p
@@ -113,8 +107,8 @@ theorem core45_bounded_odd_successor_shapes {n b r q : ℕ}
         rw [hqShape]
         exact ((Nat.pow_le_pow_right (by decide) (Nat.succ_le_of_lt hMany)).trans hProduct).trans
           (Nat.le_mul_of_pos_left _ hElevenPos)
-      exact (by decide +kernel : (10 : ℕ) ^ 23 < 907039141 ^ 3).not_ge (hLower.trans hQ)
-    exact Or.inl ⟨j, A, hj, far_two_free_multiplier_mem hb hCoreOnly hCard, hqShape⟩
+      exact hQ.not_ge hLower
+    exact Or.inl ⟨j, A, far_two_free_multiplier_mem hb hCoreOnly hCard, hqShape⟩
   · obtain ⟨d, hdF, hdFree⟩ := Finset.not_subset.mp hCoreOnly
     have hdD := (Finset.mem_union.mp (hF hdF)).resolve_left hdFree
     have hdT := (Finset.mem_filter.mp hdD).1
@@ -143,25 +137,59 @@ theorem core45_bounded_odd_successor_shapes {n b r q : ℕ}
       have hDvd := hCoprime.mul_dvd_of_dvd_of_dvd (hFactorDvd d hdF) (hFactorDvd p hp)
       have hLower : (25364273089539473407 : ℕ) * 907039141 ≤ q :=
         (Nat.mul_le_mul hdLo (hFactorFloor p hp)).trans (Nat.le_of_dvd hqPos hDvd)
-      exact (by decide +kernel : (10 : ℕ) ^ 23 < 25364273089539473407 * 907039141).not_ge
-        (hLower.trans hQ)
+      exact hQ.not_ge ((by decide +kernel :
+        (907039141 : ℕ) ^ 3 ≤ 25364273089539473407 * 907039141).trans hLower)
     have hqSingle : q = 11 ^ j * d := by
       simpa only [A, hSingle, Finset.prod_singleton] using hqShape
-    have hj : j ≤ 3 := by
-      by_contra! hjLarge
-      have hLower : (11 : ℕ) ^ 4 * 25364273089539473407 ≤ q := by
-        rw [hqSingle]
-        exact Nat.mul_le_mul (Nat.pow_le_pow_right (by decide) (Nat.succ_le_of_lt hjLarge)) hdLo
-      exact (by decide +kernel : (10 : ℕ) ^ 23 < 11 ^ 4 * 25364273089539473407).not_ge
-        (hLower.trans hQ)
     have hdSucc := (prime_dvd_successor_iff_dvd_odd_part (hPrime d hdF).1 (hPrime d hdF).2 hPow).2
       (hFactorDvd d hdF)
     have hdLe := Nat.le_of_dvd (Nat.succ_pos r) hdSucc
     have hdNe : d ≠ r := fun hEq => hrNotD (hEq ▸ hdD)
     have hrOdd := Nat.odd_iff.mp (hrPrime.odd_of_ne_two hrTwo)
     have hdOdd := Nat.odd_iff.mp ((hPrime d hdF).1.odd_of_ne_two (hPrime d hdF).2)
-    exact Or.inr ⟨j, d, hj, hdT, by omega, hqSingle⟩
+    exact Or.inr ⟨j, d, hdT, by omega, hqSingle⟩
 
+/-- An odd successor part at most 10^23 uses at most two free core factors,
+or a single smaller exterior prime, besides its power of eleven. -/
+theorem core45_bounded_odd_successor_shapes {n b r q : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    r ∈ T → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q → q ≤ 10 ^ 23 →
+      (∃ j A : ℕ, j ≤ 22 ∧ A ∈ farTwoFreeMultiplierList ∧ q = 11 ^ j * A) ∨
+      (∃ j d : ℕ, j ≤ 3 ∧ d ∈ T ∧ d < r ∧ q = 11 ^ j * d) := by
+  intro P T hr hPow hQ
+  have hWide := hQ.trans_lt (by decide +kernel : (10 : ℕ) ^ 23 < 907039141 ^ 3)
+  rcases core45_odd_successor_shapes_of_lt_free_cube h hS hm4 he4 hb hCore hr hPow hWide with
+    ⟨j, A, hA, hq⟩ | ⟨j, d, hdT, hdLt, hq⟩
+  · have hqPos : 0 < q := Nat.pos_of_ne_zero fun hZero =>
+      Nat.succ_ne_zero r (by simpa only [hZero, Nat.mul_zero] using hPow)
+    have hAPos : 0 < A := Nat.pos_of_ne_zero fun hZero =>
+      hqPos.ne' (by simpa only [hZero, Nat.mul_zero] using hq)
+    have hj : j ≤ 22 := by
+      by_contra! hjLarge
+      have hLower : (11 : ℕ) ^ 23 ≤ q := by
+        rw [hq]
+        exact (Nat.pow_le_pow_right (by decide : 0 < (11 : ℕ)) (Nat.succ_le_of_lt hjLarge)).trans
+          (Nat.le_mul_of_pos_right _ hAPos)
+      exact (by decide +kernel : (10 : ℕ) ^ 23 < 11 ^ 23).not_ge (hLower.trans hQ)
+    exact Or.inl ⟨j, A, hj, hA, hq⟩
+  · obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
+    obtain ⟨hdP, hdC⟩ := Finset.mem_sdiff.mp hdT
+    have hdLo := (floor_and_cases_of_balance hP E hm4 he4 hb hCP d hdP hdC).1
+    have hj : j ≤ 3 := by
+      by_contra! hjLarge
+      have hLower : (11 : ℕ) ^ 4 * 25364273089539473407 ≤ q := by
+        rw [hq]
+        exact Nat.mul_le_mul (Nat.pow_le_pow_right (by decide) (Nat.succ_le_of_lt hjLarge)) hdLo
+      exact (by decide +kernel : (10 : ℕ) ^ 23 < 11 ^ 4 * 25364273089539473407).not_ge
+        (hLower.trans hQ)
+    exact Or.inr ⟨j, d, hj, hdT, hdLt, hq⟩
+
+#print axioms core45_odd_successor_shapes_of_lt_free_cube
 #print axioms core45_bounded_odd_successor_shapes
 
 end OMA.Erdos1052Z11BoundedOddSuccessorShapes
