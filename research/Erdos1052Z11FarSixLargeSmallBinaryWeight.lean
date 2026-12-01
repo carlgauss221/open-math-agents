@@ -9,7 +9,7 @@ namespace OMA.Erdos1052Z11FarSixLargeSmallBinaryWeight
 
 open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
-open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
+open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991 floor_and_cases_of_balance)
 open OMA.Erdos1052Z11FarSmallElevenProductAtTwenty (core45_far_nine_small_exteriors_catalog)
 open OMA.Erdos1052Z11FarFirstSmallBinarySources (far_exterior_prime_floor)
 open OMA.Erdos1052Z11SixLargePrefixWeightCaps (far_six_large_prefix_binary_weight_le)
@@ -25,14 +25,13 @@ set_option maxRecDepth 18000
 set_option maxHeartbeats 9000000
 set_option exponentiation.threshold 512
 
-/-- Among small exteriors outside a distant core, four primes account for
+/-- Among small exteriors outside either core, four primes account for
 all binary successor weight above 126. -/
-theorem core45_far_small_high_binary_weight_mem {n b p : ℕ}
+theorem core45_small_high_binary_weight_mem {n b p : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
-    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
     let P := (n.primeFactors.erase 2).filter (fun q => ¬ q ∈ ({11} : Finset ℕ))
     let C := coreWith2179742219647188991 b
     p ∈ (P \ C).filter (fun q => q ≤ 10 ^ 45) →
@@ -41,7 +40,7 @@ theorem core45_far_small_high_binary_weight_mem {n b p : ℕ}
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
   obtain ⟨hpT, hpHi⟩ := Finset.mem_filter.mp hp
   obtain ⟨hpP, hpC⟩ := Finset.mem_sdiff.mp hpT
-  have hFloor := far_exterior_prime_floor h hS hm4 he4 hb hCore hAbsent
+  have hFloor := floor_and_cases_of_balance hP E hm4 he4 hb hCP
   have haDvd : (2 : ℕ) ^ 127 ∣ p + 1 := two_pow_dvd_of_binary_weight hw
   have hSmall (r : ℕ) (hr : r.Prime) (hrTwo : r ≠ 2) (hrDvd : r ∣ p + 1) : r < 907039141 := by
     have hCoprime : Nat.Coprime 2 r := Nat.prime_two.coprime_iff_not_dvd.mpr fun hd =>
@@ -56,7 +55,7 @@ theorem core45_far_small_high_binary_weight_mem {n b p : ℕ}
     have hMem := (facts hP (supported_eleven (e := n.factorization 11)) E).1
       r hr hrTwo (by simpa only [Finset.mem_singleton] using hr11) p hpP hrDvd
     by_contra hrC
-    have hR := hFloor r (Finset.mem_sdiff.mpr ⟨hMem, hrC⟩)
+    have hR := (hFloor r hMem hrC).1
     have hLo := hSmall r hr hrTwo hrDvd
     omega
   obtain ⟨hFree, hNo11, hCover⟩ := free_data b hb
@@ -78,20 +77,35 @@ theorem core45_far_small_high_binary_weight_mem {n b p : ℕ}
   have haLo := (Nat.prime_two.pow_dvd_iff_le_factorization
     (show (2 : ℕ) ^ a ≠ 0 by positivity)).mp haDvd'
   rw [Nat.factorization_pow_self Nat.prime_two] at haLo
-  have hpLo := hFloor p hpT
+  have hpLo := (hFloor p hpP hpC).1
   exact pure_high_binary_prime_mem (hP p hpP).1 (by omega) hpHi haLo hShape
+
+set_option linter.unusedVariables false in
+/-- Among small exteriors outside a distant core, four primes account for
+all binary successor weight above 126. -/
+theorem core45_far_small_high_binary_weight_mem {n b p : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun q => ¬ q ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    p ∈ (P \ C).filter (fun q => q ≤ 10 ^ 45) →
+      127 ≤ padicValNat 2 (p + 1) → p ∈ pureHighBinaryPrimes := by
+  intro P C hp hw
+  exact core45_small_high_binary_weight_mem h hS hm4 he4 hb hCore hp hw
 
 private theorem excess_sum :
     (∑ p ∈ pureHighBinaryPrimes, (padicValNat 2 (p + 1) - 126)) = 28 := by
   decide +kernel
 
 /-- Apart from a total excess of 28, the small exteriors have weight at most 126 each. -/
-theorem core45_far_small_subset_binary_weight_le {n b : ℕ} {U : Finset ℕ}
+theorem core45_small_subset_binary_weight_le {n b : ℕ} {U : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
-    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     let S := T.filter (fun p => p ≤ 10 ^ 45)
@@ -99,7 +113,7 @@ theorem core45_far_small_subset_binary_weight_le {n b : ℕ} {U : Finset ℕ}
   intro P T S hUS
   let w (p : ℕ) := padicValNat 2 (p + 1)
   have hHigh : U.filter (fun p => 126 < w p) ⊆ pureHighBinaryPrimes := fun p hp =>
-    core45_far_small_high_binary_weight_mem h hS hm4 he4 hb hCore hAbsent
+    core45_small_high_binary_weight_mem h hS hm4 he4 hb hCore
       (hUS (Finset.mem_filter.mp hp).1) (Finset.mem_filter.mp hp).2
   have hExcess : (∑ p ∈ U, (w p - 126)) ≤ 28 := calc
     _ = ∑ p ∈ U.filter (fun p => 126 < w p), (w p - 126) := by
@@ -119,6 +133,21 @@ theorem core45_far_small_subset_binary_weight_le {n b : ℕ} {U : Finset ℕ}
     _ = 126 * U.card + ∑ p ∈ U, (w p - 126) := by
       simp [Finset.sum_add_distrib, Nat.mul_comm 126 U.card]
     _ ≤ 126 * U.card + 28 := Nat.add_le_add_left hExcess _
+
+set_option linter.unusedVariables false in
+/-- Apart from a total excess of 28, the small exteriors have weight at most 126 each. -/
+theorem core45_far_small_subset_binary_weight_le {n b : ℕ} {U : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    U ⊆ S → (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 126 * U.card + 28 := by
+  intro P T S hUS
+  exact core45_small_subset_binary_weight_le h hS hm4 he4 hb hCore hUS
 
 /-- The nine-prime prefix and the remaining at most five small exteriors
 have total binary successor weight at most 1278. -/
@@ -146,6 +175,8 @@ theorem core45_far_six_large_small_binary_weight_le_1278 {n b : ℕ}
   rw [← Finset.sum_sdiff hAS]
   omega
 
+#print axioms core45_small_high_binary_weight_mem
+#print axioms core45_small_subset_binary_weight_le
 #print axioms core45_far_small_high_binary_weight_mem
 #print axioms core45_far_small_subset_binary_weight_le
 #print axioms core45_far_six_large_small_binary_weight_le_1278
