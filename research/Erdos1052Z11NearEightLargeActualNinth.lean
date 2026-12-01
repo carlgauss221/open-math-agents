@@ -24,7 +24,7 @@ namespace OMA.Erdos1052Z11NearEightLargeActualNinth
 open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
-open OMA.Erdos1052Z11NearEighteenTenSmall (core45_near_eighteen_effective_tail_cap)
+open OMA.Erdos1052Z11NearEighteenTenSmall (core45_near_eighteen_effective_tail_cap core45_near_eighteen_large_and_small)
 open OMA.Erdos1052Z11NearFourteenNinthCut
   (NearFourteenEightCatalogs near_fourteen_ninth_cut_with_catalogs_of_tail_cap)
 open OMA.Erdos1052Z11NearFourteenTenSmallExteriors (near_prefix_in_original_exterior)
@@ -48,7 +48,7 @@ open OMA.Erdos1052Z11NearSixteenSeventhEighthSuccessorShapes
 open OMA.Erdos1052Z11NearSixCatalogData (nearFivePrimeList nearSixPrimeList near_five_prime_list_subset_six)
 open OMA.Erdos1052Z11NearSevenCatalogData (nearSevenPrimeList near_six_prime_list_subset_seven)
 open OMA.Erdos1052Z11NearEightCatalogData (nearEightPrimeList near_seven_prime_list_subset_eight)
-open OMA.Erdos1052Z11NearNineCatalogData (nearNinePrimeTree nearNinePrimeList)
+open OMA.Erdos1052Z11NearNineCatalogData (nearNinePrimeTree nearNinePrimeList near_eight_prime_list_subset_nine)
 open OMA.Erdos1052Z11NearSixthCorePrimeCatalog (near_sixth_core_candidate_mem)
 open OMA.Erdos1052Z11NearSixthSourcePrimeCatalog (near_sixth_source_candidate_mem)
 open OMA.Erdos1052Z11NearSeventhCorePrimeCatalog (near_seventh_core_candidate_mem)
@@ -104,9 +104,8 @@ private theorem catalog_append_singleton {xs old new : List ℕ} {x : ℕ}
   · exact hInclude d (hKnown d (List.mem_toFinset.mpr hEarlier))
   · exact (List.mem_singleton.mp hLast).symm ▸ hx
 
-/-- The ordered ninth prime and its predecessors belong to the established
-successor catalogs. With eight large exteriors, the remaining raw gap is small. -/
-theorem core45_near_eight_large_actual_ninth {n b c : ℕ}
+/-- The common ordered prefix before imposing a count on the large exteriors. -/
+private theorem core45_near_actual_ninth_data {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -115,21 +114,23 @@ theorem core45_near_eight_large_actual_ninth {n b c : ℕ}
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let C := coreWith2179742219647188991 b
     let T := P \ C
-    let G := T.filter (fun p => 10 ^ 45 < p)
-    T.card ≤ 18 → G.card = 8 → ∃ p q r s t u v w z : ℕ,
+    T.card ≤ 18 → ∃ p q r s t u v w z : ℕ,
       let xs : List ℕ := [p,q,r,s,t,u,v,w]
       let R8 := nearPrefixProducts b c xs
+      let U := ([c,p,q,r,s,t,u,v,w,z] : List ℕ).toFinset
       NearFourteenEightCatalogs b c p q r s t u v w ∧
       (∀ x ∈ [p,q,r,s,t,u,v,w,z], x ∈ P \ insert c C) ∧
       ([p,q,r,s,t,u,v,w,z] : List ℕ).Pairwise (· < ·) ∧
       0 < R8.2 ∧ z ∈ nearNinePrimeTree.toList ∧ 0 < w ∧ w < z ∧
       lowerThreshold R8 < z ∧
-      2 - (((R8.1 : ℚ) / R8.2) * W z) < (16 : ℚ) / 10 ^ 45 ∧
       lowerThreshold R8 ≤ 10 ^ 37 ∧ z < 3 * 10 ^ 37 + 7 ∧
       u < 481 * 10 ^ 26 ∧ w < 201 * 10 ^ 29 ∧
       squareEighthModuloCheck (squareEighthModulus b c ([p,q,r,s,t,u] : List ℕ).toFinset) v = true ∧
-      squareEighthModuloCheck (squareEighthModulus b c ([p,q,r,s,t,u,v] : List ℕ).toFinset) w = true := by
-  intro P C T G hCount hG
+      squareEighthModuloCheck (squareEighthModulus b c ([p,q,r,s,t,u,v] : List ℕ).toFinset) w = true ∧
+      U ⊆ T ∧ U.card = 10 ∧ c ∈ U ∧ (∀ a ∈ U, a < 10 ^ 39) ∧
+      (∀ a ∈ U, a ∈ closePrimes ∨ a ∈ nearNinePrimeList) ∧
+      (∏ a ∈ C ∪ U, W a) = ((R8.1 : ℚ) / R8.2) * W z := by
+  intro P C T hCount
   let C' := insert c C
   obtain ⟨hDP, hTail⟩ := core45_near_eighteen_effective_tail_cap h hS hm4 he4 hb hCore hc hcD hCount
   obtain ⟨p,q,r,s,t,u,v,w,z,hOuter,hOrder,hzOut,hzMin,hT8,
@@ -271,10 +272,14 @@ theorem core45_near_eight_large_actual_ninth {n b c : ℕ}
     exact prefix_insert_union C U₈ c z
   have hRatio : (∏ a ∈ C ∪ U, W a) = ((R8.1 : ℚ) / R8.2) * W z := by
     rw [← hUnion, Finset.prod_insert (Finset.mem_sdiff.mp hzOut).2, hWeight, mul_comm]
-  have hGap := core45_raw_gap_lt_sixteen_of_eight_large h hS hm4 he4 hb hCore hCount hG hU hUCard
-    (fun a ha => (hSmall a ha).le.trans (by decide : (10 : ℕ) ^ 39 ≤ 10 ^ 45))
-  change 2 - (∏ a ∈ C ∪ U, W a) < (16 : ℚ) / 10 ^ 45 at hGap
-  rw [hRatio] at hGap
+  have hUCatalog : ∀ a ∈ U, a ∈ closePrimes ∨ a ∈ nearNinePrimeList := by
+    intro a ha
+    rw [hUForm] at ha
+    rcases Finset.mem_insert.mp ha with rfl | ha
+    · exact Or.inl hc
+    · rcases Finset.mem_union.mp ha with hEarlier | hLast
+      · exact Or.inr (near_eight_prime_list_subset_nine a (hEightCatalog a hEarlier))
+      · exact Or.inr (Finset.mem_singleton.mp hLast ▸ hzCatalog)
   have hwPos := (hPrime w (by simp)).pos
   have hwz : w < z := by
     have hLast := hOrder.sublist (List.sublist_append_right [p,q,r,s,t,u,v] [w,z])
@@ -284,9 +289,99 @@ theorem core45_near_eight_large_actual_ninth {n b c : ℕ}
     (fun d hd => hFloorWeak d (hU₆Floor d hd)) hvOut hvMin hvHi
   have hModW := square_eighth_modulo_of_minimum hP hBalance hNo11 hm4 he4 hb hc hDP hU₇
     (fun d hd => hFloorWeak d (hU₇Floor d hd)) hwOut hwMin hwHi
+  exact ⟨p,q,r,s,t,u,v,w,z,hCat,hOuter,hOrder,hDen8,hzCatalog,hwPos,hwz,hzAbove,
+    hT8,hzHi,huHi,hwHi,hModV,hModW,hU,hUCard,by simp,hSmall,hUCatalog,hRatio⟩
+
+/-- The ordered ninth prime and its predecessors belong to the established
+successor catalogs. With eight large exteriors, the remaining raw gap is small. -/
+theorem core45_near_eight_large_actual_ninth {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 18 → G.card = 8 → ∃ p q r s t u v w z : ℕ,
+      let xs : List ℕ := [p,q,r,s,t,u,v,w]
+      let R8 := nearPrefixProducts b c xs
+      NearFourteenEightCatalogs b c p q r s t u v w ∧
+      (∀ x ∈ [p,q,r,s,t,u,v,w,z], x ∈ P \ insert c C) ∧
+      ([p,q,r,s,t,u,v,w,z] : List ℕ).Pairwise (· < ·) ∧
+      0 < R8.2 ∧ z ∈ nearNinePrimeTree.toList ∧ 0 < w ∧ w < z ∧
+      lowerThreshold R8 < z ∧
+      2 - (((R8.1 : ℚ) / R8.2) * W z) < (16 : ℚ) / 10 ^ 45 ∧
+      lowerThreshold R8 ≤ 10 ^ 37 ∧ z < 3 * 10 ^ 37 + 7 ∧
+      u < 481 * 10 ^ 26 ∧ w < 201 * 10 ^ 29 ∧
+      squareEighthModuloCheck (squareEighthModulus b c ([p,q,r,s,t,u] : List ℕ).toFinset) v = true ∧
+      squareEighthModuloCheck (squareEighthModulus b c ([p,q,r,s,t,u,v] : List ℕ).toFinset) w = true := by
+  intro P C T G hCount hG
+  obtain ⟨p,q,r,s,t,u,v,w,z,hCat,hOuter,hOrder,hDen8,hzCatalog,hwPos,hwz,hzAbove,
+    hT8,hzHi,huHi,hwHi,hModV,hModW,hU,hUCard,_,hSmall,_,hRatio⟩ :=
+    core45_near_actual_ninth_data h hS hm4 he4 hb hCore hc hcD hCount
+  have hGap := core45_raw_gap_lt_sixteen_of_eight_large h hS hm4 he4 hb hCore hCount hG hU hUCard
+    (fun a ha => (hSmall a ha).le.trans (by decide : (10 : ℕ) ^ 39 ≤ 10 ^ 45))
+  rw [hRatio] at hGap
   exact ⟨p,q,r,s,t,u,v,w,z,hCat,hOuter,hOrder,hDen8,hzCatalog,hwPos,hwz,hzAbove,hGap,
     hT8,hzHi,huHi,hwHi,hModV,hModW⟩
 
+/-- The ten small exteriors consist of the close prime and nine primes from
+the established successor catalog. -/
+theorem core45_near_eighteen_ten_small_catalog {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    T.card ≤ 18 → ∃ U ⊆ T, U.card = 10 ∧ c ∈ U ∧
+      (∀ p ∈ U, p < 10 ^ 39) ∧ (∀ p ∈ U, p ∈ closePrimes ∨ p ∈ nearNinePrimeList) := by
+  intro P T hCount
+  obtain ⟨p,q,r,s,t,u,v,w,z,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hU,hUCard,hcU,hSmall,hCatalog,_⟩ :=
+    core45_near_actual_ninth_data h hS hm4 he4 hb hCore hc hcD hCount
+  exact ⟨([c,p,q,r,s,t,u,v,w,z] : List ℕ).toFinset,hU,hUCard,hcU,hSmall,hCatalog⟩
+
+/-- With seven large exteriors, the one remaining small exterior is the
+least exterior outside the ten-prime set. -/
+theorem core45_near_seven_large_least_remaining_small {n b c : ℕ} {U : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 18 → G.card = 7 → U ⊆ S → U.card = 10 →
+      ∃ q ∈ T \ U, q ≤ 10 ^ 45 ∧ (∀ a ∈ T \ U, q ≤ a) ∧ S \ U = {q} := by
+  intro P T S G hCount hG hUS hUCard
+  have hTCard : T.card = 18 :=
+    (core45_near_eighteen_large_and_small h hS hm4 he4 hb hCore hc hcD hCount).1
+  have hSumCard : S.card + G.card = T.card := by
+    simpa only [S, G, not_le] using
+      Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
+  have hRest : (S \ U).card = 1 := by
+    rw [Finset.card_sdiff_of_subset hUS]
+    omega
+  obtain ⟨q, hOnly⟩ := Finset.card_eq_one.mp hRest
+  have hqSU : q ∈ S \ U := hOnly.symm ▸ Finset.mem_singleton_self q
+  obtain ⟨hqS, hqU⟩ := Finset.mem_sdiff.mp hqSU
+  obtain ⟨hqT, hqHi⟩ := Finset.mem_filter.mp hqS
+  refine ⟨q, Finset.mem_sdiff.mpr ⟨hqT, hqU⟩, hqHi, ?_, hOnly⟩
+  intro a ha
+  obtain ⟨haT, haU⟩ := Finset.mem_sdiff.mp ha
+  by_cases haHi : a ≤ 10 ^ 45
+  · have haSU : a ∈ S \ U := Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨haT, haHi⟩, haU⟩
+    rw [hOnly] at haSU
+    rw [Finset.mem_singleton.mp haSU]
+  · omega
+
 #print axioms core45_near_eight_large_actual_ninth
+#print axioms core45_near_eighteen_ten_small_catalog
+#print axioms core45_near_seven_large_least_remaining_small
 
 end OMA.Erdos1052Z11NearEightLargeActualNinth
