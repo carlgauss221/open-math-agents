@@ -15,6 +15,8 @@ import Erdos1052Z11NearEighthMixedPrimeCatalog
 import Erdos1052Z11NearNinthCorePrimeCatalog
 import Erdos1052Z11NearNinthSourcePrimeCatalog
 import Erdos1052Z11NearNinthMixedPrimeCatalog
+import Erdos1052Z11NearSixPrefixWeight
+import Erdos1052Z11NearPrefixRankWeightBounds
 import Batteries.Tactic.OpenPrivate
 
 namespace OMA.Erdos1052Z11NearTenPrefixValuationBounds
@@ -22,7 +24,7 @@ namespace OMA.Erdos1052Z11NearTenPrefixValuationBounds
 open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
-open OMA.Erdos1052Z11NearSevenSmallExteriorProduct (core45_near_sixth_exterior_cutoff_with_first_min)
+open OMA.Erdos1052Z11NearSevenSmallExteriorProduct (core45_near_sixth_exterior_cutoff_with_relative_cuts close_fifth_limit_eq)
 open OMA.Erdos1052Z11NearGroupedSeventhCut (near_grouped_seventh_cut_of_sixth)
 open OMA.Erdos1052Z11NearGroupedEighthCut (near_grouped_eighth_cut_of_seventh)
 open OMA.Erdos1052Z11NearGroupedNinthCut (near_grouped_ninth_cut_of_eighth)
@@ -51,15 +53,14 @@ open OMA.Erdos1052Z11NearEighthMixedPrimeCatalog (near_eighth_mixed_candidate_me
 open OMA.Erdos1052Z11NearNinthCorePrimeCatalog (near_ninth_core_candidate_mem)
 open OMA.Erdos1052Z11NearNinthSourcePrimeCatalog (near_ninth_source_candidate_mem)
 open OMA.Erdos1052Z11NearNinthMixedPrimeCatalog (near_ninth_mixed_candidate_mem)
-open OMA.Erdos1052Z11NearFourthExterior (closeFourthLimit)
-open OMA.Erdos1052Z11NearFourthThresholds (near_fourth_threshold_bounds)
 open OMA.Erdos1052Z11NearSixteenTwelveWithClose (close_prime_bounds)
-open OMA.Erdos1052Z11NearPrefixWeightCatalog (first_four_weights_le next_four_weights_le)
+open OMA.Erdos1052Z11NearSixPrefixWeight (near_prefix_through_six_weight_le_285)
+open OMA.Erdos1052Z11NearPrefixRankWeightBounds
+  (near_seven_weight_le_91 near_eight_weight_le_91 near_nine_weight_le_117)
 open private close_mem_exterior near_five_mem_base_tail from Erdos1052Z11NearSevenSmallExteriorProduct
 open private append_exterior_membership from Erdos1052Z11NearGroupedEighthCut
 open private mem_base_tail from Erdos1052Z11ExcludeNearExactSix
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
-open private binary_weight_le_of_bound from Erdos1052Z11LargeNonseedAtFourteen
 
 set_option maxRecDepth 18000
 set_option maxHeartbeats 8500000
@@ -82,15 +83,15 @@ private theorem ordered_nine {p q r s t u v w z : ℕ}
   omega
 
 private theorem joined_weights {a b c d e f g h i j : ℕ}
-    (hClose : a ≤ 30) (hEarly : b + (c + (d + e)) ≤ 218)
-    (hLate : f + (g + (h + i)) ≤ 337) (hLast : j ≤ 125) :
-    a + (b + (c + (d + (e + (f + (g + (h + (i + j)))))))) ≤ 726 := by
+    (hPrefix : a + b + c + d + e + f + g ≤ 285)
+    (hSeventh : h ≤ 91) (hEighth : i ≤ 91) (hNinth : j ≤ 117) :
+    a + (b + (c + (d + (e + (f + (g + (h + (i + j)))))))) ≤ 584 := by
   omega
 
 /-- The close prime and the next nine exterior minima lie in the small
-exterior set and contribute at most 726 to the binary successor valuation.
+exterior set and contribute at most 584 to the binary successor valuation.
 The non-close members belong to the common ninth-prime catalog. -/
-theorem core45_near_ten_small_prefix_weight_le_726 {n b c : ℕ}
+theorem core45_near_ten_small_prefix_weight_le_584 {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -101,7 +102,7 @@ theorem core45_near_ten_small_prefix_weight_le_726 {n b c : ℕ}
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     let S := T.filter (fun p => p ≤ 10 ^ 45)
-    ∃ U ⊆ S, U.card = 10 ∧ (∑ x ∈ U, padicValNat 2 (x + 1)) ≤ 726 ∧
+    ∃ U ⊆ S, U.card = 10 ∧ (∑ x ∈ U, padicValNat 2 (x + 1)) ≤ 584 ∧
       ∀ x ∈ U, x ∈ closePrimes ∨ x ∈ nearNinePrimeList := by
   dsimp only
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
@@ -109,8 +110,8 @@ theorem core45_near_ten_small_prefix_weight_le_726 {n b c : ℕ}
   let D := insert c C
   let S := (P \ C).filter (fun p => p ≤ 10 ^ 45)
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, hpList, hqList, hrList, hsList, htList,
-    hpq, hqr, hrs, hst, htu, htHi, huHi, hpMin, huMin⟩ :=
-    core45_near_sixth_exterior_cutoff_with_first_min h hS hm4 he4 hb hCore hc hcD hCount
+    hpq, hqr, hrs, hst, htu, htHi, huHi, hpMin, huMin, htLo, htRel, huRel⟩ :=
+    core45_near_sixth_exterior_cutoff_with_relative_cuts h hS hm4 he4 hb hCore hc hcD hCount
   obtain ⟨v, hv, huv, hvHi, hvMin, hvShape⟩ :=
     near_grouped_seventh_cut_of_sixth h hS hm4 he4 hb hCore hc hcD hCount
       hp hq hr hs ht hu hpList hqList hrList hsList htList hpq hqr hrs hst htu huHi hpMin huMin
@@ -129,7 +130,6 @@ theorem core45_near_ten_small_prefix_weight_le_726 {n b c : ℕ}
   let xs₇ : List ℕ := [p, q, r, s, t, u, v]
   let xs₈ : List ℕ := [p, q, r, s, t, u, v, w]
   let xs₉ : List ℕ := [p, q, r, s, t, u, v, w, z]
-  let late : List ℕ := [t, u, v, w]
   have hOuter₅ : ∀ x ∈ xs₅, x ∈ P \ D := near_five_mem_base_tail hp hq hr hs ht
   have hOuter₆ : ∀ x ∈ xs₆, x ∈ P \ D := append_exterior_membership hOuter₅ hu
   have hOuter₇ : ∀ x ∈ xs₇, x ∈ P \ D := append_exterior_membership hOuter₆ hv
@@ -218,42 +218,20 @@ theorem core45_near_ten_small_prefix_weight_le_726 {n b c : ℕ}
   have hNineCatalog : ∀ d ∈ xs₉.toFinset, d ∈ nearNinePrimeList :=
     catalog_append (xs := xs₈) (old := nearEightPrimeList)
       (new := nearNinePrimeList) (x := z) hEightCatalog near_eight_prime_list_subset_nine hzCatalog
-  have hsHi : s < 94 * 10 ^ 24 := (Finset.mem_filter.mp hsList).2.2.2.1.trans_le (calc
-    closeFourthLimit b c p q r ≤ 72 * (125 * 10 ^ 22) + 1 :=
-      Nat.add_le_add_right
-        (Nat.mul_le_mul_left 72 (near_fourth_threshold_bounds hb hc hpList hqList hrList).2.2.2) 1
-    _ ≤ _ := by decide +kernel)
-  have hOrder : (xs₄ ++ late ++ [z]).Pairwise (· < ·) :=
+  have hOrder : (xs₈ ++ [z]).Pairwise (· < ·) :=
     ordered_nine hpq hqr hrs hst htu huv hvw hwz
-  have hOrder₈ := (List.pairwise_append.mp hOrder).1
-  have hEarlyDistinct : xs₄.Nodup := (List.pairwise_append.mp hOrder₈).1.imp ne_of_lt
-  have hLateDistinct : late.Nodup := (List.pairwise_append.mp hOrder₈).2.1.imp ne_of_lt
   have hDistinct : xs₉.Nodup := hOrder.imp ne_of_lt
-  have hFirstCap : (∑ d ∈ xs₄.toFinset, padicValNat 2 (d + 1)) ≤ 218 := by
-    refine first_four_weights_le ((List.toFinset_card_of_nodup hEarlyDistinct).trans rfl) ?_
-    intro d hd
-    have hdList := List.mem_toFinset.mp hd
-    refine List.mem_toFinset.mpr (List.mem_filter.mpr
-      ⟨near_five_first_four_mem hb hc (hFourCatalog d hdList), decide_eq_true ?_⟩)
-    simp only [xs₄, List.mem_cons, List.not_mem_nil, or_false] at hdList
-    rcases hdList with rfl | rfl | rfl | rfl
-    · exact (hpq.trans (hqr.trans hrs)).trans hsHi
-    · exact (hqr.trans hrs).trans hsHi
-    · exact hrs.trans hsHi
-    · exact hsHi
-  have hNextCap : (∑ d ∈ late.toFinset, padicValNat 2 (d + 1)) ≤ 337 := by
-    refine next_four_weights_le ((List.toFinset_card_of_nodup hLateDistinct).trans rfl) ?_
-    intro d hd
-    have hdFull : d ∈ xs₈ := List.mem_append_right xs₄ (List.mem_toFinset.mp hd)
-    exact List.mem_toFinset.mpr (hEightCatalog d (List.mem_toFinset.mpr hdFull))
-  have hzWeight : padicValNat 2 (z + 1) ≤ 125 := binary_weight_le_of_bound hzHi (by decide +kernel)
-  have hcWeight : padicValNat 2 (c + 1) ≤ 30 :=
-    (by decide +kernel : ∀ x ∈ closePrimes, padicValNat 2 (x + 1) ≤ 30) c hc
+  rw [close_fifth_limit_eq b c p q r s] at htRel
+  have hPrefix := near_prefix_through_six_weight_le_285 hb hc
+    hpList hqList hrList hsList htCatalog huCatalog hst htu htLo htRel huRel
+  have hvWeight := near_seven_weight_le_91 hvCatalog
+  have hwWeight := near_eight_weight_le_91 hwCatalog
+  have hzWeight := near_nine_weight_le_117 hzCatalog
   have hNoClose : c ∉ xs₉.toFinset := fun hcIn =>
     (Finset.mem_sdiff.mp (hOuter₉ c (List.mem_toFinset.mp hcIn))).2 (Finset.mem_insert_self c C)
   have hVS : xs₉.toFinset ⊆ S := by
     intro x hx
-    have hxList : x ∈ (xs₄ ++ late) ++ [z] := List.mem_toFinset.mp hx
+    have hxList : x ∈ xs₈ ++ [z] := List.mem_toFinset.mp hx
     have hxHi : x ≤ z := by
       rcases List.mem_append.mp hxList with hxPrev | hxLast
       · exact ((List.pairwise_append.mp hOrder).2.2 x hxPrev z (List.mem_singleton_self z)).le
@@ -268,16 +246,32 @@ theorem core45_near_ten_small_prefix_weight_le_726 {n b c : ℕ}
   · exact (Finset.card_insert_of_notMem hNoClose).trans
       ((congrArg (· + 1) (List.toFinset_card_of_nodup hDistinct)).trans rfl)
   · rw [Finset.sum_insert hNoClose, List.sum_toFinset _ hDistinct]
-    rw [List.sum_toFinset _ hEarlyDistinct] at hFirstCap
-    rw [List.sum_toFinset _ hLateDistinct] at hNextCap
-    simp only [xs₉, xs₄, late, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
-      at hFirstCap hNextCap ⊢
-    exact joined_weights hcWeight hFirstCap hNextCap hzWeight
+    simp only [xs₉, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
+    exact joined_weights hPrefix hvWeight hwWeight hzWeight
   · intro x hx
     rcases Finset.mem_insert.mp hx with rfl | hx
     · exact Or.inl hc
     · exact Or.inr (hNineCatalog x hx)
 
+/-- The original prefix estimate follows from the stronger weight bound. -/
+theorem core45_near_ten_small_prefix_weight_le_726 {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n)
+    (hCount : let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+      (P \ coreWith2179742219647188991 b).card ≤ 18) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    ∃ U ⊆ S, U.card = 10 ∧ (∑ x ∈ U, padicValNat 2 (x + 1)) ≤ 726 ∧
+      ∀ x ∈ U, x ∈ closePrimes ∨ x ∈ nearNinePrimeList := by
+  obtain ⟨U, hUS, hCard, hWeight, hCatalog⟩ :=
+    core45_near_ten_small_prefix_weight_le_584 h hS hm4 he4 hb hCore hc hcD hCount
+  exact ⟨U, hUS, hCard, hWeight.trans (by decide), hCatalog⟩
+
+#print axioms core45_near_ten_small_prefix_weight_le_584
 #print axioms core45_near_ten_small_prefix_weight_le_726
 
 end OMA.Erdos1052Z11NearTenPrefixValuationBounds

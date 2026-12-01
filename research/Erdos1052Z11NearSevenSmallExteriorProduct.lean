@@ -15,6 +15,7 @@ open OMA.Erdos1052Z11Core45FiveLargeAtEighteen (core45_five_large_at_eighteen)
 open OMA.Erdos1052Z11EighteenFiveGroupedTail (near_eighteen_five_grouped_tail_cap)
 open OMA.Erdos1052Z11NearExteriorGapData (near_core_data)
 open OMA.Erdos1052Z11NearFifthCandidateCases (nearFifthCandidates near_fifth_exterior_cases)
+open OMA.Erdos1052Z11NearFifthExterior (closeFifthLimit)
 open OMA.Erdos1052Z11NearMinimumCandidates (nearMinimumCandidates)
 open OMA.Erdos1052Z11NearSecondCandidates (nearSecondCandidates)
 open OMA.Erdos1052Z11NearThirdCandidates (nearThirdCandidates)
@@ -71,8 +72,13 @@ private theorem near_five_mem_base_tail {P D : Finset ℕ} {p q r s t : ℕ}
   · exact mem_base_tail hD3 hs
   · exact mem_base_tail hD4 ht
 
-/-- The grouped sixth cutoff together with the first exterior's minimality. -/
-theorem core45_near_sixth_exterior_cutoff_with_first_min {n b c : ℕ}
+/-- The fifth cutoff uses the same unreduced abundance products as the prefix fold. -/
+theorem close_fifth_limit_eq (b c p q r s : ℕ) :
+    closeFifthLimit b c p q r s =
+      80 * lowerThreshold (nearPrefixProducts b c [p, q, r, s]) + 1 := rfl
+
+/-- The grouped sixth cutoff and the relative bounds for the fifth and sixth primes. -/
+theorem core45_near_sixth_exterior_cutoff_with_relative_cuts {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -92,7 +98,10 @@ theorem core45_near_sixth_exterior_cutoff_with_first_min {n b c : ℕ}
       t ∈ nearFifthCandidates b c p q r s ∧
       p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ t < 22 * 10 ^ 26 ∧ u < 10 ^ 29 ∧
       (∀ x ∈ P \ D, p ≤ x) ∧
-      ∀ x ∈ P \ (D ∪ ([p, q, r, s, t] : List ℕ).toFinset), u ≤ x := by
+      (∀ x ∈ P \ (D ∪ ([p, q, r, s, t] : List ℕ).toFinset), u ≤ x) ∧
+      lowerThreshold (nearPrefixProducts b c [p, q, r, s]) < t ∧
+      t < closeFifthLimit b c p q r s ∧
+      u < remainingCountCutoff 8 (nearPrefixProducts b c [p, q, r, s, t]) := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let C := coreWith2179742219647188991 b
   let T := P \ C
@@ -106,8 +115,10 @@ theorem core45_near_sixth_exterior_cutoff_with_first_min {n b c : ℕ}
   have hDP : D ⊆ P := Finset.insert_subset hcP hCoreP
   have hcSmall : c ≤ 10 ^ 45 := (close_prime_bounds hc).2.1.trans (by decide +kernel)
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, hpList, hqList, hrList, hsList, htList,
-      hpq, hqr, hrs, hst, _, htHi, hpMin, _, _, _, htMin⟩ :=
+      hpq, hqr, hrs, hst, htRel, htHi, hpMin, _, _, _, htMin⟩ :=
     near_fifth_exterior_cases h hS hm4 he4 hb hCore hc hcD
+  have htLo : lowerThreshold (nearPrefixProducts b c [p, q, r, s]) < t :=
+    (Finset.mem_filter.mp htList).2.2.1
   let xs : List ℕ := [p, q, r, s, t]
   let V := xs.toFinset
   let A := D ∪ V
@@ -172,7 +183,36 @@ theorem core45_near_sixth_exterior_cutoff_with_first_min {n b c : ℕ}
   have htuNe : t ≠ u := fun heq =>
     (Finset.mem_sdiff.mp hu).2 (heq ▸ hPrefixInA (by simp [xs] : t ∈ xs))
   exact ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, hpList, hqList, hrList, hsList, htList,
-    hpq, hqr, hrs, hst, lt_of_le_of_ne htuLe htuNe, htHi, huSmall, hpMin, huMin⟩
+    hpq, hqr, hrs, hst, lt_of_le_of_ne htuLe htuNe, htHi, huSmall, hpMin, huMin, htLo, htRel, huCut⟩
+
+/-- The grouped sixth cutoff together with the first exterior's minimality. -/
+theorem core45_near_sixth_exterior_cutoff_with_first_min {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n)
+    (hCount :
+      let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+      (P \ coreWith2179742219647188991 b).card ≤ 18) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let D := insert c (coreWith2179742219647188991 b)
+    ∃ p ∈ P \ D, ∃ q ∈ P \ insert p D, ∃ r ∈ P \ insert q (insert p D),
+      ∃ s ∈ P \ insert r (insert q (insert p D)),
+      ∃ t ∈ P \ insert s (insert r (insert q (insert p D))),
+      ∃ u ∈ P \ (D ∪ ([p, q, r, s, t] : List ℕ).toFinset),
+      p ∈ nearMinimumCandidates b c ∧ q ∈ nearSecondCandidates b c p ∧
+      r ∈ nearThirdCandidates b c p q ∧ s ∈ nearFourthCandidates b c p q r ∧
+      t ∈ nearFifthCandidates b c p q r s ∧
+      p < q ∧ q < r ∧ r < s ∧ s < t ∧ t < u ∧ t < 22 * 10 ^ 26 ∧ u < 10 ^ 29 ∧
+      (∀ x ∈ P \ D, p ≤ x) ∧
+      ∀ x ∈ P \ (D ∪ ([p, q, r, s, t] : List ℕ).toFinset), u ≤ x := by
+  dsimp only
+  obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, hpList, hqList, hrList, hsList, htList,
+    hpq, hqr, hrs, hst, htu, htHi, huHi, hpMin, huMin, _, _, _⟩ :=
+    core45_near_sixth_exterior_cutoff_with_relative_cuts h hS hm4 he4 hb hCore hc hcD hCount
+  exact ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, hpList, hqList, hrList, hsList, htList,
+    hpq, hqr, hrs, hst, htu, htHi, huHi, hpMin, huMin⟩
 
 /-- The sixth prime after the close prime satisfies the grouped cutoff. -/
 theorem core45_near_sixth_exterior_cutoff {n b c : ℕ}
@@ -201,38 +241,6 @@ theorem core45_near_sixth_exterior_cutoff {n b c : ℕ}
     core45_near_sixth_exterior_cutoff_with_first_min h hS hm4 he4 hb hCore hc hcD hCount
   exact ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, hpList, hqList, hrList, hsList, htList,
     hpq, hqr, hrs, hst, htu, htHi, huHi, huMin⟩
-
-/-- The first five minima after the close prime give a reusable product
-bound on these six exteriors. -/
-private theorem near_close_first_five_product_le {b c p q r s t : ℕ}
-    (hb : b ∈ partners) (hc : c ∈ closePrimes)
-    (hpList : p ∈ nearMinimumCandidates b c) (hqList : q ∈ nearSecondCandidates b c p)
-    (hrList : r ∈ nearThirdCandidates b c p q) (hsList : s ∈ nearFourthCandidates b c p q r)
-    (hDistinct : ([p, q, r, s, t] : List ℕ).Nodup)
-    (hcOut : c ∉ ([p, q, r, s, t] : List ℕ).toFinset) (htHi : t < 22 * 10 ^ 26) :
-    (∏ x ∈ insert c ([p, q, r, s, t] : List ℕ).toFinset, x) ≤ 5 * 10 ^ 142 := by
-  have hcHi : c ≤ 41 * 10 ^ 18 := (close_prime_bounds hc).2.1.trans (by decide +kernel)
-  have hpHi : p ≤ 3011361496229313396223 :=
-    (by decide +kernel : ∀ b ∈ partners, ∀ c ∈ closePrimes,
-      ∀ p ∈ nearMinimumCandidates b c, p ≤ 3011361496229313396223) b hb c hc p hpList
-  have hqCut : q < closeSecondLimit b c p := (Finset.mem_filter.mp hqList).2.2.2.1
-  have hqHi : q < 531 * 10 ^ 21 := hqCut.trans_le (near_second_checks hb hc hpList).2.1
-  have hrCut : r < closeThirdLimit b c p q := (Finset.mem_filter.mp hrList).2.2.2.1
-  have hrHi : r < 302 * 10 ^ 22 := hrCut.trans_le (near_third_checks hb hc hpList hqList).2.1
-  have hsCut : s < closeFourthLimit b c p q r := (Finset.mem_filter.mp hsList).2.2.2.1
-  have hsHi : s < 94 * 10 ^ 24 := hsCut.trans_le (calc
-    closeFourthLimit b c p q r ≤ 72 * (125 * 10 ^ 22) + 1 :=
-      Nat.add_le_add_right
-        (Nat.mul_le_mul_left 72 (near_fourth_threshold_bounds hb hc hpList hqList hrList).2.2.2) 1
-    _ ≤ _ := by decide +kernel)
-  rw [Finset.prod_insert hcOut, List.prod_toFinset _ hDistinct]
-  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-  calc
-    _ ≤ (41 * 10 ^ 18) * (3011361496229313396223 * ((531 * 10 ^ 21) *
-        ((302 * 10 ^ 22) * ((94 * 10 ^ 24) * (22 * 10 ^ 26))))) :=
-      Nat.mul_le_mul hcHi (Nat.mul_le_mul hpHi (Nat.mul_le_mul hqHi.le
-        (Nat.mul_le_mul hrHi.le (Nat.mul_le_mul hsHi.le htHi.le))))
-    _ ≤ _ := by decide +kernel
 
 /-- The close prime and the six least remaining exteriors bound the
 product of all small exteriors in the eighteen-exterior window. -/
@@ -283,12 +291,33 @@ theorem core45_near_small_exterior_product_le_442 {n b c : ℕ}
     simp only [xs, List.mem_cons, List.not_mem_nil, or_false] at hxList
     rcases hxList with rfl | rfl | rfl | rfl | rfl <;> omega
   have hDA : D ⊆ A := Finset.subset_union_left
+  have hpHi : p ≤ 3011361496229313396223 :=
+    (by decide +kernel : ∀ b ∈ partners, ∀ c ∈ closePrimes,
+      ∀ p ∈ nearMinimumCandidates b c, p ≤ 3011361496229313396223) b hb c hc p hpList
+  have hqCut : q < closeSecondLimit b c p := (Finset.mem_filter.mp hqList).2.2.2.1
+  have hqHi : q < 531 * 10 ^ 21 := hqCut.trans_le (near_second_checks hb hc hpList).2.1
+  have hrCut : r < closeThirdLimit b c p q := (Finset.mem_filter.mp hrList).2.2.2.1
+  have hrHi : r < 302 * 10 ^ 22 := hrCut.trans_le (near_third_checks hb hc hpList hqList).2.1
+  have hsCut : s < closeFourthLimit b c p q r := (Finset.mem_filter.mp hsList).2.2.2.1
+  have hsHi : s < 94 * 10 ^ 24 := hsCut.trans_le (calc
+    closeFourthLimit b c p q r ≤ 72 * (125 * 10 ^ 22) + 1 :=
+      Nat.add_le_add_right
+        (Nat.mul_le_mul_left 72 (near_fourth_threshold_bounds hb hc hpList hqList hrList).2.2.2) 1
+    _ ≤ _ := by decide +kernel)
   let U := insert c V
   have hcOut : c ∉ V := fun hcV => (Finset.mem_sdiff.mp (hVOuter hcV)).2 (Finset.mem_insert_self _ _)
   have hUCard : U.card = 6 := by
     rw [show U = insert c V from rfl, Finset.card_insert_of_notMem hcOut, hVCard]
-  have hUProd : (∏ x ∈ U, x) ≤ 5 * 10 ^ 142 :=
-    near_close_first_five_product_le hb hc hpList hqList hrList hsList hDistinct hcOut htHi
+  have hUProd : (∏ x ∈ U, x) ≤ 10 ^ 143 := by
+    dsimp only [U, V]
+    rw [Finset.prod_insert hcOut, List.prod_toFinset _ hDistinct]
+    simp only [xs, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
+    calc
+      _ ≤ (41 * 10 ^ 18) * (3011361496229313396223 * ((531 * 10 ^ 21) *
+          ((302 * 10 ^ 22) * ((94 * 10 ^ 24) * (22 * 10 ^ 26))))) :=
+        Nat.mul_le_mul hcHi (Nat.mul_le_mul hpHi (Nat.mul_le_mul hqHi.le
+          (Nat.mul_le_mul hrHi.le (Nat.mul_le_mul hsHi.le htHi.le))))
+      _ ≤ _ := by decide +kernel
   have hUS : U ⊆ S := Finset.insert_subset (Finset.mem_filter.mpr ⟨hcT, hcSmall⟩)
     (fun x hx => Finset.mem_filter.mpr
       ⟨mem_base_tail (Finset.subset_insert c C) (hVOuter hx), hVSmall x hx⟩)

@@ -1,0 +1,24 @@
+import Erdos1052Z11NearHeavyPrefixHeadsAt2446BridgeRows0_02Split0
+import Erdos1052Z11NearHeavyPrefixHeadsAt2446BridgeRows0_02Split1
+
+namespace OMA.Erdos1052Z11NearHeavyPrefixHeadsAt2446
+
+set_option maxRecDepth 36000
+set_option maxHeartbeats 35000000
+set_option exponentiation.threshold 2048
+
+theorem near_head_bridge_0_02_all : nearHeadBridgeRange 57541523965341613 25364273089539473407 177917354031751407391 0 43 = true :=
+  (@near_head_bridge_range_append 57541523965341613 25364273089539473407 177917354031751407391 0 2 41 near_head_bridge_0_02_00
+    (@near_head_bridge_range_append 57541523965341613 25364273089539473407 177917354031751407391 2 1 40 near_head_bridge_0_02_01
+    (@near_head_bridge_range_append 57541523965341613 25364273089539473407 177917354031751407391 3 2 38 near_head_bridge_0_02_02
+    (@near_head_bridge_range_append 57541523965341613 25364273089539473407 177917354031751407391 5 2 36 near_head_bridge_0_02_03
+    (@near_head_bridge_range_append 57541523965341613 25364273089539473407 177917354031751407391 7 2 34 near_head_bridge_0_02_04
+    (@near_head_bridge_range_append 57541523965341613 25364273089539473407 177917354031751407391 9 2 32 near_head_bridge_0_02_05
+    (@near_head_bridge_range_append 57541523965341613 25364273089539473407 177917354031751407391 11 3 29 near_head_bridge_0_02_06
+    (@near_head_bridge_range_append 57541523965341613 25364273089539473407 177917354031751407391 14 3 26 near_head_bridge_0_02_07
+    (@near_head_bridge_range_append 57541523965341613 25364273089539473407 177917354031751407391 17 4 22 near_head_bridge_0_02_08
+    (@near_head_bridge_range_append 57541523965341613 25364273089539473407 177917354031751407391 21 7 15 near_head_bridge_0_02_09
+    (@near_head_bridge_range_append 57541523965341613 25364273089539473407 177917354031751407391 28 13 2 near_head_bridge_0_02_10
+    near_head_bridge_0_02_11)))))))))))
+
+end OMA.Erdos1052Z11NearHeavyPrefixHeadsAt2446
