@@ -60,9 +60,9 @@ theorem core45_far_eleven_small_product {n b : ℕ}
     _ ≤ 10 ^ 34 * (10 ^ 30 * 10 ^ 220) := Nat.mul_le_mul hRem (Nat.mul_le_mul hxShort hUProd)
     _ = _ := by rw [← pow_add, ← pow_add]
 
-/-- The core and small exteriors form a rational prefix. Seven large
-exteriors and the two seed powers provide nine distinct denominators. -/
-theorem core45_eighteen_denominator_model_of_small_product {n b M : ℕ}
+/-- The core and small exteriors form a rational prefix. The large exteriors
+and both seed powers give distinct denominators. -/
+theorem core45_denominator_model_of_small_product {n b M : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -76,9 +76,9 @@ theorem core45_eighteen_denominator_model_of_small_product {n b M : ℕ}
     let e := n.factorization 11
     let R := ∏ p ∈ C ∪ S, W p
     let D := insert (2 ^ m) (insert (11 ^ e) G)
-    G.card = 7 → (∏ p ∈ S, p) ≤ M → D.card = 9 ∧ (∀ p ∈ D, 0 < p) ∧ 0 ≤ R ∧
+    (∏ p ∈ S, p) ≤ M → D.card = G.card + 2 ∧ (∀ p ∈ D, 0 < p) ∧ 0 ≤ R ∧
       R.den ≤ 10 ^ 194 * M ∧ R * (∏ p ∈ D, W p) = 2 := by
-  intro P C T S G m e R D hGCard hSProd
+  intro P C T S G m e R D hSProd
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
@@ -105,9 +105,9 @@ theorem core45_eighteen_denominator_model_of_small_product {n b M : ℕ}
   have h2D : (2 : ℕ) ^ m ∉ insert (11 ^ e) G := by
     rw [Finset.mem_insert]
     exact not_or_intro hPowers h2G
-  have hDCard : D.card = 9 := by
-    change (insert (2 ^ m) (insert (11 ^ e) G)).card = 9
-    rw [Finset.card_insert_of_notMem h2D, Finset.card_insert_of_notMem h11G, hGCard]
+  have hDCard : D.card = G.card + 2 := by
+    change (insert (2 ^ m) (insert (11 ^ e) G)).card = G.card + 2
+    rw [Finset.card_insert_of_notMem h2D, Finset.card_insert_of_notMem h11G]
   have hPos (p : ℕ) (hp : p ∈ D) : 0 < p := by
     rcases Finset.mem_insert.mp hp with rfl | hp
     · exact pow_pos (by decide) _
@@ -131,6 +131,30 @@ theorem core45_eighteen_denominator_model_of_small_product {n b M : ℕ}
     _ = 2 := by
       rw [← hSplit, Finset.prod_sdiff (Finset.union_subset hCP hSP)]
       exact abundance_eq_of_balance hP E
+
+/-- The core and small exteriors form a rational prefix. Seven large
+exteriors and the two seed powers provide nine distinct denominators. -/
+theorem core45_eighteen_denominator_model_of_small_product {n b M : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let R := ∏ p ∈ C ∪ S, W p
+    let D := insert (2 ^ m) (insert (11 ^ e) G)
+    G.card = 7 → (∏ p ∈ S, p) ≤ M → D.card = 9 ∧ (∀ p ∈ D, 0 < p) ∧ 0 ≤ R ∧
+      R.den ≤ 10 ^ 194 * M ∧ R * (∏ p ∈ D, W p) = 2 := by
+  intro P C T S G m e R D hGCard hSProd
+  obtain ⟨hCard, hPos, hR, hDen, hBalance⟩ :=
+    core45_denominator_model_of_small_product h hS hm4 he4 hb hCore hSProd
+  change D.card = G.card + 2 at hCard
+  exact ⟨by omega, hPos, hR, hDen, hBalance⟩
 
 /-- The far core and its eleven small exteriors bound the reduced prefix
 denominator by `10^478`. -/
@@ -185,6 +209,7 @@ theorem core45_far_eighteen_eleven_exponent_lt_118488 {n b : ℕ}
     (Nat.pow_le_pow_right (by decide) hBig))
 
 #print axioms core45_far_eleven_small_product
+#print axioms core45_denominator_model_of_small_product
 #print axioms core45_eighteen_denominator_model_of_small_product
 #print axioms core45_far_eighteen_denominator_model
 #print axioms core45_far_eighteen_eleven_exponent_lt_118488
