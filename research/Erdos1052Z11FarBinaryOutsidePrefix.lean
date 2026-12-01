@@ -22,7 +22,7 @@ set_option exponentiation.threshold 5000
 
 /-- A sufficiently large binary seed divisor has a successor factor outside
 both seed supports and outside the given bounded prefix of large exteriors. -/
-theorem core45_far_binary_successor_divisor_outside_prefix {n b p : ℕ} {U : Finset ℕ}
+theorem core45_far_binary_successor_divisor_outside_prefix_of_floor {n b p : ℕ} {U : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -38,7 +38,7 @@ theorem core45_far_binary_successor_divisor_outside_prefix {n b p : ℕ} {U : Fi
     let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
     let K := S.filter (fun p => p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e)
     T.card ≤ 18 → (∏ q ∈ K, q) ≤ 10 ^ 68 → B.card = 2 → p ∈ B →
-      10 ^ 4000 < p → U ⊆ G → (∏ q ∈ U, q) ≤ 10 ^ 3374 →
+      2 * 11 ^ 69 * 10 ^ 3852 < p → U ⊆ G → (∏ q ∈ U, q) ≤ 10 ^ 3374 →
       ∃ q ∈ N \ U, q ∣ p + 1 := by
   intro P T S G m e B N K hCount hK hB hp hpBig hU hUProd
   let V := S ∪ (U ∩ N)
@@ -96,10 +96,36 @@ theorem core45_far_binary_successor_divisor_outside_prefix {n b p : ℕ} {U : Fi
   have hUpper : p + 1 ≤ 2 * 11 ^ 69 * (10 ^ 194 * (10 ^ 284 * 10 ^ 3374)) :=
     hBound.trans (Nat.mul_le_mul (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) hj))
       (Nat.mul_le_mul_left _ hVProd))
-  have hStrict : (2 : ℕ) * 11 ^ 69 * (10 ^ 194 * (10 ^ 284 * 10 ^ 3374)) < 10 ^ 4000 := by
-    decide +kernel
-  exact hpBig.not_ge ((Nat.le_succ p).trans (hUpper.trans hStrict.le))
+  have hScale : (10 : ℕ) ^ 194 * (10 ^ 284 * 10 ^ 3374) = 10 ^ 3852 := by
+    rw [← pow_add (10 : ℕ) 284 3374, ← pow_add (10 : ℕ) 194 (284 + 3374)]
+  rw [hScale] at hUpper
+  exact hpBig.not_ge ((Nat.le_succ p).trans hUpper)
 
+/-- The coarser size cutoff also forces a successor factor outside the prefix. -/
+theorem core45_far_binary_successor_divisor_outside_prefix {n b p : ℕ} {U : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let K := S.filter (fun p => p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e)
+    T.card ≤ 18 → (∏ q ∈ K, q) ≤ 10 ^ 68 → B.card = 2 → p ∈ B →
+      10 ^ 4000 < p → U ⊆ G → (∏ q ∈ U, q) ≤ 10 ^ 3374 →
+      ∃ q ∈ N \ U, q ∣ p + 1 := by
+  intro P T S G m e B N K hCount hK hB hp hpBig hU hUProd
+  have hStrict : (2 : ℕ) * 11 ^ 69 * 10 ^ 3852 < 10 ^ 4000 := by decide +kernel
+  exact core45_far_binary_successor_divisor_outside_prefix_of_floor
+    h hS hm4 he4 hb hCore hAbsent hCount hK hB hp (hStrict.trans hpBig) hU hUProd
+
+#print axioms core45_far_binary_successor_divisor_outside_prefix_of_floor
 #print axioms core45_far_binary_successor_divisor_outside_prefix
 
 end OMA.Erdos1052Z11FarBinaryOutsidePrefix
