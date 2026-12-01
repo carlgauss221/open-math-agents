@@ -1,0 +1,61 @@
+import Erdos1052Z11FarOneElevenSeedShapeAt2918Base
+
+namespace OMA.Erdos1052Z11ElevenSeedShapesAt2918
+
+open OMA.Erdos1052Z11FarSmallBinaryOneExteriorChecks (oneExteriorParentBlocks)
+
+set_option maxRecDepth 24000
+set_option maxHeartbeats 26000000
+set_option exponentiation.threshold 16000
+
+private theorem far_one_seed_block_24_checked :
+    farOneSeedParentBlockCheckAt2918 oneExteriorParentBlocks[24]! = true :=
+  by decide +kernel
+
+private theorem far_one_seed_block_25_checked :
+    farOneSeedParentBlockCheckAt2918 oneExteriorParentBlocks[25]! = true :=
+  by decide +kernel
+
+private theorem far_one_seed_block_26_checked :
+    farOneSeedParentBlockCheckAt2918 oneExteriorParentBlocks[26]! = true :=
+  by decide +kernel
+
+private theorem far_one_seed_block_27_checked :
+    farOneSeedParentBlockCheckAt2918 oneExteriorParentBlocks[27]! = true :=
+  by decide +kernel
+
+theorem far_one_seed_blocks_at_2918_part_7 {i : ℕ}
+    (hLo : 24 ≤ i) (hHi : i < 28) :
+    farOneSeedParentBlockCheckAt2918 oneExteriorParentBlocks[i]! = true := by
+  interval_cases i
+  · exact far_one_seed_block_24_checked
+  · exact far_one_seed_block_25_checked
+  · exact far_one_seed_block_26_checked
+  · exact far_one_seed_block_27_checked
+
+private theorem far_one_seed_block_28_checked :
+    farOneSeedParentBlockCheckAt2918 oneExteriorParentBlocks[28]! = true :=
+  by decide +kernel
+
+private theorem far_one_seed_block_29_checked :
+    farOneSeedParentBlockCheckAt2918 oneExteriorParentBlocks[29]! = true :=
+  by decide +kernel
+
+private theorem far_one_seed_block_30_checked :
+    farOneSeedParentBlockCheckAt2918 oneExteriorParentBlocks[30]! = true :=
+  by decide +kernel
+
+private theorem far_one_seed_block_31_checked :
+    farOneSeedParentBlockCheckAt2918 oneExteriorParentBlocks[31]! = true :=
+  by decide +kernel
+
+theorem far_one_seed_blocks_at_2918_part_8 {i : ℕ}
+    (hLo : 28 ≤ i) (hHi : i < 32) :
+    farOneSeedParentBlockCheckAt2918 oneExteriorParentBlocks[i]! = true := by
+  interval_cases i
+  · exact far_one_seed_block_28_checked
+  · exact far_one_seed_block_29_checked
+  · exact far_one_seed_block_30_checked
+  · exact far_one_seed_block_31_checked
+
+end OMA.Erdos1052Z11ElevenSeedShapesAt2918

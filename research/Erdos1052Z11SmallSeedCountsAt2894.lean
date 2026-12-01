@@ -11,23 +11,27 @@ open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (coreWith2179742219647188991)
 open OMA.Erdos1052Z11SixLargeSeedCountCases (core45_six_large_seed_count_cases)
 open OMA.Erdos1052Z11CompositeSeedBlocksAt2894
-  (core45_binary_half_mem_at_2894 binary_sophie_composite_blocks_at_2894 eleven_seed_composite_at_2894)
+  (binaryHalvesAt2894 core45_binary_half_mem_at_2894
+    binary_sophie_composite_blocks_at_2894 eleven_seed_composite_at_2894)
 open OMA.Erdos1052Z11SmallSeedPrimePacking (small_seed_count_ge_large_nonseed_count)
 open OMA.Erdos1052Z11ExteriorSeedFactors (core45_seed_quotients_dvd_exterior)
 open OMA.Erdos1052Z11Core45SeedSmallOrders (five_dvd_binary_seed)
+open OMA.Erdos1052OddIndexPowerDivisibility (pow_add_one_dvd_of_odd_index)
 open private small_seed_count_with_one_composite_binary_block from Erdos1052Z11SmallSeedCountsThrough1954
 open private two_le_support_card from Erdos1052Z11SmallSeedPrimePacking
 
 set_option exponentiation.threshold 4000
 
-/-- At exponent 2894, compositeness of the normalized seed blocks bounds the
+/-- The checked binary blocks and a composite eleven seed bound the
    number of large primes outside the seeds by the small seed support. -/
-theorem core45_small_seed_support_bounds_at_2894 {n b : ℕ}
+theorem core45_small_seed_support_bounds_of_composite_eleven {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (he : n.factorization 11 = 2894) :
+    (hsIndex : padicValNat 2 n / 2 ∈ binaryHalvesAt2894)
+    (hEleven : let Y := (1 + 11 ^ n.factorization 11) / 122
+      1 < Y ∧ ¬ Y.Prime) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     let S := T.filter (fun p => p ≤ 10 ^ 45)
@@ -44,25 +48,23 @@ theorem core45_small_seed_support_bounds_at_2894 {n b : ℕ}
   intro P T S G m e X Y N K hCount hG
   let s := m / 2
   let E := G.filter (fun p => p ∣ Y)
-  have heEq : e = 2894 := he
   have hmEq : 2 * s = m := by change m % 4 = 2 at hm4; dsimp only [s]; omega
-  have hs := core45_binary_half_mem_at_2894 h hS hm4 he4 hb hCore he hCount hG
   obtain ⟨A, D, hBlocksEq, hALo, hDLo, hOneComposite, hTwoComposite⟩ :=
-    binary_sophie_composite_blocks_at_2894 hs
+    binary_sophie_composite_blocks_at_2894 hsIndex
   change A * D = (2 ^ (2 * s) + 1) / 5 at hBlocksEq
   rw [hmEq] at hBlocksEq
   change A * D = X at hBlocksEq
-  have hYValue : Y = (1 + (11 : ℕ) ^ 2894) / 122 := by dsimp only [Y]; rw [heEq]
-  obtain ⟨hYLo, hYComposite⟩ : 1 < Y ∧ ¬ Y.Prime := by
-    rw [hYValue]
-    exact eleven_seed_composite_at_2894
+  obtain ⟨hYLo, hYComposite⟩ : 1 < Y ∧ ¬ Y.Prime := hEleven
   have hXY : X * Y ∣ ∏ p ∈ T, p := (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).1
   have hBlocks : A * D * Y ∣ ∏ p ∈ T, p := hBlocksEq.symm ▸ hXY
   have hPrime (p : ℕ) (hp : p ∈ T) : p.Prime :=
     Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase (Finset.mem_of_mem_filter _
       (Finset.mem_sdiff.mp hp).1))
   have h5 : 5 ∣ 2 ^ m + 1 := five_dvd_binary_seed hm4
-  have h122 : 122 ∣ 1 + 11 ^ e := by rw [heEq]; decide +kernel
+  have h122 : 122 ∣ 1 + 11 ^ e := by
+    rw [Nat.add_comm 1]
+    exact (by decide : 122 ∣ (11 : ℕ) ^ (2 * 1) + 1).trans
+      (pow_add_one_dvd_of_odd_index he4 (by decide : Odd 1) (one_dvd _))
   have hNBound : N.card ≤ (G.filter (fun p => ¬ p ∣ A * D * Y)).card := by
     apply Finset.card_le_card
     intro p hp
@@ -104,6 +106,36 @@ theorem core45_small_seed_support_bounds_at_2894 {n b : ℕ}
         (s := T.filter (fun p => p ∣ Y)) (fun p => 10 ^ 45 < p)
     obtain ⟨y, hy⟩ := Finset.card_pos.mp (by omega : 0 < (S.filter (fun p => p ∣ Y)).card)
     exact ⟨y, (Finset.mem_filter.mp hy).1, (Finset.mem_filter.mp hy).2⟩
+
+/-- At exponent 2894, compositeness of the normalized seed blocks bounds the
+   number of large primes outside the seeds by the small seed support. -/
+theorem core45_small_seed_support_bounds_at_2894 {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (he : n.factorization 11 = 2894) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let X := (2 ^ m + 1) / 5
+    let Y := (1 + 11 ^ e) / 122
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let K := S.filter (fun p => p ∣ X ∨ p ∣ Y)
+    T.card ≤ 18 → G.card ≤ 6 →
+      N.card ≤ 1 + K.card ∧ ((m / 2 ≠ 3041 ∧ m / 2 ≠ 5147 ∧ m / 2 ≠ 5323) → N.card ≤ K.card) ∧
+        ((G.filter (fun p => p ∣ Y)).card = 1 → ∃ y ∈ S, y ∣ Y) := by
+  intro P T S G m e X Y N K hCount hG
+  have hIndex := core45_binary_half_mem_at_2894 h hS hm4 he4 hb hCore he hCount hG
+  have hComposite : 1 < Y ∧ ¬ Y.Prime := by
+    dsimp only [Y, e]
+    rw [he]
+    exact eleven_seed_composite_at_2894
+  exact core45_small_seed_support_bounds_of_composite_eleven h hS hm4 he4 hb hCore
+    hIndex hComposite hCount hG
 
 /-- Three large primes outside both seeds force at least two small seed
    divisors, including one from the normalized eleven seed. -/

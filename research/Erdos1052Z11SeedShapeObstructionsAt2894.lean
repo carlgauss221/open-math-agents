@@ -5,14 +5,15 @@ namespace OMA.Erdos1052Z11SeedShapeObstructionsAt2894
 
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
-open OMA.Erdos1052Z11FarNineCatalogData (farNinePrimeList)
+open OMA.Erdos1052Z11FarNineCatalogData (farNinePrimeList farTwoFreeMultiplierList)
+open OMA.Erdos1052Z11FarSmallBinaryMultiplierData (farSmallBinaryCoreMultiplierList)
 open OMA.Erdos1052Z11SeedProductOrderBelow2764 (seedIndicesBelow2764)
 open OMA.Erdos1052Z11SeedShapesAt2894
   (seedIndicesAt2894 far_core_seed_shape_not_dvd_at_2894 far_one_seed_shape_not_dvd_at_2894
     far_two_seed_shape_not_dvd_at_2894 near_core_eleven_shape_not_dvd_at_2894
     near_one_eleven_shape_not_dvd_at_2894 near_two_eleven_shape_not_dvd_at_2894)
 open OMA.Erdos1052Z11NearNineCatalogData (nearNinePrimeList)
-open OMA.Erdos1052Z11NearMinimumSupport (available_factors_data)
+open OMA.Erdos1052Z11NearMinimumSupport (availableFactors available_factors_data)
 open OMA.Erdos1052Z11NearSevenSmallExteriorProduct (core45_near_sixth_exterior_cutoff_with_first_min)
 open OMA.Erdos1052Z11NearGroupedSixthSuccessorShapes (near_first_candidate_floor)
 open OMA.Erdos1052Z11FarFirstSmallBinarySources (far_exterior_prime_floor)
@@ -48,15 +49,80 @@ private theorem four_mul_index_dvd_of_raw_seed {a t x : ℕ}
   · exact four_mul_index_dvd_prime_sub_one_of_eleven_seed hxPrime (by omega) htPrime htOdd
       (by simpa only [Nat.add_comm] using hxRaw)
 
+/-- Nondivisibility checks for a seed prime whose successor uses the far prefix. -/
+structure FarSeedShapeChecks (a t : ℕ) : Prop where
+  core : ∀ {b j M x : ℕ}
+    (_hb : b ∈ partners)
+    (_hM : M ∈ farSmallBinaryCoreMultiplierList b) (_hj : j ≤ 42)
+    (_hxLo : 58922351164924629223 ≤ x) (_hxHi : x < 10 ^ 45)
+    (_hxOrder : 4 * t ∣ x - 1) (_hxEq : x = 2 * 11 ^ j * M - 1),
+    ¬ x ∣ a ^ (2 * t) + 1
+  one : ∀ {d M j x : ℕ}
+    (_hd : d ∈ farNinePrimeList)
+    (_hM : M ∈ farTwoFreeMultiplierList) (_hj : j ≤ 23)
+    (_hProd : 2 * (d * M) ≤ 10 ^ 45)
+    (_hxLo : 58922351164924629223 ≤ x) (_hxHi : x < 10 ^ 45)
+    (_hxOrder : 4 * t ∣ x - 1) (_hxEq : x = 2 * 11 ^ j * (d * M) - 1),
+    ¬ x ∣ a ^ (2 * t) + 1
+  two : ∀ {d f j x : ℕ}
+
+    (_hd : d ∈ farNinePrimeList) (_hf : f ∈ farNinePrimeList)
+    (_hNe : d ≠ f) (_hj : j ≤ 4) (_hProd : 2 * (d * f) ≤ 10 ^ 45)
+    (_hxLo : 58922351164924629223 ≤ x) (_hxHi : x < 10 ^ 45)
+    (_hxOrder : 4 * t ∣ x - 1) (_hxEq : x = 2 * 11 ^ j * (d * f) - 1),
+    ¬ x ∣ a ^ (2 * t) + 1
+
+/-- Nondivisibility checks for a seed prime whose successor uses the near prefix. -/
+structure NearSeedShapeChecks (a t : ℕ) : Prop where
+  core : ∀ {b c j x : ℕ} {F : Finset ℕ}
+    (_hb : b ∈ partners) (_hc : c ∈ closePrimes)
+    (_hF : F ⊆ availableFactors b c) (_hCard : F.card ≤ 4) (_hj : j ≤ 42)
+    (_hxLo : 58922351164924629223 ≤ x) (_hxHi : x < 10 ^ 45)
+    (_hxOrder : 4 * t ∣ x - 1) (_hxEq : x = 2 * 11 ^ j * (∏ f ∈ F, f) - 1),
+    ¬ x ∣ a ^ (2 * t) + 1
+  one : ∀ {b c d j x : ℕ} {F : Finset ℕ}
+    (_hb : b ∈ partners) (_hc : c ∈ closePrimes)
+    (_hd : d ∈ nearNinePrimeList) (_hF : F ⊆ availableFactors b c) (_hCard : F.card ≤ 2)
+    (_hj : j ≤ 23) (_hProd : 2 * (d * ∏ f ∈ F, f) ≤ 10 ^ 45)
+    (_hxLo : 58922351164924629223 ≤ x) (_hxHi : x < 10 ^ 45)
+    (_hxOrder : 4 * t ∣ x - 1) (_hxEq : x = 2 * 11 ^ j * (d * ∏ f ∈ F, f) - 1),
+    ¬ x ∣ a ^ (2 * t) + 1
+  two : ∀ {d f j x : ℕ}
+
+    (_hd : d ∈ nearNinePrimeList) (_hf : f ∈ nearNinePrimeList)
+    (_hNe : d ≠ f) (_hj : j ≤ 4) (_hProd : 2 * (d * f) ≤ 10 ^ 45)
+    (_hxLo : 58922351164924629223 ≤ x) (_hxHi : x < 10 ^ 45)
+    (_hxOrder : 4 * t ∣ x - 1) (_hxEq : x = 2 * 11 ^ j * (d * f) - 1),
+    ¬ x ∣ a ^ (2 * t) + 1
+
+/-- The far checks for the certified binary and eleven indices. -/
+theorem far_seed_shape_checks_at_2894 {a t : ℕ}
+    (hTag : (a, t) ∈ seedIndicesBelow2764 ∨ (a, t) ∈ seedIndicesAt2894) : FarSeedShapeChecks a t := by
+  rcases hTag with hOld | hNew
+  · exact ⟨fun hb => far_core_seed_shape_not_dvd_below_2764 hb hOld,
+      far_one_seed_shape_not_dvd_below_2764 hOld, far_two_seed_shape_not_dvd_below_2764 hOld⟩
+  · exact ⟨fun hb => far_core_seed_shape_not_dvd_at_2894 hb hNew,
+      far_one_seed_shape_not_dvd_at_2894 hNew, far_two_seed_shape_not_dvd_at_2894 hNew⟩
+
+/-- The near checks for the certified binary and eleven indices. -/
+theorem near_seed_shape_checks_at_2894 {a t : ℕ}
+    (hTag : (a, t) ∈ seedIndicesBelow2764 ∨ (a = 11 ∧ t = 1447)) : NearSeedShapeChecks a t := by
+  rcases hTag with hOld | ⟨rfl, rfl⟩
+  · exact ⟨fun hb hc => near_core_seed_shape_not_dvd_below_2764 hb hc hOld,
+      fun hb hc => near_one_seed_shape_not_dvd_below_2764 hb hc hOld,
+      near_two_seed_shape_not_dvd_below_2764 hOld⟩
+  · exact ⟨near_core_eleven_shape_not_dvd_at_2894, near_one_eleven_shape_not_dvd_at_2894,
+      near_two_eleven_shape_not_dvd_at_2894⟩
+
 /-- The core and far prefix cannot supply all the odd factors of the
    successor of a small seed divisor at a checked index. -/
-theorem core45_far_seed_shape_obstruction_at_2894 {n b x a t : ℕ} {U : Finset ℕ}
+theorem core45_far_seed_shape_obstruction {n b x a t : ℕ} {U : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n)
-    (hTag : (a, t) ∈ seedIndicesBelow2764 ∨ (a, t) ∈ seedIndicesAt2894)
+    (hChecks : FarSeedShapeChecks a t)
     (hBase : a = 2 ∨ a = 11) (htPrime : t.Prime) (htOdd : Odd t)
     (hxRaw : x ∣ a ^ (2 * t) + 1) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
@@ -84,32 +150,24 @@ theorem core45_far_seed_shape_obstruction_at_2894 {n b x a t : ℕ} {U : Finset 
       hOnly | hOne | hPair
   · obtain ⟨j, F, hj, hF, hCard, hEq⟩ := hOnly
     have hM := far_small_binary_core_multiplier_mem hb hF hCard (mul_le_cut_of_successor hxSucc hEq)
-    rcases hTag with hOld | hIdx
-    · exact far_core_seed_shape_not_dvd_below_2764 hb hOld hM hj hxFloor hxHi hxOrder (by omega) hxRaw
-    · exact far_core_seed_shape_not_dvd_at_2894 hb hIdx hM hj hxFloor hxHi hxOrder (by omega) hxRaw
+    exact hChecks.core hb hM hj hxFloor hxHi hxOrder (by omega) hxRaw
   · obtain ⟨d, hd, j, F, hj, hF, hCard, hEq⟩ := hOne
     rw [Nat.mul_assoc (2 * 11 ^ j) d] at hEq
-    rcases hTag with hOld | hIdx
-    · exact far_one_seed_shape_not_dvd_below_2764 hOld (hCat d hd) (far_two_free_multiplier_mem hb hF hCard)
-        hj (mul_le_cut_of_successor hxSucc hEq) hxFloor hxHi hxOrder (by omega) hxRaw
-    · exact far_one_seed_shape_not_dvd_at_2894 hIdx (hCat d hd) (far_two_free_multiplier_mem hb hF hCard)
+    exact hChecks.one (hCat d hd) (far_two_free_multiplier_mem hb hF hCard)
         hj (mul_le_cut_of_successor hxSucc hEq) hxFloor hxHi hxOrder (by omega) hxRaw
   · obtain ⟨d, hd, f, hf, hNe, j, hj, hEq⟩ := hPair
     rw [Nat.mul_assoc (2 * 11 ^ j) d] at hEq
-    rcases hTag with hOld | hIdx
-    · exact far_two_seed_shape_not_dvd_below_2764 hOld (hCat d hd) (hCat f hf) hNe hj
-        (mul_le_cut_of_successor hxSucc hEq) hxFloor hxHi hxOrder (by omega) hxRaw
-    · exact far_two_seed_shape_not_dvd_at_2894 hIdx (hCat d hd) (hCat f hf) hNe hj
+    exact hChecks.two (hCat d hd) (hCat f hf) hNe hj
         (mul_le_cut_of_successor hxSucc hEq) hxFloor hxHi hxOrder (by omega) hxRaw
 
 /-- In the near case the cover uses the core enlarged by the close prime. -/
-theorem core45_near_seed_shape_obstruction_at_2894 {n b c x a t : ℕ} {U : Finset ℕ}
+theorem core45_near_seed_shape_obstruction {n b c x a t : ℕ} {U : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (hc : c ∈ closePrimes) (hcDvd : c ∣ n) (hxNe : x ≠ c)
-    (hTag : (a, t) ∈ seedIndicesBelow2764 ∨ (a = 11 ∧ t = 1447))
+    (hChecks : NearSeedShapeChecks a t)
     (hBase : a = 2 ∨ a = 11) (htPrime : t.Prime) (htOdd : Odd t)
     (hxRaw : x ∣ a ^ (2 * t) + 1) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
@@ -162,25 +220,55 @@ theorem core45_near_seed_shape_obstruction_at_2894 {n b c x a t : ℕ} {U : Fins
       hAvailable hNo11 hCover hCoreFloor hV (fun q hq => hFloor q (hV q hq))
       hxOut hFactorsD hxSucc hFour with hOnly | hOne | hPair
   · obtain ⟨j, F, hj, hF, hCard, hEq⟩ := hOnly
-    rcases hTag with hOld | ⟨rfl, rfl⟩
-    · exact near_core_seed_shape_not_dvd_below_2764 hb hc hOld hF hCard hj hxFloor hxHi
-        hxOrder (by omega) hxRaw
-    · exact near_core_eleven_shape_not_dvd_at_2894 hb hc hF hCard hj hxFloor hxHi
+    exact hChecks.core hb hc hF hCard hj hxFloor hxHi
         hxOrder (by omega) hxRaw
   · obtain ⟨d, hd, j, F, hj, hF, hCard, hEq⟩ := hOne
     rw [Nat.mul_assoc (2 * 11 ^ j) d] at hEq
-    rcases hTag with hOld | ⟨rfl, rfl⟩
-    · exact near_one_seed_shape_not_dvd_below_2764 hb hc hOld (hVCat d hd)
-        hF hCard hj (mul_le_cut_of_successor hxSucc hEq) hxFloor hxHi hxOrder (by omega) hxRaw
-    · exact near_one_eleven_shape_not_dvd_at_2894 hb hc (hVCat d hd)
+    exact hChecks.one hb hc (hVCat d hd)
         hF hCard hj (mul_le_cut_of_successor hxSucc hEq) hxFloor hxHi hxOrder (by omega) hxRaw
   · obtain ⟨d, hd, f, hf, hNe, j, hj, hEq⟩ := hPair
     rw [Nat.mul_assoc (2 * 11 ^ j) d] at hEq
-    rcases hTag with hOld | ⟨rfl, rfl⟩
-    · exact near_two_seed_shape_not_dvd_below_2764 hOld (hVCat d hd) (hVCat f hf) hNe hj
+    exact hChecks.two (hVCat d hd) (hVCat f hf) hNe hj
         (mul_le_cut_of_successor hxSucc hEq) hxFloor hxHi hxOrder (by omega) hxRaw
-    · exact near_two_eleven_shape_not_dvd_at_2894 (hVCat d hd) (hVCat f hf) hNe hj
-        (mul_le_cut_of_successor hxSucc hEq) hxFloor hxHi hxOrder (by omega) hxRaw
+
+/-- The core and far prefix cannot supply all the odd factors of the
+   successor of a small seed divisor at a checked index. -/
+theorem core45_far_seed_shape_obstruction_at_2894 {n b x a t : ℕ} {U : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n)
+    (hTag : (a, t) ∈ seedIndicesBelow2764 ∨ (a, t) ∈ seedIndicesAt2894)
+    (hBase : a = 2 ∨ a = 11) (htPrime : t.Prime) (htOdd : Odd t)
+    (hxRaw : x ∣ a ^ (2 * t) + 1) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    U ⊆ S → (∀ p ∈ U, p ∈ farNinePrimeList) → x ∈ S \ U →
+      (∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 11 → r ∣ x + 1 → r ∈ C ∪ U) → False :=
+  core45_far_seed_shape_obstruction h hS hm4 he4 hb hCore hAbsent
+    (far_seed_shape_checks_at_2894 hTag) hBase htPrime htOdd hxRaw
+
+/-- In the near case the cover uses the core enlarged by the close prime. -/
+theorem core45_near_seed_shape_obstruction_at_2894 {n b c x a t : ℕ} {U : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcDvd : c ∣ n) (hxNe : x ≠ c)
+    (hTag : (a, t) ∈ seedIndicesBelow2764 ∨ (a = 11 ∧ t = 1447))
+    (hBase : a = 2 ∨ a = 11) (htPrime : t.Prime) (htOdd : Odd t)
+    (hxRaw : x ∣ a ^ (2 * t) + 1) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    T.card ≤ 18 → U ⊆ S → (∀ p ∈ U, p ∈ closePrimes ∨ p ∈ nearNinePrimeList) → x ∈ S \ U →
+      (∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 11 → r ∣ x + 1 → r ∈ C ∪ U) → False :=
+  core45_near_seed_shape_obstruction h hS hm4 he4 hb hCore hc hcDvd hxNe
+    (near_seed_shape_checks_at_2894 hTag) hBase htPrime htOdd hxRaw
 
 #print axioms core45_far_seed_shape_obstruction_at_2894
 #print axioms core45_near_seed_shape_obstruction_at_2894

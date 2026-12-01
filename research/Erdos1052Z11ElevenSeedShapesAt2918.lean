@@ -1,0 +1,15 @@
+import Erdos1052Z11FarCoreTwoElevenSeedShapesAt2918
+import Erdos1052Z11NearCoreTwoElevenSeedShapesAt2918
+import Erdos1052Z11FarOneElevenSeedShapeAt2918
+import Erdos1052Z11NearOneElevenSeedShapeAt2918
+
+namespace OMA.Erdos1052Z11ElevenSeedShapesAt2918
+
+#print axioms far_core_eleven_shape_not_dvd_at_2918
+#print axioms far_one_eleven_shape_not_dvd_at_2918
+#print axioms far_two_eleven_shape_not_dvd_at_2918
+#print axioms near_core_eleven_shape_not_dvd_at_2918
+#print axioms near_one_eleven_shape_not_dvd_at_2918
+#print axioms near_two_eleven_shape_not_dvd_at_2918
+
+end OMA.Erdos1052Z11ElevenSeedShapesAt2918
