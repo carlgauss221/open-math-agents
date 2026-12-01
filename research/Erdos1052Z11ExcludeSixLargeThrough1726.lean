@@ -93,9 +93,8 @@ private theorem mul_le_cut_of_successor {x j M : ℕ} (hxHi : x + 1 ≤ 10 ^ 45)
   _ = x + 1 := hEq.symm
   _ ≤ _ := hxHi
 
-/-- A small seed prime must obtain a previously unused exterior factor in
-its successor. Two seed primes would therefore occupy at least four places. -/
-private theorem no_room_for_small_seed_suppliers {P C U : Finset ℕ} {m e : ℕ}
+/-- Seed primes and their distinct suppliers occupy separate places outside the prefix. -/
+theorem small_seed_count_le_remaining_places {P C U : Finset ℕ} {m e : ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hP11 : 11 ∉ P)
     (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * 11 ^ e * ∏ p ∈ P, p)
@@ -105,24 +104,23 @@ private theorem no_room_for_small_seed_suppliers {P C U : Finset ℕ} {m e : ℕ
     let X := (2 ^ m + 1) / 5
     let Y := (1 + 11 ^ e) / 122
     (∀ p ∈ U, (¬ p ∣ X) ∧ (¬ p ∣ Y)) →
-    2 ≤ (S.filter (fun p => p ∣ X ∨ p ∣ Y)).card → R.card ≤ 3 →
     (∀ x ∈ R, (∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 11 → r ∣ x + 1 → r ∈ C ∪ U) →
-      (x ∣ X ∨ x ∣ Y) → False) → False := by
+      (x ∣ X ∨ x ∣ Y) → False) →
+    2 * (S.filter (fun p => p ∣ X ∨ p ∣ Y)).card ≤ R.card := by
   let S := (P \ C).filter (fun p => p ≤ 10 ^ 45)
   let R := S \ U
   let X := (2 ^ m + 1) / 5
   let Y := (1 + 11 ^ e) / 122
   let K := R.filter (fun p => p ∣ X ∨ p ∣ Y)
   dsimp only
-  intro hUNo hSeedCard hRCard hObstruction
-  change R.card ≤ 3 at hRCard
+  intro hUNo hObstruction
   have hRP (p : ℕ) (hp : p ∈ R) : p ∈ P :=
     (Finset.mem_sdiff.mp (Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).1).1
-  have hKCard : 2 ≤ K.card := hSeedCard.trans (Finset.card_le_card (by
+  have hKCard : (S.filter (fun p => p ∣ X ∨ p ∣ Y)).card ≤ K.card := Finset.card_le_card (by
     intro p hp
     obtain ⟨hpS, hpSeed⟩ := Finset.mem_filter.mp hp
     have hpU : p ∉ U := fun hpU => hpSeed.elim (hUNo p hpU).1 (hUNo p hpU).2
-    exact Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨hpS, hpU⟩, hpSeed⟩))
+    exact Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨hpS, hpU⟩, hpSeed⟩)
   have hClosure := (facts hP (supported_eleven (e := e)) E).1
   have hSuppliers (x : ℕ) (hx : x ∈ K) : ∃ r ∈ R, r ∣ x + 1 := by
     obtain ⟨hxR, hxSeed⟩ := Finset.mem_filter.mp hx
@@ -141,6 +139,26 @@ private theorem no_room_for_small_seed_suppliers {P C U : Finset ℕ} {m e : ℕ
   have hTwice : 2 * K.card ≤ R.card :=
     seed_tail_count_le_complement hP E (fun p hp => hRP p hp)
       (fun h => hP11 (hRP 11 h)) h5 h122 hSuppliers
+  exact (Nat.mul_le_mul_left 2 hKCard).trans hTwice
+
+/-- A small seed prime must obtain a previously unused exterior factor in
+its successor. Two seed primes would therefore occupy at least four places. -/
+private theorem no_room_for_small_seed_suppliers {P C U : Finset ℕ} {m e : ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hP11 : 11 ∉ P)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ p ∈ P, p)
+    (h5 : 5 ∣ 2 ^ m + 1) (h122 : 122 ∣ 1 + 11 ^ e) :
+    let S := (P \ C).filter (fun p => p ≤ 10 ^ 45)
+    let R := S \ U
+    let X := (2 ^ m + 1) / 5
+    let Y := (1 + 11 ^ e) / 122
+    (∀ p ∈ U, (¬ p ∣ X) ∧ (¬ p ∣ Y)) →
+    2 ≤ (S.filter (fun p => p ∣ X ∨ p ∣ Y)).card → R.card ≤ 3 →
+    (∀ x ∈ R, (∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 11 → r ∣ x + 1 → r ∈ C ∪ U) →
+      (x ∣ X ∨ x ∣ Y) → False) → False := by
+  dsimp only
+  intro hUNo hSeedCard hRCard hObstruction
+  have hPlaces := small_seed_count_le_remaining_places hP hP11 E h5 h122 hUNo hObstruction
   omega
 
 /-- No solution in the two 45-prime cores has eleven exponent at most 1726
@@ -326,6 +344,7 @@ theorem core45_eleven_ge_1906_at_six_large {n b : ℕ}
   have hLo := six_large_eleven_half_ge_953_of_gt_863 ht (by omega)
   omega
 
+#print axioms small_seed_count_le_remaining_places
 #print axioms core45_eleven_gt_1726_at_six_large
 #print axioms core45_eleven_ge_1906_at_six_large
 
