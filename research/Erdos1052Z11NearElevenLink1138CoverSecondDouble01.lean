@@ -1,0 +1,14 @@
+import Erdos1052Z11NearElevenLink1138CoverSecondDouble01L
+import Erdos1052Z11NearElevenLink1138CoverSecondDouble01R
+
+namespace OMA.Erdos1052Z11NearElevenLink1138
+
+set_option maxRecDepth 18000
+set_option maxHeartbeats 20000000
+
+open OMA.Erdos1052Z11NearFourPairLinkChecks (NearLinkParts)
+
+theorem secondDoubleCover01 : elevenRDoubleSlice 57541523968855453 5 8 = true :=
+  join_checked_slices secondDoubleCover01L secondDoubleCover01R
+
+end OMA.Erdos1052Z11NearElevenLink1138

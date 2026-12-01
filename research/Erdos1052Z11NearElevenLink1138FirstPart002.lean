@@ -1,0 +1,22 @@
+import Erdos1052Z11NearElevenLink1138DestinationData
+
+namespace OMA.Erdos1052Z11NearElevenLink1138
+
+set_option maxRecDepth 18000
+set_option maxHeartbeats 20000000
+
+open OMA.Erdos1052Z11NearFourPairLinkChecks (NearLinkParts)
+
+def firstElevenPart002 : NearLinkParts := (.branch 345853399335653
+    (.leaf [31441218121423, 31441308075727, 34522712143931, 36519893836877,
+    38330783477767, 50214853368691, 146079560697191, 219655711647053,
+    237406436816383, 237774892433287, 251530464382087])
+    (.leaf [345853399335653, 345854388832997, 379749833583241, 401718832205647,
+    421638618255437, 552363387055601, 599713149831883, 1606875167669101,
+    2416212828117583, 2611470804980213, 2615523816766157]))
+
+theorem firstElevenPart002_checked : firstElevenPart002.check (nearElevenCheckOddPart firstElevenCoefficients) = true := by
+  decide +kernel
+
+
+end OMA.Erdos1052Z11NearElevenLink1138

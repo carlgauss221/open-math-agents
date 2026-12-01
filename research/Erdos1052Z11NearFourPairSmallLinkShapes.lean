@@ -68,10 +68,9 @@ private theorem exponent_eq_binary_weight_of_shape {z a j : ℕ} {F P : Finset �
     Nat.factorization_pow_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (Nat.prime_two.coprime_iff_not_dvd.mp hOdd), add_zero]
 
-/-- A saturated small seed link has both successors supported on the
-core and the prefix, with the supplier the only additional factor
-in the seed divisor's successor. -/
-theorem core45_saturated_small_seed_link_shapes {n b c r x : ℕ} {U : Finset ℕ}
+/-- Saturation determines both successor supports and the exact binary
+valuation of the smaller successor. -/
+theorem core45_saturated_small_seed_link_shapes_and_weight {n b c r x : ℕ} {U : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -90,14 +89,14 @@ theorem core45_saturated_small_seed_link_shapes {n b c r x : ℕ} {U : Finset �
     K ⊆ R → R.card = 2 * K.card →
     (∀ p ∈ K, ∃ d ∈ R, d ∣ p + 1) →
     (∀ d ∈ R \ K, ∃ p ∈ K, d ∣ p + 1) →
-    r ∈ R \ K → x ∈ K → r ∣ x + 1 → 50 ≤ padicValNat 2 (r + 1) →
-    ∃ a k j : ℕ, ∃ F H : Finset ℕ, 50 ≤ a ∧
+    r ∈ R \ K → x ∈ K → r ∣ x + 1 →
+    ∃ a k j : ℕ, ∃ F H : Finset ℕ, padicValNat 2 (r + 1) = a ∧
       r + 1 = 2 ^ a * 11 ^ k * (∏ p ∈ F, p) ∧
       x + 1 = 2 * 11 ^ j * r * (∏ p ∈ H, p) ∧
       (∀ p ∈ F, p ∈ free b ∨ p ∈ closePrimes ∨ (p ∈ nearNinePrimeList ∧ p < 1191 * 10 ^ 27)) ∧
       (∀ p ∈ H, p ∈ free b ∨ p ∈ closePrimes ∨ (p ∈ nearNinePrimeList ∧ p < 1191 * 10 ^ 27)) ∧
       58922351164924629223 ≤ r ∧ r + 1 ≤ (10 ^ 45 + 1) / 2 + 1 ∧ x + 1 ≤ 10 ^ 45 + 1 := by
-  intro P C T S m e K R hUS hcU hUHi hUCat hKR hRCard hSupply hCoverage hr hx hrDvd hrWeight
+  intro P C T S m e K R hUS hcU hUHi hUCat hKR hRCard hSupply hCoverage hr hx hrDvd
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
   have hST : S ⊆ T := Finset.filter_subset _ _
   have hSP : S ⊆ P := hST.trans Finset.sdiff_subset
@@ -193,7 +192,6 @@ theorem core45_saturated_small_seed_link_shapes {n b c r x : ℕ} {U : Finset �
   have hFP := hF.trans (Finset.union_subset hFreeP hUP)
   have hJP := hJ.trans (Finset.union_subset hFreeP hU'P)
   have haWeight := exponent_eq_binary_weight_of_shape hP hFP hrEq
-  have ha : 50 ≤ a := haWeight ▸ hrWeight
   have hvWeight := exponent_eq_binary_weight_of_shape hP hJP hxEq
   have hv : v = 1 := hvWeight.symm.trans (by
     rcases hRaw hx with hB | hE
@@ -223,9 +221,45 @@ theorem core45_saturated_small_seed_link_shapes {n b c r x : ℕ} {U : Finset �
     rcases Finset.mem_union.mp hp with hFree | hPrev
     · exact Or.inl hFree
     · exact Or.inr ((hUCat p hPrev).imp_right (fun hNine => ⟨hNine, hUHi p hPrev⟩))
-  exact ⟨a, k, j, F, H, ha, hrEq, hxProduct, fun p hp => hAllowed p (hF hp),
+  exact ⟨a, k, j, F, H, haWeight, hrEq, hxProduct, fun p hp => hAllowed p (hF hp),
     fun p hp => hAllowed p (hH hp), hrLo, hrCap, hxCap⟩
 
+/-- A saturated small seed link has both successors supported on the
+core and the prefix, with the supplier the only additional factor
+in the seed divisor's successor. -/
+theorem core45_saturated_small_seed_link_shapes {n b c r x : ℕ} {U : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let K := S.filter (fun p => p ∣ (2 ^ m + 1) / 5 ∨ p ∣ (1 + 11 ^ e) / 122)
+    let R := S \ U
+    U ⊆ S → c ∈ U → (∀ p ∈ U, p < 1191 * 10 ^ 27) →
+    (∀ p ∈ U, p ∈ closePrimes ∨ p ∈ nearNinePrimeList) →
+    K ⊆ R → R.card = 2 * K.card →
+    (∀ p ∈ K, ∃ d ∈ R, d ∣ p + 1) →
+    (∀ d ∈ R \ K, ∃ p ∈ K, d ∣ p + 1) →
+    r ∈ R \ K → x ∈ K → r ∣ x + 1 → 50 ≤ padicValNat 2 (r + 1) →
+    ∃ a k j : ℕ, ∃ F H : Finset ℕ, 50 ≤ a ∧
+      r + 1 = 2 ^ a * 11 ^ k * (∏ p ∈ F, p) ∧
+      x + 1 = 2 * 11 ^ j * r * (∏ p ∈ H, p) ∧
+      (∀ p ∈ F, p ∈ free b ∨ p ∈ closePrimes ∨ (p ∈ nearNinePrimeList ∧ p < 1191 * 10 ^ 27)) ∧
+      (∀ p ∈ H, p ∈ free b ∨ p ∈ closePrimes ∨ (p ∈ nearNinePrimeList ∧ p < 1191 * 10 ^ 27)) ∧
+      58922351164924629223 ≤ r ∧ r + 1 ≤ (10 ^ 45 + 1) / 2 + 1 ∧ x + 1 ≤ 10 ^ 45 + 1 := by
+  intro P C T S m e K R hUS hcU hUHi hUCat hKR hRCard hSupply hCoverage hr hx hrDvd hWeight
+  obtain ⟨a, k, j, F, H, ha, hREq, hXEq, hF, hH, hrLo, hrHi, hxHi⟩ :=
+    core45_saturated_small_seed_link_shapes_and_weight h hS hm4 he4 hb hCore hc hcD
+      hUS hcU hUHi hUCat hKR hRCard hSupply hCoverage hr hx hrDvd
+  exact ⟨a, k, j, F, H, ha ▸ hWeight, hREq, hXEq, hF, hH, hrLo, hrHi, hxHi⟩
+
+#print axioms core45_saturated_small_seed_link_shapes_and_weight
 #print axioms core45_saturated_small_seed_link_shapes
 
 end OMA.Erdos1052Z11NearFourPairSmallLinkShapes
