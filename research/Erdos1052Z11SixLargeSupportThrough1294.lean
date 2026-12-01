@@ -29,20 +29,23 @@ set_option maxRecDepth 18000
 set_option maxHeartbeats 9500000
 set_option exponentiation.threshold 4600
 
-/-- A count of at most two nonseed primes is incompatible with the
-two-prime successor residue at every eleven exponent through 1294. -/
-theorem core45_three_large_nonseeds_through_1294 {n b : ℕ}
+/-- The same two-supplier obstructions apply whenever the total binary
+weight outside the large nonseeds fits the given budget. -/
+theorem core45_three_large_nonseeds_of_weight_budget_through1294 {n b M : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (heHi : n.factorization 11 ≤ 1294) :
+    (heCases : n.factorization 11 = 1138 ∨ n.factorization 11 = 1214 ∨
+      n.factorization 11 = 1294) (hOffset : M ≤ 1662)
+    (hMargin : M + 3598 ≤ padicValNat 2 n) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     let G := T.filter (fun p => 10 ^ 45 < p)
     let N := G.filter (fun p => (¬ p ∣ 2 ^ padicValNat 2 n + 1) ∧
       (¬ p ∣ 1 + 11 ^ n.factorization 11))
-    T.card ≤ 18 → G.card ≤ 6 → N.card = 3 := by
+    N.Nonempty → N.card ≤ 3 →
+      padicValNat 2 n ≤ M + (∑ p ∈ N, padicValNat 2 (p + 1)) → N.card = 3 := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let T := P \ coreWith2179742219647188991 b
   let G := T.filter (fun p => 10 ^ 45 < p)
@@ -53,25 +56,16 @@ theorem core45_three_large_nonseeds_through_1294 {n b : ℕ}
   let w := fun p : ℕ => padicValNat 2 (p + 1)
   let dB := m / 4 + 6
   let loss := m / 3 - (dB + 1)
-  change T.card ≤ 18 → G.card ≤ 6 → N.card = 3
-  change e ≤ 1294 at heHi
-  intro hCount hG
-  have heCases : e = 1138 ∨ e = 1214 ∨ e = 1294 := by
-    by_cases he : e = 1294
-    · exact Or.inr (Or.inr he)
-    · have hCases := core45_eleven_cases_below_1294_at_six_large
-        h hS hm4 he4 hb hCore hCount hG (by change e < 1294; omega)
-      exact hCases.imp_right Or.inl
+  change N.Nonempty → N.card ≤ 3 → m ≤ M + (∑ p ∈ N, w p) → N.card = 3
+  change e = 1138 ∨ e = 1214 ∨ e = 1294 at heCases
+  change M + 3598 ≤ m at hMargin
+  intro hNonempty hNCard hBudget
   have hmLo : 5006 ≤ m :=
     (core45_binary_5006_and_half_prime_or_ge_12530018 h hS hm4 he4 hb hCore).1
   have hGate : 12 * (loss + 6) ≤ m := by dsimp only [loss, dB]; omega
   have hThreshold : m / 3 - loss = dB + 1 := by dsimp only [loss, dB]; omega
   obtain ⟨hPrime, hNext, hNotAbsorb, hBinCap⟩ :=
     core45_nonseed_supplier_facts_of_weight_cutoff (loss := loss) h hS hm4 he4 hb hCore hGate
-  obtain ⟨_, _, _, hNonempty, hNCard, hBudget⟩ :=
-    core45_six_large_nonseed_weight_budget_1408 h hS hm4 he4 hb hCore hCount hG
-  change N.card ≤ 3 at hNCard
-  change m ≤ 1408 + ∑ p ∈ N, w p at hBudget
   by_contra hThree
   have hTwo : N.card ≤ 2 := by omega
   have hNG : N ⊆ G := Finset.filter_subset _ _
@@ -179,6 +173,36 @@ theorem core45_three_large_nonseeds_through_1294 {n b : ℕ}
               (Or.inl (hCoprime.mul_dvd_of_dvd_of_dvd hrzDvd hqyDvd))
           · exact hNoDistinct hr hq hyG hzG hzy hyY hzY hSum hrW hqW hrzDvd hqyDvd
 
+/-- A count of at most two nonseed primes is incompatible with the
+two-prime successor residue at every eleven exponent through 1294. -/
+theorem core45_three_large_nonseeds_through_1294 {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (heHi : n.factorization 11 ≤ 1294) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let N := G.filter (fun p => (¬ p ∣ 2 ^ padicValNat 2 n + 1) ∧
+      (¬ p ∣ 1 + 11 ^ n.factorization 11))
+    T.card ≤ 18 → G.card ≤ 6 → N.card = 3 := by
+  dsimp only
+  intro hCount hG
+  have heCases : n.factorization 11 = 1138 ∨ n.factorization 11 = 1214 ∨
+      n.factorization 11 = 1294 := by
+    by_cases he : n.factorization 11 = 1294
+    · exact Or.inr (Or.inr he)
+    · have hCases := core45_eleven_cases_below_1294_at_six_large
+        h hS hm4 he4 hb hCore hCount hG (by omega)
+      exact hCases.imp_right Or.inl
+  obtain ⟨_, _, _, hNonempty, hNCard, hBudget⟩ :=
+    core45_six_large_nonseed_weight_budget_1408 h hS hm4 he4 hb hCore hCount hG
+  exact core45_three_large_nonseeds_of_weight_budget_through1294 (M := 1408)
+    h hS hm4 he4 hb hCore heCases (by decide)
+    (core45_binary_5006_and_half_prime_or_ge_12530018 h hS hm4 he4 hb hCore).1
+    hNonempty hNCard hBudget
+
 /-- Within the same window the six primes above 10^45 have exactly two
 binary-seed primes, one eleven-seed prime and three nonseed primes. -/
 theorem core45_six_large_support_through_1294 {n b : ℕ}
@@ -203,6 +227,7 @@ theorem core45_six_large_support_through_1294 {n b : ℕ}
     core45_six_large_support_counts_of_three_nonseeds h hS hm4 he4 hb hCore hCount hG hThree
   exact ⟨hAll, hB, hSingle, hThree⟩
 
+#print axioms core45_three_large_nonseeds_of_weight_budget_through1294
 #print axioms core45_three_large_nonseeds_through_1294
 #print axioms core45_six_large_support_through_1294
 
