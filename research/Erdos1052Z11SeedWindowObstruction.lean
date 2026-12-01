@@ -11,7 +11,7 @@ open OMA.Erdos1052Z11SeedShapeObstructionsAt2894
   (FarSeedShapeChecks NearSeedShapeChecks core45_far_seed_shape_obstruction core45_near_seed_shape_obstruction
     far_seed_shape_checks_at_2894 near_seed_shape_checks_at_2894)
 open OMA.Erdos1052Z11TwoLargeNonseedDistinctSuppliers (core45_two_large_nonseeds_have_binary_and_eleven_suppliers)
-open OMA.Erdos1052Z11SmallSeedCountsAt2894 (core45_small_seed_support_bounds_of_seed_blocks)
+open OMA.Erdos1052Z11SmallSeedCountsAt2894 (core45_small_seed_support_bounds_of_seed_blocks_if)
 open OMA.Erdos1052Z11SeedProductOrderBelow2764 (seedIndicesBelow2764)
 open OMA.Erdos1052Z11SeedShapesAt2894 (seedIndicesAt2894)
 open OMA.Erdos1052Z11FarNineCatalogData (farNinePrimeList)
@@ -38,10 +38,10 @@ set_option exponentiation.threshold 5000
 /-- Individual seed checks at binary half-index s and eleven half-index t.
    The direct eleven supplier cap is a bound on the binary valuation of
    the successor of the prime supplied. -/
-structure SeedWindowChecks (s t cap : ℕ) : Prop where
+structure SeedWindowChecksIf (s t cap : ℕ) (bothComposite : Prop) : Prop where
   binaryBlocks : ∃ A D : ℕ, A * D = (2 ^ (2 * s) + 1) / 5 ∧ 1 < A ∧ 1 < D ∧
     (¬ A.Prime ∨ ¬ D.Prime) ∧
-    ((s ≠ 3041 ∧ s ≠ 5147 ∧ s ≠ 5323) → ¬ A.Prime ∧ ¬ D.Prime)
+    (bothComposite → ¬ A.Prime ∧ ¬ D.Prime)
   elevenComposite : let Y := (1 + 11 ^ (2 * t)) / 122
     1 < Y ∧ ¬ Y.Prime
   farBinaryPrefix : ∀ p ∈ farNinePrimeList, p.Prime → ¬ p ∣ (2 ^ (2 * s) + 1) / 5
@@ -55,17 +55,22 @@ structure SeedWindowChecks (s t cap : ℕ) : Prop where
   elevenWeightBound : ∀ {q z : ℕ}, q + 1 ≤ z → q ∣ z + 1 →
     z ∣ (1 + 11 ^ (2 * t)) / 122 → padicValNat 2 (q + 1) ≤ cap
 
+/-- The seed check with the three original unclassified binary blocks. -/
+abbrev SeedWindowChecks (s t cap : ℕ) : Prop :=
+  SeedWindowChecksIf s t cap (s ≠ 3041 ∧ s ≠ 5147 ∧ s ≠ 5323)
+
 /-- The verified seed data cannot occur with at most eighteen exterior
    primes and at most six large exterior primes in either core. -/
-theorem core45_false_of_seed_window_checks {n b s t cap : ℕ}
+theorem core45_false_of_seed_window_checks_if {n b s t cap : ℕ} {bothComposite : Prop}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (hm : padicValNat 2 n = 2 * s) (he : n.factorization 11 = 2 * t)
-    (hData : SeedWindowChecks s t cap)
+    (hData : SeedWindowChecksIf s t cap bothComposite)
+    (hExceptional : ¬ bothComposite → s = 3041 ∨ s = 5147 ∨ s = 5323)
     (hSmallIndex : 2 * s ≤ 4 * (1414 + cap) / 3 →
-      (2, s) ∈ seedIndicesBelow2764 ∧ s ≠ 3041 ∧ s ≠ 5147 ∧ s ≠ 5323) :
+      (2, s) ∈ seedIndicesBelow2764 ∧ bothComposite) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     let G := T.filter (fun p => 10 ^ 45 < p)
@@ -93,19 +98,18 @@ theorem core45_false_of_seed_window_checks {n b s t cap : ℕ}
   have htOdd : Odd t := Nat.odd_iff.mpr (by omega)
   have hBlocks : ∃ A D : ℕ, A * D = X ∧ 1 < A ∧ 1 < D ∧
       (¬ A.Prime ∨ ¬ D.Prime) ∧
-      ((m / 2 ≠ 3041 ∧ m / 2 ≠ 5147 ∧ m / 2 ≠ 5323) → ¬ A.Prime ∧ ¬ D.Prime) := by
+      (bothComposite → ¬ A.Prime ∧ ¬ D.Prime) := by
     dsimp only [X]
-    rw [hsEq, ← hmEq]
+    rw [← hmEq]
     exact hData.binaryBlocks
   have hYComposite : 1 < Y ∧ ¬ Y.Prime := by
     dsimp only [Y]
     rw [heEq]
     exact hData.elevenComposite
-  obtain ⟨hKLo, hKFull, hElevenSmall⟩ := core45_small_seed_support_bounds_of_seed_blocks
+  obtain ⟨hKLo, hKFull, hElevenSmall⟩ := core45_small_seed_support_bounds_of_seed_blocks_if
     h hS hm4 he4 hb hCore hBlocks hYComposite hCount hG
-  rw [hsEq] at hKFull
   change N.card ≤ 1 + K.card at hKLo
-  change (s ≠ 3041 ∧ s ≠ 5147 ∧ s ≠ 5323) → N.card ≤ K.card at hKFull
+  change bothComposite → N.card ≤ K.card at hKFull
   have hNRange : 2 ≤ N.card ∧ N.card ≤ 3 :=
     core45_two_or_three_large_nonseeds_at_six_large h hS hm4 he4 hb hCore hCount hG
   obtain ⟨hNLo, hNHi⟩ := hNRange
@@ -236,17 +240,35 @@ theorem core45_false_of_seed_window_checks {n b s t cap : ℕ}
     · obtain ⟨hsOld, hK2⟩ := hTwo hN2
       exact hPacking (far_seed_shape_checks_at_2894 (Or.inl hsOld)) hK2
     · have hN3 : N.card = 3 := by omega
-      by_cases hsGood : s ≠ 3041 ∧ s ≠ 5147 ∧ s ≠ 5323
+      by_cases hsGood : bothComposite
       · have hK3 := hKFull hsGood
         obtain ⟨y, hyS, hyY⟩ := hYSmall hN3
         have hyR := hKSub U hUNo (Finset.mem_filter.mpr ⟨hyS, Or.inr hyY⟩)
         exact core45_far_seed_shape_obstruction h hS hm4 he4 hb hCore hAbsent hData.farElevenShapes
           (Or.inr rfl) htPrime htOdd (hYRaw hyY) hUS hCat hyR (hCovered U hUNo (by omega) hyS)
-      · have hsBad : s = 3041 ∨ s = 5147 ∨ s = 5323 := by omega
+      · have hsBad := hExceptional hsGood
         have hsTag : (2, s) ∈ seedIndicesAt2894 := by
           rcases hsBad with hEq | hEq | hEq <;> rw [hEq] <;> decide +kernel
         exact hPacking (far_seed_shape_checks_at_2894 (Or.inr hsTag)) (by omega)
 
+/-- The original window rule with three exceptional binary half-indices. -/
+theorem core45_false_of_seed_window_checks {n b s t cap : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hm : padicValNat 2 n = 2 * s) (he : n.factorization 11 = 2 * t)
+    (hData : SeedWindowChecks s t cap)
+    (hSmallIndex : 2 * s ≤ 4 * (1414 + cap) / 3 →
+      (2, s) ∈ seedIndicesBelow2764 ∧ s ≠ 3041 ∧ s ≠ 5147 ∧ s ≠ 5323) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 18 → G.card ≤ 6 → False := by
+  exact core45_false_of_seed_window_checks_if h hS hm4 he4 hb hCore hm he hData
+    (by omega) hSmallIndex
+
+#print axioms core45_false_of_seed_window_checks_if
 #print axioms core45_false_of_seed_window_checks
 
 end OMA.Erdos1052Z11SeedWindowObstruction

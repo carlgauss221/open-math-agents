@@ -24,15 +24,14 @@ set_option exponentiation.threshold 4000
 
 /-- Composite seed blocks bound the number of large primes outside the seeds
 by the number of small exterior primes dividing either seed. -/
-theorem core45_small_seed_support_bounds_of_seed_blocks {n b : ℕ}
+theorem core45_small_seed_support_bounds_of_seed_blocks_if {n b : ℕ} {bothComposite : Prop}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (hBlocks : let m := padicValNat 2 n
-      let s := m / 2
       ∃ A D : ℕ, A * D = (2 ^ m + 1) / 5 ∧ 1 < A ∧ 1 < D ∧ (¬ A.Prime ∨ ¬ D.Prime) ∧
-        ((s ≠ 3041 ∧ s ≠ 5147 ∧ s ≠ 5323) → ¬ A.Prime ∧ ¬ D.Prime))
+        (bothComposite → ¬ A.Prime ∧ ¬ D.Prime))
     (hEleven : let Y := (1 + 11 ^ n.factorization 11) / 122
       1 < Y ∧ ¬ Y.Prime) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
@@ -46,10 +45,9 @@ theorem core45_small_seed_support_bounds_of_seed_blocks {n b : ℕ}
     let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
     let K := S.filter (fun p => p ∣ X ∨ p ∣ Y)
     T.card ≤ 18 → G.card ≤ 6 →
-      N.card ≤ 1 + K.card ∧ ((m / 2 ≠ 3041 ∧ m / 2 ≠ 5147 ∧ m / 2 ≠ 5323) → N.card ≤ K.card) ∧
+      N.card ≤ 1 + K.card ∧ (bothComposite → N.card ≤ K.card) ∧
         ((G.filter (fun p => p ∣ Y)).card = 1 → ∃ y ∈ S, y ∣ Y) := by
   intro P T S G m e X Y N K hCount hG
-  let s := m / 2
   let E := G.filter (fun p => p ∣ Y)
   obtain ⟨A, D, hBlocksEq, hAOne, hDOne, hOneComposite, hTwoComposite⟩ := hBlocks
   change A * D = X at hBlocksEq
@@ -85,7 +83,6 @@ theorem core45_small_seed_support_bounds_of_seed_blocks {n b : ℕ}
     1 + (S.filter (fun p => p ∣ A * D * Y)).card at hFive
   refine ⟨by omega, ?_, ?_⟩
   · intro hsGood
-    change s ≠ 3041 ∧ s ≠ 5147 ∧ s ≠ 5323 at hsGood
     obtain ⟨hNA, hND⟩ := hTwoComposite hsGood
     have hSix : (G.filter (fun p => ¬ p ∣ A * D * Y)).card ≤
         (S.filter (fun p => p ∣ A * D * Y)).card :=
@@ -103,6 +100,33 @@ theorem core45_small_seed_support_bounds_of_seed_blocks {n b : ℕ}
         (s := T.filter (fun p => p ∣ Y)) (fun p => 10 ^ 45 < p)
     obtain ⟨y, hy⟩ := Finset.card_pos.mp (by omega : 0 < (S.filter (fun p => p ∣ Y)).card)
     exact ⟨y, (Finset.mem_filter.mp hy).1, (Finset.mem_filter.mp hy).2⟩
+
+/-- The original three exceptional binary half-indices use the weaker support bound. -/
+theorem core45_small_seed_support_bounds_of_seed_blocks {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hBlocks : let m := padicValNat 2 n
+      let s := m / 2
+      ∃ A D : ℕ, A * D = (2 ^ m + 1) / 5 ∧ 1 < A ∧ 1 < D ∧ (¬ A.Prime ∨ ¬ D.Prime) ∧
+        ((s ≠ 3041 ∧ s ≠ 5147 ∧ s ≠ 5323) → ¬ A.Prime ∧ ¬ D.Prime))
+    (hEleven : let Y := (1 + 11 ^ n.factorization 11) / 122
+      1 < Y ∧ ¬ Y.Prime) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let X := (2 ^ m + 1) / 5
+    let Y := (1 + 11 ^ e) / 122
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let K := S.filter (fun p => p ∣ X ∨ p ∣ Y)
+    T.card ≤ 18 → G.card ≤ 6 →
+      N.card ≤ 1 + K.card ∧ ((m / 2 ≠ 3041 ∧ m / 2 ≠ 5147 ∧ m / 2 ≠ 5323) → N.card ≤ K.card) ∧
+        ((G.filter (fun p => p ∣ Y)).card = 1 → ∃ y ∈ S, y ∣ Y) := by
+  exact core45_small_seed_support_bounds_of_seed_blocks_if h hS hm4 he4 hb hCore hBlocks hEleven
 
 /-- The checked binary blocks and a composite eleven seed bound the
    number of large primes outside the seeds by the small seed support. -/
@@ -204,6 +228,7 @@ theorem core45_small_seed_counts_of_three_large_nonseeds_at_2894 {n b : ℕ}
   change (m / 2 ≠ 3041 ∧ m / 2 ≠ 5147 ∧ m / 2 ≠ 5323) → N.card ≤ K.card at hStrong
   exact ⟨by omega, fun hs => hN ▸ hStrong hs, hEleven hE⟩
 
+#print axioms core45_small_seed_support_bounds_of_seed_blocks_if
 #print axioms core45_small_seed_support_bounds_of_seed_blocks
 #print axioms core45_small_seed_support_bounds_of_composite_eleven
 #print axioms core45_small_seed_support_bounds_at_2894
