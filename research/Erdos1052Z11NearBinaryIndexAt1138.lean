@@ -49,7 +49,9 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 10000000
 set_option exponentiation.threshold 5000
 
-private theorem near_eight_small_exterior_catalog {n b c : ℕ}
+/-- With six large exteriors, eight small exteriors including the close prime
+lie below the seventh cutoff and have total binary successor weight at most 569. -/
+theorem near_eight_small_exterior_catalog_with_close_and_cut {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -59,7 +61,8 @@ private theorem near_eight_small_exterior_catalog {n b c : ℕ}
     let T := P \ coreWith2179742219647188991 b
     let S := T.filter (fun p => p ≤ 10 ^ 45)
     let G := T.filter (fun p => 10 ^ 45 < p)
-    T.card ≤ 20 → G.card = 6 → ∃ U ⊆ S, U.card = 8 ∧
+    T.card ≤ 20 → G.card = 6 → ∃ U ⊆ S, U.card = 8 ∧ c ∈ U ∧
+        (∀ p ∈ U, p < 1191 * 10 ^ 27) ∧
         (∀ p ∈ U, p ∈ closePrimes ∨ p ∈ nearNinePrimeList) ∧
         (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 569 := by
   intro P T S G hCount hG
@@ -102,8 +105,12 @@ private theorem near_eight_small_exterior_catalog {n b c : ℕ}
   have hvCat := near_eighth_candidate_mem_of_catalogued_minimum
     hP hBalance hm4 he4 hb hc hD hV hCatV hvNext hvLeast hvLo hvHi
   have hvWeight := near_seven_weight_le_91 hvCat
-  refine ⟨insert v A, Finset.insert_subset hvS hAS, ?_, ?_, ?_⟩
+  refine ⟨insert v A, Finset.insert_subset hvS hAS, ?_, Finset.mem_insert_of_mem hcA, ?_, ?_, ?_⟩
   · rw [Finset.card_insert_of_notMem hvNotA, hACard]
+  · intro p hp
+    rcases Finset.mem_insert.mp hp with rfl | hpA
+    · exact hvHi
+    · exact (hAHi p hpA).trans (by decide +kernel)
   · intro p hp
     rcases Finset.mem_insert.mp hp with rfl | hpA
     · exact Or.inr (near_eight_prime_list_subset_nine p (near_seven_prime_list_subset_eight p hvCat))
@@ -113,6 +120,24 @@ private theorem near_eight_small_exterior_catalog {n b c : ℕ}
           (near_seven_prime_list_subset_eight p (near_six_prime_list_subset_seven p hpSix)))
   · rw [Finset.sum_insert hvNotA]
     omega
+
+private theorem near_eight_small_exterior_catalog {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 20 → G.card = 6 → ∃ U ⊆ S, U.card = 8 ∧
+        (∀ p ∈ U, p ∈ closePrimes ∨ p ∈ nearNinePrimeList) ∧
+        (∑ p ∈ U, padicValNat 2 (p + 1)) ≤ 569 := by
+  intro P T S G hCount hG
+  obtain ⟨U, hUS, hCard, _, _, hCatalog, hWeight⟩ :=
+    near_eight_small_exterior_catalog_with_close_and_cut h hS hm4 he4 hb hCore hc hcD hCount hG
+  exact ⟨U, hUS, hCard, hCatalog, hWeight⟩
 
 private theorem binary_half_mem_prior_catalog {s : ℕ} (hs : s ∈ nearEighteenBinaryHalfIndices)
     (hHi : s ≤ 3829) (hNe : s ≠ 3041) : s ∈ binaryHalvesThrough1294 := by
@@ -324,6 +349,7 @@ theorem core45_near_binary_half_mem_of_eleven_cluster_at_1138 {n b c : ℕ}
   rw [← hChecked]
   exact List.mem_filter.mpr ⟨hs, decide_eq_true hHi⟩
 
+#print axioms near_eight_small_exterior_catalog_with_close_and_cut
 #print axioms core45_near_six_large_small_weight_le_1019_at_1138
 #print axioms core45_near_six_large_small_weight_le_1030_at_1138
 #print axioms near_binary_half_counts_at_1138

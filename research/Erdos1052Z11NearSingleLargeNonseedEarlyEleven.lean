@@ -27,7 +27,7 @@ open private near_eight_small_exterior_catalog from Erdos1052Z11NearBinaryIndexA
 open OMA.Erdos1052Z11ExteriorBinaryBudget (binary_weight_of_even_seed)
 open OMA.Erdos1052Z11Core45SeedSmallOrders (five_dvd_binary_seed)
 open private successorGapCheck impossible_of_gap_check from Erdos1052Z11LowElevenSuccessorWeight
-open private checked_mixed_half_indices from Erdos1052Z11SixLargeMiddleElevenThreeNonseeds
+open private eleven_successor_weight_le_3798 from Erdos1052Z11FarSingleLargeNonseedEarlyEleven
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
 open private small_card_le_fourteen from Erdos1052Z11SixLargeAtTwentyExponents
 
@@ -35,9 +35,9 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 9000000
 set_option exponentiation.threshold 10000
 
-/-- One large prime outside both seeds forces an impossible binary weight
-at eleven exponent 2122 in a close profile. -/
-theorem core45_near_single_large_nonseed_eleven_ne_2122 {n b c : ℕ}
+/-- In the two early eleven cases, the unique large prime outside both
+seeds forces a short binary index and a lower bound on the small weight. -/
+theorem core45_near_single_large_nonseed_early_weight {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -45,14 +45,15 @@ theorem core45_near_single_large_nonseed_eleven_ne_2122 {n b c : ℕ}
     (hc : c ∈ closePrimes) (hcD : c ∣ n) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
     let G := T.filter (fun p => 10 ^ 45 < p)
     let m := padicValNat 2 n
     let e := n.factorization 11
     let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
-    T.card ≤ 20 → G.card = 6 → N.card = 1 → e ≠ 2122 := by
-  intro P T G m e N hCount hG hOne he
-  let S := T.filter (fun p => p ≤ 10 ^ 45)
-  let X := (2 ^ m + 1) / 5
+    T.card ≤ 20 → G.card = 6 → N.card = 1 → (e = 2122 ∨ e = 2194) →
+      (m / 2 = 2657 ∨ m / 2 = 2659) ∧
+      (if e = 2122 then 1258 else 1132) ≤ (∑ p ∈ S, padicValNat 2 (p + 1)) := by
+  intro P T S G m e N hCount hG hOne he
   let w (p : ℕ) := padicValNat 2 (p + 1)
   let s := m / 2
   change m % 4 = 2 at hm4
@@ -62,7 +63,7 @@ theorem core45_near_single_large_nonseed_eleven_ne_2122 {n b c : ℕ}
   have hVal := core45_exterior_binary_weight_split h hS hm4 he4 hb hCore
   change m = (∑ p ∈ S, w p) + (G.card - N.card) + (∑ p ∈ N, w p) + 379 at hVal
   rw [hG, hOne, hSingleton, Finset.sum_singleton] at hVal
-  obtain ⟨U, hUS, hUCard, hCatalog, hUW⟩ :=
+  obtain ⟨U, hUS, hUCard, _, hUW⟩ :=
     near_eight_small_exterior_catalog h hS hm4 he4 hb hCore hc hcD hCount hG
   change U ⊆ S at hUS
   have hSCard : S.card ≤ 14 := small_card_le_fourteen hCount hG
@@ -89,21 +90,61 @@ theorem core45_near_single_large_nonseed_eleven_ne_2122 {n b c : ℕ}
     omega
   obtain ⟨d, hd⟩ := hySeed
   have hdY : d * y = 1 + 11 ^ e := by rw [hd, Nat.mul_comm]
-  have hrW : w r ≤ 3672 := by
-    by_contra! hWeight
-    have hCheck : successorGapCheck e 3672 3671 = true := by rw [he]; decide +kernel
-    exact impossible_of_gap_check hCheck hyPrime.pos hdY hDiv
-      ((pow_dvd_pow 2 (show 3673 ≤ w r by omega)).trans pow_padicValNat_dvd)
-  have hsHi : s ≤ 2733 := by omega
+  have hrW : w r ≤ 3798 := eleven_successor_weight_le_3798 he hyPrime.pos hdY hDiv
+  have hsHi : s ≤ 2767 := by omega
   have hsMem := (core45_binary_half_mem_below_109631 h hS hm4 he4 hb hCore
     (show m ≤ 109630 by omega)).1
-  have hsSmall : s ∈ nearEighteenBinaryHalfIndices.filter (fun i => decide (2657 ≤ i ∧ i ≤ 2733)) :=
+  have hsSmall : s ∈ nearEighteenBinaryHalfIndices.filter (fun i => decide (2657 ≤ i ∧ i ≤ 2767)) :=
     List.mem_filter.mpr ⟨hsMem, decide_eq_true ⟨hsLo, hsHi⟩⟩
-  rw [checked_mixed_half_indices] at hsSmall
-  have hsTable : s ∈ binaryHalvesThrough1294 :=
-    of_decide_eq_true (List.all_eq_true.mp
-      (by decide +kernel : ([2657,2659] : List ℕ).all (fun i => decide (i ∈ binaryHalvesThrough1294)) = true)
-      s hsSmall)
+  rw [show nearEighteenBinaryHalfIndices.filter (fun i => decide (2657 ≤ i ∧ i ≤ 2767)) =
+    [2657,2659] by decide +kernel] at hsSmall
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hsSmall
+  refine ⟨hsSmall, ?_⟩
+  change (if e = 2122 then 1258 else 1132) ≤ (∑ p ∈ S, w p)
+  split
+  · rename_i heEq
+    have hrW' : w r ≤ 3672 := by
+      by_contra! hWeight
+      have hCheck : successorGapCheck e 3672 3671 = true := by rw [heEq]; decide +kernel
+      exact impossible_of_gap_check hCheck hyPrime.pos hdY hDiv
+        ((pow_dvd_pow 2 (show 3673 ≤ w r by omega)).trans pow_padicValNat_dvd)
+    omega
+  · omega
+
+/-- One large prime outside both seeds forces an impossible binary weight
+at eleven exponent 2122 in a close profile. -/
+theorem core45_near_single_large_nonseed_eleven_ne_2122 {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    T.card ≤ 20 → G.card = 6 → N.card = 1 → e ≠ 2122 := by
+  intro P T G m e N hCount hG hOne he
+  let S := T.filter (fun p => p ≤ 10 ^ 45)
+  let X := (2 ^ m + 1) / 5
+  let w (p : ℕ) := padicValNat 2 (p + 1)
+  let s := m / 2
+  change m % 4 = 2 at hm4
+  change e % 4 = 2 at he4
+  obtain ⟨hsSmall, hLower⟩ := core45_near_single_large_nonseed_early_weight
+    h hS hm4 he4 hb hCore hc hcD hCount hG hOne (Or.inl he)
+  change (if e = 2122 then 1258 else 1132) ≤ (∑ p ∈ S, w p) at hLower
+  rw [if_pos he] at hLower
+  have hsTable : s ∈ binaryHalvesThrough1294 := by
+    change s = 2657 ∨ s = 2659 at hsSmall
+    rcases hsSmall with hEq | hEq <;> rw [hEq] <;> decide +kernel
+  have hSCard : S.card ≤ 14 := small_card_le_fourteen hCount hG
+  obtain ⟨U, hUS, hUCard, hCatalog, hUW⟩ :=
+    near_eight_small_exterior_catalog h hS hm4 he4 hb hCore hc hcD hCount hG
+  obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
+  have hsEq : s = m / 2 := rfl
   obtain ⟨x, hxS, hxX⟩ := core45_small_binary_seed_prime_of_early_halves h hS hm4 he4 hb hCore
     hCount hG hsTable
   have hXP : x ∈ P := (Finset.mem_sdiff.mp (Finset.mem_filter.mp hxS).1).1
@@ -161,6 +202,7 @@ theorem core45_single_large_nonseed_eleven_ge_2194 {n b : ℕ}
     exact (by decide : 2194 ≤ 2362).trans
       (core45_far_single_large_nonseed_eleven_ge_2362 h hS hm4 he4 hb hCore hAbsent hCount hG hOne)
 
+#print axioms core45_near_single_large_nonseed_early_weight
 #print axioms core45_near_single_large_nonseed_eleven_ne_2122
 #print axioms core45_single_large_nonseed_eleven_ge_2194
 

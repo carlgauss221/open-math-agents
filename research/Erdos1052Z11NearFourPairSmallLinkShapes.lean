@@ -68,6 +68,118 @@ private theorem exponent_eq_binary_weight_of_shape {z a j : ℕ} {F P : Finset �
     Nat.factorization_pow_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (Nat.prime_two.coprime_iff_not_dvd.mp hOdd), add_zero]
 
+/-- Given the two successor supports for a small seed link, expose their
+factorizations and the binary weight of the smaller prime. -/
+theorem core45_small_seed_link_shapes_of_factors {n b c r x : ℕ} {U : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let K := S.filter (fun p => p ∣ (2 ^ m + 1) / 5 ∨ p ∣ (1 + 11 ^ e) / 122)
+    let R := S \ U
+    U ⊆ S → c ∈ U → (∀ p ∈ U, p < 1191 * 10 ^ 27) →
+    (∀ p ∈ U, p ∈ closePrimes ∨ p ∈ nearNinePrimeList) →
+    K ⊆ R → r ∈ R \ K → x ∈ K → r ∣ x + 1 →
+    (∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 11 → p ∣ r + 1 → p ∈ C ∪ U) →
+    (∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 11 → p ∣ x + 1 → p ∈ C ∪ insert r U) →
+    ∃ a k j : ℕ, ∃ F H : Finset ℕ, padicValNat 2 (r + 1) = a ∧
+      r + 1 = 2 ^ a * 11 ^ k * (∏ p ∈ F, p) ∧
+      x + 1 = 2 * 11 ^ j * r * (∏ p ∈ H, p) ∧
+      (∀ p ∈ F, p ∈ free b ∨ p ∈ closePrimes ∨ (p ∈ nearNinePrimeList ∧ p < 1191 * 10 ^ 27)) ∧
+      (∀ p ∈ H, p ∈ free b ∨ p ∈ closePrimes ∨ (p ∈ nearNinePrimeList ∧ p < 1191 * 10 ^ 27)) ∧
+      58922351164924629223 ≤ r ∧ r + 1 ≤ (10 ^ 45 + 1) / 2 + 1 ∧ x + 1 ≤ 10 ^ 45 + 1 := by
+  intro P C T S m e K R hUS hcU hUHi hUCat hKR hr hx hrDvd
+    hrFactors hxFactors
+  obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
+  have hST : S ⊆ T := Finset.filter_subset _ _
+  have hSP : S ⊆ P := hST.trans Finset.sdiff_subset
+  have hUP : U ⊆ P := hUS.trans hSP
+  have hRS : R ⊆ S := Finset.sdiff_subset
+  have hP11 : 11 ∉ P := by simp [P]
+  obtain ⟨hrR, hrK⟩ := Finset.mem_sdiff.mp hr
+  have hxR := hKR hx
+  have hrS := hRS hrR
+  have hxS := hRS hxR
+  have hrP := hSP hrS
+  have hxP := hSP hxS
+  obtain ⟨hrPrime, hrTwo⟩ := hP r hrP
+  obtain ⟨hxPrime, hxTwo⟩ := hP x hxP
+  have hxCap : x + 1 ≤ 10 ^ 45 + 1 := Nat.succ_le_succ (Finset.mem_filter.mp hxS).2
+  have hrBound := (two_mul_le hrPrime hrTwo hxPrime hxTwo hrDvd).trans hxCap
+  have hrCap : r + 1 ≤ (10 ^ 45 + 1) / 2 + 1 :=
+    Nat.succ_le_succ ((Nat.le_div_iff_mul_le (by decide : 0 < (2 : ℕ))).mpr
+      (by simpa only [Nat.mul_comm r 2] using hrBound))
+  have hrC : r ∉ C := (Finset.mem_sdiff.mp (hST hrS)).2
+  have hrU : r ∉ U := (Finset.mem_sdiff.mp hrR).2
+  have hrD : r ∈ P \ insert c C := Finset.mem_sdiff.mpr ⟨hrP, fun h =>
+    (Finset.mem_insert.mp h).elim (fun hEq => hrU (hEq.symm ▸ hcU)) hrC⟩
+  obtain ⟨p, _, _, hpMem, hpMin⟩ := near_minimum_cases h hS hm4 he4 hb hCore hc hcD
+  have hrLo := (near_first_candidate_floor hb hc hpMem).trans (hpMin r hrD)
+  change m % 4 = 2 at hm4
+  change e % 4 = 2 at he4
+  have h5 := five_dvd_binary_seed hm4
+  have h122 : 122 ∣ 1 + 11 ^ e := by
+    rw [Nat.add_comm 1]
+    exact (by decide : 122 ∣ (11 : ℕ) ^ (2 * 1) + 1).trans
+      (pow_add_one_dvd_of_odd_index he4 (by decide : Odd 1) (one_dvd _))
+  have hRaw {p : ℕ} (hp : p ∈ K) : p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e :=
+    (Finset.mem_filter.mp hp).2.imp
+      (fun h => h.trans (Nat.div_dvd_of_dvd h5)) (fun h => h.trans (Nat.div_dvd_of_dvd h122))
+  have hrOut : r ∈ P \ (C ∪ U) := Finset.mem_sdiff.mpr ⟨hrP, fun h =>
+    (Finset.mem_union.mp h).elim hrC hrU⟩
+  have hxOut : x ∈ P \ (C ∪ insert r U) := Finset.mem_sdiff.mpr ⟨hxP, fun h => by
+    rcases Finset.mem_union.mp h with hC | hU
+    · exact (Finset.mem_sdiff.mp (hST hxS)).2 hC
+    · exact (Finset.mem_insert.mp hU).elim (fun hEq => hrK (hEq ▸ hx)) (Finset.mem_sdiff.mp hxR).2⟩
+  obtain ⟨a, k, F, hF, hrEq⟩ :=
+    successor_shape_of_exterior_cover hP E hm4 he4 hb hCP hUP hP11 hrOut hrFactors
+  let U' := insert r U
+  have hU'P : U' ⊆ P := Finset.insert_subset hrP hUP
+  obtain ⟨v, j, J, hJ, hxEq⟩ :=
+    successor_shape_of_exterior_cover hP E hm4 he4 hb hCP hU'P hP11 hxOut hxFactors
+  have hFreeP : free b ⊆ P := (free_data b hb).1.trans hCP
+  have hFP := hF.trans (Finset.union_subset hFreeP hUP)
+  have hJP := hJ.trans (Finset.union_subset hFreeP hU'P)
+  have haWeight := exponent_eq_binary_weight_of_shape hP hFP hrEq
+  have hvWeight := exponent_eq_binary_weight_of_shape hP hJP hxEq
+  have hv : v = 1 := hvWeight.symm.trans (by
+    rcases hRaw hx with hB | hE
+    · exact binary_weight_of_even_seed hxPrime hxTwo (by omega : m % 2 = 0) hB
+    · rw [Nat.add_comm 1] at hE
+      exact binary_weight_of_even_seed hxPrime hxTwo (by omega : e % 2 = 0) hE)
+  have hrJ : r ∈ J := by
+    by_contra hrNot
+    have hProd : r.Coprime (∏ p ∈ J, p) := Nat.coprime_prod_right_iff.mpr fun p hp =>
+      (Nat.coprime_primes hrPrime (hP p (hJP hp)).1).mpr (fun hEq => hrNot (hEq.symm ▸ hp))
+    have hEleven := (Nat.coprime_primes hrPrime (by decide : (11 : ℕ).Prime)).mpr
+      (fun hEq => hP11 (hEq ▸ hrP))
+    have hTwo := (Nat.coprime_primes hrPrime Nat.prime_two).mpr hrTwo
+    have hCop := ((hTwo.pow_right v).mul_right (hEleven.pow_right j)).mul_right hProd
+    exact (hrPrime.coprime_iff_not_dvd.mp hCop) (hxEq ▸ hrDvd)
+  let H := J.erase r
+  have hxProduct : x + 1 = 2 * 11 ^ j * r * ∏ p ∈ H, p := by
+    rw [hxEq, hv, pow_one, ← Finset.mul_prod_erase J (fun p => p) hrJ, mul_assoc (2 * 11 ^ j)]
+  have hH : H ⊆ free b ∪ U := by
+    intro p hp
+    obtain ⟨hpNe, hpJ⟩ := Finset.mem_erase.mp hp
+    rcases Finset.mem_union.mp (hJ hpJ) with hpFree | hpU'
+    · exact Finset.mem_union_left _ hpFree
+    · exact Finset.mem_union_right _ ((Finset.mem_insert.mp hpU').resolve_left hpNe)
+  have hAllowed (p : ℕ) (hp : p ∈ free b ∪ U) :
+      p ∈ free b ∨ p ∈ closePrimes ∨ (p ∈ nearNinePrimeList ∧ p < 1191 * 10 ^ 27) := by
+    rcases Finset.mem_union.mp hp with hFree | hPrev
+    · exact Or.inl hFree
+    · exact Or.inr ((hUCat p hPrev).imp_right (fun hNine => ⟨hNine, hUHi p hPrev⟩))
+  exact ⟨a, k, j, F, H, haWeight, hrEq, hxProduct, fun p hp => hAllowed p (hF hp),
+    fun p hp => hAllowed p (hH hp), hrLo, hrCap, hxCap⟩
+
 /-- Saturation determines both successor supports and the exact binary
 valuation of the smaller successor. -/
 theorem core45_saturated_small_seed_link_shapes_and_weight {n b c r x : ℕ} {U : Finset ℕ}
@@ -100,7 +212,6 @@ theorem core45_saturated_small_seed_link_shapes_and_weight {n b c r x : ℕ} {U 
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
   have hST : S ⊆ T := Finset.filter_subset _ _
   have hSP : S ⊆ P := hST.trans Finset.sdiff_subset
-  have hUP : U ⊆ P := hUS.trans hSP
   have hRS : R ⊆ S := Finset.sdiff_subset
   have hRP : R ⊆ P := hRS.trans hSP
   have hP11 : 11 ∉ P := by simp [P]
@@ -110,20 +221,6 @@ theorem core45_saturated_small_seed_link_shapes_and_weight {n b c r x : ℕ} {U 
   have hrS := hRS hrR
   have hxS := hRS hxR
   have hrP := hSP hrS
-  have hxP := hSP hxS
-  obtain ⟨hrPrime, hrTwo⟩ := hP r hrP
-  obtain ⟨hxPrime, hxTwo⟩ := hP x hxP
-  have hxCap : x + 1 ≤ 10 ^ 45 + 1 := Nat.succ_le_succ (Finset.mem_filter.mp hxS).2
-  have hrBound := (two_mul_le hrPrime hrTwo hxPrime hxTwo hrDvd).trans hxCap
-  have hrCap : r + 1 ≤ (10 ^ 45 + 1) / 2 + 1 :=
-    Nat.succ_le_succ ((Nat.le_div_iff_mul_le (by decide : 0 < (2 : ℕ))).mpr
-      (by simpa only [Nat.mul_comm r 2] using hrBound))
-  have hrC : r ∉ C := (Finset.mem_sdiff.mp (hST hrS)).2
-  have hrU : r ∉ U := (Finset.mem_sdiff.mp hrR).2
-  have hrD : r ∈ P \ insert c C := Finset.mem_sdiff.mpr ⟨hrP, fun h =>
-    (Finset.mem_insert.mp h).elim (fun hEq => hrU (hEq.symm ▸ hcU)) hrC⟩
-  obtain ⟨p, _, _, hpMem, hpMin⟩ := near_minimum_cases h hS hm4 he4 hb hCore hc hcD
-  have hrLo := (near_first_candidate_floor hb hc hpMem).trans (hpMin r hrD)
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
   have h5 := five_dvd_binary_seed hm4
@@ -176,53 +273,8 @@ theorem core45_saturated_small_seed_link_shapes_and_weight {n b c r x : ℕ} {U 
     · have hpR := (Finset.mem_sdiff.mp (hOutside hxS hp hp2 hp11 hDiv hpIn)).1
       have hEq := (hdUnique p ⟨hpR, hDiv⟩).trans (hdUnique r ⟨hrR, hrDvd⟩).symm
       exact Finset.mem_union_right _ (Finset.mem_insert.mpr (Or.inl hEq))
-  have hrOut : r ∈ P \ (C ∪ U) := Finset.mem_sdiff.mpr ⟨hrP, fun h =>
-    (Finset.mem_union.mp h).elim hrC hrU⟩
-  have hxOut : x ∈ P \ (C ∪ insert r U) := Finset.mem_sdiff.mpr ⟨hxP, fun h => by
-    rcases Finset.mem_union.mp h with hC | hU
-    · exact (Finset.mem_sdiff.mp (hST hxS)).2 hC
-    · exact (Finset.mem_insert.mp hU).elim (fun hEq => hrK (hEq ▸ hx)) (Finset.mem_sdiff.mp hxR).2⟩
-  obtain ⟨a, k, F, hF, hrEq⟩ :=
-    successor_shape_of_exterior_cover hP E hm4 he4 hb hCP hUP hP11 hrOut hrFactors
-  let U' := insert r U
-  have hU'P : U' ⊆ P := Finset.insert_subset hrP hUP
-  obtain ⟨v, j, J, hJ, hxEq⟩ :=
-    successor_shape_of_exterior_cover hP E hm4 he4 hb hCP hU'P hP11 hxOut hxFactors
-  have hFreeP : free b ⊆ P := (free_data b hb).1.trans hCP
-  have hFP := hF.trans (Finset.union_subset hFreeP hUP)
-  have hJP := hJ.trans (Finset.union_subset hFreeP hU'P)
-  have haWeight := exponent_eq_binary_weight_of_shape hP hFP hrEq
-  have hvWeight := exponent_eq_binary_weight_of_shape hP hJP hxEq
-  have hv : v = 1 := hvWeight.symm.trans (by
-    rcases hRaw hx with hB | hE
-    · exact binary_weight_of_even_seed hxPrime hxTwo (by omega : m % 2 = 0) hB
-    · rw [Nat.add_comm 1] at hE
-      exact binary_weight_of_even_seed hxPrime hxTwo (by omega : e % 2 = 0) hE)
-  have hrJ : r ∈ J := by
-    by_contra hrNot
-    have hProd : r.Coprime (∏ p ∈ J, p) := Nat.coprime_prod_right_iff.mpr fun p hp =>
-      (Nat.coprime_primes hrPrime (hP p (hJP hp)).1).mpr (fun hEq => hrNot (hEq.symm ▸ hp))
-    have hEleven := (Nat.coprime_primes hrPrime (by decide : (11 : ℕ).Prime)).mpr
-      (fun hEq => hP11 (hEq ▸ hrP))
-    have hTwo := (Nat.coprime_primes hrPrime Nat.prime_two).mpr hrTwo
-    have hCop := ((hTwo.pow_right v).mul_right (hEleven.pow_right j)).mul_right hProd
-    exact (hrPrime.coprime_iff_not_dvd.mp hCop) (hxEq ▸ hrDvd)
-  let H := J.erase r
-  have hxProduct : x + 1 = 2 * 11 ^ j * r * ∏ p ∈ H, p := by
-    rw [hxEq, hv, pow_one, ← Finset.mul_prod_erase J (fun p => p) hrJ, mul_assoc (2 * 11 ^ j)]
-  have hH : H ⊆ free b ∪ U := by
-    intro p hp
-    obtain ⟨hpNe, hpJ⟩ := Finset.mem_erase.mp hp
-    rcases Finset.mem_union.mp (hJ hpJ) with hpFree | hpU'
-    · exact Finset.mem_union_left _ hpFree
-    · exact Finset.mem_union_right _ ((Finset.mem_insert.mp hpU').resolve_left hpNe)
-  have hAllowed (p : ℕ) (hp : p ∈ free b ∪ U) :
-      p ∈ free b ∨ p ∈ closePrimes ∨ (p ∈ nearNinePrimeList ∧ p < 1191 * 10 ^ 27) := by
-    rcases Finset.mem_union.mp hp with hFree | hPrev
-    · exact Or.inl hFree
-    · exact Or.inr ((hUCat p hPrev).imp_right (fun hNine => ⟨hNine, hUHi p hPrev⟩))
-  exact ⟨a, k, j, F, H, haWeight, hrEq, hxProduct, fun p hp => hAllowed p (hF hp),
-    fun p hp => hAllowed p (hH hp), hrLo, hrCap, hxCap⟩
+  exact core45_small_seed_link_shapes_of_factors h hS hm4 he4 hb hCore hc hcD
+    hUS hcU hUHi hUCat hKR hr hx hrDvd hrFactors hxFactors
 
 /-- A saturated small seed link has both successors supported on the
 core and the prefix, with the supplier the only additional factor
@@ -259,6 +311,7 @@ theorem core45_saturated_small_seed_link_shapes {n b c r x : ℕ} {U : Finset �
       hUS hcU hUHi hUCat hKR hRCard hSupply hCoverage hr hx hrDvd
   exact ⟨a, k, j, F, H, ha ▸ hWeight, hREq, hXEq, hF, hH, hrLo, hrHi, hxHi⟩
 
+#print axioms core45_small_seed_link_shapes_of_factors
 #print axioms core45_saturated_small_seed_link_shapes_and_weight
 #print axioms core45_saturated_small_seed_link_shapes
 
