@@ -35,6 +35,66 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 9000000
 set_option exponentiation.threshold 10000
 
+/-- A close eight-prime prefix bounds the small successor weight. A small
+binary seed divisor outside the prefix gives a sharper bound. -/
+theorem core45_near_six_large_small_weight_bounds {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let w (p : ℕ) := padicValNat 2 (p + 1)
+    T.card ≤ 20 → G.card = 6 →
+      (∑ p ∈ S, w p) ≤ 1353 ∧
+      (m / 2 ∈ binaryHalvesThrough1294 → (∑ p ∈ S, w p) ≤ 1228) := by
+  intro P T S G m w hCount hG
+  let X := (2 ^ m + 1) / 5
+  let s := m / 2
+  change m % 4 = 2 at hm4
+  obtain ⟨U, hUS, hUCard, hCatalog, hUW⟩ :=
+    near_eight_small_exterior_catalog h hS hm4 he4 hb hCore hc hcD hCount hG
+  change U ⊆ S at hUS
+  have hSCard : S.card ≤ 14 := small_card_le_fourteen hCount hG
+  have hBaseTail := core45_small_subset_binary_weight_le (U := S \ U) h hS hm4 he4 hb hCore
+    (show S \ U ⊆ S from Finset.sdiff_subset)
+  change (∑ p ∈ S \ U, w p) ≤ 126 * (S \ U).card + 28 at hBaseTail
+  rw [Finset.card_sdiff_of_subset hUS, hUCard] at hBaseTail
+  have hBaseSum := Finset.sum_sdiff (f := w) hUS
+  change (∑ p ∈ U, w p) ≤ 569 at hUW
+  have hW : (∑ p ∈ S, w p) ≤ 1353 := by omega
+  refine ⟨hW, ?_⟩
+  intro hsTable
+  obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
+  have hsEq : s = m / 2 := rfl
+  obtain ⟨x, hxS, hxX⟩ := core45_small_binary_seed_prime_of_early_halves h hS hm4 he4 hb hCore
+    hCount hG hsTable
+  have hXP : x ∈ P := (Finset.mem_sdiff.mp (Finset.mem_filter.mp hxS).1).1
+  obtain ⟨hxPrime, hxTwo⟩ := hP x hXP
+  have hxOutside : x ∉ U := by
+    intro hxU
+    have hNo := near_prefix_prime_not_dvd_binary_through_1294 (hCatalog x hxU) hsTable hxPrime
+    rw [show 2 * s = m by omega] at hNo
+    exact hNo hxX
+  have hxW : w x = 1 := binary_weight_of_even_seed hxPrime hxTwo (by omega : m % 2 = 0)
+    (hxX.trans (Nat.div_dvd_of_dvd (five_dvd_binary_seed hm4)))
+  let V := insert x U
+  have hVS : V ⊆ S := Finset.insert_subset hxS hUS
+  have hVCard : V.card = 9 := by rw [show V = insert x U from rfl, Finset.card_insert_of_notMem hxOutside, hUCard]
+  have hVW : (∑ p ∈ V, w p) ≤ 570 := by
+    rw [show V = insert x U from rfl, Finset.sum_insert hxOutside, hxW]
+    exact Nat.add_le_add_left hUW 1
+  have hR := core45_small_subset_binary_weight_le (U := S \ V) h hS hm4 he4 hb hCore
+    (show S \ V ⊆ S from Finset.sdiff_subset)
+  change (∑ p ∈ S \ V, w p) ≤ 126 * (S \ V).card + 28 at hR
+  rw [Finset.card_sdiff_of_subset hVS, hVCard] at hR
+  have hTotal := Finset.sum_sdiff (f := w) hVS
+  omega
+
 /-- In the two early eleven cases, the unique large prime outside both
 seeds forces a short binary index and a lower bound on the small weight. -/
 theorem core45_near_single_large_nonseed_early_weight {n b c : ℕ}
@@ -63,17 +123,8 @@ theorem core45_near_single_large_nonseed_early_weight {n b c : ℕ}
   have hVal := core45_exterior_binary_weight_split h hS hm4 he4 hb hCore
   change m = (∑ p ∈ S, w p) + (G.card - N.card) + (∑ p ∈ N, w p) + 379 at hVal
   rw [hG, hOne, hSingleton, Finset.sum_singleton] at hVal
-  obtain ⟨U, hUS, hUCard, _, hUW⟩ :=
-    near_eight_small_exterior_catalog h hS hm4 he4 hb hCore hc hcD hCount hG
-  change U ⊆ S at hUS
-  have hSCard : S.card ≤ 14 := small_card_le_fourteen hCount hG
-  have hBaseTail := core45_small_subset_binary_weight_le (U := S \ U) h hS hm4 he4 hb hCore
-    (show S \ U ⊆ S from Finset.sdiff_subset)
-  change (∑ p ∈ S \ U, w p) ≤ 126 * (S \ U).card + 28 at hBaseTail
-  rw [Finset.card_sdiff_of_subset hUS, hUCard] at hBaseTail
-  have hBaseSum := Finset.sum_sdiff (f := w) hUS
-  change (∑ p ∈ U, w p) ≤ 569 at hUW
-  have hW : (∑ p ∈ S, w p) ≤ 1353 := by omega
+  have hW := (core45_near_six_large_small_weight_bounds h hS hm4 he4 hb hCore hc hcD hCount hG).1
+  change (∑ p ∈ S, w p) ≤ 1353 at hW
   have hsLo : 2657 ≤ s := core45_binary_half_ge_2657 h hS hm4 he4 hb hCore
   have hsEq : s = m / 2 := rfl
   obtain ⟨y, hyG, hyAfter, hDiv⟩ := core45_large_nonseed_has_successor_supplier h hS hb hCore hrN
@@ -128,7 +179,6 @@ theorem core45_near_single_large_nonseed_eleven_ne_2122 {n b c : ℕ}
     T.card ≤ 20 → G.card = 6 → N.card = 1 → e ≠ 2122 := by
   intro P T G m e N hCount hG hOne he
   let S := T.filter (fun p => p ≤ 10 ^ 45)
-  let X := (2 ^ m + 1) / 5
   let w (p : ℕ) := padicValNat 2 (p + 1)
   let s := m / 2
   change m % 4 = 2 at hm4
@@ -140,33 +190,9 @@ theorem core45_near_single_large_nonseed_eleven_ne_2122 {n b c : ℕ}
   have hsTable : s ∈ binaryHalvesThrough1294 := by
     change s = 2657 ∨ s = 2659 at hsSmall
     rcases hsSmall with hEq | hEq <;> rw [hEq] <;> decide +kernel
-  have hSCard : S.card ≤ 14 := small_card_le_fourteen hCount hG
-  obtain ⟨U, hUS, hUCard, hCatalog, hUW⟩ :=
-    near_eight_small_exterior_catalog h hS hm4 he4 hb hCore hc hcD hCount hG
-  obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
-  have hsEq : s = m / 2 := rfl
-  obtain ⟨x, hxS, hxX⟩ := core45_small_binary_seed_prime_of_early_halves h hS hm4 he4 hb hCore
-    hCount hG hsTable
-  have hXP : x ∈ P := (Finset.mem_sdiff.mp (Finset.mem_filter.mp hxS).1).1
-  obtain ⟨hxPrime, hxTwo⟩ := hP x hXP
-  have hxOutside : x ∉ U := by
-    intro hxU
-    have hNo := near_prefix_prime_not_dvd_binary_through_1294 (hCatalog x hxU) hsTable hxPrime
-    rw [show 2 * s = m by omega] at hNo
-    exact hNo hxX
-  have hxW : w x = 1 := binary_weight_of_even_seed hxPrime hxTwo (by omega : m % 2 = 0)
-    (hxX.trans (Nat.div_dvd_of_dvd (five_dvd_binary_seed hm4)))
-  let V := insert x U
-  have hVS : V ⊆ S := Finset.insert_subset hxS hUS
-  have hVCard : V.card = 9 := by rw [show V = insert x U from rfl, Finset.card_insert_of_notMem hxOutside, hUCard]
-  have hVW : (∑ p ∈ V, w p) ≤ 570 := by
-    rw [show V = insert x U from rfl, Finset.sum_insert hxOutside, hxW]
-    exact Nat.add_le_add_left hUW 1
-  have hR := core45_small_subset_binary_weight_le (U := S \ V) h hS hm4 he4 hb hCore
-    (show S \ V ⊆ S from Finset.sdiff_subset)
-  change (∑ p ∈ S \ V, w p) ≤ 126 * (S \ V).card + 28 at hR
-  rw [Finset.card_sdiff_of_subset hVS, hVCard] at hR
-  have hTotal := Finset.sum_sdiff (f := w) hVS
+  have hUpper := (core45_near_six_large_small_weight_bounds h hS hm4 he4 hb hCore hc hcD
+    hCount hG).2 hsTable
+  change (∑ p ∈ S, w p) ≤ 1228 at hUpper
   omega
 
 /-- In either profile, one large prime outside both seeds forces eleven
@@ -202,6 +228,7 @@ theorem core45_single_large_nonseed_eleven_ge_2194 {n b : ℕ}
     exact (by decide : 2194 ≤ 2362).trans
       (core45_far_single_large_nonseed_eleven_ge_2362 h hS hm4 he4 hb hCore hAbsent hCount hG hOne)
 
+#print axioms core45_near_six_large_small_weight_bounds
 #print axioms core45_near_single_large_nonseed_early_weight
 #print axioms core45_near_single_large_nonseed_eleven_ne_2122
 #print axioms core45_single_large_nonseed_eleven_ge_2194
