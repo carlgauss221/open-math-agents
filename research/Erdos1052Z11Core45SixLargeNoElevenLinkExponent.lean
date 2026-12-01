@@ -23,11 +23,11 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 9000000
 set_option exponentiation.threshold 1500
 
-private theorem eleven_power_le_of_cofactors {e y j d A M k : ℕ}
-    (hy : 2 ≤ y) (hdPos : 0 < d) (hd : d ≤ 10 ^ (45 * k)) (hProd : d * A ≤ M)
+private theorem eleven_successor_power_of_cofactors {e y j d A M : ℕ}
+    (hy : 2 ≤ y) (hdPos : 0 < d) (hProd : d * A ≤ M)
     (hSeed : 122 * (d * y) = 1 + 11 ^ e)
     (hDvd : (11 : ℕ) ^ j ∣ y + 1) (hSucc : y + 1 ≤ 2 * 11 ^ j * (10 ^ 194 * A)) :
-    (11 : ℕ) ^ e ≤ 244 * 123 * 10 ^ 194 * M * 10 ^ (45 * k) := by
+    (11 : ℕ) ^ j ∣ 1 + 122 * d ∧ 11 ^ e ≤ 244 * 11 ^ j * 10 ^ 194 * M := by
   let K := 1 + 122 * d
   have hKPos : 0 < K := by simp [K]
   have hKSmall : K < 11 ^ e := by
@@ -47,24 +47,19 @@ private theorem eleven_power_le_of_cofactors {e y j d A M k : ℕ}
     have hDvdK := (Nat.dvd_add_iff_right (dvd_refl ((11 : ℕ) ^ e))).mpr hDvdE
     exact hKSmall.not_ge (Nat.le_of_dvd hKPos hDvdK)
   have hDvdK := (Nat.dvd_add_iff_right (pow_dvd_pow 11 hj)).mpr hPowDvd
-  have hKBound : K ≤ 123 * 10 ^ (45 * k) := by
-    have hUnit : 1 ≤ (10 : ℕ) ^ (45 * k) := Nat.pow_pos (by decide)
-    calc
-      _ ≤ 1 + 122 * 10 ^ (45 * k) := Nat.add_le_add_left (Nat.mul_le_mul_left _ hd) _
-      _ ≤ _ := by omega
-  have hPower := (Nat.le_of_dvd hKPos hDvdK).trans hKBound
+  refine ⟨hDvdK, ?_⟩
   calc
     _ ≤ 11 ^ e + K := Nat.le_add_right _ _
     _ = (122 * d) * (y + 1) := hIdentity
     _ ≤ (122 * d) * (2 * 11 ^ j * (10 ^ 194 * A)) := Nat.mul_le_mul_left _ hSucc
     _ = (122 * 2) * 11 ^ j * (10 ^ 194 * (d * A)) := by ac_rfl
-    _ ≤ 244 * (123 * 10 ^ (45 * k)) * (10 ^ 194 * M) :=
-      Nat.mul_le_mul (Nat.mul_le_mul_left _ hPower) (Nat.mul_le_mul_left _ hProd)
+    _ ≤ 244 * 11 ^ j * (10 ^ 194 * M) :=
+      Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hProd)
     _ = _ := by ac_rfl
 
 /-- If the unique large eleven factor has no large successor divisor, its
 small seed factors are excluded from the allowed successor support. -/
-theorem core45_eleven_power_le_of_single_large_factor_without_link {n b M : ℕ}
+theorem core45_eleven_successor_power_constraints_without_link {n b M : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -80,7 +75,9 @@ theorem core45_eleven_power_le_of_single_large_factor_without_link {n b M : ℕ}
     let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
     let U := S.filter (fun p => p ∣ Y)
     E.card = 1 → (∀ r ∈ N, ∀ y ∈ E, ¬ r ∣ y + 1) →
-      (∏ p ∈ S, p) ≤ M → (11 : ℕ) ^ e ≤ 244 * 123 * 10 ^ 194 * M * 10 ^ (45 * U.card) := by
+      (∏ p ∈ S, p) ≤ M →
+      let d := ∏ p ∈ U, p
+      d ∣ Y ∧ ∃ j, (11 : ℕ) ^ j ∣ 1 + 122 * d ∧ 11 ^ e ≤ 244 * 11 ^ j * 10 ^ 194 * M := by
   intro P T S G m e Y E N U hE hNoLink hSProd
   obtain ⟨y, hSingle⟩ := Finset.card_eq_one.mp hE
   have hyE : y ∈ E := hSingle.symm ▸ Finset.mem_singleton_self y
@@ -135,16 +132,51 @@ theorem core45_eleven_power_le_of_single_large_factor_without_link {n b M : ℕ}
   obtain ⟨j, hj, hBound⟩ := core45_seed_successor_shape_bound h hS hm4 he4 hb hCore
     hyT (Or.inr hyRaw) (Finset.sdiff_subset.trans hST) hyOut hSupport
   have hUPos : 0 < ∏ p ∈ U, p := Finset.prod_pos fun p hp => (hP p (hTP (hST (hUS hp)))).1.pos
-  have hUProd : (∏ p ∈ U, p) ≤ 10 ^ (45 * U.card) := calc
-    _ ≤ ∏ _p ∈ U, (10 : ℕ) ^ 45 := Finset.prod_le_prod' fun p hp => (Finset.mem_filter.mp (hUS hp)).2
-    _ = _ := by rw [Finset.prod_const, ← pow_mul]
   have hJoint : (∏ p ∈ U, p) * (∏ p ∈ S \ U, p) ≤ M := by
     rw [Nat.mul_comm, Finset.prod_sdiff hUS]
     exact hSProd
   have hSeed : 122 * ((∏ p ∈ U, p) * y) = 1 + 11 ^ e := by
     rw [hYProd]
     exact Nat.mul_div_cancel' h122
-  exact eleven_power_le_of_cofactors (hP y hyP).1.two_le hUPos hUProd hJoint hSeed hj hBound
+  exact ⟨⟨y, hYProd.symm⟩, j, eleven_successor_power_of_cofactors
+    (hP y hyP).1.two_le hUPos hJoint hSeed hj hBound⟩
+
+theorem core45_eleven_power_le_of_single_large_factor_without_link {n b M : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let Y := (1 + 11 ^ e) / 122
+    let E := G.filter (fun p => p ∣ Y)
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let U := S.filter (fun p => p ∣ Y)
+    E.card = 1 → (∀ r ∈ N, ∀ y ∈ E, ¬ r ∣ y + 1) →
+      (∏ p ∈ S, p) ≤ M → (11 : ℕ) ^ e ≤ 244 * 123 * 10 ^ 194 * M * 10 ^ (45 * U.card) := by
+  intro P T S G m e Y E N U hE hNoLink hSProd
+  obtain ⟨_, j, hj, hBound⟩ := core45_eleven_successor_power_constraints_without_link
+    h hS hm4 he4 hb hCore hE hNoLink hSProd
+  have hUS : U ⊆ S := Finset.filter_subset _ _
+  have hUProd : (∏ p ∈ U, p) ≤ 10 ^ (45 * U.card) := calc
+    _ ≤ ∏ _p ∈ U, (10 : ℕ) ^ 45 := Finset.prod_le_prod' fun p hp => (Finset.mem_filter.mp (hUS hp)).2
+    _ = _ := by rw [Finset.prod_const, ← pow_mul]
+  have hPower : (11 : ℕ) ^ j ≤ 123 * 10 ^ (45 * U.card) := calc
+    _ ≤ 1 + 122 * (∏ p ∈ U, p) := Nat.le_of_dvd (by omega) hj
+    _ ≤ 1 + 122 * 10 ^ (45 * U.card) :=
+      Nat.add_le_add_left (Nat.mul_le_mul_left _ hUProd) _
+    _ ≤ _ := by
+      have hUnit : 1 ≤ (10 : ℕ) ^ (45 * U.card) := Nat.pow_pos (by decide)
+      omega
+  calc
+    _ ≤ 244 * 11 ^ j * 10 ^ 194 * M := hBound
+    _ ≤ 244 * (123 * 10 ^ (45 * U.card)) * 10 ^ 194 * M :=
+      Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hPower))
+    _ = _ := by ac_rfl
 
 theorem core45_eleven_exponent_le_974_of_single_large_factor_without_link {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
@@ -210,6 +242,7 @@ theorem core45_six_large_eleven_exponent_le_974_of_no_eleven_link {n b : ℕ}
   exact core45_eleven_exponent_le_974_of_single_large_factor_without_link
     h hS hm4 he4 hb hCore hE hNoLink hProd hU
 
+#print axioms core45_eleven_successor_power_constraints_without_link
 #print axioms core45_eleven_power_le_of_single_large_factor_without_link
 #print axioms core45_eleven_exponent_le_974_of_single_large_factor_without_link
 #print axioms core45_six_large_eleven_exponent_le_974_of_no_eleven_link
