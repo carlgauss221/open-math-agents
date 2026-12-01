@@ -19,7 +19,7 @@ open OMA.Erdos1052Z11GeneralSupplierObstructions (two_nonseed_chain_exceeds_boun
 open OMA.Erdos1052Z11ShortElevenChainResidue (no_terminal_of_chain_of_residue)
 open OMA.Erdos1052Z11SixLargeElevenSupplier (ShortSuccessorChain)
 open OMA.Erdos1052Z11TwoNonseedSupplierShapes (one_or_two_nonseed_supplier_shapes)
-open OMA.Erdos1052Z11EarlyTwoNonseedResidueChecks (early_two_nonseed_residues early_two_nonseed_exponent_caps)
+open OMA.Erdos1052Z11EarlyTwoNonseedResidueChecks (early_two_nonseed_exponent_caps)
 open OMA.Erdos1052Z11DoubleSupplierResidues (no_double_supplier_of_residues)
 open OMA.Erdos1052Z11DistinctDoubleSupplierResidues (no_distinct_double_supplier_of_residues)
 open OMA.Erdos1052Z11SixLargeSupportCountsOfThreeNonseeds (core45_six_large_support_counts_of_three_nonseeds)
@@ -29,23 +29,32 @@ set_option maxRecDepth 18000
 set_option maxHeartbeats 9500000
 set_option exponentiation.threshold 4600
 
-/-- The same two-supplier obstructions apply whenever the total binary
-weight outside the large nonseeds fits the given budget. -/
-theorem core45_three_large_nonseeds_of_weight_budget_through1294 {n b M : ℕ}
+private theorem early_two_nonseed_extended_residues {e : ℕ}
+    (he : e = 1138 ∨ e = 1214 ∨ e = 1294) :
+    let Y : ℕ := (1 + 11 ^ e) / 122
+    64 * Y ≤ 2 ^ (3468 + 1010) ∧
+      2 ^ 1010 < Y % 2 ^ 1200 ∧ Y % 2 ^ 1200 + 2 ^ 1010 < 2 ^ 1200 := by
+  rcases he with rfl | rfl | rfl <;> decide +kernel
+
+/-- The same two-supplier residue obstructions apply with a small-weight
+budget and a separate exclusion of mixed binary and eleven suppliers. -/
+theorem core45_three_large_nonseeds_of_mixed_bound_through1294 {n b M : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
     (heCases : n.factorization 11 = 1138 ∨ n.factorization 11 = 1214 ∨
-      n.factorization 11 = 1294) (hOffset : M ≤ 1662)
-    (hMargin : M + 3598 ≤ padicValNat 2 n) :
+      n.factorization 11 = 1294) (hOffset : M ≤ 1846)
+    (hMargin : M + 3468 ≤ padicValNat 2 n) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     let G := T.filter (fun p => 10 ^ 45 < p)
     let N := G.filter (fun p => (¬ p ∣ 2 ^ padicValNat 2 n + 1) ∧
       (¬ p ∣ 1 + 11 ^ n.factorization 11))
     N.Nonempty → N.card ≤ 3 →
-      padicValNat 2 n ≤ M + (∑ p ∈ N, padicValNat 2 (p + 1)) → N.card = 3 := by
+      padicValNat 2 n ≤ M + (∑ p ∈ N, padicValNat 2 (p + 1)) →
+      ((∑ p ∈ N, padicValNat 2 (p + 1)) ≤ padicValNat 2 n / 4 + 2254 → False) →
+      N.card = 3 := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let T := P \ coreWith2179742219647188991 b
   let G := T.filter (fun p => 10 ^ 45 < p)
@@ -56,10 +65,11 @@ theorem core45_three_large_nonseeds_of_weight_budget_through1294 {n b M : ℕ}
   let w := fun p : ℕ => padicValNat 2 (p + 1)
   let dB := m / 4 + 6
   let loss := m / 3 - (dB + 1)
-  change N.Nonempty → N.card ≤ 3 → m ≤ M + (∑ p ∈ N, w p) → N.card = 3
+  change N.Nonempty → N.card ≤ 3 → m ≤ M + (∑ p ∈ N, w p) →
+    ((∑ p ∈ N, w p) ≤ m / 4 + 2254 → False) → N.card = 3
   change e = 1138 ∨ e = 1214 ∨ e = 1294 at heCases
-  change M + 3598 ≤ m at hMargin
-  intro hNonempty hNCard hBudget
+  change M + 3468 ≤ m at hMargin
+  intro hNonempty hNCard hBudget hMixed
   have hmLo : 5006 ≤ m :=
     (core45_binary_5006_and_half_prime_or_ge_12530018 h hS hm4 he4 hb hCore).1
   have hGate : 12 * (loss + 6) ≤ m := by dsimp only [loss, dB]; omega
@@ -94,26 +104,26 @@ theorem core45_three_large_nonseeds_of_weight_budget_through1294 {n b M : ℕ}
     have hPow : (2 : ℕ) ^ (7 * e / 4 - 15) ∣ p + 1 :=
       (pow_dvd_pow 2 hExp).trans pow_padicValNat_dvd
     exact no_terminal_of_chain_of_residue hMod hPow hYPos hYBound hYRem hy hPath
-  obtain ⟨hScale, hResLo, hResHi⟩ := early_two_nonseed_residues heCases
-  have hWeightData (r q : ℕ) (hSum : 3598 ≤ w r + w q)
+  obtain ⟨hScale, hResLo, hResHi⟩ := early_two_nonseed_extended_residues heCases
+  have hWeightData (r q : ℕ) (hSum : 3468 ≤ w r + w q)
       (hr : w r ≤ 2248) (hq : w q ≤ 2248) :
       1200 ≤ w r ∧ 1200 ≤ w q ∧
-        64 * Y ≤ (2 : ℕ) ^ (w r + w q) * 2 ^ 950 := by
+        64 * Y ≤ (2 : ℕ) ^ (w r + w q) * 2 ^ 1010 := by
     refine ⟨by omega, by omega, hScale.trans ?_⟩
     rw [pow_add]
     exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_right Nat.zero_lt_two hSum)
   have hNoCommon {r q y : ℕ} (hr : r ∈ N) (hq : q ∈ N) (hy : y ∈ G)
-      (hyY : y ∣ Y) (hSum : 3598 ≤ w r + w q)
+      (hyY : y ∣ Y) (hSum : 3468 ≤ w r + w q)
       (hrW : w r ≤ 2248) (hqW : w q ≤ 2248)
       (hShape : r * q ∣ y + 1 ∨ (r ∣ q + 1 ∧ q ∣ y + 1)) : False := by
     obtain ⟨hrLo, hqLo, hSize⟩ := hWeightData r q hSum hrW hqW
-    have hSize16 : 16 * Y ≤ (2 : ℕ) ^ (w r + w q) * 2 ^ 950 := by omega
+    have hSize16 : 16 * Y ≤ (2 : ℕ) ^ (w r + w q) * 2 ^ 1010 := by omega
     exact no_double_supplier_of_residues hrLo hqLo (by decide) (hOdd r hr) (hOdd q hq)
       pow_padicValNat_dvd pow_padicValNat_dvd hyY (hPrime y hy).1.pos
       hSize16 hResLo hResHi hShape
   have hNoDistinct {r q y z : ℕ} (hr : r ∈ N) (hq : q ∈ N) (hy : y ∈ G) (hz : z ∈ G)
       (hzy : z ≠ y) (hyY : y ∣ Y) (hzY : z ∣ Y)
-      (hSum : 3598 ≤ w r + w q) (hrW : w r ≤ 2248) (hqW : w q ≤ 2248)
+      (hSum : 3468 ≤ w r + w q) (hrW : w r ≤ 2248) (hqW : w q ≤ 2248)
       (hrz : r ∣ z + 1) (hqy : q ∣ y + 1) : False := by
     obtain ⟨hrLo, hqLo, hSize⟩ := hWeightData r q hSum hrW hqW
     have hCoprime : z.Coprime y := (Nat.coprime_primes (hPrime z hz).1 (hPrime y hy).1).2 hzy
@@ -135,8 +145,8 @@ theorem core45_three_large_nonseeds_of_weight_budget_through1294 {n b M : ℕ}
     have hr : r ∈ N := hPairEq.symm ▸ Finset.mem_insert_self r _
     have hq : q ∈ N := hPairEq.symm ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self q)
     have hyG := (Finset.mem_sdiff.mp hy).1
-    rw [hPairEq, Finset.sum_pair hrq.ne] at hBudget
-    have hSum : 3598 ≤ w r + w q := by omega
+    rw [hPairEq, Finset.sum_pair hrq.ne] at hBudget hMixed
+    have hSum : 3468 ≤ w r + w q := by omega
     rcases hRoute with hrqDvd | ⟨z, hz, hrz, hrzDvd⟩
     · have hyRaw : y ∣ 1 + 11 ^ e := (hSeeds hy).resolve_left fun hyB => by
         have hAbove := two_nonseed_chain_exceeds_bounds
@@ -156,13 +166,13 @@ theorem core45_three_large_nonseeds_of_weight_budget_through1294 {n b M : ℕ}
           dsimp only [dB] at hrW
           omega
         · have hrW := hYWeight (hNorm hzG hzRaw) (Or.inl ⟨hrz, hrzDvd⟩)
-          omega
+          exact hMixed (by omega)
       · have hyY := hNorm hyG hyRaw
         have hqW := hYWeight hyY (Or.inl ⟨hqy, hqyDvd⟩)
         rcases hSeeds hz with hzB | hzRaw
         · have hrW := hBWeight hr hzG hzB hrzDvd
           dsimp only [dB] at hrW
-          omega
+          exact hMixed (by omega)
         · have hzY := hNorm hzG hzRaw
           have hrW := hYWeight hzY (Or.inl ⟨hrz, hrzDvd⟩)
           by_cases hzy : z = y
@@ -172,6 +182,31 @@ theorem core45_three_large_nonseeds_of_weight_budget_through1294 {n b M : ℕ}
             exact hNoCommon hr hq hyG hyY hSum hrW hqW
               (Or.inl (hCoprime.mul_dvd_of_dvd_of_dvd hrzDvd hqyDvd))
           · exact hNoDistinct hr hq hyG hzG hzy hyY hzY hSum hrW hqW hrzDvd hqyDvd
+
+/-- The same two-supplier obstructions apply whenever the total binary
+weight outside the large nonseeds fits the given budget. -/
+theorem core45_three_large_nonseeds_of_weight_budget_through1294 {n b M : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (heCases : n.factorization 11 = 1138 ∨ n.factorization 11 = 1214 ∨
+      n.factorization 11 = 1294) (hOffset : M ≤ 1662)
+    (hMargin : M + 3598 ≤ padicValNat 2 n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let N := G.filter (fun p => (¬ p ∣ 2 ^ padicValNat 2 n + 1) ∧
+      (¬ p ∣ 1 + 11 ^ n.factorization 11))
+    N.Nonempty → N.card ≤ 3 →
+      padicValNat 2 n ≤ M + (∑ p ∈ N, padicValNat 2 (p + 1)) → N.card = 3 := by
+  intro P T G N hNonempty hNCard hBudget
+  exact core45_three_large_nonseeds_of_mixed_bound_through1294 (M := M)
+    h hS hm4 he4 hb hCore heCases (hOffset.trans (by decide)) (by omega)
+    hNonempty hNCard hBudget (by
+      intro hSum
+      change (∑ p ∈ N, padicValNat 2 (p + 1)) ≤ padicValNat 2 n / 4 + 2254 at hSum
+      omega)
 
 /-- A count of at most two nonseed primes is incompatible with the
 two-prime successor residue at every eleven exponent through 1294. -/
@@ -227,6 +262,7 @@ theorem core45_six_large_support_through_1294 {n b : ℕ}
     core45_six_large_support_counts_of_three_nonseeds h hS hm4 he4 hb hCore hCount hG hThree
   exact ⟨hAll, hB, hSingle, hThree⟩
 
+#print axioms core45_three_large_nonseeds_of_mixed_bound_through1294
 #print axioms core45_three_large_nonseeds_of_weight_budget_through1294
 #print axioms core45_three_large_nonseeds_through_1294
 #print axioms core45_six_large_support_through_1294
