@@ -21,17 +21,25 @@ open private free free_data free_lower from Erdos1052Z11Core45FarSieveData
 set_option maxRecDepth 16000
 set_option maxHeartbeats 9000000
 
-/-- Below the cube of the least free core factor, an odd successor part uses
+private theorem three_free_product_lower {b : ℕ} {F : Finset ℕ}
+    (hb : b ∈ partners) (hF : F ⊆ free b) (hCard : F.card = 3) :
+    4182967753219401692829174181 ≤ ∏ p ∈ F, p := by
+  have hChecked : ∀ b ∈ partners, ∀ F ∈ (free b).powersetCard 3,
+      4182967753219401692829174181 ≤ ∏ p ∈ F, p := by
+    decide +kernel
+  exact hChecked b hb F (Finset.mem_powersetCard.mpr ⟨hF, hCard⟩)
+
+/-- Below the least product of three distinct free factors, an odd successor part uses
 at most two free core factors or a single smaller exterior prime, besides
 its power of eleven. -/
-theorem core45_odd_successor_shapes_of_lt_free_cube {n b r q : ℕ}
+theorem core45_odd_successor_shapes_of_lt_three_free_product {n b r q : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
-    r ∈ T → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q → q < 907039141 ^ 3 →
+    r ∈ T → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q → q < 4182967753219401692829174181 →
       (∃ j A : ℕ, A ∈ farTwoFreeMultiplierList ∧ q = 11 ^ j * A) ∨
       (∃ j d : ℕ, d ∈ T ∧ d < r ∧ q = 11 ^ j * d) := by
   intro P T hr hPow hQ
@@ -99,14 +107,13 @@ theorem core45_odd_successor_shapes_of_lt_free_cube {n b r q : ℕ}
   by_cases hCoreOnly : F ⊆ free b
   · have hCard : F.card ≤ 2 := by
       by_contra! hMany
-      have hProduct : (907039141 : ℕ) ^ F.card ≤ A := by
-        change (907039141 : ℕ) ^ F.card ≤ ∏ p ∈ F, p
-        rw [← Finset.prod_const (s := F)]
-        exact Finset.prod_le_prod' fun p hp => free_lower b hb p (hCoreOnly hp)
-      have hLower : (907039141 : ℕ) ^ 3 ≤ q := by
+      obtain ⟨B, hB, hBCard⟩ := Finset.exists_subset_card_eq (show 3 ≤ F.card by omega)
+      have hTriple := three_free_product_lower hb (hB.trans hCoreOnly) hBCard
+      have hProduct : (∏ p ∈ B, p) ≤ A :=
+        Nat.le_of_dvd hAPos (Finset.prod_dvd_prod_of_subset B F id hB)
+      have hLower : 4182967753219401692829174181 ≤ q := by
         rw [hqShape]
-        exact ((Nat.pow_le_pow_right (by decide) (Nat.succ_le_of_lt hMany)).trans hProduct).trans
-          (Nat.le_mul_of_pos_left _ hElevenPos)
+        exact hTriple.trans (hProduct.trans (Nat.le_mul_of_pos_left _ hElevenPos))
       exact hQ.not_ge hLower
     exact Or.inl ⟨j, A, far_two_free_multiplier_mem hb hCoreOnly hCard, hqShape⟩
   · obtain ⟨d, hdF, hdFree⟩ := Finset.not_subset.mp hCoreOnly
@@ -138,7 +145,7 @@ theorem core45_odd_successor_shapes_of_lt_free_cube {n b r q : ℕ}
       have hLower : (25364273089539473407 : ℕ) * 907039141 ≤ q :=
         (Nat.mul_le_mul hdLo (hFactorFloor p hp)).trans (Nat.le_of_dvd hqPos hDvd)
       exact hQ.not_ge ((by decide +kernel :
-        (907039141 : ℕ) ^ 3 ≤ 25364273089539473407 * 907039141).trans hLower)
+        (4182967753219401692829174181 : ℕ) ≤ 25364273089539473407 * 907039141).trans hLower)
     have hqSingle : q = 11 ^ j * d := by
       simpa only [A, hSingle, Finset.prod_singleton] using hqShape
     have hdSucc := (prime_dvd_successor_iff_dvd_odd_part (hPrime d hdF).1 (hPrime d hdF).2 hPow).2
@@ -148,6 +155,23 @@ theorem core45_odd_successor_shapes_of_lt_free_cube {n b r q : ℕ}
     have hrOdd := Nat.odd_iff.mp (hrPrime.odd_of_ne_two hrTwo)
     have hdOdd := Nat.odd_iff.mp ((hPrime d hdF).1.odd_of_ne_two (hPrime d hdF).2)
     exact Or.inr ⟨j, d, hdT, by omega, hqSingle⟩
+
+/-- Below the cube of the least free core factor, an odd successor part uses
+at most two free core factors or a single smaller exterior prime, besides
+its power of eleven. -/
+theorem core45_odd_successor_shapes_of_lt_free_cube {n b r q : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    r ∈ T → r + 1 = 2 ^ (padicValNat 2 (r + 1)) * q → q < 907039141 ^ 3 →
+      (∃ j A : ℕ, A ∈ farTwoFreeMultiplierList ∧ q = 11 ^ j * A) ∨
+      (∃ j d : ℕ, d ∈ T ∧ d < r ∧ q = 11 ^ j * d) := by
+  intro P T hr hPow hQ
+  exact core45_odd_successor_shapes_of_lt_three_free_product h hS hm4 he4 hb hCore hr hPow
+    (hQ.trans_le (by decide +kernel))
 
 /-- An odd successor part at most 10^23 uses at most two free core factors,
 or a single smaller exterior prime, besides its power of eleven. -/
@@ -189,6 +213,7 @@ theorem core45_bounded_odd_successor_shapes {n b r q : ℕ}
         (hLower.trans hQ)
     exact Or.inr ⟨j, d, hj, hdT, hdLt, hq⟩
 
+#print axioms core45_odd_successor_shapes_of_lt_three_free_product
 #print axioms core45_odd_successor_shapes_of_lt_free_cube
 #print axioms core45_bounded_odd_successor_shapes
 
