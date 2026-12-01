@@ -16,8 +16,8 @@ set_option maxRecDepth 12000
 set_option maxHeartbeats 6000000
 
 /-- Each small eleven factor has binary successor weight one. This saves
-149 from the bound for each such factor among the fifteen small exteriors. -/
-theorem core45_five_large_seed_weight_budget {n b : ℕ}
+149 from the bound for each such factor among the small exteriors. -/
+theorem core45_twenty_seed_weight_budget {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -30,10 +30,10 @@ theorem core45_five_large_seed_weight_budget {n b : ℕ}
     let e := n.factorization 11
     let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
     let U := S.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
-    T.card ≤ 20 → G.card = 5 → U.card ≤ 15 ∧
-      m ≤ 379 + (5 - N.card) + (U.card + 150 * (15 - U.card)) +
+    T.card ≤ 20 → U.card ≤ 20 - G.card ∧
+      m ≤ 379 + (G.card - N.card) + (U.card + 150 * (20 - G.card - U.card)) +
         ∑ p ∈ N, padicValNat 2 (p + 1) := by
-  intro P T S G m e N U hCount hG
+  intro P T S G m e N U hCount
   let w (p : ℕ) := padicValNat 2 (p + 1)
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
@@ -44,7 +44,7 @@ theorem core45_five_large_seed_weight_budget {n b : ℕ}
   have hGT : G ⊆ T := Finset.filter_subset _ _
   have hUS : U ⊆ S := Finset.filter_subset _ _
   have hNG : N ⊆ G := Finset.filter_subset _ _
-  have hSCard : S.card ≤ 15 := by
+  have hSCard : S.card ≤ 20 - G.card := by
     have hPart : S.card + G.card = T.card := by
       simpa only [S, G, not_le] using
         Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
@@ -64,7 +64,7 @@ theorem core45_five_large_seed_weight_budget {n b : ℕ}
         (by simpa only [Nat.add_comm] using hpRaw)
     _ = _ := by simp
   have hUSdiff : (S \ U).card = S.card - U.card := Finset.card_sdiff_of_subset hUS
-  have hOtherSum : (∑ p ∈ S \ U, w p) ≤ 150 * (15 - U.card) := calc
+  have hOtherSum : (∑ p ∈ S \ U, w p) ≤ 150 * (20 - G.card - U.card) := calc
     _ ≤ ∑ _p ∈ S \ U, (150 : ℕ) := by
       apply Finset.sum_le_sum
       intro p hp
@@ -79,7 +79,7 @@ theorem core45_five_large_seed_weight_budget {n b : ℕ}
     ext p
     simp only [G, S, Finset.mem_sdiff, Finset.mem_filter, ← not_le]
     tauto
-  have hGSum : (∑ p ∈ G \ N, w p) = 5 - N.card := calc
+  have hGSum : (∑ p ∈ G \ N, w p) = G.card - N.card := calc
     _ = ∑ _p ∈ G \ N, (1 : ℕ) := by
       apply Finset.sum_congr rfl
       intro p hp
@@ -92,11 +92,35 @@ theorem core45_five_large_seed_weight_budget {n b : ℕ}
         exact hpNotN (Finset.mem_filter.mpr ⟨hpG, hpBinary, hpNoEleven⟩)
       exact binary_weight_of_even_seed (a := 11) (j := e) hpPrime hpTwo (by omega)
         (by simpa only [Nat.add_comm] using hpEleven)
-    _ = _ := by simp [Finset.card_sdiff_of_subset hNG, hG]
+    _ = _ := by simp [Finset.card_sdiff_of_subset hNG]
   rw [← Finset.sum_sdiff hST, hSplit, ← Finset.sum_sdiff hNG, hGSum] at hVal
-  change U.card ≤ 15 ∧ m ≤ 379 + (5 - N.card) + (U.card + 150 * (15 - U.card)) + ∑ p ∈ N, w p
+  change U.card ≤ 20 - G.card ∧ m ≤ 379 + (G.card - N.card) + (U.card + 150 * (20 - G.card - U.card)) + ∑ p ∈ N, w p
   exact ⟨hUCard, by omega⟩
 
+theorem core45_five_large_seed_weight_budget {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let U := S.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
+    T.card ≤ 20 → G.card = 5 → U.card ≤ 15 ∧
+      m ≤ 379 + (5 - N.card) + (U.card + 150 * (15 - U.card)) +
+        ∑ p ∈ N, padicValNat 2 (p + 1) := by
+  intro P T S G m e N U hCount hG
+  have hW := core45_twenty_seed_weight_budget h hS hm4 he4 hb hCore hCount
+  change U.card ≤ 20 - G.card ∧
+    m ≤ 379 + (G.card - N.card) + (U.card + 150 * (20 - G.card - U.card)) +
+      ∑ p ∈ N, padicValNat 2 (p + 1) at hW
+  simpa only [hG] using hW
+
+#print axioms core45_twenty_seed_weight_budget
 #print axioms core45_five_large_seed_weight_budget
 
 end OMA.Erdos1052Z11Core45FiveLargeSeedWeight
