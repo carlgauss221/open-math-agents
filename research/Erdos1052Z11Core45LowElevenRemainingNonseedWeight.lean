@@ -18,9 +18,9 @@ set_option maxRecDepth 14000
 set_option maxHeartbeats 7000000
 set_option exponentiation.threshold 1500
 
-/-- In the low-exponent linked case, the other two large nonseeds have
-binary terminal suppliers. Their combined binary weight is at most m/2+10. -/
-theorem core45_low_eleven_remaining_nonseed_weight {n b : ℕ}
+/-- When the other two nonseeds do not link to the eleven factor or to its
+nonseed, their combined binary weight is at most m/2+10. -/
+theorem core45_remaining_nonseed_weight_of_isolated_eleven_link {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -32,12 +32,10 @@ theorem core45_low_eleven_remaining_nonseed_weight {n b : ℕ}
     let e := n.factorization 11
     let E := G.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
     let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
-    T.card ≤ 20 → G.card = 6 → E.card = 1 → N.card = 3 → e ≤ 386 →
-      ∀ y ∈ E, ∀ r ∈ N, r ∣ y + 1 →
-        (∑ p ∈ N.erase r, padicValNat 2 (p + 1)) ≤ m / 2 + 10 ∧
-          padicValNat 2 (r + 1) ≤ (if e ≤ 382 then 1315 else 1329) := by
-  intro P T G m e E N hCount hG hE hN he y hyE r hrN hrDvd
-  let Y := (1 + 11 ^ e) / 122
+    E.card = 1 → N.card = 3 →
+      ∀ y ∈ E, ∀ r ∈ N, (∀ q ∈ N, q ≠ r → ¬ (q ∣ y + 1 ∨ q ∣ r + 1)) →
+        (∑ p ∈ N.erase r, padicValNat 2 (p + 1)) ≤ m / 2 + 10 := by
+  intro P T G m e E N hE hN y hyE r hrN hOnly
   let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
   let C := N.erase r
   let w (p : ℕ) := padicValNat 2 (p + 1)
@@ -62,27 +60,7 @@ theorem core45_low_eleven_remaining_nonseed_weight {n b : ℕ}
     obtain ⟨z, hz⟩ := Finset.card_eq_one.mp hE
     rw [hz] at hyE
     rwa [Finset.mem_singleton.mp hyE]
-  have hrBound : w r ≤ (if e ≤ 382 then 1315 else 1329) := by
-    have hPowLo : (11 : ℕ) ^ 2 ≤ 11 ^ e := Nat.pow_le_pow_right (by decide) (by omega)
-    have hYPos : 0 < Y := Nat.div_pos (by omega) (by decide)
-    have hyY : y ≤ Y := Nat.le_of_dvd hYPos (Finset.mem_filter.mp hyE).2
-    have hR : r ≤ y + 1 := Nat.le_of_dvd (Nat.succ_pos y) hrDvd
-    have hw : (2 : ℕ) ^ w r ≤ Y + 2 := by
-      calc
-        _ ≤ r + 1 := Nat.le_of_dvd (Nat.succ_pos r) pow_padicValNat_dvd
-        _ ≤ _ := by omega
-    apply (Nat.pow_le_pow_iff_right (by decide : 1 < (2 : ℕ))).mp
-    split_ifs with he382
-    · have hYCap : Y ≤ (1 + (11 : ℕ) ^ 382) / 122 :=
-        Nat.div_le_div_right (Nat.add_le_add_left (Nat.pow_le_pow_right (by decide) he382) _)
-      exact (hw.trans (Nat.add_le_add_right hYCap 2)).trans (by decide +kernel)
-    · have hYCap : Y ≤ (1 + (11 : ℕ) ^ 386) / 122 :=
-        Nat.div_le_div_right (Nat.add_le_add_left (Nat.pow_le_pow_right (by decide) he) _)
-      exact (hw.trans (Nat.add_le_add_right hYCap 2)).trans (by decide +kernel)
-  refine ⟨?_, hrBound⟩
   change (∑ p ∈ C, w p) ≤ m / 2 + 10
-  have hOnly := core45_low_eleven_only_one_nonseed_in_cluster h hS hm4 he4 hb hCore hCount hG hE hN he
-    y hyE r hrN hrDvd
   have hCNext (p : ℕ) (hpC : p ∈ C) :
       ∃ z, (z ∈ B ∨ z ∈ C) ∧ p + 1 ≤ z ∧ p ∣ z + 1 := by
     obtain ⟨hpr, hpN⟩ := Finset.mem_erase.mp hpC
@@ -150,6 +128,51 @@ theorem core45_low_eleven_remaining_nonseed_weight {n b : ℕ}
       simpa only [hPair, Finset.mem_insert, Finset.mem_singleton, show v ≠ q by omega, or_false] using hvC
     omega
 
+/-- In the low-exponent linked case, the other two large nonseeds have
+binary terminal suppliers. Their combined binary weight is at most m/2+10. -/
+theorem core45_low_eleven_remaining_nonseed_weight {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let E := G.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    T.card ≤ 20 → G.card = 6 → E.card = 1 → N.card = 3 → e ≤ 386 →
+      ∀ y ∈ E, ∀ r ∈ N, r ∣ y + 1 →
+        (∑ p ∈ N.erase r, padicValNat 2 (p + 1)) ≤ m / 2 + 10 ∧
+          padicValNat 2 (r + 1) ≤ (if e ≤ 382 then 1315 else 1329) := by
+  intro P T G m e E N hCount hG hE hN he y hyE r hrN hrDvd
+  let Y := (1 + 11 ^ e) / 122
+  let w (p : ℕ) := padicValNat 2 (p + 1)
+  change e % 4 = 2 at he4
+  have hrBound : w r ≤ (if e ≤ 382 then 1315 else 1329) := by
+    have hPowLo : (11 : ℕ) ^ 2 ≤ 11 ^ e := Nat.pow_le_pow_right (by decide) (by omega)
+    have hYPos : 0 < Y := Nat.div_pos (by omega) (by decide)
+    have hyY : y ≤ Y := Nat.le_of_dvd hYPos (Finset.mem_filter.mp hyE).2
+    have hR : r ≤ y + 1 := Nat.le_of_dvd (Nat.succ_pos y) hrDvd
+    have hw : (2 : ℕ) ^ w r ≤ Y + 2 := by
+      calc
+        _ ≤ r + 1 := Nat.le_of_dvd (Nat.succ_pos r) pow_padicValNat_dvd
+        _ ≤ _ := by omega
+    apply (Nat.pow_le_pow_iff_right (by decide : 1 < (2 : ℕ))).mp
+    split_ifs with he382
+    · have hYCap : Y ≤ (1 + (11 : ℕ) ^ 382) / 122 :=
+        Nat.div_le_div_right (Nat.add_le_add_left (Nat.pow_le_pow_right (by decide) he382) _)
+      exact (hw.trans (Nat.add_le_add_right hYCap 2)).trans (by decide +kernel)
+    · have hYCap : Y ≤ (1 + (11 : ℕ) ^ 386) / 122 :=
+        Nat.div_le_div_right (Nat.add_le_add_left (Nat.pow_le_pow_right (by decide) he) _)
+      exact (hw.trans (Nat.add_le_add_right hYCap 2)).trans (by decide +kernel)
+  have hOnly := core45_low_eleven_only_one_nonseed_in_cluster h hS hm4 he4 hb hCore hCount hG hE hN he
+    y hyE r hrN hrDvd
+  exact ⟨core45_remaining_nonseed_weight_of_isolated_eleven_link h hS hm4 he4 hb hCore hE hN
+    y hyE r hrN hOnly, hrBound⟩
+
+#print axioms core45_remaining_nonseed_weight_of_isolated_eleven_link
 #print axioms core45_low_eleven_remaining_nonseed_weight
 
 end OMA.Erdos1052Z11Core45LowElevenRemainingNonseedWeight
