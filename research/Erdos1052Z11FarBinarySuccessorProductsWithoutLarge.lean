@@ -23,7 +23,7 @@ set_option exponentiation.threshold 5000
 
 /-- A binary seed factor with no large successor divisor uses only free core
 primes and small exteriors away from two and eleven. -/
-theorem core45_far_binary_successor_cofactors_without_large {n b : ℕ}
+theorem core45_binary_successor_cofactor_without_large {n b p : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -34,10 +34,10 @@ theorem core45_far_binary_successor_cofactors_without_large {n b : ℕ}
     let S := T.filter (fun p => p ≤ 10 ^ 45)
     let m := padicValNat 2 n
     let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
-    (∀ p ∈ B, ∀ q ∈ G, ¬ q ∣ p + 1) →
-      ∀ p ∈ B, ∃ j : ℕ, j ≤ padicValNat 11 (p + 1) ∧
+    p ∈ B → (∀ q ∈ G, ¬ q ∣ p + 1) →
+      ∃ j : ℕ, j ≤ padicValNat 11 (p + 1) ∧
         ∃ D ⊆ free b ∪ S, p + 1 = 2 * 11 ^ j * ∏ x ∈ D, x := by
-  intro P T G S m B hNone p hp
+  intro P T G S m B hp hNone
   let e := n.factorization 11
   let C := coreWith2179742219647188991 b
   let A := C ∪ S
@@ -78,7 +78,7 @@ theorem core45_far_binary_successor_cofactors_without_large {n b : ℕ}
     have hqT : q ∈ T := Finset.mem_sdiff.mpr ⟨hqP, hqC⟩
     rcases le_or_gt q (10 ^ 45) with hSmall | hLarge
     · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hqT, hSmall⟩)
-    · exact (hNone p hp q (Finset.mem_filter.mpr ⟨hqT, hLarge⟩) hd).elim
+    · exact (hNone q (Finset.mem_filter.mpr ⟨hqT, hLarge⟩) hd).elim
   obtain ⟨a, j, ha, D, hDF, hEq⟩ := successor_shape_for_core hP hBalance hm4 he4
     hAP hFA hF11 hCover hpP hpOut hFactors
   have hTwoDvd : (2 : ℕ) ^ a ∣ p + 1 := by
@@ -98,6 +98,23 @@ theorem core45_far_binary_successor_cofactors_without_large {n b : ℕ}
     rw [← Nat.factorization_def _ hPrimeEleven]
     exact (hPrimeEleven.pow_dvd_iff_le_factorization (Nat.succ_ne_zero p)).mp hElevenDvd
   exact ⟨j, hj, D, hDF, hEq⟩
+
+theorem core45_far_binary_successor_cofactors_without_large {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let m := padicValNat 2 n
+    let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
+    (∀ p ∈ B, ∀ q ∈ G, ¬ q ∣ p + 1) →
+      ∀ p ∈ B, ∃ j : ℕ, j ≤ padicValNat 11 (p + 1) ∧
+        ∃ D ⊆ free b ∪ S, p + 1 = 2 * 11 ^ j * ∏ x ∈ D, x := by
+  intro P T G S m B hNone p hp
+  exact core45_binary_successor_cofactor_without_large h hS hm4 he4 hb hCore hp (hNone p hp)
 
 /-- Two successors use disjoint sets of supported prime factors away from two
 and eleven, including the factors in the core. -/
@@ -168,6 +185,7 @@ theorem core45_far_binary_successor_products_without_large {n b : ℕ}
         (Nat.mul_le_mul_left 4 (Nat.pow_le_pow_right (by decide) (Nat.add_le_add hj hk)))
         (hCap (D ∪ R) (Finset.union_subset hDF hRF))
 
+#print axioms core45_binary_successor_cofactor_without_large
 #print axioms core45_far_binary_successor_cofactors_without_large
 #print axioms core45_far_binary_successor_products_without_large
 
