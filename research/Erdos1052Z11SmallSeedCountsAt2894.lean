@@ -20,10 +20,9 @@ open private two_le_support_card from Erdos1052Z11SmallSeedPrimePacking
 
 set_option exponentiation.threshold 4000
 
-/-- With three large primes outside the seeds, at least two small primes divide
-   the normalized seeds, including one from the eleven seed. For the indices
-   where both binary blocks are composite, a third small seed prime is required. -/
-theorem core45_small_seed_counts_of_three_large_nonseeds_at_2894 {n b : ℕ}
+/-- At exponent 2894, compositeness of the normalized seed blocks bounds the
+   number of large primes outside the seeds by the small seed support. -/
+theorem core45_small_seed_support_bounds_at_2894 {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -39,13 +38,12 @@ theorem core45_small_seed_counts_of_three_large_nonseeds_at_2894 {n b : ℕ}
     let Y := (1 + 11 ^ e) / 122
     let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
     let K := S.filter (fun p => p ∣ X ∨ p ∣ Y)
-    T.card ≤ 18 → G.card ≤ 6 → N.card = 3 →
-      2 ≤ K.card ∧ ((m / 2 ≠ 3041 ∧ m / 2 ≠ 5147 ∧ m / 2 ≠ 5323) → 3 ≤ K.card) ∧
-        ∃ y ∈ S, y ∣ Y := by
-  intro P T S G m e X Y N K hCount hG hN
+    T.card ≤ 18 → G.card ≤ 6 →
+      N.card ≤ 1 + K.card ∧ ((m / 2 ≠ 3041 ∧ m / 2 ≠ 5147 ∧ m / 2 ≠ 5323) → N.card ≤ K.card) ∧
+        ((G.filter (fun p => p ∣ Y)).card = 1 → ∃ y ∈ S, y ∣ Y) := by
+  intro P T S G m e X Y N K hCount hG
   let s := m / 2
   let E := G.filter (fun p => p ∣ Y)
-  let B := G.filter (fun p => p ∣ X)
   have heEq : e = 2894 := he
   have hmEq : 2 * s = m := by change m % 4 = 2 at hm4; dsimp only [s]; omega
   have hs := core45_binary_half_mem_at_2894 h hS hm4 he4 hb hCore he hCount hG
@@ -94,11 +92,8 @@ theorem core45_small_seed_counts_of_three_large_nonseeds_at_2894 {n b : ℕ}
         (S.filter (fun p => p ∣ A * D * Y)).card :=
       small_seed_count_ge_large_nonseed_count hPrime hBlocks hAOne hDOne hYLo hNA hND hYComposite hG
     omega
-  · have hCases := core45_six_large_seed_count_cases h hS hm4 he4 hb hCore hCount hG
-    change (B.card = 2 ∧ E.card = 2 ∧ N.card = 2) ∨
-      (B.card = 3 ∧ E.card = 1 ∧ N.card = 2) ∨
-      (B.card = 2 ∧ E.card = 1 ∧ N.card = 3) at hCases
-    have hE : E.card = 1 := by omega
+  · intro hE
+    change E.card = 1 at hE
     have hYSupport := two_le_support_card hPrime ((dvd_mul_left Y X).trans hXY) hYLo hYComposite
     have hSplit : E.card + (S.filter (fun p => p ∣ Y)).card = (T.filter (fun p => p ∣ Y)).card := by
       change ((T.filter (fun p => 10 ^ 45 < p)).filter (fun p => p ∣ Y)).card +
@@ -110,6 +105,42 @@ theorem core45_small_seed_counts_of_three_large_nonseeds_at_2894 {n b : ℕ}
     obtain ⟨y, hy⟩ := Finset.card_pos.mp (by omega : 0 < (S.filter (fun p => p ∣ Y)).card)
     exact ⟨y, (Finset.mem_filter.mp hy).1, (Finset.mem_filter.mp hy).2⟩
 
+/-- Three large primes outside both seeds force at least two small seed
+   divisors, including one from the normalized eleven seed. -/
+theorem core45_small_seed_counts_of_three_large_nonseeds_at_2894 {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (he : n.factorization 11 = 2894) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let X := (2 ^ m + 1) / 5
+    let Y := (1 + 11 ^ e) / 122
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let K := S.filter (fun p => p ∣ X ∨ p ∣ Y)
+    T.card ≤ 18 → G.card ≤ 6 → N.card = 3 →
+      2 ≤ K.card ∧ ((m / 2 ≠ 3041 ∧ m / 2 ≠ 5147 ∧ m / 2 ≠ 5323) → 3 ≤ K.card) ∧
+        ∃ y ∈ S, y ∣ Y := by
+  intro P T S G m e X Y N K hCount hG hN
+  let E := G.filter (fun p => p ∣ Y)
+  let B := G.filter (fun p => p ∣ X)
+  have hCases := core45_six_large_seed_count_cases h hS hm4 he4 hb hCore hCount hG
+  change (B.card = 2 ∧ E.card = 2 ∧ N.card = 2) ∨
+    (B.card = 3 ∧ E.card = 1 ∧ N.card = 2) ∨
+    (B.card = 2 ∧ E.card = 1 ∧ N.card = 3) at hCases
+  have hE : E.card = 1 := by omega
+  obtain ⟨hLo, hStrong, hEleven⟩ := core45_small_seed_support_bounds_at_2894
+    h hS hm4 he4 hb hCore he hCount hG
+  change N.card ≤ 1 + K.card at hLo
+  change (m / 2 ≠ 3041 ∧ m / 2 ≠ 5147 ∧ m / 2 ≠ 5323) → N.card ≤ K.card at hStrong
+  exact ⟨by omega, fun hs => hN ▸ hStrong hs, hEleven hE⟩
+
+#print axioms core45_small_seed_support_bounds_at_2894
 #print axioms core45_small_seed_counts_of_three_large_nonseeds_at_2894
 
 end OMA.Erdos1052Z11SmallSeedCountsAt2894
