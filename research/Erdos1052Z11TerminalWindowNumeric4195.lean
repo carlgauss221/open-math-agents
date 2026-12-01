@@ -1,0 +1,83 @@
+import Erdos1052Z11TerminalWindowNumericBase
+
+namespace OMA.Erdos1052Z11TerminalWindow
+
+open OMA.Erdos1052Z11OddPartBoundsAt2446 (elevenSeed2446 oddPartLimit2446)
+
+set_option maxRecDepth 18000
+set_option maxHeartbeats 10000000
+set_option exponentiation.threshold 5000
+
+private def rows4195 : List TerminalResidueRow :=
+  [(1, .factor 31), (121, .fermat),
+   (14641, .factor 7), (1771561, .factor 1327),
+   (214358881, .interval 451), (25937424601, .interval 4015),
+   (3138428376721, .interval 607), (379749833583241, .interval 13939),
+   (45949729863572161, .interval 14623), (5559917313492231481, .interval 247),
+   (907039141, .interval 13831), (109751736061, .interval 7999),
+   (13279960063381, .interval 12331), (1606875167669101, .interval 13351),
+   (194431895287961221, .interval 3007), (23526259329843307741, .interval 11851),
+   (2147477503, .interval 7879), (259844777863, .interval 12271),
+   (31441218121423, .interval 739), (3804387392692183, .interval 5635),
+   (460330874515754143, .interval 5875), (55700035816406251303, .interval 11719),
+   (2147483647, .interval 11047), (259845521287, .interval 5779),
+   (31441308075727, .interval 9415), (3804398277162967, .interval 10459),
+   (460332191536719007, .interval 991), (55700195175942999847, .interval 3919),
+   (2618044087, .interval 2887), (316783334527, .interval 4387),
+   (38330783477767, .interval 12499), (4638024800809807, .interval 11407),
+   (561201000897986647, .interval 6439), (67905321108656384287, .interval 11983),
+   (3429742051, .interval 1063), (414998788171, .interval 2023),
+   (50214853368691, .interval 8875), (6075997257611611, .interval 1111),
+   (735195668171004931, .interval 5311), (88958675848691596651, .interval 6055),
+   (16240345087, .interval 10771), (1965081755527, .interval 9403),
+   (237774892418767, .interval 14287), (28770761982670807, .interval 2911),
+   (3481262199903167647, .interval 4339), (27437936767, .interval 691),
+   (3319990348807, .interval 11767), (401718832205647, .interval 11659),
+   (48607978696883287, .interval 5023), (5881565422322877727, .interval 7399),
+   (165030587263, .interval 11935), (19968701058823, .interval 4975),
+   (2416212828117583, .interval 12535), (292361752202227543, .interval 3955),
+   (35375772016469532703, .interval 7147), (1965081755647, .interval 2575),
+   (237774892433287, .interval 9919), (28770761984427727, .interval 7063),
+   (3481262200115754967, .interval 9739), (2078764168447, .interval 2347),
+   (251530464382087, .interval 10999), (30435186190232527, .interval 4255),
+   (3682657529018135767, .interval 11239), (237406436816383, .interval 5215),
+   (28726178854782343, .interval 10435), (3475867641428663503, .interval 9763),
+   (599713149831883, .interval 13819), (72565291129657843, .interval 1063),
+   (8780400226688599003, .interval 2023), (28770761984442367, .interval 9607),
+   (3481262200117526407, .interval 14203), (57541523965341613, .interval 2311),
+   (6962524399806335173, .interval 14371), (57541523968855453, .interval 5131),
+   (6962524400231509813, .interval 5371), (870315433021320703, .interval 7699),
+   (105308167395579805063, .interval 1687), (1947846149637944923, .interval 727),
+   (1947851722486427227, .interval 10855), (2179742219647188991, .interval 6439),
+   (2374668459772609267, .interval 7531), (3110910283790618191, .interval 3751),
+   (4611672819992893441, .interval 8935), (5622190778694674761, .interval 5467),
+   (5622206863957545289, .interval 6847), (7365293895615578653, .interval 5047),
+   (7365314967950739997, .interval 13867), (8979215896555802437, .interval 2287),
+   (14730628657256050267, .interval 7039), (24887282595951997147, .interval 3619),
+   (25364273089539473407, .interval 6643), (34875775715289077761, .interval 8071),
+   (34875875495969292289, .interval 523), (40509232342592651263, .interval 14143),
+   (42517939425859850569, .interval 11347), (55700194467635153437, .interval 12703),
+   (58922351164924629223, .interval 12295), (58922351935869052801, .interval 11899),
+   (58922520514552549249, .interval 5239), (62331255119565671263, .interval 6595),
+   (70243201813508792023, .interval 11515), (71833728112324246729, .interval 8683),
+   (81018465710462545231, .interval 10819), (94105045522458889117, .interval 3487),
+   (104485412229994807747, .interval 2335), (111400390403704158943, .interval 8335),
+   (117845041088275939327, .interval 7471)]
+
+theorem no_terminal_candidate_4195 {j A r y d : ℕ}
+    (hj : j ≤ 25) (hA : A ∈ terminalMultiplierBases2446)
+    (hCap : 11 ^ j * A ≤ oddPartLimit2446 4195)
+    (hr : r = 2 ^ 4195 * (11 ^ j * A) - 1) (hPrime : r.Prime)
+    (hMod : r % 3 = 1) (hOrder : r < y) (hLink : r ∣ y + 1)
+    (hProduct : elevenSeed2446 = y * d) (hdMod : d % 14676 = 1) : False := by
+  have hCapEq : oddPartLimit2446 4195 = 144344822688135149216 := by decide +kernel
+  have hCoverage : terminalAdmissibleParts 4195 144344822688135149216 = rows4195.map Prod.fst := by
+    decide +kernel
+  have hRows : (rows4195.all fun row => decide (TerminalRowCheck 4195 row)) = true := by
+    decide +kernel
+  exact terminal_window_of_checked_rows hCapEq hCoverage hRows hj hA hCap hr hPrime hMod
+    hOrder hLink hProduct hdMod
+
+#print axioms no_terminal_candidate_4195
+
+end OMA.Erdos1052Z11TerminalWindow
