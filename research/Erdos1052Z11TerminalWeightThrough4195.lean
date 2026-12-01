@@ -26,6 +26,54 @@ set_option maxRecDepth 16000
 set_option exponentiation.threshold 5000
 set_option maxHeartbeats 8000000
 
+/-- The normalized seed and the successor of its unique large nonseed
+supplier give the odd-part bound at any weight with a nonzero seed residue. -/
+theorem core45_terminal_odd_part_at_2446 {n b r : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (he : n.factorization 11 = 2446) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let w := padicValNat 2 (r + 1)
+    T.card ≤ 20 → G.card = 6 → N = {r} → 0 < elevenSeed2446 % 2 ^ w →
+      r ∈ T ∧ r.Prime ∧ r % 3 = 1 ∧
+      ∃ y d q : ℕ, r < y ∧ r ∣ y + 1 ∧ elevenSeed2446 = y * d ∧ d % 14676 = 1 ∧
+        r + 1 = 2 ^ w * q ∧ q ≤ oddPartLimit2446 w := by
+  intro P T G m e N w hCount hG hrN hResidue
+  have hOne : N.card = 1 := by rw [hrN, Finset.card_singleton]
+  obtain ⟨_, r', y, d, hr'N, _, _, _, _, _, hProd, _, hdMod, hOrder, hLink, _⟩ :=
+    core45_seed_products_at_2446 h hS hm4 he4 hb hCore he hCount hG hOne
+  change N = {r'} at hr'N
+  have hr' : r' = r := Finset.singleton_inj.mp (hr'N.symm.trans hrN)
+  subst r'
+  have hProduct : elevenSeed2446 = y * d := by simpa only [elevenSeed2446, he] using hProd
+  have hrMember : r ∈ N := hrN.symm ▸ Finset.mem_singleton_self r
+  have hrT : r ∈ T := (Finset.mem_filter.mp (Finset.mem_filter.mp hrMember).1).1
+  have hrPrime : r.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase
+    (Finset.mem_of_mem_filter _ (Finset.mem_sdiff.mp hrT).1))
+  have hrMod := core45_exterior_mod_three h hS hm4 hb hCore r hrT
+  let q := (r + 1) / 2 ^ w
+  have hPowDvd : 2 ^ w ∣ r + 1 := pow_padicValNat_dvd
+  have hrPow : r + 1 = 2 ^ w * q := by
+    dsimp only [q]
+    rw [Nat.mul_comm, Nat.div_mul_cancel hPowDvd]
+  obtain ⟨k, hkEq⟩ := hLink
+  have hkEq' : y + 1 = k * r := by simpa only [Nat.mul_comm] using hkEq
+  have hkTwo : 2 ≤ k := by
+    by_contra! hkSmall
+    have hKr : k * r ≤ r := by
+      simpa only [Nat.one_mul] using Nat.mul_le_mul_right r (show k ≤ 1 by omega)
+    omega
+  have hQBound : q ≤ oddPartLimit2446 w := terminal_odd_part_le
+    (Nat.pow_pos (by decide : 0 < (2 : ℕ))) hrPrime.two_le hkTwo hkEq' hProduct hrPow hResidue
+  exact ⟨hrT, hrPrime, hrMod, y, d, q, hOrder, ⟨k, hkEq⟩, hProduct, hdMod, hrPow, hQBound⟩
+
 private theorem core45_tiny_exterior_catalog {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
@@ -82,32 +130,9 @@ theorem core45_single_nonseed_weight_le_4184_at_2446 {n b : ℕ}
   have hwCut : w ≤ 4184 := by
     by_contra! hwHigh
     have hwLo : 4185 ≤ w := by omega
-    obtain ⟨_, r', y, d, hr'N, _, _, _, _, _, hProd, _, hdMod, hOrder, hLink, _⟩ :=
-      core45_seed_products_at_2446 h hS hm4 he4 hb hCore he hCount hG hOne
-    change N = {r'} at hr'N
-    have hr' : r' = r := Finset.singleton_inj.mp (hr'N.symm.trans hrN)
-    subst r'
-    have hProduct : elevenSeed2446 = y * d := by simpa only [elevenSeed2446, he] using hProd
-    have hrMember : r ∈ N := hrN.symm ▸ Finset.mem_singleton_self r
-    have hrT : r ∈ T := (Finset.mem_filter.mp (Finset.mem_filter.mp hrMember).1).1
-    have hrPrime : r.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase
-      (Finset.mem_of_mem_filter _ (Finset.mem_sdiff.mp hrT).1))
-    have hrMod := core45_exterior_mod_three h hS hm4 hb hCore r hrT
-    let q := (r + 1) / 2 ^ w
-    have hPowDvd : 2 ^ w ∣ r + 1 := pow_padicValNat_dvd
-    have hrPow : r + 1 = 2 ^ w * q := by
-      dsimp only [q]
-      rw [Nat.mul_comm, Nat.div_mul_cancel hPowDvd]
-    obtain ⟨k, hkEq⟩ := hLink
-    have hkEq' : y + 1 = k * r := by simpa only [Nat.mul_comm] using hkEq
-    have hkTwo : 2 ≤ k := by
-      by_contra! hkSmall
-      have hKr : k * r ≤ r := by
-        simpa only [Nat.one_mul] using Nat.mul_le_mul_right r (show k ≤ 1 by omega)
-      omega
     obtain ⟨hResidue, hCutoff⟩ := odd_part_limit_4185_through_4195 hwLo hwHi
-    have hQBound : q ≤ oddPartLimit2446 w := terminal_odd_part_le
-      (Nat.pow_pos (by decide : 0 < (2 : ℕ))) hrPrime.two_le hkTwo hkEq' hProduct hrPow hResidue
+    obtain ⟨hrT, hrPrime, hrMod, y, d, q, hOrder, hLink, hProduct, hdMod, hrPow, hQBound⟩ :=
+      core45_terminal_odd_part_at_2446 h hS hm4 he4 hb hCore he hCount hG hrN hResidue
     obtain ⟨j, A, hj, hA, hShape⟩ := core45_exterior_odd_part_shape_through_4e26
       h hS hm4 he4 hb hCore hrT hrPow (hQBound.trans hCutoff)
     have hBase : A ∈ terminalMultiplierBases2446 := by
@@ -117,12 +142,13 @@ theorem core45_single_nonseed_weight_le_4184_at_2446 {n b : ℕ}
     have hrEq : r = 2 ^ w * (11 ^ j * A) - 1 := by rw [← hShape, ← hrPow, Nat.add_sub_cancel]
     rw [hShape] at hQBound
     exact terminal_window_no_candidate_2446 hwLo hwHi hj hBase hQBound hrEq hrPrime hrMod
-      hOrder ⟨k, hkEq⟩ hProduct hdMod
+      hOrder hLink hProduct hdMod
   refine ⟨r, hrN, hwCut, hmTotal, ?_⟩
   rcases hmCases with ⟨hm, _, _⟩ | ⟨hm, _, _⟩
   · exact Or.inl ⟨hm, by omega⟩
   · exact Or.inr ⟨hm, by omega⟩
 
+#print axioms core45_terminal_odd_part_at_2446
 #print axioms core45_single_nonseed_weight_le_4184_at_2446
 
 end OMA.Erdos1052Z11TerminalWeightThrough4195

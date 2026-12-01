@@ -17,9 +17,9 @@ open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
 open private close_mem_exterior from Erdos1052Z11NearSevenSmallExteriorProduct
 open private near_eight_mem_of_short_nine from Erdos1052Z11NearShortNinthAndConflict
 
-/-- Every exterior under the odd-part cutoff is the close prime or occurs in
+/-- Every exterior below `10^30` is the close prime or occurs in
 the near exterior catalogue. Induction uses all earlier exterior primes. -/
-theorem core45_near_tiny_exterior_at_2446 {n b c x : ℕ}
+theorem core45_near_exterior_mem_eight_below_1e30 {n b c x : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -27,7 +27,7 @@ theorem core45_near_tiny_exterior_at_2446 {n b c x : ℕ}
     (hc : c ∈ closePrimes) (hcD : c ∣ n) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
-    x ∈ T → x ≤ 4 * 10 ^ 26 → x = c ∨ x ∈ nearEightPrimeList := by
+    x ∈ T → x < 10 ^ 30 → x = c ∨ x ∈ nearEightPrimeList := by
   intro P T hx hSmall
   by_cases hxClose : x = c
   · exact Or.inl hxClose
@@ -46,7 +46,7 @@ theorem core45_near_tiny_exterior_at_2446 {n b c x : ℕ}
   obtain ⟨hxP, hxC⟩ := Finset.mem_sdiff.mp hx
   have hxD : x ∈ P \ D := Finset.mem_sdiff.mpr ⟨hxP, fun hd =>
     (Finset.mem_insert.mp hd).elim hxClose hxC⟩
-  suffices ∀ z ∈ P \ D, z ≤ 4 * 10 ^ 26 → z ∈ nearEightPrimeList from this x hxD hSmall
+  suffices ∀ z ∈ P \ D, z < 10 ^ 30 → z ∈ nearEightPrimeList from this x hxD hSmall
   intro z
   induction z using Nat.strong_induction_on with
   | h z ih =>
@@ -67,10 +67,10 @@ theorem core45_near_tiny_exterior_at_2446 {n b c x : ℕ}
         (Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨hdP, hdD⟩, hdLt⟩))
     have hzPrime := (hP z (Finset.mem_sdiff.mp hz).1).1
     have hzFloor := hFloor z hz
-    have hzHi : z < 5 * 10 ^ 37 + 15 := hzSmall.trans_lt (by decide)
+    have hzHi : z < 5 * 10 ^ 37 + 15 := hzSmall.trans (by decide)
     have hEarlier (d : ℕ) (hd : d ∈ U) : d ∈ nearEightPrimeList := by
       obtain ⟨hdD, hdz⟩ := Finset.mem_filter.mp hd
-      exact ih d hdz hdD (hdz.le.trans hzSmall)
+      exact ih d hdz hdD (hdz.trans hzSmall)
     apply near_eight_mem_of_short_nine
     · rcases near_sixteen_ninth_successor_shape hP E hm4 he4 hb hc hDP hUP hUFloor
         hzTail hzMin (hzHi.trans (by decide)) with
@@ -81,7 +81,23 @@ theorem core45_near_tiny_exterior_at_2446 {n b c x : ℕ}
       · exact near_ninth_source_candidate_mem hzPrime hzFloor hzHi (hEarlier d hd) ha hj hShape
       · exact near_ninth_mixed_candidate_mem hb hc hzPrime hzFloor hzHi
           (hEarlier d hd) hf hfHi ha hj hShape
-    · exact hzSmall.trans_lt (by decide)
+    · exact hzSmall
+
+/-- The near catalogue covers the initial odd-part cutoff. -/
+theorem core45_near_tiny_exterior_at_2446 {n b c x : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    x ∈ T → x ≤ 4 * 10 ^ 26 → x = c ∨ x ∈ nearEightPrimeList := by
+  intro _ _ hx hSmall
+  exact core45_near_exterior_mem_eight_below_1e30 h hS hm4 he4 hb hCore hc hcD hx
+    (hSmall.trans_lt (by decide))
+
+#print axioms core45_near_exterior_mem_eight_below_1e30
 
 #print axioms core45_near_tiny_exterior_at_2446
 
