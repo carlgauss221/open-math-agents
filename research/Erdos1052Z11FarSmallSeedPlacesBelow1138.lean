@@ -55,14 +55,37 @@ private theorem mul_le_cut_of_successor {x j M : ℕ} (hxHi : x + 1 ≤ 10 ^ 45)
   _ = x + 1 := hEq.symm
   _ ≤ _ := hxHi
 
+/-- A seed check for the three supported successor forms of a small exterior. -/
+def FarRankedSeedShapeCheck (b a t : ℕ) : Prop :=
+  ∀ {x j M : ℕ}, 58922351164924629223 ≤ x → x < 10 ^ 45 → 4 * t ∣ x - 1 →
+    x + 1 = 2 * 11 ^ j * M → ShortElevenCatalogMultiplier b j M → ¬ x ∣ 1 + a ^ (2 * t)
+
+/-- The earlier six seed rows already check all three successor forms. -/
+theorem far_seed_shape_check_through_1294 {a t b : ℕ}
+    (hb : b ∈ partners) (hIdx : (a, t) ∈ farSeedIndicesThrough1294) : FarRankedSeedShapeCheck b a t := by
+  intro x j M hxLo hxHi hOrder hEq hSupport
+  have hxEq : x = 2 * 11 ^ j * M - 1 := by omega
+  have hProd := mul_le_cut_of_successor (Nat.succ_le_of_lt hxHi) hEq
+  rw [Nat.add_comm 1]
+  rcases hSupport with ⟨hj, hM⟩ | ⟨hj, d, hd, f, hf, rfl⟩ | ⟨hj, d, hd, f, hf, hNe, rfl⟩
+  · exact far_core_seed_shape_not_dvd_through_1294 hb hIdx hM hj hxLo hxHi hOrder hxEq
+  · exact far_one_seed_shape_not_dvd_through_1294 hIdx hd hf hj hProd hxLo hxHi hOrder hxEq
+  · exact far_two_seed_shape_not_dvd_through_1294 hIdx hd hf hNe hj hProd hxLo hxHi hOrder hxEq
+
 /-- Outside the nine-prime catalog prefix, each seed prime requires its own
 successor factor. The next prime outside that prefix is itself seed-free. -/
-theorem core45_far_small_seed_places_and_tenth_below_1138 {n b : ℕ}
+theorem core45_far_small_seed_places_of_catalog_checks {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
-    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n)
+    (hsPrime : (padicValNat 2 n / 2).Prime) (hsLo : 2503 ≤ padicValNat 2 n / 2)
+    (hsHi : padicValNat 2 n / 2 < 52109)
+    (htPrime : (n.factorization 11 / 2).Prime) (htLo : 191 ≤ n.factorization 11 / 2)
+    (htHi : n.factorization 11 / 2 < 59244)
+    (hBinCheck : FarRankedSeedShapeCheck b 2 (padicValNat 2 n / 2))
+    (hElevenCheck : FarRankedSeedShapeCheck b 11 (n.factorization 11 / 2)) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let C := coreWith2179742219647188991 b
     let T := P \ C
@@ -74,12 +97,11 @@ theorem core45_far_small_seed_places_and_tenth_below_1138 {n b : ℕ}
     let Y := (1 + 11 ^ e) / 122
     let Kx := S.filter (fun p => p ∣ X)
     let Ky := S.filter (fun p => p ∣ Y)
-    T.card ≤ 20 → G.card = 6 → (m / 2 = 2657 ∨ m / 2 = 2659) →
-      (e = 838 ∨ e = 842 ∨ e = 898 ∨ e = 914) →
+    T.card ≤ 20 → G.card = 6 →
       (9 + 2 * (Ky.card + Kx.card) ≤ S.card ∧ Ky.card + Kx.card ≤ 2) ∧
       ∃ A ⊆ S, A.card = 9 ∧ (∀ p ∈ A, p ∈ farNinePrimeList) ∧
         ∃ x ∈ S \ A, (∀ y ∈ S \ A, x ≤ y) ∧ (¬ x ∣ X) ∧ (¬ x ∣ Y) := by
-  intro P C T S G m e X Y Kx Ky hCount hG hs heCases
+  intro P C T S G m e X Y Kx Ky hCount hG
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
@@ -97,31 +119,28 @@ theorem core45_far_small_seed_places_and_tenth_below_1138 {n b : ℕ}
     rw [Nat.add_comm 1]
     exact (by decide : 122 ∣ (11 : ℕ) ^ (2 * 1) + 1).trans
       (pow_add_one_dvd_of_odd_index he4 (by decide : Odd 1) (one_dvd _))
-  have hsData : (m / 2).Prime ∧ Odd (m / 2) ∧ (2, m / 2) ∈ farSeedIndicesThrough1294 := by
-    rcases hs with hs | hs <;> rw [hs] <;> exact ⟨by norm_num, by decide, by decide⟩
-  have htCases : e / 2 = 419 ∨ e / 2 = 421 ∨ e / 2 = 449 ∨ e / 2 = 457 := by omega
-  have htData : (e / 2).Prime ∧ Odd (e / 2) ∧ e / 2 ∈ shortCatalogElevenHalves := by
-    rcases htCases with ht | ht | ht | ht <;> rw [ht] <;> exact ⟨by norm_num, by decide, by decide⟩
+  have hsOdd : Odd (m / 2) := Nat.odd_iff.mpr (by omega)
+  have htOdd : Odd (e / 2) := Nat.odd_iff.mpr (by omega)
   have hBinOrder {p : ℕ} (hp : p.Prime) (hpLo : 122 < p) (hd : p ∣ X) :
       4 * (m / 2) ∣ p - 1 ∧ p ∣ (2 : ℕ) ^ (2 * (m / 2)) + 1 := by
     have hRaw := hd.trans (Nat.div_dvd_of_dvd h5)
     rw [← hmEq] at hRaw
-    exact ⟨four_mul_index_dvd_prime_sub_one_of_binary_seed hp (by omega) hsData.1 hsData.2.1 hRaw, hRaw⟩
+    exact ⟨four_mul_index_dvd_prime_sub_one_of_binary_seed hp (by omega) hsPrime hsOdd hRaw, hRaw⟩
   have hElevenOrder {p : ℕ} (hp : p.Prime) (hpLo : 122 < p) (hd : p ∣ Y) :
       4 * (e / 2) ∣ p - 1 ∧ p ∣ 1 + (11 : ℕ) ^ (2 * (e / 2)) := by
     have hRaw := hd.trans (Nat.div_dvd_of_dvd h122)
     rw [← heEq] at hRaw
-    exact ⟨four_mul_index_dvd_prime_sub_one_of_eleven_seed hp (by omega) htData.1 htData.2.1 hRaw, hRaw⟩
+    exact ⟨four_mul_index_dvd_prime_sub_one_of_eleven_seed hp (by omega) htPrime htOdd hRaw, hRaw⟩
   have hANo (p : ℕ) (hp : p ∈ A) : (¬ p ∣ X) ∧ (¬ p ∣ Y) := by
     have hpLo : 122 < p := (by decide : 122 < 58922351164924629223).trans_le (hFloor p (hAT hp))
     refine ⟨?_, ?_⟩
     · intro hd
       obtain ⟨hOrder, hRaw⟩ := hBinOrder (hPrime p (hAS hp)) hpLo hd
-      exact far_nine_binary_not_dvd p (hCat p hp) (m / 2) hsData.1 (by omega) (by omega) hOrder hRaw
+      exact far_nine_binary_not_dvd p (hCat p hp) (m / 2) hsPrime hsLo hsHi hOrder hRaw
     · intro hd
       obtain ⟨hOrder, hRaw⟩ := hElevenOrder (hPrime p (hAS hp)) hpLo hd
       rw [Nat.add_comm 1] at hRaw
-      exact far_nine_prime_eleven_not_dvd p (hCat p hp) (e / 2) htData.1 (by omega) (by omega) hOrder hRaw
+      exact far_nine_prime_eleven_not_dvd p (hCat p hp) (e / 2) htPrime htLo htHi hOrder hRaw
   have hNo (x : ℕ) (hx : x ∈ S \ A)
       (hFactors : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 11 → r ∣ x + 1 → r ∈ C ∪ A)
       (hSeed : x ∣ X ∨ x ∣ Y) : False := by
@@ -138,15 +157,10 @@ theorem core45_far_small_seed_places_and_tenth_below_1138 {n b : ℕ}
         (hSupport : ShortElevenCatalogMultiplier b j M) : False := by
       rcases hSeed with hX | hY
       · obtain ⟨hOrder, hRaw⟩ := hBinOrder (hP x hxP).1 hxLo hX
-        have hxEq : x = 2 * 11 ^ j * M - 1 := by omega
-        have hProd := mul_le_cut_of_successor hxSucc hEq
-        unfold ShortElevenCatalogMultiplier at hSupport
-        rcases hSupport with ⟨hj, hM⟩ | ⟨hj, d, hd, f, hf, rfl⟩ | ⟨hj, d, hd, f, hf, hNe, rfl⟩
-        · exact far_core_seed_shape_not_dvd_through_1294 hb hsData.2.2 hM hj hxFloor hxHi hOrder hxEq hRaw
-        · exact far_one_seed_shape_not_dvd_through_1294 hsData.2.2 hd hf hj hProd hxFloor hxHi hOrder hxEq hRaw
-        · exact far_two_seed_shape_not_dvd_through_1294 hsData.2.2 hd hf hNe hj hProd hxFloor hxHi hOrder hxEq hRaw
+        rw [Nat.add_comm] at hRaw
+        exact hBinCheck hxFloor hxHi hOrder hEq hSupport hRaw
       · obtain ⟨hOrder, hRaw⟩ := hElevenOrder (hP x hxP).1 hxLo hY
-        exact far_short_eleven_catalog_shape_not_dvd hb htData.2.2 hxFloor hxHi hOrder hEq hSupport hRaw
+        exact hElevenCheck hxFloor hxHi hOrder hEq hSupport hRaw
     have hFour : 4 ∣ x - 1 := by
       rcases hSeed with hX | hY
       · exact (dvd_mul_right 4 _).trans (hBinOrder (hP x hxP).1 hxLo hX).1
@@ -240,6 +254,42 @@ theorem core45_far_small_seed_places_and_tenth_below_1138 {n b : ℕ}
     exact hrLess.not_ge (hxMin r hrR)
   exact ⟨x, hx, hxMin, fun hd => hNo x hx hxFactors (Or.inl hd), fun hd => hNo x hx hxFactors (Or.inr hd)⟩
 
+/-- Outside the nine-prime catalog prefix, each seed prime requires its own
+successor factor. The next prime outside that prefix is itself seed-free. -/
+theorem core45_far_small_seed_places_and_tenth_below_1138 {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let X := (2 ^ m + 1) / 5
+    let Y := (1 + 11 ^ e) / 122
+    let Kx := S.filter (fun p => p ∣ X)
+    let Ky := S.filter (fun p => p ∣ Y)
+    T.card ≤ 20 → G.card = 6 → (m / 2 = 2657 ∨ m / 2 = 2659) →
+      (e = 838 ∨ e = 842 ∨ e = 898 ∨ e = 914) →
+      (9 + 2 * (Ky.card + Kx.card) ≤ S.card ∧ Ky.card + Kx.card ≤ 2) ∧
+      ∃ A ⊆ S, A.card = 9 ∧ (∀ p ∈ A, p ∈ farNinePrimeList) ∧
+        ∃ x ∈ S \ A, (∀ y ∈ S \ A, x ≤ y) ∧ (¬ x ∣ X) ∧ (¬ x ∣ Y) := by
+  intro P C T S G m e X Y Kx Ky hCount hG hs heCases
+  have hsData : (m / 2).Prime ∧ (2, m / 2) ∈ farSeedIndicesThrough1294 := by
+    rcases hs with hs | hs <;> rw [hs] <;> exact ⟨by norm_num, by decide⟩
+  have htCases : e / 2 = 419 ∨ e / 2 = 421 ∨ e / 2 = 449 ∨ e / 2 = 457 := by omega
+  have htData : (e / 2).Prime ∧ e / 2 ∈ shortCatalogElevenHalves := by
+    rcases htCases with ht | ht | ht | ht <;> rw [ht] <;> exact ⟨by norm_num, by decide⟩
+  exact core45_far_small_seed_places_of_catalog_checks h hS hm4 he4 hb hCore hAbsent
+    hsData.1 (show 2503 ≤ m / 2 by omega) (show m / 2 < 52109 by omega)
+    htData.1 (show 191 ≤ e / 2 by omega) (show e / 2 < 59244 by omega)
+    (far_seed_shape_check_through_1294 hb hsData.2)
+    (far_short_eleven_catalog_shape_not_dvd hb htData.2) hCount hG
+
 /-- At most two small exterior primes divide the two normalized seeds. -/
 theorem core45_far_small_seed_places_below_1138 {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
@@ -264,6 +314,8 @@ theorem core45_far_small_seed_places_below_1138 {n b : ℕ}
   exact (core45_far_small_seed_places_and_tenth_below_1138 h hS hm4 he4 hb hCore hAbsent
     hCount hG hs heCases).1
 
+#print axioms far_seed_shape_check_through_1294
+#print axioms core45_far_small_seed_places_of_catalog_checks
 #print axioms core45_far_small_seed_places_below_1138
 #print axioms core45_far_small_seed_places_and_tenth_below_1138
 

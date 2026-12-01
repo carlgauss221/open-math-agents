@@ -1,0 +1,19 @@
+import Erdos1052Z11FarBinaryCatalogAt1138Support
+
+namespace OMA.Erdos1052Z11FarBinaryCatalogAt1138Successors
+
+set_option exponentiation.threshold 7500
+set_option maxRecDepth 20000
+set_option maxHeartbeats 16000000
+
+open OMA.Erdos1052Z11FarSmallBinaryMultiplierData (farSmallBinaryCoreMultiplierList)
+
+theorem binary_catalog_at_1138_core_check_first :
+    binaryCatalogAt1138ProductCheck (farSmallBinaryCoreMultiplierList 57541523965341613) = true := by
+  decide +kernel
+
+theorem binary_catalog_at_1138_core_check_second :
+    binaryCatalogAt1138ProductCheck (farSmallBinaryCoreMultiplierList 57541523968855453) = true := by
+  decide +kernel
+
+end OMA.Erdos1052Z11FarBinaryCatalogAt1138Successors
