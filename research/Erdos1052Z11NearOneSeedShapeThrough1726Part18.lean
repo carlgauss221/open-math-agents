@@ -1,0 +1,15 @@
+import Erdos1052Z11NearOneSeedShapeThrough1726Part18First
+import Erdos1052Z11NearOneSeedShapeThrough1726Part18Second
+
+namespace OMA.Erdos1052Z11NearOneSeedShapeThrough1726
+
+set_option maxRecDepth 24000
+set_option maxHeartbeats 26000000
+set_option exponentiation.threshold 10000
+
+theorem near_one_seed_checked_part_18 :
+    nearOneSeedRangeCheck 4191 2532 = true :=
+  @near_one_seed_range_check_append 4191 1082 1450
+    near_one_seed_checked_part_18_first near_one_seed_checked_part_18_second
+
+end OMA.Erdos1052Z11NearOneSeedShapeThrough1726

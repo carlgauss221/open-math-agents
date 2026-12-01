@@ -48,6 +48,71 @@ private theorem small_weight_of_disjoint_prefix_and_seed {S U K : Finset ℕ}
     Finset.sum_congr rfl hW] at hBound
   simpa only [Finset.sum_const, smul_eq_mul, Nat.mul_one] using hBound
 
+/-- The three composite seed factors require at least as many small
+seed primes as large primes outside both seeds. -/
+theorem core45_small_seed_count_ge_large_nonseed_count_through_1726 {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (heHi : n.factorization 11 ≤ 1726) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
+    let K := S.filter (fun p => p ∣ (2 ^ m + 1) / 5 ∨ p ∣ (1 + 11 ^ e) / 122)
+    T.card ≤ 18 → G.card ≤ 6 → N.card ≤ K.card := by
+  let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+  let T := P \ coreWith2179742219647188991 b
+  let S := T.filter (fun p => p ≤ 10 ^ 45)
+  let G := T.filter (fun p => 10 ^ 45 < p)
+  let m := padicValNat 2 n
+  let s := m / 2
+  let e := n.factorization 11
+  let X := (2 ^ m + 1) / 5
+  let Y := (1 + 11 ^ e) / 122
+  let N := G.filter (fun p => (¬ p ∣ 2 ^ m + 1) ∧ (¬ p ∣ 1 + 11 ^ e))
+  let K := S.filter (fun p => p ∣ X ∨ p ∣ Y)
+  change T.card ≤ 18 → G.card ≤ 6 → N.card ≤ K.card
+  intro hCount hG
+  change m % 4 = 2 at hm4
+  have hmEq : 2 * s = m := by dsimp only [s]; omega
+  have heCases : e = 1574 ∨ e = 1646 ∨ e = 1658 :=
+    core45_eleven_cases_through_1726_at_six_large h hS hm4 he4 hb hCore heHi hCount hG
+  have hsCases := core45_binary_half_mem_through_1726_at_six_large
+    h hS hm4 he4 hb hCore heHi hCount hG
+  have hPrime (p : ℕ) (hp : p ∈ T) : p.Prime :=
+    Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase (Finset.mem_of_mem_filter _
+      (Finset.mem_sdiff.mp hp).1))
+  have h5 : 5 ∣ 2 ^ m + 1 := five_dvd_binary_seed hm4
+  have h122 : 122 ∣ 1 + 11 ^ e := by
+    rcases heCases with hCase | hCase | hCase <;> rw [hCase] <;> decide +kernel
+  obtain ⟨A, B, hAB, hALo, hBLo, hNA, hNB⟩ := binary_sophie_composite_blocks_through_1726 hsCases
+  have hX : A * B = X := by dsimp only [X]; rwa [← hmEq]
+  obtain ⟨hYLo, hNY⟩ := eleven_seed_composite_through_1726 heCases
+  have hXY : X * Y ∣ ∏ p ∈ T, p := (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).1
+  have hBlocks : A * B * Y ∣ ∏ p ∈ T, p := hX.symm ▸ hXY
+  have hOne : (1 : ℕ) ≤ 10 ^ 361 := by decide +kernel
+  have hPack := small_seed_count_ge_large_nonseed_count hPrime hBlocks
+    (hOne.trans_lt hALo) (hOne.trans_lt hBLo) hYLo hNA hNB hNY hG
+  have hNSub : N ⊆ G.filter (fun p => ¬ p ∣ A * B * Y) := by
+    intro p hp
+    obtain ⟨hpG, hpX, hpY⟩ := Finset.mem_filter.mp hp
+    refine Finset.mem_filter.mpr ⟨hpG, fun hpBlock => ?_⟩
+    rw [hX] at hpBlock
+    rcases (hPrime p (Finset.mem_filter.mp hpG).1).dvd_mul.mp hpBlock with hx | hy
+    · exact hpX (hx.trans (Nat.div_dvd_of_dvd h5))
+    · exact hpY (hy.trans (Nat.div_dvd_of_dvd h122))
+  have hKSub : S.filter (fun p => p ∣ A * B * Y) ⊆ K := by
+    intro p hp
+    obtain ⟨hpS, hpBlock⟩ := Finset.mem_filter.mp hp
+    rw [hX] at hpBlock
+    exact Finset.mem_filter.mpr ⟨hpS, (hPrime p (Finset.mem_filter.mp hpS).1).dvd_mul.mp hpBlock⟩
+  exact (Finset.card_le_card hNSub).trans (hPack.trans (Finset.card_le_card hKSub))
+
 /-- In this eleven-exponent window, both profiles require eighteen exterior
 primes. The two short catalogs miss the seed supports, which sharpens the
 binary weight of the small primes and forces the close profile to have two
@@ -116,29 +181,9 @@ theorem core45_exterior_counts_through_1726 {n b : ℕ}
   have h5 : 5 ∣ 2 ^ m + 1 := five_dvd_binary_seed hm4
   have h122 : 122 ∣ 1 + 11 ^ e := by
     rcases heCases with hCase | hCase | hCase <;> rw [hCase] <;> decide +kernel
-  obtain ⟨A, B, hAB, hALo, hBLo, hNA, hNB⟩ := binary_sophie_composite_blocks_through_1726 hsCases
-  have hX : A * B = X := by dsimp only [X]; rwa [← hmEq]
-  obtain ⟨hYLo, hNY⟩ := eleven_seed_composite_through_1726 heCases
-  have hXY : X * Y ∣ ∏ p ∈ T, p := (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).1
-  have hBlocks : A * B * Y ∣ ∏ p ∈ T, p := hX.symm ▸ hXY
-  have hOne : (1 : ℕ) ≤ 10 ^ 361 := by decide +kernel
-  have hPack := small_seed_count_ge_large_nonseed_count hPrime hBlocks
-    (hOne.trans_lt hALo) (hOne.trans_lt hBLo) hYLo hNA hNB hNY hG
-  have hNSub : N ⊆ G.filter (fun p => ¬ p ∣ A * B * Y) := by
-    intro p hp
-    obtain ⟨hpG, hpX, hpY⟩ := Finset.mem_filter.mp hp
-    refine Finset.mem_filter.mpr ⟨hpG, fun hpBlock => ?_⟩
-    rw [hX] at hpBlock
-    rcases (hPrime p (Finset.mem_filter.mp hpG).1).dvd_mul.mp hpBlock with hx | hy
-    · exact hpX (hx.trans (Nat.div_dvd_of_dvd h5))
-    · exact hpY (hy.trans (Nat.div_dvd_of_dvd h122))
-  have hKSub : S.filter (fun p => p ∣ A * B * Y) ⊆ K := by
-    intro p hp
-    obtain ⟨hpS, hpBlock⟩ := Finset.mem_filter.mp hp
-    rw [hX] at hpBlock
-    exact Finset.mem_filter.mpr ⟨hpS, (hPrime p (Finset.mem_filter.mp hpS).1).dvd_mul.mp hpBlock⟩
   have hSupport : N.card ≤ K.card :=
-    (Finset.card_le_card hNSub).trans (hPack.trans (Finset.card_le_card hKSub))
+    core45_small_seed_count_ge_large_nonseed_count_through_1726
+      h hS hm4 he4 hb hCore heHi hCount hG
   have hKS : K ⊆ S := Finset.filter_subset _ _
   have hKWeight (p : ℕ) (hp : p ∈ K) : W p = 1 := by
     have hpT := (Finset.mem_filter.mp (hKS hp)).1
@@ -205,6 +250,7 @@ theorem core45_exterior_counts_through_1726 {n b : ℕ}
     have hpK : p ∈ K := hKFull.symm ▸ hp
     exact (Finset.mem_filter.mp hpK).2
 
+#print axioms core45_small_seed_count_ge_large_nonseed_count_through_1726
 #print axioms core45_exterior_counts_through_1726
 
 end OMA.Erdos1052Z11CountsThrough1726
