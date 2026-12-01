@@ -7,16 +7,26 @@ open scoped BigOperators
 /-- Group the three nonseed weights by the terminal reached by repeatedly
 choosing a larger supplier. The distinguished terminal can occur in only
 one group. -/
-theorem three_nonseed_terminal_weight_sum_le {N G : Finset ℕ} {w : ℕ → ℕ} {y : ℕ}
+theorem three_nonseed_terminal_weight_sum_le_of_caps {N G : Finset ℕ} {w : ℕ → ℕ}
+    {y LY LB dY dB : ℕ}
     (hNG : N ⊆ G) (hCard : N.card = 3) (hy : y ∈ G \ N)
     (hNext : ∀ p ∈ N, ∃ q ∈ G, p + 1 ≤ q ∧ p ∣ q + 1)
     (hCluster : ∀ C ⊆ N, ∀ z ∈ G \ N,
       (∀ p ∈ C, ∃ q ∈ insert z C, p ∣ q + 1) →
-      (∑ p ∈ C, w p) ≤ (if z = y then 3411 else 3043) + C.card)
+      (∑ p ∈ C, w p) ≤ (if z = y then LY else LB) + C.card)
     (hDirect : ∀ p ∈ N, ∀ z ∈ G \ N, p < z → p ∣ z + 1 →
-      w p ≤ if z = y then 1744 else 1526) :
-    (∑ p ∈ N, w p) ≤ 4939 := by
+      w p ≤ if z = y then dY else dB)
+    (hL : LB ≤ LY) (hD : dB ≤ dY) :
+    (∑ p ∈ N, w p) ≤ max (LY + 3) (max (LY + 2 + dB) (max (LB + 2 + dY) (dY + 2 * dB))) := by
   classical
+  let bound := max (LY + 3) (max (LY + 2 + dB) (max (LB + 2 + dY) (dY + 2 * dB)))
+  change (∑ p ∈ N, w p) ≤ bound
+  have hMaxThree : LY + 3 ≤ bound := le_max_left _ _
+  have hMaxPairY : LY + 2 + dB ≤ bound := (le_max_left _ _).trans (le_max_right _ _)
+  have hMaxPairB : LB + 2 + dY ≤ bound :=
+    (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
+  have hMaxSingles : dY + 2 * dB ≤ bound :=
+    (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
   let next (p : ℕ) : ℕ :=
     if hp : p ∈ N then Classical.choose (hNext p hp) else p
   let terminal (p : ℕ) : ℕ := next (next (next p))
@@ -74,7 +84,7 @@ theorem three_nonseed_terminal_weight_sum_le {N G : Finset ℕ} {w : ℕ → ℕ
     exact (hStep hp).2
   have hSub (z : ℕ) : C z ⊆ N := Finset.filter_subset _ _
   have hClusterBound {z : ℕ} (hz : z ∈ G \ N) :
-      (∑ p ∈ C z, w p) ≤ (if z = y then 3411 else 3043) + (C z).card := by
+      (∑ p ∈ C z, w p) ≤ (if z = y then LY else LB) + (C z).card := by
     apply hCluster (C z) (hSub z) z hz
     intro p hp
     obtain ⟨hpN, hpTerm⟩ := Finset.mem_filter.mp hp
@@ -90,7 +100,9 @@ theorem three_nonseed_terminal_weight_sum_le {N G : Finset ℕ} {w : ℕ → ℕ
     by_cases hzThree : (C z).card = 3
     · have hEq : C z = N := Finset.eq_of_subset_of_card_le (hSub z) (by omega)
       rw [← hEq]
-      exact hWeight.trans (by split <;> omega)
+      have hThreeWeight : (∑ p ∈ C z, w p) ≤ LY + 3 :=
+        hWeight.trans (by split <;> omega)
+      exact hThreeWeight.trans hMaxThree
     have hzTwo : (C z).card = 2 := by omega
     have hRestCard : (N \ C z).card = 1 := by
       rw [Finset.card_sdiff_of_subset (hSub z)]
@@ -113,32 +125,55 @@ theorem three_nonseed_terminal_weight_sum_le {N G : Finset ℕ} {w : ℕ → ℕ
     · have hpY : terminal p ≠ y := hzY ▸ hpTerm
       simp only [if_pos hzY, hzTwo] at hWeight
       simp only [if_neg hpY] at hpWeight
-      omega
+      have hPairWeight : (∑ p ∈ N, w p) ≤ LY + 2 + dB := by omega
+      exact hPairWeight.trans hMaxPairY
     · simp only [if_neg hzY, hzTwo] at hWeight
-      have hpCoarse : w p ≤ 1744 := hpWeight.trans (by split <;> omega)
-      omega
+      have hpCoarse : w p ≤ dY := hpWeight.trans (by split <;> omega)
+      have hPairWeight : (∑ p ∈ N, w p) ≤ LB + 2 + dY := by omega
+      exact hPairWeight.trans hMaxPairB
   · have hOne {z : ℕ} (hz : z ∈ G \ N) : (C z).card ≤ 1 := by
       by_contra! hHigh
       exact hBig ⟨z, hz, hHigh⟩
-    have hBonus : (∑ p ∈ N, if terminal p = y then (218 : ℕ) else 0) ≤ 218 := by
-      rw [← Finset.sum_filter]
-      change (∑ _p ∈ C y, (218 : ℕ)) ≤ 218
+    have hBonus : (∑ p ∈ N, if terminal p = y then dY - dB else 0) ≤ dY - dB := by
+      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
       calc
-        _ = (C y).card * 218 := by simp
-        _ ≤ 218 := by have hyOne := hOne hy; omega
-    calc
-      _ ≤ ∑ p ∈ N, (1526 + if terminal p = y then 218 else 0) := by
+        _ ≤ 1 * (dY - dB) := by
+          apply Nat.mul_le_mul_right
+          refine (Finset.card_le_card ?_).trans (hOne hy)
+          intro p hp
+          exact Finset.mem_filter.mpr (Finset.mem_filter.mp hp)
+        _ = _ := one_mul _
+    have hAdjustment : dB + (dY - dB) = dY := by omega
+    have hWeightSingles : (∑ p ∈ N, w p) ≤ dY + 2 * dB := calc
+      _ ≤ ∑ p ∈ N, (dB + if terminal p = y then dY - dB else 0) := by
         apply Finset.sum_le_sum
         intro p hp
         have hTerminalP := hTerminal hp
         obtain ⟨hLt, hDvd⟩ := hDirectTerminal hp (hOne hTerminalP)
         have hWeight := hDirect p hp (terminal p) hTerminalP hLt hDvd
-        by_cases hpY : terminal p = y <;> simpa [hpY] using hWeight
-      _ = N.card * 1526 + (∑ p ∈ N, if terminal p = y then 218 else 0) := by
+        by_cases hpY : terminal p = y
+        · simpa only [if_pos hpY, hAdjustment] using hWeight
+        · simpa only [if_neg hpY, add_zero] using hWeight
+      _ = N.card * dB + (∑ p ∈ N, if terminal p = y then dY - dB else 0) := by
         rw [Finset.sum_add_distrib]
         simp
-      _ ≤ 4939 := by omega
+      _ ≤ dY + 2 * dB := by rw [hCard]; omega
+    exact hWeightSingles.trans hMaxSingles
 
+/-- Specialize the terminal group estimate to the first early-window bounds. -/
+theorem three_nonseed_terminal_weight_sum_le {N G : Finset ℕ} {w : ℕ → ℕ} {y : ℕ}
+    (hNG : N ⊆ G) (hCard : N.card = 3) (hy : y ∈ G \ N)
+    (hNext : ∀ p ∈ N, ∃ q ∈ G, p + 1 ≤ q ∧ p ∣ q + 1)
+    (hCluster : ∀ C ⊆ N, ∀ z ∈ G \ N,
+      (∀ p ∈ C, ∃ q ∈ insert z C, p ∣ q + 1) →
+      (∑ p ∈ C, w p) ≤ (if z = y then 3411 else 3043) + C.card)
+    (hDirect : ∀ p ∈ N, ∀ z ∈ G \ N, p < z → p ∣ z + 1 →
+      w p ≤ if z = y then 1744 else 1526) :
+    (∑ p ∈ N, w p) ≤ 4939 :=
+  three_nonseed_terminal_weight_sum_le_of_caps hNG hCard hy hNext hCluster hDirect
+    (by decide) (by decide)
+
+#print axioms three_nonseed_terminal_weight_sum_le_of_caps
 #print axioms three_nonseed_terminal_weight_sum_le
 
 end OMA.Erdos1052Z11ThreeNonseedTerminalWeights
