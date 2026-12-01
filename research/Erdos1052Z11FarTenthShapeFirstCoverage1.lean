@@ -1,0 +1,18 @@
+import Erdos1052Z11FarTenthShapeCoverage
+import Erdos1052Z11FarSmallBinaryMultiplierData
+
+namespace OMA.Erdos1052Z11FarTenthShapeCatalog
+
+open OMA.Erdos1052Z11FarNineCatalogData (farNinePrimeList farTwoFreeMultiplierList)
+open OMA.Erdos1052Z11FarSmallBinaryMultiplierData
+  (farSmallBinaryCoreMultiplierList farSmallBinaryCommonMultipliers
+    farSmallBinaryFirstOnlyMultipliers farSmallBinarySecondOnlyMultipliers)
+
+set_option maxRecDepth 35000
+set_option maxHeartbeats 50000000
+
+theorem far_tenth_shape_first_slice_0 :
+    farTenthShapeSliceCheck farTenthMultiplierCheck farSmallBinaryFirstOnlyMultipliers 0 228 = true := by
+  rfl
+
+end OMA.Erdos1052Z11FarTenthShapeCatalog
