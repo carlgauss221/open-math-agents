@@ -1,0 +1,42 @@
+import Erdos1052Z11FarPrefixWeightTraversal327
+
+namespace OMA.Erdos1052Z11FarPrefixWeightCheck327
+
+open OMA.Erdos1052Z11TenPrefixProducts (prefixProducts)
+
+set_option maxRecDepth 32000
+set_option maxHeartbeats 35000000
+set_option exponentiation.threshold 1000
+
+theorem far_prefix_first_numeric_1823_327 :
+    farPrefixWeightCheck327 57541523965341613 3 6 935394667426513682431
+    (prefixProducts 57541523965341613 [62331255119565671263, 70243201813508792023, 111400390403704158943, 117845041088275939327, 935394667426513682431]) 114 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_1824_327 :
+    farPrefixWeightCheck327 57541523965341613 3 6 942757631008264484863
+    (prefixProducts 57541523965341613 [62331255119565671263, 70243201813508792023, 111400390403704158943, 117845041088275939327, 942757631008264484863]) 97 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_1825_327 :
+    farPrefixWeightCheck327 57541523965341613 3 6 1149339649797187947661
+    (prefixProducts 57541523965341613 [62331255119565671263, 70243201813508792023, 111400390403704158943, 117845041088275939327, 1149339649797187947661]) 87 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_1826_327 :
+    farPrefixWeightCheck327 57541523965341613 3 6 1197513616878056488663
+    (prefixProducts 57541523965341613 [62331255119565671263, 70243201813508792023, 111400390403704158943, 117845041088275939327, 1197513616878056488663]) 89 = true := by
+  decide +kernel
+
+theorem far_prefix_first_numeric_1827_327 :
+    farPrefixWeightCheck327 57541523965341613 3 6 1360574061077725959937
+    (prefixProducts 57541523965341613 [62331255119565671263, 70243201813508792023, 111400390403704158943, 117845041088275939327, 1360574061077725959937]) 87 = true := by
+  decide +kernel
+
+#print axioms far_prefix_first_numeric_1823_327
+#print axioms far_prefix_first_numeric_1824_327
+#print axioms far_prefix_first_numeric_1825_327
+#print axioms far_prefix_first_numeric_1826_327
+#print axioms far_prefix_first_numeric_1827_327
+
+end OMA.Erdos1052Z11FarPrefixWeightCheck327

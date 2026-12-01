@@ -1,0 +1,42 @@
+import Erdos1052Z11FarPrefixWeightTraversal327
+
+namespace OMA.Erdos1052Z11FarPrefixWeightCheck327
+
+open OMA.Erdos1052Z11TenPrefixProducts (prefixProducts)
+
+set_option maxRecDepth 32000
+set_option maxHeartbeats 35000000
+set_option exponentiation.threshold 1000
+
+theorem far_prefix_second_numeric_004_327 :
+    farPrefixWeightCheck327 57541523968855453 3 6 19606468684492554823507
+    (prefixProducts 57541523968855453 [58922351164924629223, 62331255119565671263, 70243201813508792023, 648147725985517666303, 19606468684492554823507]) 85 = true := by
+  decide +kernel
+
+theorem far_prefix_second_numeric_005_327 :
+    farPrefixWeightCheck327 57541523968855453 3 6 27869410607018449829887
+    (prefixProducts 57541523968855453 [58922351164924629223, 62331255119565671263, 70243201813508792023, 648147725985517666303, 27869410607018449829887]) 103 = true := by
+  decide +kernel
+
+theorem far_prefix_second_numeric_006_327 :
+    farPrefixWeightCheck327 57541523968855453 3 6 28518499930082815921663
+    (prefixProducts 57541523968855453 [58922351164924629223, 62331255119565671263, 70243201813508792023, 648147725985517666303, 28518499930082815921663]) 92 = true := by
+  decide +kernel
+
+theorem far_prefix_second_numeric_007_327 :
+    farPrefixWeightCheck327 57541523968855453 3 6 35041293895100411982967
+    (prefixProducts 57541523968855453 [58922351164924629223, 62331255119565671263, 70243201813508792023, 648147725985517666303, 35041293895100411982967]) 86 = true := by
+  decide +kernel
+
+theorem far_prefix_second_numeric_008_327 :
+    farPrefixWeightCheck327 57541523968855453 3 6 39212932150208625594367
+    (prefixProducts 57541523968855453 [58922351164924629223, 62331255119565671263, 70243201813508792023, 648147725985517666303, 39212932150208625594367]) 95 = true := by
+  decide +kernel
+
+#print axioms far_prefix_second_numeric_004_327
+#print axioms far_prefix_second_numeric_005_327
+#print axioms far_prefix_second_numeric_006_327
+#print axioms far_prefix_second_numeric_007_327
+#print axioms far_prefix_second_numeric_008_327
+
+end OMA.Erdos1052Z11FarPrefixWeightCheck327
