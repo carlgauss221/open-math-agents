@@ -1,0 +1,34 @@
+import Erdos1052Z11NearEightLargeSecondFartherCheck028Batch3
+import Erdos1052Z11NearEightLargeLateTraversal
+import Erdos1052Z11NearEightLargePrefixJoins
+import Erdos1052Z11NearEightLargeSecondFartherCheck027
+import Erdos1052Z11NearFifthDenominatorBaseProducts
+import Erdos1052Z11NearSquareSecondFartherHeads
+
+namespace OMA.Erdos1052Z11NearEightLargePrefixTraversal
+
+open OMA.Erdos1052Z11NearSquareNumerics
+open OMA.Erdos1052Z11NearSquareEarlyTraversal
+  (squareFourthChoices squareFifthChoices squareSixthChoices)
+open OMA.Erdos1052Z11NearFifthDenominatorTraversal
+open OMA.Erdos1052Z11NearEightLargeWindows (nearEightLargeMayFillGap)
+open OMA.Erdos1052Z11NearEightLargeLateTraversal (nearEightLargeAtSixth)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+open OMA.Erdos1052Z11NearExactTwelveEighthCritical (verified_singleton_slice)
+
+set_option maxRecDepth 45000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+theorem nearEightLargeSecondFartherBlock44Head1 :
+    ((squareSecondFartherHeads44.drop 1).take 1).all (nearEightLargeHeadCheck nearEightLargeMayFillGap nearEightLargeAtSixth 57541523968855453 40509232342592651263 nearFifthBaseSecondFarther) = true := by
+  exact verified_singleton_slice
+    (by decide +kernel : (squareSecondFartherHeads44.drop 1).take 1 = [(81018465710462545231, 117845041088275939327, 921302829984080986111)])
+    nearEightLargeSecondFartherBlock44Head1Split
+
+theorem nearEightLargeSecondFartherBlock44Head2SplitS0 :
+    (((squareFourthChoices 57541523968855453 40509232342592651263 81018465710462545231 117845041088275939327 935394667426513682431 ([81018465710462545231,117845041088275939327,935394667426513682431].foldl extendProducts nearFifthBaseSecondFarther)).drop 0).take 1).all (nearEightLargeFourthCheck nearEightLargeMayFillGap nearEightLargeAtSixth 57541523968855453 40509232342592651263 81018465710462545231 117845041088275939327 935394667426513682431 ([81018465710462545231,117845041088275939327,935394667426513682431].foldl extendProducts nearFifthBaseSecondFarther)) = true := by
+  decide +kernel
+
+end OMA.Erdos1052Z11NearEightLargePrefixTraversal

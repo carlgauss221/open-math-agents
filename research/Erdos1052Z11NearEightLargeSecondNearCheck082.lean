@@ -1,0 +1,51 @@
+import Erdos1052Z11NearEightLargeSecondNearCheck082Part00
+import Erdos1052Z11NearEightLargeSecondNearCheck082Part01
+import Erdos1052Z11NearEightLargeSecondNearCheck082Part02
+import Erdos1052Z11NearEightLargeSecondNearCheck082Part03
+import Erdos1052Z11NearEightLargeLateTraversal
+import Erdos1052Z11NearEightLargePrefixJoins
+import Erdos1052Z11NearEightLargeSecondNearCheck081
+import Erdos1052Z11NearFifthDenominatorBaseProducts
+import Erdos1052Z11NearSquareSecondNearHeads
+
+namespace OMA.Erdos1052Z11NearEightLargePrefixTraversal
+
+open OMA.Erdos1052Z11NearSquareNumerics
+open OMA.Erdos1052Z11NearSquareEarlyTraversal
+  (squareFourthChoices squareFifthChoices squareSixthChoices)
+open OMA.Erdos1052Z11NearFifthDenominatorTraversal
+open OMA.Erdos1052Z11NearEightLargeWindows (nearEightLargeMayFillGap)
+open OMA.Erdos1052Z11NearEightLargeLateTraversal (nearEightLargeAtSixth)
+open OMA.Erdos1052Z11TenPrefixProducts (extendProducts)
+open OMA.Erdos1052Z11NearExactTwelveBeforeEighth (all_of_parent_slice)
+open OMA.Erdos1052Z11NearExactTwelveEighthCritical (verified_singleton_slice)
+
+set_option maxRecDepth 45000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 512
+
+theorem nearEightLargeSecondNearBlock142Head1SplitS0SplitT0 :
+    (((squareFifthChoices 57541523968855453 25364273089539473407 342821937246779184127 383634630657928331263 648147725985517666303 891203123142730227457 (extendProducts ([342821937246779184127,383634630657928331263,648147725985517666303].foldl extendProducts nearFifthBaseSecondNear) 891203123142730227457)).drop 0).take 6).all (nearEightLargeFifthCheck nearEightLargeMayFillGap nearEightLargeAtSixth 57541523968855453 25364273089539473407 342821937246779184127 383634630657928331263 648147725985517666303 891203123142730227457 (extendProducts ([342821937246779184127,383634630657928331263,648147725985517666303].foldl extendProducts nearFifthBaseSecondNear) 891203123142730227457)) = true := by
+  decide +kernel
+
+theorem nearEightLargeSecondNearBlock142Head1SplitS0SplitT1 :
+    (((squareFifthChoices 57541523968855453 25364273089539473407 342821937246779184127 383634630657928331263 648147725985517666303 891203123142730227457 (extendProducts ([342821937246779184127,383634630657928331263,648147725985517666303].foldl extendProducts nearFifthBaseSecondNear) 891203123142730227457)).drop 6).take 5).all (nearEightLargeFifthCheck nearEightLargeMayFillGap nearEightLargeAtSixth 57541523968855453 25364273089539473407 342821937246779184127 383634630657928331263 648147725985517666303 891203123142730227457 (extendProducts ([342821937246779184127,383634630657928331263,648147725985517666303].foldl extendProducts nearFifthBaseSecondNear) 891203123142730227457)) = true := by
+  decide +kernel
+
+theorem nearEightLargeSecondNearBlock142Head1SplitS0SplitTail :
+    ((squareFifthChoices 57541523968855453 25364273089539473407 342821937246779184127 383634630657928331263 648147725985517666303 891203123142730227457 (extendProducts ([342821937246779184127,383634630657928331263,648147725985517666303].foldl extendProducts nearFifthBaseSecondNear) 891203123142730227457)).drop 11).all (nearEightLargeFifthCheck nearEightLargeMayFillGap nearEightLargeAtSixth 57541523968855453 25364273089539473407 342821937246779184127 383634630657928331263 648147725985517666303 891203123142730227457 (extendProducts ([342821937246779184127,383634630657928331263,648147725985517666303].foldl extendProducts nearFifthBaseSecondNear) 891203123142730227457)) = true := by
+  decide +kernel
+
+theorem nearEightLargeSecondNearBlock142Head1SplitS0Split :
+    nearEightLargeAtFourth nearEightLargeMayFillGap nearEightLargeAtSixth 57541523968855453 25364273089539473407 342821937246779184127 383634630657928331263 648147725985517666303 891203123142730227457 (extendProducts ([342821937246779184127,383634630657928331263,648147725985517666303].foldl extendProducts nearFifthBaseSecondNear) 891203123142730227457) = true := by
+  exact all_of_parent_slice (i := 0) (k := 6) nearEightLargeSecondNearBlock142Head1SplitS0SplitT0
+    (all_of_parent_slice (i := 6) (k := 5) nearEightLargeSecondNearBlock142Head1SplitS0SplitT1
+    (nearEightLargeSecondNearBlock142Head1SplitS0SplitTail))
+
+theorem nearEightLargeSecondNearBlock142Head1SplitS0 :
+    (((squareFourthChoices 57541523968855453 25364273089539473407 342821937246779184127 383634630657928331263 648147725985517666303 ([342821937246779184127,383634630657928331263,648147725985517666303].foldl extendProducts nearFifthBaseSecondNear)).drop 0).take 1).all (nearEightLargeFourthCheck nearEightLargeMayFillGap nearEightLargeAtSixth 57541523968855453 25364273089539473407 342821937246779184127 383634630657928331263 648147725985517666303 ([342821937246779184127,383634630657928331263,648147725985517666303].foldl extendProducts nearFifthBaseSecondNear)) = true := by
+  exact verified_singleton_slice
+    (by decide +kernel : ((squareFourthChoices 57541523968855453 25364273089539473407 342821937246779184127 383634630657928331263 648147725985517666303 ([342821937246779184127,383634630657928331263,648147725985517666303].foldl extendProducts nearFifthBaseSecondNear)).drop 0).take 1 = [891203123142730227457])
+    (near_eight_large_fourth_of_fifths nearEightLargeSecondNearBlock142Head1SplitS0Split)
+
+end OMA.Erdos1052Z11NearEightLargePrefixTraversal
