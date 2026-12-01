@@ -1,6 +1,8 @@
 import Erdos1052Z11NearExcludeEarlyEleven
 import Erdos1052Z11FarEarlyElevenTailData
 import Erdos1052Z11FarEarlyElevenPairChecks
+import Erdos1052Z11EarlyElevenDoubleCluster
+import Erdos1052Z11EarlyElevenDoubleSupplierChecks
 import Batteries.Tactic.OpenPrivate
 
 namespace OMA.Erdos1052Z11FarEarlyElevenRefinedPairs
@@ -17,7 +19,10 @@ open OMA.Erdos1052Z11EarlyElevenBinaryIndices (core45_early_binary_indices_at_si
 open OMA.Erdos1052Z11SixLargeRelativeElevenBound (core45_m_lt_relative_eleven_bound_at_six_large)
 open OMA.Erdos1052Z11NearExcludeEarlyEleven (core45_near_eleven_gt_1034_at_six_large)
 open OMA.Erdos1052Z11SuccessorClusterWeight (successor_cluster_weight_le)
-open OMA.Erdos1052Z11ThreeNonseedTerminalWeights (three_nonseed_terminal_weight_sum_le_of_caps)
+open OMA.Erdos1052Z11ThreeNonseedTerminalWeights
+  (three_nonseed_terminal_weight_sum_le_of_caps three_nonseed_terminal_weight_sum_le_of_pair_cap)
+open OMA.Erdos1052Z11EarlyElevenDoubleCluster (early_eleven_two_prime_cluster_weight_le)
+open OMA.Erdos1052Z11EarlyElevenDoubleSupplierChecks (far_early_eleven_four_pairs_of_budget)
 open OMA.Erdos1052Z11SixLargeNonseedBudget (core45_six_large_nonseed_budget_of_small_weight)
 open OMA.Erdos1052Z11SixLargeNonseedSupplierFacts (core45_nonseed_supplier_facts_of_weight_cutoff)
 open OMA.Erdos1052Z11FiveLargeSupportDistribution (binary_normalized_dvd_iff eleven_normalized_dvd_iff)
@@ -28,9 +33,9 @@ open private eleven_residue_at_exponent from Erdos1052Z11SixLargeRelativeElevenB
 set_option maxRecDepth 17000
 set_option maxHeartbeats 9000000
 
-/-- The far profiles in the early eleven window have thirteen remaining
-pairs of eleven exponent and binary half-index. -/
-theorem core45_far_early_eleven_refined_pairs_at_six_large {n b : ℕ}
+/-- A residue obstruction for two primes with the same eleven-seed terminal
+leaves four early pairs in the far profiles. -/
+theorem core45_far_early_eleven_four_pairs_at_six_large {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -40,7 +45,7 @@ theorem core45_far_early_eleven_refined_pairs_at_six_large {n b : ℕ}
     let T := P \ coreWith2179742219647188991 b
     let G := T.filter (fun p => 10 ^ 45 < p)
     T.card ≤ 18 → G.card ≤ 6 →
-      (n.factorization 11, padicValNat 2 n / 2) ∈ farEarlyElevenSurvivingPairs := by
+      n.factorization 11 = 1006 ∧ padicValNat 2 n / 2 ∈ ([2557,2591,2657,2659] : List ℕ) := by
   let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
   let T := P \ coreWith2179742219647188991 b
   let G := T.filter (fun p => 10 ^ 45 < p)
@@ -57,7 +62,7 @@ theorem core45_far_early_eleven_refined_pairs_at_six_large {n b : ℕ}
   let dB := s / 2 + 6
   let loss := m / 3 - (dB + 1)
   let smallCap := if s = 3041 then 718 else 570
-  change T.card ≤ 18 → G.card ≤ 6 → (e, s) ∈ farEarlyElevenSurvivingPairs
+  change T.card ≤ 18 → G.card ≤ 6 → e = 1006 ∧ s ∈ ([2557,2591,2657,2659] : List ℕ)
   intro hCount hG
   obtain ⟨heMem, _, _, _, hNCard⟩ :=
     core45_early_eleven_large_support_profile h hS hm4 he4 hb hCore heHi hCount hG
@@ -144,10 +149,77 @@ theorem core45_far_early_eleven_refined_pairs_at_six_large {n b : ℕ}
   obtain ⟨_, _, hBudget⟩ := core45_six_large_nonseed_budget_of_small_weight (B := smallCap) (y := y)
     h hS hm4 he4 hb hCore hCount hG hyG hyRaw hyNotB hSmallWeight
   change m ≤ (379 + smallCap + 5) + ∑ p ∈ N, W p at hBudget
-  apply hFinish
-  change 2 * s ≤ 379 + smallCap + 5 + max (LY + 3) (max (LY + 2 + dB) (max (LB + 2 + dY) (dY + 2 * dB)))
+  have hPair : (e, s) ∈ farEarlyElevenSurvivingPairs := by
+    apply hFinish
+    change 2 * s ≤ 379 + smallCap + 5 + max (LY + 3) (max (LY + 2 + dB) (max (LB + 2 + dY) (dY + 2 * dB)))
+    rw [hmEq]
+    exact hBudget.trans (Nat.add_le_add_left hTotal _)
+  have hPairValues : ∀ p ∈ farEarlyElevenSurvivingPairs,
+      (p.1 = 898 ∨ p.1 = 914 ∨ p.1 = 1006) ∧ p.2 ≠ 3041 := by decide +kernel
+  obtain ⟨heCases, hsNot⟩ := hPairValues (e, s) hPair
+  have hElevenPair (C : Finset ℕ) (hC : C ⊆ N) (hCard : C.card = 2)
+      (hCNext : ∀ p ∈ C, ∃ q ∈ insert y C, p ∣ q + 1) :
+      (∑ p ∈ C, W p) ≤ 2875 := by
+    have hyFresh : y ∉ C := fun hyC => (Finset.mem_sdiff.mp hyOut).2 (hC hyC)
+    have hyPrime := (hPrime y hyG).1
+    have hyOdd := hyPrime.odd_of_ne_two (hPrime y hyG).2
+    have hCPrime (p : ℕ) (hp : p ∈ C) : p.Prime := (hPrime p (hNG (hC hp))).1
+    have hCOdd (p : ℕ) (hp : p ∈ C) : Odd p :=
+      (hCPrime p hp).odd_of_ne_two (hPrime p (hNG (hC hp))).2
+    exact early_eleven_two_prime_cluster_weight_le heCases he4 hyPrime hyOdd hyFresh hyY
+      hCard hCPrime hCOdd hCNext
+  have hTight := three_nonseed_terminal_weight_sum_le_of_pair_cap
+    hNG hNCard hyOut hNext hCluster hDirect hL hD hElevenPair
+  apply far_early_eleven_four_pairs_of_budget hPair
+  change 2 * s ≤ 954 + max (LY + 3) (max (2875 + dB) (max (LB + 2 + dY) (dY + 2 * dB)))
+  have hSmallCap : smallCap = 570 := if_neg hsNot
   rw [hmEq]
-  exact hBudget.trans (Nat.add_le_add_left hTotal _)
+  rw [hSmallCap] at hBudget
+  exact hBudget.trans (Nat.add_le_add_left hTight _)
+
+/-- The four remaining pairs belong to the original thirteen-pair list. -/
+theorem core45_far_early_eleven_refined_pairs_at_six_large {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n) (heHi : n.factorization 11 ≤ 1034) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 18 → G.card ≤ 6 →
+      (n.factorization 11, padicValNat 2 n / 2) ∈ farEarlyElevenSurvivingPairs := by
+  dsimp only
+  intro hCount hG
+  obtain ⟨he, hs⟩ := core45_far_early_eleven_four_pairs_at_six_large
+    h hS hm4 he4 hb hCore hAbsent heHi hCount hG
+  have hSubset : ∀ s ∈ ([2557,2591,2657,2659] : List ℕ),
+      (1006, s) ∈ farEarlyElevenSurvivingPairs := by decide +kernel
+  rw [he]
+  exact hSubset _ hs
+
+/-- The close and far refinements together give a higher lower bound on the
+eleven exponent throughout the six-large window. -/
+theorem core45_eleven_ge_1006_at_six_large {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 18 → G.card ≤ 6 → 1006 ≤ n.factorization 11 := by
+  dsimp only
+  intro hCount hG
+  by_cases hClose : ∃ c ∈ closePrimes, c ∣ n
+  · obtain ⟨c, hc, hcD⟩ := hClose
+    have hLate := core45_near_eleven_gt_1034_at_six_large h hS hm4 he4 hb hCore hc hcD hCount hG
+    omega
+  · have hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n := fun c hc hcD => hClose ⟨c, hc, hcD⟩
+    by_contra! he
+    obtain ⟨heEq, _⟩ := core45_far_early_eleven_four_pairs_at_six_large
+      h hS hm4 he4 hb hCore hAbsent (by omega) hCount hG
+    omega
 
 /-- The close and far refinements together give a higher lower bound on the
 eleven exponent throughout the six-large window. -/
@@ -162,18 +234,11 @@ theorem core45_eleven_ge_898_at_six_large {n b : ℕ}
     T.card ≤ 18 → G.card ≤ 6 → 898 ≤ n.factorization 11 := by
   dsimp only
   intro hCount hG
-  by_cases hClose : ∃ c ∈ closePrimes, c ∣ n
-  · obtain ⟨c, hc, hcD⟩ := hClose
-    have hLate := core45_near_eleven_gt_1034_at_six_large h hS hm4 he4 hb hCore hc hcD hCount hG
-    omega
-  · have hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n := fun c hc hcD => hClose ⟨c, hc, hcD⟩
-    by_contra! he
-    have hPair := core45_far_early_eleven_refined_pairs_at_six_large
-      h hS hm4 he4 hb hCore hAbsent (by omega) hCount hG
-    have hLower : ∀ p ∈ farEarlyElevenSurvivingPairs, 898 ≤ p.1 := by decide +kernel
-    have hGe := hLower (n.factorization 11, padicValNat 2 n / 2) hPair
-    exact (not_le_of_gt he) hGe
+  exact (by decide : 898 ≤ 1006).trans
+    (core45_eleven_ge_1006_at_six_large h hS hm4 he4 hb hCore hCount hG)
 
+#print axioms core45_far_early_eleven_four_pairs_at_six_large
+#print axioms core45_eleven_ge_1006_at_six_large
 #print axioms core45_far_early_eleven_refined_pairs_at_six_large
 #print axioms core45_eleven_ge_898_at_six_large
 
