@@ -17,17 +17,14 @@ private theorem square_of_distance {l b : ℕ} :
     rw [← hSum]
     ring
 
-/-- A Sophie block with a cofactor of at least 64 bits cannot have a
-successor link at the indicated power of two. -/
-theorem sophie_cofactor_successor_impossible {A d y r M : ℕ}
-    (hM : 4 ≤ M) (hd : (2 : ℕ) ^ 64 ≤ d) (hy : 3 ≤ y)
+/-- The cofactor required by a successor link is too large at the given Sophie scale. -/
+theorem sophie_cofactor_successor_impossible_of_scale {A d y r M b : ℕ}
+    (hM : 4 ≤ M) (hb : 0 < b) (hd : (8 * b ^ 2 + 1 + b) ^ 2 + b ^ 2 < d)
+    (hy : 3 ≤ y)
     (hyOdd : Odd y) (hrOdd : Odd r) (hSeed : d * y = A)
-    (hShape : A = 2 * (16384 * M) ^ 2 + 2 * (16384 * M) + 1 ∨
-      A + 2 * (16384 * M) = 2 * (16384 * M) ^ 2 + 1)
+    (hShape : A = 2 * (b * M) ^ 2 + 2 * (b * M) + 1 ∨
+      A + 2 * (b * M) = 2 * (b * M) ^ 2 + 1)
     (hLink : r ∣ y + 1) (hPow : M ∣ r + 1) : False := by
-  let b : ℕ := 16384
-  change A = 2 * (b * M) ^ 2 + 2 * (b * M) + 1 ∨
-    A + 2 * (b * M) = 2 * (b * M) ^ 2 + 1 at hShape
   obtain ⟨t, ht⟩ := hLink
   have htLo : 2 ≤ t := by
     have hyMod := Nat.odd_iff.mp hyOdd
@@ -79,10 +76,8 @@ theorem sophie_cofactor_successor_impossible {A d y r M : ℕ}
     _ ≤ (4 * r) * D := Nat.mul_le_mul_right D hR
     _ = 4 * (D * r) := by ring
     _ ≤ _ := by omega
-  have hQ : 3 ≤ b * M := by
-    have := Nat.mul_le_mul_left b hM
-    dsimp only [b] at this
-    omega
+  have hQ : 3 ≤ b * M :=
+    (show 3 ≤ M by omega).trans (Nat.le_mul_of_pos_left M hb)
   have hALo : 2 * (b * M) + 1 ≤ (b * M) ^ 2 := by
     have hMul := Nat.mul_le_mul_right (b * M) hQ
     rw [← pow_two] at hMul
@@ -100,10 +95,10 @@ theorem sophie_cofactor_successor_impossible {A d y r M : ℕ}
       _ ≤ 8 * (3 * (b * M) ^ 2) + 3 * M ^ 2 :=
         Nat.add_le_add (hDSize.trans (Nat.mul_le_mul_left 8 hASize)) (Nat.mul_le_mul_left 3 hMSq)
       _ = (3 * M ^ 2) * (8 * b ^ 2 + 1) := by ring
-  have hBound : (l + b) ^ 2 + b ^ 2 < (2 : ℕ) ^ 64 := calc
+  have hBound : (l + b) ^ 2 + b ^ 2 < d := calc
     _ ≤ (8 * b ^ 2 + 1 + b) ^ 2 + b ^ 2 :=
       Nat.add_le_add_right (Nat.pow_le_pow_left (Nat.add_le_add_right hLSize b) 2) _
-    _ < _ := by decide
+    _ < d := hd
   have hLM : M * l ≡ 1 [MOD d] := by
     rw [← hl]
     simpa only [zero_add] using (Nat.modEq_zero_iff_dvd.mpr hdD).add_right 1
@@ -114,9 +109,9 @@ theorem sophie_cofactor_successor_impossible {A d y r M : ℕ}
     simpa only [one_pow, mul_one] using (hLM.pow 2).mul_left (2 * b ^ 2)
   have hLinear : 2 * b * (M * l) * l ≡ 2 * b * l [MOD d] := by
     simpa only [mul_one] using (hLM.mul_left (2 * b)).mul_right l
-  have hImpossible {x : ℕ} (hx : 0 < x) (hxUpper : x < (2 : ℕ) ^ 64) (hxDvd : d ∣ x) : False :=
-    (not_lt_of_ge (hd.trans (Nat.le_of_dvd hx hxDvd))) hxUpper
-  have hbPos : 0 < b ^ 2 := by decide
+  have hImpossible {x : ℕ} (hx : 0 < x) (hxUpper : x < d) (hxDvd : d ∣ x) : False :=
+    hxUpper.not_ge (Nat.le_of_dvd hx hxDvd)
+  have hbPos : 0 < b ^ 2 := Nat.pow_pos hb
   rcases hShape with h | h
   · have hPoly := (hSquare.add hLinear).add_right (l ^ 2)
     have hLhs : 2 * b ^ 2 * (M * l) ^ 2 + 2 * b * (M * l) * l + l ^ 2 = A * l ^ 2 := by
@@ -142,6 +137,20 @@ theorem sophie_cofactor_successor_impossible {A d y r M : ℕ}
     exact hImpossible (by omega) hxUpper
       (Nat.modEq_zero_iff_dvd.mp hxMod)
 
+/-- A Sophie block with a cofactor of at least 64 bits cannot have a
+successor link at the indicated power of two. -/
+theorem sophie_cofactor_successor_impossible {A d y r M : ℕ}
+    (hM : 4 ≤ M) (hd : (2 : ℕ) ^ 64 ≤ d) (hy : 3 ≤ y)
+    (hyOdd : Odd y) (hrOdd : Odd r) (hSeed : d * y = A)
+    (hShape : A = 2 * (16384 * M) ^ 2 + 2 * (16384 * M) + 1 ∨
+      A + 2 * (16384 * M) = 2 * (16384 * M) ^ 2 + 1)
+    (hLink : r ∣ y + 1) (hPow : M ∣ r + 1) : False := by
+  have hScale : (8 * (16384 : ℕ) ^ 2 + 1 + 16384) ^ 2 + 16384 ^ 2 < 2 ^ 64 := by
+    decide +kernel
+  exact sophie_cofactor_successor_impossible_of_scale hM (by decide) (hScale.trans_le hd)
+    hy hyOdd hrOdd hSeed hShape hLink hPow
+
+#print axioms sophie_cofactor_successor_impossible_of_scale
 #print axioms sophie_cofactor_successor_impossible
 
 end OMA.Erdos1052Z11SophieCofactorWeightObstruction
