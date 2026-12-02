@@ -33,10 +33,27 @@ private theorem seed_at_mono {i j : ℕ} (h : i ≤ j) : seedAt i ≤ seedAt j :
   Nat.div_le_div_right (Nat.add_le_add_left
     (Nat.pow_le_pow_right (by decide : 0 < (11 : ℕ)) (Nat.mul_le_mul_left 2 h)) 1)
 
-private theorem seed_at_bounds {i : ℕ} (hLo : 191 ≤ i) (hHi : i ≤ 1287) :
-    (10 : ℕ) ^ 361 < seedAt i ∧ seedAt i ≤ (10 : ℕ) ^ 2700 :=
-  ⟨(by decide +kernel : (10 : ℕ) ^ 361 < seedAt 191).trans_le (seed_at_mono hLo),
-    (seed_at_mono hHi).trans (by decide +kernel)⟩
+private theorem seed_at_lower {i : ℕ} (hi : 191 ≤ i) : (10 : ℕ) ^ 361 < seedAt i :=
+  (by decide +kernel : (10 : ℕ) ^ 361 < seedAt 191).trans_le (seed_at_mono hi)
+
+private theorem seed_at_le_pow (i : ℕ) : seedAt i ≤ (11 : ℕ) ^ (2 * i) := by
+  unfold seedAt
+  apply Nat.div_le_of_le_mul
+  have hPos : 0 < (11 : ℕ) ^ (2 * i) := Nat.pow_pos (by decide)
+  omega
+
+private theorem seed_pair_index_sum_le {i j : ℕ}
+    (hi : 191 ≤ i) (hj : 191 ≤ j) (hProd : i * j ≤ 239549) : i + j ≤ 1445 := by
+  obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le hi
+  obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le hj
+  have hExpand : (191 + a) * (191 + b) + 191 ^ 2 =
+      191 * ((191 + a) + (191 + b)) + a * b := by ring
+  omega
+
+private theorem seed_power_le_3010 {i : ℕ} (hi : i ≤ 1445) :
+    (11 : ℕ) ^ (2 * i) ≤ (10 : ℕ) ^ 3010 :=
+  (Nat.pow_le_pow_right (by decide : 0 < (11 : ℕ)) (Nat.mul_le_mul_left 2 hi)).trans
+    (by decide +kernel)
 
 /-- Eight or more large exteriors bound the product of the remaining small ones. -/
 theorem core45_small_exterior_product_le_at_twenty_of_eight_large {n b : ℕ}
@@ -62,9 +79,8 @@ theorem core45_small_exterior_product_le_at_twenty_of_eight_large {n b : ℕ}
   rw [hNine] at hNear
   exact hNear.trans (Nat.pow_le_pow_right (by decide) (by decide))
 
-/-- The short seed blocks supply one bounded large factor in a square case
-and two distinct bounded large factors in a nonsquare case. -/
-theorem core45_composite_eleven_small_factor_subset_at_twenty {n b : ℕ}
+/-- The two short seed blocks have a joint bound from their half-index product. -/
+theorem core45_composite_eleven_small_factor_subset_le_3010_at_twenty {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -77,15 +93,17 @@ theorem core45_composite_eleven_small_factor_subset_at_twenty {n b : ℕ}
     let E := G.filter (fun p => p ∣ Y)
     T.card ≤ 20 → 8 ≤ G.card → ¬ t.Prime →
       ∃ F ⊆ E, F.card = (if t ∈ squareHalfIndices then 1 else 2) ∧
-        (∏ p ∈ F, p) ≤ (10 : ℕ) ^ 5400 := by
+        (∏ p ∈ F, p) ≤ (10 : ℕ) ^ 3010 := by
   intro P T G t Y E hCount hEightLo hComp
   let S := T.filter (fun p => p ≤ 10 ^ 45)
   let e := n.factorization 11
   have ht : t ∈ compositeElevenHalfIndicesAtTwenty :=
     (core45_eleven_half_cases_at_twenty h hS hm4 he4 hb hCore hCount).resolve_left hComp
   have heDouble : 2 * t = e := by dsimp only [t, e]; omega
-  obtain ⟨i,j,hiOdd,hjOdd,hiLo,hjLo,hiHi,hjHi,hPair,hCoprime,hSquare⟩ :=
+  obtain ⟨i,j,hiOdd,hjOdd,hiLo,hjLo,_,_,hPair,hCoprime,hSquare⟩ :=
     composite_eleven_seed_pair_of_mem ht
+  have hIndexSum : i + j ≤ 1445 :=
+    seed_pair_index_sum_le hiLo hjLo (hPair ▸ (composite_eleven_half_indices_at_twenty_range t ht).2)
   have hiDvd : i ∣ t := ⟨j,hPair⟩
   have hjDvd : j ∣ t := ⟨i,hPair.trans (Nat.mul_comm i j)⟩
   have hSmallProd : (∏ p ∈ S, p) ≤ (10 : ℕ) ^ 361 :=
@@ -107,32 +125,34 @@ theorem core45_composite_eleven_small_factor_subset_at_twenty {n b : ℕ}
     have hRaw : 1 + (11 : ℕ) ^ (2 * k) ∣ 1 + 11 ^ e := by
       simpa only [Nat.add_comm 1] using pow_add_one_dvd_of_odd_index (a := 11) he4 hkOdd hkE
     exact Nat.div_dvd_div h122 hRaw
-  have supplier {k : ℕ} (hkOdd : Odd k) (hkDvd : k ∣ t) (hkLo : 191 ≤ k) (hkHi : k ≤ 1287) :
-      ∃ a ∈ E, a ∣ seedAt k ∧ a ≤ 10 ^ 2700 := by
+  have supplier {k : ℕ} (hkOdd : Odd k) (hkDvd : k ∣ t) (hkLo : 191 ≤ k) :
+      ∃ a ∈ E, a ∣ seedAt k := by
     let U := T.filter (fun p => p ∣ seedAt k)
     have hkd := block_dvd hkOdd hkDvd
-    obtain ⟨hSeedLo,hSeedHi⟩ := seed_at_bounds hkLo hkHi
+    have hSeedLo := seed_at_lower hkLo
     by_contra! hNone
     have hUS : U ⊆ S := by
       intro a ha
       obtain ⟨haT,haDvd⟩ := Finset.mem_filter.mp ha
       refine Finset.mem_filter.mpr ⟨haT,le_of_not_gt fun haG => ?_⟩
       have haE : a ∈ E := Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨haT,haG⟩,haDvd.trans hkd⟩
-      exact (hNone a haE haDvd).not_ge ((Nat.le_of_dvd (Nat.zero_lt_of_lt hSeedLo) haDvd).trans hSeedHi)
+      exact hNone a haE haDvd
     have hBlockProd : (∏ p ∈ U, p) = seedAt k :=
       prime_divisor_filter_product_eq hPrime (hkd.trans hYDiv)
     have hBound : (∏ p ∈ U, p) ≤ 10 ^ 361 :=
       (Finset.prod_le_prod_of_subset_of_one_le' hUS
         (fun a ha _ => (hPrime a (Finset.mem_filter.mp ha).1).pos)).trans hSmallProd
     exact hSeedLo.not_ge (hBlockProd ▸ hBound)
-  obtain ⟨a,haE,haDiv,haCap⟩ := supplier hiOdd hiDvd hiLo hiHi
+  obtain ⟨a,haE,haDiv⟩ := supplier hiOdd hiDvd hiLo
+  have haCap : a ≤ seedAt i := Nat.le_of_dvd (Nat.zero_lt_of_lt (seed_at_lower hiLo)) haDiv
   by_cases hSquareIndex : t ∈ squareHalfIndices
   · refine ⟨{a},Finset.singleton_subset_iff.mpr haE,?_,?_⟩
     · simp only [hSquareIndex,if_true,Finset.card_singleton]
     · rw [Finset.prod_singleton]
-      exact haCap.trans (Nat.pow_le_pow_right (by decide) (by decide))
+      exact (haCap.trans (seed_at_le_pow i)).trans (seed_power_le_3010 (by omega))
   have hij : i ≠ j := fun hEq => hSquareIndex (hSquare hEq)
-  obtain ⟨b',hbE,hbDiv,hbCap⟩ := supplier hjOdd hjDvd hjLo hjHi
+  obtain ⟨b',hbE,hbDiv⟩ := supplier hjOdd hjDvd hjLo
+  have hbCap : b' ≤ seedAt j := Nat.le_of_dvd (Nat.zero_lt_of_lt (seed_at_lower hjLo)) hbDiv
   have hNe : a ≠ b' := by
     intro hEq
     have haOne := Nat.dvd_gcd haDiv (hEq.symm ▸ hbDiv)
@@ -143,7 +163,34 @@ theorem core45_composite_eleven_small_factor_subset_at_twenty {n b : ℕ}
   refine ⟨{a,b'},Finset.insert_subset haE (Finset.singleton_subset_iff.mpr hbE),?_,?_⟩
   · simp [hSquareIndex,hNe]
   · rw [Finset.prod_insert (by simpa using hNe),Finset.prod_singleton]
-    exact (Nat.mul_le_mul haCap hbCap).trans_eq (pow_add (10 : ℕ) 2700 2700).symm
+    calc
+      _ ≤ seedAt i * seedAt j := Nat.mul_le_mul haCap hbCap
+      _ ≤ (11 : ℕ) ^ (2 * i) * 11 ^ (2 * j) :=
+        Nat.mul_le_mul (seed_at_le_pow i) (seed_at_le_pow j)
+      _ = (11 : ℕ) ^ (2 * (i + j)) := by rw [Nat.mul_add, pow_add]
+      _ ≤ _ := seed_power_le_3010 hIndexSum
+
+/-- The short seed blocks supply one bounded large factor in a square case
+and two distinct bounded large factors in a nonsquare case. -/
+theorem core45_composite_eleven_small_factor_subset_at_twenty {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let t := n.factorization 11 / 2
+    let Y := (1 + 11 ^ n.factorization 11) / 122
+    let E := G.filter (fun p => p ∣ Y)
+    T.card ≤ 20 → 8 ≤ G.card → ¬ t.Prime →
+      ∃ F ⊆ E, F.card = (if t ∈ squareHalfIndices then 1 else 2) ∧
+        (∏ p ∈ F, p) ≤ (10 : ℕ) ^ 5400 := by
+  intro P T G t Y E hCount hEightLo hComp
+  obtain ⟨F,hFE,hFCard,hFProd⟩ :=
+    core45_composite_eleven_small_factor_subset_le_3010_at_twenty
+      h hS hm4 he4 hb hCore hCount hEightLo hComp
+  exact ⟨F,hFE,hFCard,hFProd.trans (Nat.pow_le_pow_right (by decide) (by decide))⟩
 
 /-- In the eight- and nine-large profiles, a composite eleven half-index
 requires two large eleven-seed factors, and a nonsquare requires three. -/
@@ -286,6 +333,7 @@ theorem core45_nine_large_two_eleven_composite_cases_at_twenty {n b : ℕ}
   exact square_half_index_cases_under_379078 hSquare (heDouble.symm ▸ heBound)
 
 #print axioms core45_small_exterior_product_le_at_twenty_of_eight_large
+#print axioms core45_composite_eleven_small_factor_subset_le_3010_at_twenty
 #print axioms core45_composite_eleven_small_factor_subset_at_twenty
 #print axioms core45_composite_eleven_large_support_at_twenty
 #print axioms core45_eight_large_composite_eleven_cases_at_twenty
