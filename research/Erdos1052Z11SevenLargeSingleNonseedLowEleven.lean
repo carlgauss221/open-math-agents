@@ -20,6 +20,50 @@ set_option exponentiation.threshold 20000
 
 /-- The eleven supplier of the unique large nonseed is at least the binary
 power contributed by that nonseed. The exponent splits off its weight exactly. -/
+theorem core45_single_nonseed_eleven_supplier_at_twenty {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let E := G.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let w (p : ℕ) := padicValNat 2 (p + 1)
+    T.card ≤ 20 → N.card = 1 →
+      ∃ r ∈ N, ∃ q ∈ E, r + 1 ≤ q ∧ r ∣ q + 1 ∧
+        (∀ p ∈ G, p ∣ q + 1 → p = r) ∧
+        m = 379 + (G.card - 1) + (∑ p ∈ S, w p) + w r ∧ 122 * 2 ^ w r ≤ 1 + 11 ^ e := by
+  intro P T S G m e E N w hCount hOne
+  obtain ⟨r, hrN, q, hqE, hAfter, hLink, hOnly, _⟩ :=
+    (core45_nonseed_and_eleven_supplier_at_twenty h hS hm4 he4 hb hCore hCount).2 hOne
+  change r ∈ N at hrN
+  change q ∈ E at hqE
+  have hSingle : N = {r} :=
+    (Finset.eq_of_subset_of_card_le (Finset.singleton_subset_iff.mpr hrN) (by simp [hOne])).symm
+  have hWeight := core45_exterior_binary_weight_split h hS hm4 he4 hb hCore
+  change m = (∑ p ∈ S, w p) + (G.card - N.card) + (∑ p ∈ N, w p) + 379 at hWeight
+  rw [hOne, hSingle, Finset.sum_singleton] at hWeight
+  have hqY := (Finset.mem_filter.mp hqE).2
+  have h122 : 122 ∣ 1 + (11 : ℕ) ^ e := by
+    rw [Nat.add_comm 1]
+    exact (by decide : 122 ∣ (11 : ℕ) ^ (2 * 1) + 1).trans
+      (pow_add_one_dvd_of_odd_index he4 (by decide : Odd 1) (one_dvd _))
+  have hqScaled : 122 * q ∣ 1 + (11 : ℕ) ^ e := by
+    rw [← Nat.mul_div_cancel' h122]
+    exact Nat.mul_dvd_mul_left 122 hqY
+  have hRawPos : 0 < 1 + (11 : ℕ) ^ e := Nat.add_pos_left Nat.zero_lt_one _
+  have hPower : 122 * (2 : ℕ) ^ w r ≤ 1 + 11 ^ e := calc
+    _ ≤ 122 * (r + 1) := Nat.mul_le_mul_left _ (Nat.le_of_dvd (Nat.succ_pos _) pow_padicValNat_dvd)
+    _ ≤ 122 * q := Nat.mul_le_mul_left _ hAfter
+    _ ≤ _ := Nat.le_of_dvd hRawPos hqScaled
+  exact ⟨r, hrN, q, hqE, hAfter, hLink, hOnly, by omega, hPower⟩
+
+/-- The large supplier gives the binary weight identity for seven large exteriors. -/
 theorem core45_seven_large_single_nonseed_eleven_supplier_at_twenty {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
@@ -39,29 +83,11 @@ theorem core45_seven_large_single_nonseed_eleven_supplier_at_twenty {n b : ℕ}
         (∀ p ∈ G, p ∣ q + 1 → p = r) ∧
         m = 385 + (∑ p ∈ S, w p) + w r ∧ 122 * 2 ^ w r ≤ 1 + 11 ^ e := by
   intro P T S G m e E N w hCount hG hOne
-  obtain ⟨r, hrN, q, hqE, hAfter, hLink, hOnly, _⟩ :=
-    (core45_nonseed_and_eleven_supplier_at_twenty h hS hm4 he4 hb hCore hCount).2 hOne
-  change r ∈ N at hrN
-  change q ∈ E at hqE
-  have hSingle : N = {r} :=
-    (Finset.eq_of_subset_of_card_le (Finset.singleton_subset_iff.mpr hrN) (by simp [hOne])).symm
-  have hWeight := core45_exterior_binary_weight_split h hS hm4 he4 hb hCore
-  change m = (∑ p ∈ S, w p) + (G.card - N.card) + (∑ p ∈ N, w p) + 379 at hWeight
-  rw [hG, hOne, hSingle, Finset.sum_singleton] at hWeight
-  have hqY := (Finset.mem_filter.mp hqE).2
-  have h122 : 122 ∣ 1 + (11 : ℕ) ^ e := by
-    rw [Nat.add_comm 1]
-    exact (by decide : 122 ∣ (11 : ℕ) ^ (2 * 1) + 1).trans
-      (pow_add_one_dvd_of_odd_index he4 (by decide : Odd 1) (one_dvd _))
-  have hqScaled : 122 * q ∣ 1 + (11 : ℕ) ^ e := by
-    rw [← Nat.mul_div_cancel' h122]
-    exact Nat.mul_dvd_mul_left 122 hqY
-  have hRawPos : 0 < 1 + (11 : ℕ) ^ e := Nat.add_pos_left Nat.zero_lt_one _
-  have hPower : 122 * (2 : ℕ) ^ w r ≤ 1 + 11 ^ e := calc
-    _ ≤ 122 * (r + 1) := Nat.mul_le_mul_left _ (Nat.le_of_dvd (Nat.succ_pos _) pow_padicValNat_dvd)
-    _ ≤ 122 * q := Nat.mul_le_mul_left _ hAfter
-    _ ≤ _ := Nat.le_of_dvd hRawPos hqScaled
-  exact ⟨r, hrN, q, hqE, hAfter, hLink, hOnly, by omega, hPower⟩
+  obtain ⟨r, hrN, q, hqE, hAfter, hLink, hOnly, hWeight, hPower⟩ :=
+    core45_single_nonseed_eleven_supplier_at_twenty h hS hm4 he4 hb hCore hCount hOne
+  change m = 379 + (G.card - 1) + (∑ p ∈ S, w p) + w r at hWeight
+  rw [hG] at hWeight
+  exact ⟨r, hrN, q, hqE, hAfter, hLink, hOnly, hWeight, hPower⟩
 
 /-- In the two profiles the supplier forces a lower bound on the eleven seed
 in terms of the binary exponent. -/
@@ -145,6 +171,7 @@ theorem core45_seven_large_single_nonseed_binary_caps_at_low_eleven {n b : ℕ}
       (by omega) (hFar hAbsent) (by decide +kernel)
     omega
 
+#print axioms core45_single_nonseed_eleven_supplier_at_twenty
 #print axioms core45_seven_large_single_nonseed_eleven_supplier_at_twenty
 #print axioms core45_seven_large_single_nonseed_eleven_power_bounds_at_twenty
 #print axioms core45_seven_large_single_nonseed_binary_caps_at_low_eleven
