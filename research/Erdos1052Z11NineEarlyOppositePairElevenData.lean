@@ -30,15 +30,17 @@ set_option maxRecDepth 22000
 set_option maxHeartbeats 23000000
 set_option exponentiation.threshold 10000
 
-/-- The opposite occupied Sophie pairs bound the remaining eleven edge.
-The smaller exterior contribution in the far profile raises the child's binary weight floor. -/
-theorem core45_nine_early_opposite_pair_eleven_data_with_far_floor {n b x y z r s t a : ℕ}
+/-- The opposite occupied Sophie pairs bound the remaining eleven edge, including the
+combined binary weight of the small exteriors and the eleven-side child. -/
+theorem core45_nine_early_opposite_pair_eleven_data_with_small_weight_relation
+    {n b x y z r s t a : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
     (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
     let G := T.filter (fun p => 10 ^ 45 < p)
     let m := padicValNat 2 n
     let e := n.factorization 11
@@ -52,15 +54,15 @@ theorem core45_nine_early_opposite_pair_eleven_data_with_far_floor {n b x y z r 
     E = {y,z} → y ≠ z → N = {r,s,t} → r ≠ s → r ≠ t → s ≠ t →
     (∀ p ∈ G, C p = (if p = x then {s} else ∅) ∪ (if p = y then {r} else ∅) ∪
       (if p = a then {t} else ∅)) →
-    1472 ≤ w r ∧ w r ≤ 4933 ∧ ((∀ c ∈ closePrimes, ¬ c ∣ n) → 1578 ≤ w r) ∧
+    1472 ≤ w r ∧ w r ≤ 4933 ∧ (2345 ≤ (∑ p ∈ S, w p) + w r) ∧
+      ((∀ c ∈ closePrimes, ¬ c ∣ n) → 1578 ≤ w r) ∧
       j y + j z + j r ≤ e ∧ e ≤ 379078 ∧
       0 < r ∧ 122 * (y * z) = 1 + 11 ^ e ∧
       ∃ A D F : ℕ, 0 < A ∧ 0 < D ∧ 0 < F ∧ A * D * F ≤ 2 ^ 1344 ∧
         y + 1 = 2 * 11 ^ j y * A * r ∧ z + 1 = 2 * 11 ^ j z * D ∧
         r + 1 = 2 ^ w r * 11 ^ j r * F := by
-  intro P T G m e B E N C w j hCount hNine hFourB hmEarly hxB haB hax
+  intro P T S G m e B E N C w j hCount hNine hFourB hmEarly hxB haB hax
     hESet hyz hNSet hrs hrt hst hEdges
-  let S := T.filter (fun p => p ≤ 10 ^ 45)
   let u := m / 2
   let Q (sign : Bool) := if sign then plusBlock u else minusBlock u
   change m % 4 = 2 at hm4
@@ -171,8 +173,45 @@ theorem core45_nine_early_opposite_pair_eleven_data_with_far_floor {n b x y z r 
         Finset.sum_pair hzr, Nat.add_assoc]
     _ ≤ ∑ p ∈ P, j p := Finset.sum_le_sum_of_subset_of_nonneg hJSubset (fun p _ _ => Nat.zero_le _)
     _ = e := hBudget11.symm
-  exact ⟨hwLo, hwHi, hwFar, hJLe, heHi, hrPos, hRaw, cf y, cf z, cf r,
+  exact ⟨hwLo, hwHi, hRemainingWeight, hwFar, hJLe, heHi, hrPos, hRaw, cf y, cf z, cf r,
     hPositive y hyG, hPositive z hzG, hPositive r hrG, hCap, hySucc, hzSucc, hrSucc⟩
+
+#print axioms core45_nine_early_opposite_pair_eleven_data_with_small_weight_relation
+
+/-- The opposite occupied Sophie pairs bound the remaining eleven edge.
+The smaller exterior contribution in the far profile raises the child's binary weight floor. -/
+theorem core45_nine_early_opposite_pair_eleven_data_with_far_floor {n b x y z r s t a : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
+    let E := G.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let C (p : ℕ) := G.filter (fun q => q ∣ p + 1)
+    let w (p : ℕ) := padicValNat 2 (p + 1)
+    let j (p : ℕ) := padicValNat 11 (p + 1)
+    T.card ≤ 20 → G.card = 9 → B.card = 4 → (m = 5314 ∨ m = 5318) → x ∈ B → a ∈ B → a ≠ x →
+    E = {y,z} → y ≠ z → N = {r,s,t} → r ≠ s → r ≠ t → s ≠ t →
+    (∀ p ∈ G, C p = (if p = x then {s} else ∅) ∪ (if p = y then {r} else ∅) ∪
+      (if p = a then {t} else ∅)) →
+    1472 ≤ w r ∧ w r ≤ 4933 ∧ ((∀ c ∈ closePrimes, ¬ c ∣ n) → 1578 ≤ w r) ∧
+      j y + j z + j r ≤ e ∧ e ≤ 379078 ∧
+      0 < r ∧ 122 * (y * z) = 1 + 11 ^ e ∧
+      ∃ A D F : ℕ, 0 < A ∧ 0 < D ∧ 0 < F ∧ A * D * F ≤ 2 ^ 1344 ∧
+        y + 1 = 2 * 11 ^ j y * A * r ∧ z + 1 = 2 * 11 ^ j z * D ∧
+        r + 1 = 2 ^ w r * 11 ^ j r * F := by
+  intro P T G m e B E N C w j hCount hNine hFourB hmEarly hxB haB hax
+    hESet hyz hNSet hrs hrt hst hEdges
+  obtain ⟨hwLo, hwHi, _, hRest⟩ :=
+    core45_nine_early_opposite_pair_eleven_data_with_small_weight_relation h hS hm4 he4 hb hCore
+      hCount hNine hFourB hmEarly hxB haB hax hESet hyz hNSet hrs hrt hst hEdges
+  exact ⟨hwLo, hwHi, hRest⟩
 
 #print axioms core45_nine_early_opposite_pair_eleven_data_with_far_floor
 
