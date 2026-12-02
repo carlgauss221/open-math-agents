@@ -11,7 +11,7 @@ namespace OMA.Erdos1052Z11NearBinaryBoundOfMixedPrefix
 open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
-open OMA.Erdos1052Z11TwoLargeNonbinaryFromBudget (two_large_nonbinary_of_budget)
+open OMA.Erdos1052Z11TwoLargeNonbinaryFromBudget (two_large_nonbinary_of_budget_count)
 open OMA.Erdos1052Z11NearEighteenTenSmall (core45_near_eighteen_large_and_small)
 open OMA.Erdos1052Z11NearEighteenSeedSupport (core45_near_support_and_binary_budget_at_eighteen)
 open OMA.Erdos1052Z11MixedDenominatorGap
@@ -31,9 +31,10 @@ set_option exponentiation.threshold 56000
 
 def nearDenominatorBase : ℕ := 1023 * 10 ^ 504
 
-/-- Four bounded denominators and two large nonbinary primes leave
-at most two places for the two binary seed blocks. -/
-theorem core45_binary_lt_of_four_mixed_denominators {n b M scale K offset cut : ℕ}
+/-- A bounded mixed prefix and two large nonbinary primes leave
+two places for the binary seed blocks, with the nonseed weight budget
+determining how large the binary exponent can be. -/
+theorem core45_binary_lt_of_mixed_denominator_prefix {n b M scale K offset cut d count : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -48,18 +49,19 @@ theorem core45_binary_lt_of_four_mixed_denominators {n b M scale K offset cut : 
     let Q := ∏ p ∈ C ∪ S, W p
     let D := insert (2 ^ m) (insert (11 ^ e) G)
     let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
-    N.card ≤ 4 → N.Nonempty →
+    N.card ≤ count → N.Nonempty →
     m ≤ offset + ∑ p ∈ N, padicValNat 2 (p + 1) →
     (∏ p ∈ S, p) ≤ M →
-    (D.card = 9 ∧ (∀ p ∈ D, 0 < p) ∧ 0 ≤ Q ∧ 1022 * Q.den < scale ∧ Q * ∏ p ∈ D, W p = 2) →
-    (∃ U ⊆ D, U.card = 4 ∧ (∀ p ∈ U, p < scale ^ 8) ∧ (∏ p ∈ U, p) ≤ scale ^ 15) →
-    scale ^ 16 + 1 < 2 ^ (K + 1) → offset + 4 * K < cut →
-    offset + 3 * K + (cut / 4 + 6) ≤ cut → K < cut → 5006 ≤ cut →
-    5 * (M * scale ^ 15 * scale ^ 16) < 2 ^ (2 * (cut / 4)) → m < cut := by
+    (D.card = d + 5 ∧ (∀ p ∈ D, 0 < p) ∧ 0 ≤ Q ∧ 1022 * Q.den < scale ∧ Q * ∏ p ∈ D, W p = 2) →
+    (∃ U ⊆ D, U.card = d ∧ (∀ p ∈ U, p < scale ^ (2 ^ (d - 1))) ∧
+      (∏ p ∈ U, p) ≤ scale ^ (2 ^ d - 1)) →
+    scale ^ (2 ^ d) + 1 < 2 ^ (K + 1) → offset + count * K < cut →
+    offset + (count - 1) * K + (cut / 4 + 6) ≤ cut → K < cut → 5006 ≤ cut →
+    5 * (M * scale ^ (2 ^ d - 1) * scale ^ (2 ^ d)) < 2 ^ (2 * (cut / 4)) → m < cut := by
   intro P C T S G m e Q D N hNCard hNNE hBudget hSProd hModel hPrefix
     hLargePow hMass hHeavy hKCut hCutLo hBlockPow
   let L₀ := scale
-  let L := L₀ ^ 16
+  let L := L₀ ^ (2 ^ d)
   let X := (2 ^ m + 1) / 5
   let Y := (1 + 11 ^ e) / 122
   change m % 4 = 2 at hm4
@@ -82,8 +84,8 @@ theorem core45_binary_lt_of_four_mixed_denominators {n b M scale K offset cut : 
     (Finset.mem_filter.mp hpG).2.not_ge (Finset.mem_filter.mp hpS).2
   have hLight (p : ℕ) (hp : p ≤ L) : padicValNat 2 (p + 1) ≤ K :=
     binary_weight_le_of_bound (Nat.lt_succ_of_le hp) hLargePow
-  obtain ⟨R,hRG,hRCard,hRBig,hRNotB⟩ := two_large_nonbinary_of_budget
-    (K := K) (L := L) hm4 (by omega) (Finset.filter_subset _ _) hNCard hNNE
+  obtain ⟨R,hRG,hRCard,hRBig,hRNotB⟩ := two_large_nonbinary_of_budget_count
+    (count := count) (K := K) (L := L) hm4 (by omega) (Finset.filter_subset _ _) hNCard hNNE
     hBudget hLight (by omega) (by omega) hPrimeG (fun _ hp => (Finset.mem_filter.mp hp).2.1)
     (fun _ hp => core45_large_nonseed_has_successor_supplier h hS hb hCore hp)
   have hTwoG : (2 : ℕ) ^ m ∉ G := by
@@ -92,7 +94,8 @@ theorem core45_binary_lt_of_four_mixed_denominators {n b M scale K offset cut : 
     omega
   have hGD : G ⊆ D := fun p hp => Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hp)
   have hDTwo : (2 : ℕ) ^ m ∈ D := Finset.mem_insert_self _ _
-  have hEarlier : L₀ ^ 8 ≤ L := Nat.pow_le_pow_right hScalePos (by decide)
+  have hEarlier : L₀ ^ (2 ^ (d - 1)) ≤ L :=
+    Nat.pow_le_pow_right hScalePos (Nat.pow_le_pow_right Nat.zero_lt_two (Nat.sub_le d 1))
   have hTwoBig : L < (2 : ℕ) ^ m :=
     ((Nat.lt_succ_self L).trans hLargePow).trans_le
       (Nat.pow_le_pow_right (by decide) (by omega))
@@ -100,9 +103,10 @@ theorem core45_binary_lt_of_four_mixed_denominators {n b M scale K offset cut : 
     ⟨hDTwo, fun hp => hTwoBig.not_ge ((hUCut _ hp).le.trans hEarlier)⟩
   have hDTailCard : (D \ U).card = 5 := by
     rw [Finset.card_sdiff_of_subset hUD,hDCard,hUCard]
+    omega
   let V := S ∪ (U ∩ G)
   have hVT : V ⊆ T := Finset.union_subset hST (Finset.inter_subset_right.trans hGT)
-  have hVProd : (∏ p ∈ V, p) ≤ M * L₀ ^ 15 := by
+  have hVProd : (∏ p ∈ V, p) ≤ M * L₀ ^ (2 ^ d - 1) := by
     rw [Finset.prod_union (hSG.mono_right Finset.inter_subset_right)]
     exact Nat.mul_le_mul hSProd
       ((Finset.prod_le_prod_of_subset_of_one_le' Finset.inter_subset_left
@@ -145,7 +149,7 @@ theorem core45_binary_lt_of_four_mixed_denominators {n b M scale K offset cut : 
     have h5 : 5 < p := (by decide : (5 : ℕ) ≤ 10 ^ 45).trans_lt (Finset.mem_filter.mp (hRG hp)).2
     exact fun hd => hRNotB p hp ((binary_normalized_dvd_iff hm4 (hPrimeG p (hRG hp)) h5).mp hd)
   have hBlock {J : ℕ} (hJ : (2 : ℕ) ^ (2 * (m / 4)) ≤ 5 * J) :
-      M * L₀ ^ 15 * L ^ 1 < J := by
+      M * L₀ ^ (2 ^ d - 1) * L ^ 1 < J := by
     apply Nat.lt_of_mul_lt_mul_left (a := 5)
     simp only [pow_one]
     exact (hBlockPow.trans_le (Nat.pow_le_pow_right (by decide) (by omega))).trans_le hJ
@@ -169,14 +173,15 @@ theorem core45_binary_lt_of_four_mixed_denominators {n b M scale K offset cut : 
     · exact (Finset.mem_union.mp hp).elim (fun h => (hRBig p h).le) (fun h => (hHBig p h).le)
   let Q' := Q * ∏ p ∈ U, W p
   have hQ' : 0 ≤ Q' := mul_nonneg hQPos (Finset.prod_nonneg fun p _ => zero_le_one.trans (weight_one p))
-  have hQ'Den : Q'.den ≤ Q.den * L₀ ^ 15 :=
+  have hQ'Den : Q'.den ≤ Q.den * L₀ ^ (2 ^ d - 1) :=
     (mixed_denominator_prefix_den_le (R := Q) (fun p hp => hDPos p (hUD hp))).trans
       (Nat.mul_le_mul_left Q.den hUProd)
   have hScale : 1022 * Q'.den < L := calc
-    _ ≤ 1022 * (Q.den * L₀ ^ 15) := Nat.mul_le_mul_left _ hQ'Den
-    _ = (1022 * Q.den) * L₀ ^ 15 := (mul_assoc ..).symm
-    _ < L₀ * L₀ ^ 15 := Nat.mul_lt_mul_of_pos_right hQScale (Nat.pow_pos hScalePos)
-    _ = L := (pow_succ' L₀ 15).symm
+    _ ≤ 1022 * (Q.den * L₀ ^ (2 ^ d - 1)) := Nat.mul_le_mul_left _ hQ'Den
+    _ = (1022 * Q.den) * L₀ ^ (2 ^ d - 1) := (mul_assoc ..).symm
+    _ < L₀ * L₀ ^ (2 ^ d - 1) := Nat.mul_lt_mul_of_pos_right hQScale (Nat.pow_pos hScalePos)
+    _ = L := by
+      rw [← pow_succ', Nat.sub_add_cancel (Nat.one_le_pow d 2 Nat.zero_lt_two)]
   have hQ'Balance : Q' * ∏ p ∈ D \ U, W p = 2 := by
     dsimp only [Q']
     rw [mul_assoc,mul_comm (∏ p ∈ U, W p),Finset.prod_sdiff hUD]
@@ -186,6 +191,34 @@ theorem core45_binary_lt_of_four_mixed_denominators {n b M scale K offset cut : 
     (by omega : (D \ U).card ≤ 9) (fun p hp => hDPos p (Finset.mem_sdiff.mp hp).1) hQ'
     hScale hQ'Balance
   exact hpSmall.not_ge (hFloor p hp)
+
+/-- Four bounded denominators and two large nonbinary primes leave
+at most two places for the two binary seed blocks. -/
+theorem core45_binary_lt_of_four_mixed_denominators {n b M scale K offset cut : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let Q := ∏ p ∈ C ∪ S, W p
+    let D := insert (2 ^ m) (insert (11 ^ e) G)
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    N.card ≤ 4 → N.Nonempty →
+    m ≤ offset + ∑ p ∈ N, padicValNat 2 (p + 1) →
+    (∏ p ∈ S, p) ≤ M →
+    (D.card = 9 ∧ (∀ p ∈ D, 0 < p) ∧ 0 ≤ Q ∧ 1022 * Q.den < scale ∧ Q * ∏ p ∈ D, W p = 2) →
+    (∃ U ⊆ D, U.card = 4 ∧ (∀ p ∈ U, p < scale ^ 8) ∧ (∏ p ∈ U, p) ≤ scale ^ 15) →
+    scale ^ 16 + 1 < 2 ^ (K + 1) → offset + 4 * K < cut →
+    offset + 3 * K + (cut / 4 + 6) ≤ cut → K < cut → 5006 ≤ cut →
+    5 * (M * scale ^ 15 * scale ^ 16) < 2 ^ (2 * (cut / 4)) → m < cut := by
+  exact core45_binary_lt_of_mixed_denominator_prefix (M := M) (scale := scale)
+    (K := K) (offset := offset) (cut := cut) (d := 4) (count := 4) h hS hm4 he4 hb hCore
 
 /-- A mixed prefix of four denominators and two large nonbinary primes
 leave at most two places for the two binary seed blocks. -/
@@ -226,6 +259,7 @@ theorem core45_near_binary_lt_109634_of_mixed_prefix {n b c : ℕ}
     ⟨hDCard, hDPos, hQPos, hQScale, hQBalance⟩ hPrefix
     (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
 
+#print axioms core45_binary_lt_of_mixed_denominator_prefix
 #print axioms core45_binary_lt_of_four_mixed_denominators
 #print axioms core45_near_binary_lt_109634_of_mixed_prefix
 
