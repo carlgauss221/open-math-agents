@@ -4,7 +4,7 @@ import Batteries.Tactic.OpenPrivate
 namespace OMA.Erdos1052Z11MixedDenominatorFourFactorProduct
 
 open scoped BigOperators
-open OMA.Erdos1052Z11MixedDenominatorGap (exists_mixed_denominator_prefix_of_scale)
+open OMA.Erdos1052Z11MixedDenominatorGap (exists_mixed_denominator_prefix_of_scale_of_card)
 open private W from Erdos1052Z11Without240283
 
 /-- Prefixes with successive power bounds give a cap
@@ -46,12 +46,13 @@ private theorem prod_le_of_dense_prefixes {D E : Finset ℕ} {L r : ℕ}
         Nat.mul_le_mul hpBound hRest
       _ = _ := by rw [mul_comm, ← pow_add, hExponent]
 
-/-- The remaining factors consume ranks among the denominators below a fixed large one. -/
-theorem mixed_denominator_factor_product_le_of_large {D E : Finset ℕ}
-    {R : ℚ} {Q L r : ℕ} (hCard : D.card = r + 1) (hr : r ≤ 8) (hQ : Q ∈ D)
+/-- A denominator beyond the last ranked prefix leaves `r` positions
+with total subset weight given by the largest available rank exponents. -/
+theorem mixed_denominator_factor_product_le_of_large_of_card {D E : Finset ℕ}
+    {R : ℚ} {Q L r : ℕ} (hCard : D.card = r + 1) (hQ : Q ∈ D)
     (hLarge : L ^ (2 ^ (r - 1)) ≤ Q) (hE : E ⊆ D.erase Q)
     (hPos : ∀ p ∈ D, 0 < p) (hR : 0 ≤ R)
-    (hScale : 1022 * R.den < L) (hBalance : R * (∏ p ∈ D, W p) = 2) :
+    (hScale : 2 * (2 ^ (r + 1) - 1) * R.den < L) (hBalance : R * (∏ p ∈ D, W p) = 2) :
     (∏ p ∈ E, p) ≤ L ^ (2 ^ r - 2 ^ (r - E.card)) := by
   have hL : 0 < L := (Nat.zero_le _).trans_lt hScale
   have hEraseCard : (D.erase Q).card = r := by
@@ -59,7 +60,7 @@ theorem mixed_denominator_factor_product_le_of_large {D E : Finset ℕ}
   have hPrefixes (k : ℕ) (hk : k ≤ r) :
       ∃ U ⊆ D.erase Q, U.card = k ∧ ∀ p ∈ U, p < L ^ (2 ^ (k - 1)) := by
     obtain ⟨U, hUD, hUCard, hSmall, _⟩ :=
-      exists_mixed_denominator_prefix_of_scale (k := k) (by omega) (by omega)
+      exists_mixed_denominator_prefix_of_scale_of_card (d := r + 1) (k := k) hCard.le (by omega)
         hPos hR hScale hBalance
     have hCut : L ^ (2 ^ (k - 1)) ≤ L ^ (2 ^ (r - 1)) :=
       Nat.pow_le_pow_right hL (show (2 : ℕ) ^ (k - 1) ≤ 2 ^ (r - 1) from
@@ -69,6 +70,20 @@ theorem mixed_denominator_factor_product_le_of_large {D E : Finset ℕ}
     exact Finset.mem_erase.mpr ⟨fun hpQ =>
       ((hSmall p hp).trans_le hCut).not_ge (hpQ.symm ▸ hLarge), hUD hp⟩
   exact prod_le_of_dense_prefixes hEraseCard hE hPrefixes
+
+/-- The remaining factors consume ranks among the denominators below a fixed large one. -/
+theorem mixed_denominator_factor_product_le_of_large {D E : Finset ℕ}
+    {R : ℚ} {Q L r : ℕ} (hCard : D.card = r + 1) (hr : r ≤ 8) (hQ : Q ∈ D)
+    (hLarge : L ^ (2 ^ (r - 1)) ≤ Q) (hE : E ⊆ D.erase Q)
+    (hPos : ∀ p ∈ D, 0 < p) (hR : 0 ≤ R)
+    (hScale : 1022 * R.den < L) (hBalance : R * (∏ p ∈ D, W p) = 2) :
+    (∏ p ∈ E, p) ≤ L ^ (2 ^ r - 2 ^ (r - E.card)) := by
+  have hPower : (2 : ℕ) ^ (r + 1) ≤ 2 ^ 9 :=
+    Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
+  have hCoeff : 2 * ((2 : ℕ) ^ (r + 1) - 1) ≤ 1022 :=
+    Nat.mul_le_mul_left _ (Nat.sub_le_sub_right hPower 1)
+  exact mixed_denominator_factor_product_le_of_large_of_card hCard hQ hLarge hE hPos hR
+    ((Nat.mul_le_mul_right _ hCoeff).trans_lt hScale) hBalance
 
 /-- A denominator beyond the eighth prefix leaves eight ranked positions
 for a factor product. The exponent sums the largest available ranks. -/
@@ -97,6 +112,7 @@ theorem mixed_denominator_four_factor_product_le {D E : Finset ℕ}
   exact (mixed_denominator_factor_product_le hCard hQ hLarge hE hPos hR hScale hBalance).trans
     (Nat.pow_le_pow_right hL hExp)
 
+#print axioms mixed_denominator_factor_product_le_of_large_of_card
 #print axioms mixed_denominator_factor_product_le_of_large
 #print axioms mixed_denominator_factor_product_le
 #print axioms mixed_denominator_four_factor_product_le

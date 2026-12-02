@@ -11,7 +11,7 @@ open OMA.Erdos1052Z11FarPrefixAbundanceGate361 (farPrefixGate361)
 open OMA.Erdos1052Z11ExteriorCore45Certificates (seed_exponents_ge)
 open OMA.Erdos1052Z11ExteriorSeedBounds (seedRatio seedRatio_le abundance_eq_of_balance)
 open private W weight_one from Erdos1052Z11Without240283
-open private tail_weights_le_pow weight_product_ratio from Erdos1052Z11LargeTailAbundanceGap
+open private tail_weights_le_pow weight_at_floor weight_product_ratio from Erdos1052Z11LargeTailAbundanceGap
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
 open private prefix_products_eq seed_ratio_gt_one far_prefix_gate361_of_weights
   from Erdos1052Z11FarPrefixAbundanceGate361
@@ -20,10 +20,8 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 6000000
 set_option exponentiation.threshold 512
 
-/-- The two seed weights fit within one exterior weight at the large-prime
-cutoff. This permits the same integer comparison with up to seven large
-exteriors and any supplied bound for the small count. -/
-theorem core45_prefix_gate361_of_bounds {n b x smallCap : ℕ} {xs : List ℕ}
+/-- Extra large exteriors can take small-prime slots in the abundance upper bound. -/
+theorem core45_prefix_gate361_of_count_budget {n b x smallCap : ℕ} {xs : List ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -32,10 +30,10 @@ theorem core45_prefix_gate361_of_bounds {n b x smallCap : ℕ} {xs : List ℕ}
     let T := P \ coreWith2179742219647188991 b
     let S := T.filter (fun p => p ≤ 10 ^ 45)
     let G := T.filter (fun p => 10 ^ 45 < p)
-    S.card ≤ smallCap → G.card ≤ 7 → xs.Nodup → xs.toFinset ⊆ S →
+    S.card + (G.card - 7) ≤ smallCap → xs.Nodup → xs.toFinset ⊆ S →
       x ∈ S \ xs.toFinset → (∀ y ∈ S \ xs.toFinset, x ≤ y) →
       farPrefixGate361 (prefixProducts b xs) (smallCap - xs.length) x := by
-  intro P T S G hSCap hG hNodup hSub hx hMin
+  intro P T S G hBudget hNodup hSub hx hMin
   let C := coreWith2179742219647188991 b
   let U := xs.toFinset
   let D := C ∪ U
@@ -81,20 +79,29 @@ theorem core45_prefix_gate361_of_bounds {n b x smallCap : ℕ} {xs : List ℕ}
 
   have hUCard : U.card = xs.length := List.toFinset_card_of_nodup hNodup
   have hSCount : Q.card + U.card = S.card := Finset.card_sdiff_add_card_eq_card hSub
-  have hLen : xs.length ≤ S.card := hUCard ▸ Finset.card_le_card hSub
-  have hRestLength : smallCap - xs.length + xs.length = smallCap := Nat.sub_add_cancel (hLen.trans hSCap)
-  have hQCard : Q.card ≤ smallCap - xs.length := by omega
-  have hSmall : (∏ p ∈ Q, W p) ≤ W x ^ (smallCap - xs.length) :=
-    tail_weights_le_pow hxPos hQCard hMin
-  have hLarge : (∏ p ∈ G, W p) ≤ W (10 ^ 45) ^ 7 :=
-    tail_weights_le_pow (by decide) hG fun p hp => (Finset.mem_filter.mp hp).2.le
+  have hTailSize : Q.card + (G.card - 7) ≤ smallCap - xs.length := by omega
+  have hSmall : (∏ p ∈ Q, W p) ≤ W x ^ Q.card :=
+    tail_weights_le_pow hxPos le_rfl hMin
+  have hWLe : W (10 ^ 45) ≤ W x := weight_at_floor hxPos (Finset.mem_filter.mp hxS).2
+  have hLarge : (∏ p ∈ G, W p) ≤ W (10 ^ 45) ^ 7 * W x ^ (G.card - 7) := calc
+    _ ≤ W (10 ^ 45) ^ G.card :=
+      tail_weights_le_pow (by decide) le_rfl fun p hp => (Finset.mem_filter.mp hp).2.le
+    _ = W (10 ^ 45) ^ min G.card 7 * W (10 ^ 45) ^ (G.card - 7) := by
+      rw [← pow_add]
+      congr 1
+      omega
+    _ ≤ _ := mul_le_mul
+      (pow_le_pow_right₀ (weight_one _) (Nat.min_le_right _ _))
+      (pow_le_pow_left₀ (hWeightNonneg _) hWLe _)
+      (pow_nonneg (hWeightNonneg _) _) (pow_nonneg (hWeightNonneg _) _)
   obtain ⟨hm, he⟩ := seed_exponents_ge hP E hm4 he4 hb hCP
   have hSeed : seedRatio m e ≤ W (10 ^ 45) :=
     (seedRatio_le hm he).trans (by decide +kernel : seedRatio 382 78 ≤ W (10 ^ 45))
-  have hLargeAndSeeds : seedRatio m e * (∏ p ∈ G, W p) ≤ W (10 ^ 45) ^ 8 := calc
-    _ ≤ W (10 ^ 45) * W (10 ^ 45) ^ 7 :=
+  have hLargeAndSeeds : seedRatio m e * (∏ p ∈ G, W p) ≤
+      W (10 ^ 45) ^ 8 * W x ^ (G.card - 7) := calc
+    _ ≤ W (10 ^ 45) * (W (10 ^ 45) ^ 7 * W x ^ (G.card - 7)) :=
       mul_le_mul hSeed hLarge (hProductPos G).le (hWeightNonneg _)
-    _ = _ := by simpa only [pow_one] using (pow_add (W (10 ^ 45)) 1 7).symm
+    _ = _ := by rw [← mul_assoc, ← pow_succ']
   have hCoreSplit : (∏ p ∈ T, W p) * (∏ p ∈ C, W p) = ∏ p ∈ P, W p :=
     Finset.prod_sdiff hCP
   have hExteriorSplit : (∏ p ∈ S, W p) * (∏ p ∈ G, W p) = ∏ p ∈ T, W p := by
@@ -111,11 +118,38 @@ theorem core45_prefix_gate361_of_bounds {n b x smallCap : ℕ} {xs : List ℕ}
       _ = _ := by rw [hSmallSplit, hExteriorSplit, hCoreSplit, hBalance]
   calc
     (2 : ℚ) = (seedRatio m e * (∏ p ∈ G, W p)) * (∏ p ∈ D, W p) * (∏ p ∈ Q, W p) := hGrouped.symm
-    _ ≤ W (10 ^ 45) ^ 8 * (∏ p ∈ D, W p) * W x ^ (smallCap - xs.length) :=
+    _ ≤ (W (10 ^ 45) ^ 8 * W x ^ (G.card - 7)) * (∏ p ∈ D, W p) * W x ^ Q.card :=
       mul_le_mul (mul_le_mul_of_nonneg_right hLargeAndSeeds (hProductPos D).le) hSmall
-        (hProductPos Q).le (mul_nonneg (pow_nonneg (hWeightNonneg _) _) (hProductPos D).le)
-    _ = _ := by rw [hPrefix]
+        (hProductPos Q).le (mul_nonneg (mul_nonneg (pow_nonneg (hWeightNonneg _) _)
+          (pow_nonneg (hWeightNonneg _) _)) (hProductPos D).le)
+    _ = W (10 ^ 45) ^ 8 * (∏ p ∈ D, W p) * W x ^ (Q.card + (G.card - 7)) := by
+      rw [pow_add]
+      ring
+    _ ≤ _ := by
+      rw [← hPrefix]
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (weight_one _) hTailSize)
+        (mul_nonneg (pow_nonneg (hWeightNonneg _) _) (hProductPos D).le)
 
+/-- The two seed weights fit within one exterior weight at the large-prime
+cutoff. This permits the same integer comparison with up to seven large
+exteriors and any supplied bound for the small count. -/
+theorem core45_prefix_gate361_of_bounds {n b x smallCap : ℕ} {xs : List ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    S.card ≤ smallCap → G.card ≤ 7 → xs.Nodup → xs.toFinset ⊆ S →
+      x ∈ S \ xs.toFinset → (∀ y ∈ S \ xs.toFinset, x ≤ y) →
+      farPrefixGate361 (prefixProducts b xs) (smallCap - xs.length) x := by
+  intro P T S G hSCap hG hNodup hSub hx hMin
+  have hBudget : S.card + (G.card - 7) ≤ smallCap := by omega
+  exact core45_prefix_gate361_of_count_budget h hS hm4 he4 hb hCore hBudget hNodup hSub hx hMin
+
+#print axioms core45_prefix_gate361_of_count_budget
 #print axioms core45_prefix_gate361_of_bounds
 
 end OMA.Erdos1052Z11PrefixAbundanceGateOfBounds

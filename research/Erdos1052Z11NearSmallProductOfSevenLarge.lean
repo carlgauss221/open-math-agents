@@ -31,7 +31,7 @@ open OMA.Erdos1052Z11NearSixteenEighthThreshold (near_sixteen_eighth_threshold)
 open OMA.Erdos1052Z11NearOrderedSmallMinimaAtTwenty (lt_of_gate_and_threshold threshold_lt_of_gate)
 open OMA.Erdos1052Z11Core45EighteenExteriorPrimes (core45_requires_eighteen_exteriors)
 open OMA.Erdos1052Z11FarPrefixAbundanceGate361 (farPrefixGate361)
-open OMA.Erdos1052Z11PrefixAbundanceGateOfBounds (core45_prefix_gate361_of_bounds)
+open OMA.Erdos1052Z11PrefixAbundanceGateOfBounds (core45_prefix_gate361_of_count_budget)
 open OMA.Erdos1052Z11NearThresholdAfterEight488 (near_eight_threshold_at_twenty)
 open private close_mem_exterior near_five_mem_base_tail from Erdos1052Z11NearSevenSmallExteriorProduct
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
@@ -49,9 +49,9 @@ private theorem union_prefix_append (D : Finset ℕ) (ys : List ℕ) (x : ℕ) :
   ext p
   simp [List.toFinset_append]
 
-/-- The ten small minima in a close profile leave at most three small
-exteriors above them when seven exteriors exceed the cutoff. -/
-theorem core45_near_small_product_of_seven_large_at_twenty {n b c : ℕ}
+/-- The ten small minima in a close profile bound the remaining small
+exterior product when seven or eight exteriors exceed the cutoff. -/
+theorem core45_near_small_product_at_twenty_of_large_count {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -61,8 +61,9 @@ theorem core45_near_small_product_of_seven_large_at_twenty {n b c : ℕ}
     let T := P \ coreWith2179742219647188991 b
     let S := T.filter (fun p => p ≤ 10 ^ 45)
     let G := T.filter (fun p => 10 ^ 45 < p)
-    T.card ≤ 20 → G.card = 7 → (∏ x ∈ S, x) ≤ 10 ^ 406 := by
-  intro P T S G hCount hG
+    T.card ≤ 20 → 7 ≤ G.card → G.card ≤ 8 →
+      (∏ x ∈ S, x) ≤ 10 ^ (45 * (20 - G.card - 10) + 271) := by
+  intro P T S G hCount hGLo hGHi
   let C := coreWith2179742219647188991 b
   let D := insert c C
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
@@ -76,7 +77,7 @@ theorem core45_near_small_product_of_seven_large_at_twenty {n b c : ℕ}
   have hPartition : S.card + G.card = T.card := by
     simpa only [S, G, not_le] using
       Finset.card_filter_add_card_filter_not (s := T) (fun x => x ≤ (10 : ℕ) ^ 45)
-  have hSCard : S.card ≤ 13 := by omega
+  have hBudget : S.card + (G.card - 7) ≤ 13 := by omega
   have hTailRel (ys : List ℕ) : T \ (c :: ys).toFinset = P \ (D ∪ ys.toFinset) := by
     ext p
     simp only [T, C, D, List.toFinset_cons, Finset.mem_sdiff, Finset.mem_insert,
@@ -109,8 +110,8 @@ theorem core45_near_small_product_of_seven_large_at_twenty {n b c : ℕ}
       (hSub : (c :: ys).toFinset ⊆ S) (hx : x ∈ S \ (c :: ys).toFinset)
       (hxMin : ∀ p ∈ P \ (D ∪ ys.toFinset), x ≤ p) :
       farPrefixGate361 (nearPrefixProducts b c ys) (12 - ys.length) x := by
-    have hGate := core45_prefix_gate361_of_bounds (smallCap := 13)
-      h hS hm4 he4 hb hCore hSCard hG.le hDistinct hSub hx
+    have hGate := core45_prefix_gate361_of_count_budget (smallCap := 13)
+      h hS hm4 he4 hb hCore hBudget hDistinct hSub hx
       (fun p hp => hxMin p (hTailRel ys ▸ (Finset.mem_sdiff.mpr
         ⟨(Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).1, (Finset.mem_sdiff.mp hp).2⟩)))
     have hRest : 13 - (c :: ys).length = 12 - ys.length := by
@@ -253,19 +254,39 @@ theorem core45_near_small_product_of_seven_large_at_twenty {n b c : ℕ}
       simp only [List.prod_cons, List.prod_nil, mul_one]
       exact Nat.mul_le_mul huHi.le (Nat.mul_le_mul hvHi.le (Nat.mul_le_mul hwHi.le hzHi.le))
     exact (Nat.mul_le_mul hSix hFour).trans (by decide +kernel)
-  have hRemainCard : (S \ U).card ≤ 3 := by
+  have hRemainCard : (S \ U).card ≤ 20 - G.card - 10 := by
     rw [Finset.card_sdiff_of_subset hUS, hUCard]
     omega
-  have hRemainProd : (∏ x ∈ S \ U, x) ≤ 10 ^ 135 := calc
+  have hRemainProd : (∏ x ∈ S \ U, x) ≤ 10 ^ (45 * (20 - G.card - 10)) := calc
     _ ≤ ∏ _x ∈ S \ U, (10 : ℕ) ^ 45 :=
       Finset.prod_le_prod' fun _x hx => (Finset.mem_filter.mp (Finset.mem_sdiff.mp hx).1).2
     _ = 10 ^ (45 * (S \ U).card) := by rw [Finset.prod_const, pow_mul]
     _ ≤ _ := Nat.pow_le_pow_right (by decide) (by omega)
   rw [← Finset.prod_sdiff hUS]
   calc
-    _ ≤ 10 ^ 135 * 10 ^ 271 := Nat.mul_le_mul hRemainProd hUProd
-    _ = _ := (pow_add (10 : ℕ) 135 271).symm
+    _ ≤ 10 ^ (45 * (20 - G.card - 10)) * 10 ^ 271 := Nat.mul_le_mul hRemainProd hUProd
+    _ = _ := (pow_add (10 : ℕ) _ _).symm
 
+/-- The ten small minima in a close profile leave at most three small
+exteriors above them when seven exteriors exceed the cutoff. -/
+theorem core45_near_small_product_of_seven_large_at_twenty {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 20 → G.card = 7 → (∏ x ∈ S, x) ≤ 10 ^ 406 := by
+  intro P T S G hCount hG
+  have hBound := core45_near_small_product_at_twenty_of_large_count
+    h hS hm4 he4 hb hCore hc hcD hCount hG.ge (show G.card ≤ 8 by omega)
+  change (∏ x ∈ S, x) ≤ 10 ^ (45 * (20 - G.card - 10) + 271) at hBound
+  simpa only [hG] using hBound
+
+#print axioms core45_near_small_product_at_twenty_of_large_count
 #print axioms core45_near_small_product_of_seven_large_at_twenty
 
 end OMA.Erdos1052Z11NearSmallProductOfSevenLarge
