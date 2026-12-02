@@ -63,23 +63,9 @@ private theorem checked_candidate_of_two_parent_shape {x p q j : ℕ}
     simpa only [hSwap,hX] using
       near_two_parent_composite_eleven_check_of_mem hqMem hpMem hOrder hj (hSwap.symm ▸ hFit)
 
-private theorem one_parent_shape_of_checked_catalogs {b c x t a j : ℕ} {U F : Finset ℕ}
-    (hb : b ∈ partners) (hc : c ∈ closePrimes) (hxPrime : x.Prime)
-    (hxFloor : 25364273089539473407 ≤ x) (hCut : x ≤ 10 ^ 45 - 36)
-    (hCatalog : ∀ d ∈ U, d ∈ closePrimes ∨ d ∈ nearNinePrimeList)
-    (hUFloor : ∀ d ∈ U.erase c, 25364273089539473407 ≤ d)
-    (htMem : t ∈ compositeElevenHalfIndicesAtTwenty)
-    (hF : F ⊆ nearLastSmallAvailableFactors b c U)
-    (hFew : (F ∩ U.erase c).card ≤ 2)
-    (hPair : (a,j) ∈ nearLastSmallParityCoefficientPairs (F ∩ U.erase c).card)
-    (hShape : x + 1 = 2 ^ a * 11 ^ j * ∏ d ∈ F, d)
-    (ha : a = 1) (hRawSeed : x ∣ 1 + 11 ^ (2 * t)) :
-    ∃ j : ℕ, j ≤ 42 ∧ j % 2 = 0 ∧
-      ∃ p ∈ U.erase c, 25364273089539473407 ≤ p ∧
-        ∃ D ⊆ availableFactors b c, D.card ≤ 2 ∧
-          x + 1 = 2 * 11 ^ j * p * ∏ d ∈ D, d := by
-  let J := F ∩ U.erase c
-  let D := F \ U.erase c
+private theorem near_last_small_seed_j_bounds {a j k : ℕ}
+    (hPair : (a,j) ∈ nearLastSmallParityCoefficientPairs k) (ha : a = 1) :
+    j ≤ 42 ∧ j % 2 = 0 := by
   have hParity := (Finset.mem_filter.mp hPair).2
   change (a + j) % 2 = 1 at hParity
   have hEven : j % 2 = 0 := by omega
@@ -87,28 +73,37 @@ private theorem one_parent_shape_of_checked_catalogs {b c x t a j : ℕ} {U F : 
   have hjMem := (Finset.mem_product.mp (Finset.mem_filter.mp hRaw).1).2
   change j ∈ Finset.range 43 at hjMem
   have hj : j ≤ 42 := Nat.le_of_lt_succ (Finset.mem_range.mp hjMem)
+  exact ⟨hj,hEven⟩
+
+/-- Once the core-only and two-parent cases are excluded, the last small
+successor uses exactly one earlier exterior. -/
+theorem near_last_small_one_parent_shape_of_obstructions {b c x a j : ℕ} {U F : Finset ℕ}
+    (hb : b ∈ partners) (hc : c ∈ closePrimes) (hCut : x ≤ 10 ^ 45 - 36)
+    (hUFloor : ∀ d ∈ U.erase c, 25364273089539473407 ≤ d)
+    (hF : F ⊆ nearLastSmallAvailableFactors b c U)
+    (hFew : (F ∩ U.erase c).card ≤ 2)
+    (hPair : (a,j) ∈ nearLastSmallParityCoefficientPairs (F ∩ U.erase c).card)
+    (hShape : x + 1 = 2 ^ a * 11 ^ j * ∏ d ∈ F, d)
+    (ha : a = 1) (hOne : 1 ≤ (F ∩ U.erase c).card)
+    (hNoPair : ∀ {p q : ℕ}, p ∈ U.erase c → q ∈ U.erase c → p ≠ q →
+      (j = 0 ∨ j = 2 ∨ j = 4) → x + 1 = 2 * 11 ^ j * p * q → False) :
+    ∃ j : ℕ, j ≤ 42 ∧ j % 2 = 0 ∧
+      ∃ p ∈ U.erase c, 25364273089539473407 ≤ p ∧
+        ∃ D ⊆ availableFactors b c, D.card ≤ 2 ∧
+          x + 1 = 2 * 11 ^ j * p * ∏ d ∈ D, d := by
+  let J := F ∩ U.erase c
+  let D := F \ U.erase c
+  obtain ⟨hj,hEven⟩ := near_last_small_seed_j_bounds hPair ha
   have hSeedShape : x + 1 = 2 * 11 ^ j * ∏ d ∈ F, d := by simpa only [ha,pow_one] using hShape
   have hAvail (d : ℕ) (hd : d ∈ F) : d ∈ availableFactors b c ∨ d ∈ U.erase c :=
     Finset.mem_union.mp (Finset.mem_filter.mp (hF hd)).1
   have hBudget := near_last_small_core_factor_budget hb hc hUFloor hF (show 0 < a by omega) hCut hShape
   have hJOne : J.card = 1 := by
     have hJHi : J.card ≤ 2 := hFew
-    have hCases : J.card = 0 ∨ J.card = 1 ∨ J.card = 2 := by omega
-    rcases hCases with hZero | hOne | hTwo
-    · have hEmpty : J = ∅ := Finset.card_eq_zero.mp hZero
-      have hFCore : F ⊆ availableFactors b c := by
-        intro d hd
-        refine (hAvail d hd).resolve_right fun hU => ?_
-        have hInter : d ∈ J := Finset.mem_inter.mpr ⟨hd,hU⟩
-        rw [hEmpty] at hInter
-        exact Finset.notMem_empty d hInter
-      have hFit : x + 1 ≤ lastSmallSuccessorCap :=
-        Nat.add_le_add_right (hCut.trans (Nat.sub_le _ _)) 1
-      have hMul : x + 1 ∈ nearLastSmallMultipliersAtPower b c j :=
-        hSeedShape.symm ▸ near_last_small_multiplier_mem hb hc hFCore (hSeedShape ▸ hFit)
-      exact (near_core_only_last_small_not_dvd_composite_eleven hb hc hj hEven
-        hxPrime hxFloor hCut htMem hMul hRawSeed).elim
-    · exact hOne
+    have hJLo : 1 ≤ J.card := hOne
+    have hCases : J.card = 1 ∨ J.card = 2 := by omega
+    rcases hCases with hSingle | hTwo
+    · exact hSingle
     · have hFInside : F ⊆ U.erase c := hBudget.2 hTwo
       have hFCard : F.card = 2 := (show J = F from Finset.inter_eq_left.mpr hFInside) ▸ hTwo
       obtain ⟨p,q,hNe,hFPair⟩ := Finset.card_eq_two.mp hFCard
@@ -124,10 +119,7 @@ private theorem one_parent_shape_of_checked_catalogs {b c x t a j : ℕ} {U F : 
       have hjCases : j = 0 ∨ j = 2 ∨ j = 4 := by omega
       have hTwoShape : x + 1 = 2 * 11 ^ j * p * q := by
         rw [hSeedShape,hFPair,Finset.prod_insert (by simpa using hNe),Finset.prod_singleton,Nat.mul_assoc (2 * 11 ^ j) p q]
-      have hCell := checked_candidate_of_two_parent_shape hCut
-        (hCatalog p (Finset.mem_of_mem_erase hpU)) (hCatalog q (Finset.mem_of_mem_erase hqU))
-        (hUFloor p hpU) (hUFloor q hqU) hNe hjCases hTwoShape
-      exact (not_dvd_composite_eleven_of_checked_candidate hxPrime hxFloor hCut htMem hCell hRawSeed).elim
+      exact (hNoPair hpU hqU hNe hjCases hTwoShape).elim
   obtain ⟨p,hSingle⟩ := Finset.card_eq_one.mp hJOne
   have hpJ : p ∈ J := hSingle.symm ▸ Finset.mem_singleton_self p
   have hpU : p ∈ U.erase c := (Finset.mem_inter.mp hpJ).2
@@ -145,6 +137,50 @@ private theorem one_parent_shape_of_checked_catalogs {b c x t a j : ℕ} {U F : 
       _ = _ := by rw [hSingle,Finset.prod_singleton,mul_comm]
   exact ⟨j,hj,hEven,p,hpU,hUFloor p hpU,D,hDCore,hBudget.1 hJOne,
     by rw [hSeedShape,hFactor,Nat.mul_assoc (2 * 11 ^ j) p (∏ d ∈ D, d)]⟩
+
+private theorem one_parent_shape_of_checked_catalogs {b c x t a j : ℕ} {U F : Finset ℕ}
+    (hb : b ∈ partners) (hc : c ∈ closePrimes) (hxPrime : x.Prime)
+    (hxFloor : 25364273089539473407 ≤ x) (hCut : x ≤ 10 ^ 45 - 36)
+    (hCatalog : ∀ d ∈ U, d ∈ closePrimes ∨ d ∈ nearNinePrimeList)
+    (hUFloor : ∀ d ∈ U.erase c, 25364273089539473407 ≤ d)
+    (htMem : t ∈ compositeElevenHalfIndicesAtTwenty)
+    (hF : F ⊆ nearLastSmallAvailableFactors b c U)
+    (hFew : (F ∩ U.erase c).card ≤ 2)
+    (hPair : (a,j) ∈ nearLastSmallParityCoefficientPairs (F ∩ U.erase c).card)
+    (hShape : x + 1 = 2 ^ a * 11 ^ j * ∏ d ∈ F, d)
+    (ha : a = 1) (hRawSeed : x ∣ 1 + 11 ^ (2 * t)) :
+    ∃ j : ℕ, j ≤ 42 ∧ j % 2 = 0 ∧
+      ∃ p ∈ U.erase c, 25364273089539473407 ≤ p ∧
+        ∃ D ⊆ availableFactors b c, D.card ≤ 2 ∧
+          x + 1 = 2 * 11 ^ j * p * ∏ d ∈ D, d := by
+  let J := F ∩ U.erase c
+  obtain ⟨hj,hEven⟩ := near_last_small_seed_j_bounds hPair ha
+  have hSeedShape : x + 1 = 2 * 11 ^ j * ∏ d ∈ F, d := by simpa only [ha,pow_one] using hShape
+  have hAvail (d : ℕ) (hd : d ∈ F) : d ∈ availableFactors b c ∨ d ∈ U.erase c :=
+    Finset.mem_union.mp (Finset.mem_filter.mp (hF hd)).1
+  have hOne : 1 ≤ J.card := by
+    by_contra! hNone
+    have hZero : J.card = 0 := by omega
+    have hEmpty : J = ∅ := Finset.card_eq_zero.mp hZero
+    have hFCore : F ⊆ availableFactors b c := by
+      intro d hd
+      refine (hAvail d hd).resolve_right fun hU => ?_
+      have hInter : d ∈ J := Finset.mem_inter.mpr ⟨hd,hU⟩
+      rw [hEmpty] at hInter
+      exact Finset.notMem_empty d hInter
+    have hFit : x + 1 ≤ lastSmallSuccessorCap :=
+      Nat.add_le_add_right (hCut.trans (Nat.sub_le _ _)) 1
+    have hMul : x + 1 ∈ nearLastSmallMultipliersAtPower b c j :=
+      hSeedShape.symm ▸ near_last_small_multiplier_mem hb hc hFCore (hSeedShape ▸ hFit)
+    exact near_core_only_last_small_not_dvd_composite_eleven hb hc hj hEven
+      hxPrime hxFloor hCut htMem hMul hRawSeed
+  refine near_last_small_one_parent_shape_of_obstructions hb hc hCut hUFloor hF hFew
+    hPair hShape ha hOne ?_
+  intro p q hpU hqU hNe hjCases hTwoShape
+  have hCell := checked_candidate_of_two_parent_shape hCut
+    (hCatalog p (Finset.mem_of_mem_erase hpU)) (hCatalog q (Finset.mem_of_mem_erase hqU))
+    (hUFloor p hpU) (hUFloor q hqU) hNe hjCases hTwoShape
+  exact not_dvd_composite_eleven_of_checked_candidate hxPrime hxFloor hCut htMem hCell hRawSeed
 
 /-- An eleven-seed divisor in the remaining small position with a composite
 half-index has a successor with exactly one earlier non-close exterior
@@ -192,6 +228,7 @@ theorem core45_near_last_small_composite_eleven_seed_one_parent_at_twenty {n b c
   exact one_parent_shape_of_checked_catalogs hb hc hxPrime hxFloor hCut hCatalog hUFloor
     htMem hF hFew hPair hShape ha hRawSeed
 
+#print axioms near_last_small_one_parent_shape_of_obstructions
 #print axioms core45_near_last_small_composite_eleven_seed_one_parent_at_twenty
 
 end OMA.Erdos1052Z11NearTwoParentCompositeEleven
