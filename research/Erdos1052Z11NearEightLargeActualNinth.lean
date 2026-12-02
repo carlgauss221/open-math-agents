@@ -25,6 +25,7 @@ open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (closePrimes coreWith2179742219647188991)
 open OMA.Erdos1052Z11NearEighteenTenSmall (core45_near_eighteen_effective_tail_cap core45_near_eighteen_large_and_small)
+open OMA.Erdos1052Z11NearEffectiveTailCap (NearEffectiveTailCap)
 open OMA.Erdos1052Z11NearFourteenNinthCut
   (NearFourteenEightCatalogs near_fourteen_ninth_cut_with_catalogs_of_tail_cap)
 open OMA.Erdos1052Z11NearFourteenTenSmallExteriors (near_prefix_in_original_exterior)
@@ -104,8 +105,8 @@ private theorem catalog_append_singleton {xs old new : List ℕ} {x : ℕ}
   · exact hInclude d (hKnown d (List.mem_toFinset.mpr hEarlier))
   · exact (List.mem_singleton.mp hLast).symm ▸ hx
 
-/-- The common ordered prefix before imposing a count on the large exteriors. -/
-private theorem core45_near_actual_ninth_data {n b c : ℕ}
+/-- The ordered ninth-prime data from a close-profile tail bound. -/
+theorem core45_near_actual_ninth_of_tail_cap {n b c k : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -114,7 +115,8 @@ private theorem core45_near_actual_ninth_data {n b c : ℕ}
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let C := coreWith2179742219647188991 b
     let T := P \ C
-    T.card ≤ 18 → ∃ p q r s t u v w z : ℕ,
+    T.card ≤ k → insert c C ⊆ P → NearEffectiveTailCap P (insert c C) →
+    ∃ p q r s t u v w z : ℕ,
       let xs : List ℕ := [p,q,r,s,t,u,v,w]
       let R8 := nearPrefixProducts b c xs
       let U := ([c,p,q,r,s,t,u,v,w,z] : List ℕ).toFinset
@@ -130,9 +132,8 @@ private theorem core45_near_actual_ninth_data {n b c : ℕ}
       U ⊆ T ∧ U.card = 10 ∧ c ∈ U ∧ (∀ a ∈ U, a < 10 ^ 39) ∧
       (∀ a ∈ U, a ∈ closePrimes ∨ a ∈ nearNinePrimeList) ∧
       (∏ a ∈ C ∪ U, W a) = ((R8.1 : ℚ) / R8.2) * W z := by
-  intro P C T hCount
+  intro P C T hCount hDP hTail
   let C' := insert c C
-  obtain ⟨hDP, hTail⟩ := core45_near_eighteen_effective_tail_cap h hS hm4 he4 hb hCore hc hcD hCount
   obtain ⟨p,q,r,s,t,u,v,w,z,hOuter,hOrder,hzOut,hzMin,hT8,
     hpHi,hqHi,hrHi,hsHi,htHi,huHi,hvHi,hwHi,hzHi,hCat⟩ :=
     near_fourteen_ninth_cut_with_catalogs_of_tail_cap h hS hm4 he4 hb hCore hc hcD hCount hDP hTail
@@ -318,9 +319,10 @@ theorem core45_near_eight_large_actual_ninth {n b c : ℕ}
       squareEighthModuloCheck (squareEighthModulus b c ([p,q,r,s,t,u] : List ℕ).toFinset) v = true ∧
       squareEighthModuloCheck (squareEighthModulus b c ([p,q,r,s,t,u,v] : List ℕ).toFinset) w = true := by
   intro P C T G hCount hG
+  obtain ⟨hDP, hTail⟩ := core45_near_eighteen_effective_tail_cap h hS hm4 he4 hb hCore hc hcD hCount
   obtain ⟨p,q,r,s,t,u,v,w,z,hCat,hOuter,hOrder,hDen8,hzCatalog,hwPos,hwz,hzAbove,
     hT8,hzHi,huHi,hwHi,hModV,hModW,hU,hUCard,_,hSmall,_,hRatio⟩ :=
-    core45_near_actual_ninth_data h hS hm4 he4 hb hCore hc hcD hCount
+    core45_near_actual_ninth_of_tail_cap h hS hm4 he4 hb hCore hc hcD hCount hDP hTail
   have hGap := core45_raw_gap_lt_sixteen_of_eight_large h hS hm4 he4 hb hCore hCount hG hU hUCard
     (fun a ha => (hSmall a ha).le.trans (by decide : (10 : ℕ) ^ 39 ≤ 10 ^ 45))
   rw [hRatio] at hGap
@@ -340,8 +342,9 @@ theorem core45_near_eighteen_ten_small_catalog {n b c : ℕ}
     T.card ≤ 18 → ∃ U ⊆ T, U.card = 10 ∧ c ∈ U ∧
       (∀ p ∈ U, p < 10 ^ 39) ∧ (∀ p ∈ U, p ∈ closePrimes ∨ p ∈ nearNinePrimeList) := by
   intro P T hCount
+  obtain ⟨hDP, hTail⟩ := core45_near_eighteen_effective_tail_cap h hS hm4 he4 hb hCore hc hcD hCount
   obtain ⟨p,q,r,s,t,u,v,w,z,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hU,hUCard,hcU,hSmall,hCatalog,_⟩ :=
-    core45_near_actual_ninth_data h hS hm4 he4 hb hCore hc hcD hCount
+    core45_near_actual_ninth_of_tail_cap h hS hm4 he4 hb hCore hc hcD hCount hDP hTail
   exact ⟨([c,p,q,r,s,t,u,v,w,z] : List ℕ).toFinset,hU,hUCard,hcU,hSmall,hCatalog⟩
 
 /-- With seven large exteriors, the one remaining small exterior is the
@@ -380,6 +383,7 @@ theorem core45_near_seven_large_least_remaining_small {n b c : ℕ} {U : Finset 
     rw [Finset.mem_singleton.mp haSU]
   · omega
 
+#print axioms core45_near_actual_ninth_of_tail_cap
 #print axioms core45_near_eight_large_actual_ninth
 #print axioms core45_near_eighteen_ten_small_catalog
 #print axioms core45_near_seven_large_least_remaining_small
