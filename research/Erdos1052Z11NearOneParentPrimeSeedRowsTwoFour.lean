@@ -1,0 +1,48 @@
+import Erdos1052Z11NearOneParentPrimeSeedRowsTwoFourJ02P00
+import Erdos1052Z11NearOneParentPrimeSeedRowsTwoFourJ02P01
+import Erdos1052Z11NearOneParentPrimeSeedRowsTwoFourJ02P02
+import Erdos1052Z11NearOneParentPrimeSeedRowsTwoFourJ02P03
+import Erdos1052Z11NearOneParentPrimeSeedRowsTwoFourJ02P04
+import Erdos1052Z11NearOneParentPrimeSeedRowsTwoFourJ02P05
+import Erdos1052Z11NearOneParentPrimeSeedRowsTwoFourJ04P00
+import Erdos1052Z11NearOneParentPrimeSeedRowsTwoFourJ04P01
+import Erdos1052Z11NearOneParentPrimeSeedRowsTwoFourJ04P02
+import Erdos1052Z11NearOneParentPrimeSeedRowsTwoFourJ04P03
+
+namespace OMA.Erdos1052Z11NearOneParentPrimeSeedRows
+
+open OMA.Erdos1052Z11NearOneParentCompositeElevenRowsData (oneParentCompositeElevenMultipliers)
+open OMA.Erdos1052Z11NearOneParentPrimeSeedRowsData
+  (oneParentPrimeSeedRow oneParentPrimeSeedMultiplierCheck oneParentPrimeSeedActiveParents)
+open OMA.Erdos1052Z11NearPrimeSeedsCheck (nearPrimeSeedsCheckWithFuel)
+
+set_option Elab.async false
+set_option maxRecDepth 42000
+set_option maxHeartbeats 35000000
+
+theorem one_parent_prime_seed_row_two : oneParentPrimeSeedRow 2 = true := by
+  have hChecks : (oneParentPrimeSeedRowTwoMultipliers.drop 0).all oneParentPrimeSeedMultiplierCheck = true := by
+    refine one_parent_prime_seed_checked_drop_of_take_and_tail one_parent_prime_seed_row_two_from_0_checked ?_
+    refine one_parent_prime_seed_checked_drop_of_take_and_tail one_parent_prime_seed_row_two_from_1_checked ?_
+    refine one_parent_prime_seed_checked_drop_of_take_and_tail one_parent_prime_seed_row_two_from_12_checked ?_
+    refine one_parent_prime_seed_checked_drop_of_take_and_tail one_parent_prime_seed_row_two_from_15_checked ?_
+    refine one_parent_prime_seed_checked_drop_of_take_and_tail one_parent_prime_seed_row_two_from_31_checked ?_
+    exact one_parent_prime_seed_row_two_from_47_checked
+  unfold oneParentPrimeSeedRow
+  exact one_parent_prime_seed_row_two_multipliers_eq.symm ▸ hChecks
+
+#print axioms one_parent_prime_seed_row_two
+
+theorem one_parent_prime_seed_row_four : oneParentPrimeSeedRow 4 = true := by
+  have hChecks : (oneParentPrimeSeedRowFourMultipliers.drop 0).all oneParentPrimeSeedMultiplierCheck = true := by
+    refine one_parent_prime_seed_checked_drop_of_take_and_tail one_parent_prime_seed_row_four_from_0_checked ?_
+    refine one_parent_prime_seed_checked_drop_of_take_and_tail one_parent_prime_seed_row_four_from_1_checked ?_
+    refine one_parent_prime_seed_checked_drop_of_take_and_tail one_parent_prime_seed_row_four_from_15_checked ?_
+    exact one_parent_prime_seed_row_four_from_31_checked
+  unfold oneParentPrimeSeedRow
+  exact one_parent_prime_seed_row_four_multipliers_eq.symm ▸ hChecks
+
+#print axioms one_parent_prime_seed_row_four
+
+
+end OMA.Erdos1052Z11NearOneParentPrimeSeedRows
