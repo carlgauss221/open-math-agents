@@ -2,16 +2,19 @@ import Erdos1052Z11NineOppositePairBudgetCut
 import Erdos1052Z11NineTwoElevenOccupiedPairCost
 import Erdos1052Z11SophieLargeCompanionWeight
 import Erdos1052Z11FarElevenWeightBudget
+import Erdos1052Z11NineFarTenthSmallWeight
 import Batteries.Tactic.OpenPrivate
 
 namespace OMA.Erdos1052Z11NineEarlyOppositePairElevenData
 
 open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
-open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (coreWith2179742219647188991)
+open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (coreWith2179742219647188991 closePrimes)
+open OMA.Erdos1052Z11Core45SixLargeTwoNonseedPrefixBounds (core45_exterior_binary_weight_split)
 open OMA.Erdos1052Z11NineOppositeBinarySophiePairs (core45_nine_two_binary_children_in_opposite_pairs)
 open OMA.Erdos1052Z11NineOppositePairCofactorData (core45_nine_opposite_pair_cofactor_data)
-open OMA.Erdos1052Z11NineFourTwoThreeBinaryChildrenData (core45_nine_four_two_three_binary_children_data)
+open OMA.Erdos1052Z11NineSmallSuccessorWeight (core45_nine_small_successor_weight_le_873)
+open OMA.Erdos1052Z11NineFarTenthSmallWeight (core45_far_nine_small_successor_weight_le_767)
 open OMA.Erdos1052Z11NineSophieLowElevenFactor (low_eleven_prime_factor_of_sophie_residue)
 open OMA.Erdos1052Z11NineTwoElevenOccupiedPairCost
   (occupied_sophie_pair_cost occupiedSophieNormalizer occupiedSophieRaw)
@@ -27,9 +30,9 @@ set_option maxRecDepth 22000
 set_option maxHeartbeats 23000000
 set_option exponentiation.threshold 10000
 
-/-- At binary exponent 5314 or 5318, the opposite occupied Sophie pairs bound
-the cofactor product and binary weight on the remaining eleven edge. -/
-theorem core45_nine_early_opposite_pair_eleven_data {n b x y z r s t a : ℕ}
+/-- The opposite occupied Sophie pairs bound the remaining eleven edge.
+The smaller exterior contribution in the far profile raises the child's binary weight floor. -/
+theorem core45_nine_early_opposite_pair_eleven_data_with_far_floor {n b x y z r s t a : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -49,13 +52,15 @@ theorem core45_nine_early_opposite_pair_eleven_data {n b x y z r s t a : ℕ}
     E = {y,z} → y ≠ z → N = {r,s,t} → r ≠ s → r ≠ t → s ≠ t →
     (∀ p ∈ G, C p = (if p = x then {s} else ∅) ∪ (if p = y then {r} else ∅) ∪
       (if p = a then {t} else ∅)) →
-    1472 ≤ w r ∧ w r ≤ 4933 ∧ j y + j z + j r ≤ e ∧ e ≤ 379078 ∧
+    1472 ≤ w r ∧ w r ≤ 4933 ∧ ((∀ c ∈ closePrimes, ¬ c ∣ n) → 1578 ≤ w r) ∧
+      j y + j z + j r ≤ e ∧ e ≤ 379078 ∧
       0 < r ∧ 122 * (y * z) = 1 + 11 ^ e ∧
       ∃ A D F : ℕ, 0 < A ∧ 0 < D ∧ 0 < F ∧ A * D * F ≤ 2 ^ 1344 ∧
         y + 1 = 2 * 11 ^ j y * A * r ∧ z + 1 = 2 * 11 ^ j z * D ∧
         r + 1 = 2 ^ w r * 11 ^ j r * F := by
   intro P T G m e B E N C w j hCount hNine hFourB hmEarly hxB haB hax
     hESet hyz hNSet hrs hrt hst hEdges
+  let S := T.filter (fun p => p ≤ 10 ^ 45)
   let u := m / 2
   let Q (sign : Bool) := if sign then plusBlock u else minusBlock u
   change m % 4 = 2 at hm4
@@ -72,14 +77,14 @@ theorem core45_nine_early_opposite_pair_eleven_data {n b x y z r s t a : ℕ}
   change Q sign = x * q at hxProduct
   change Q (!sign) = a * v at haProduct
   obtain ⟨cf, hPositive, hGrouped, hrPos, hxSucc, hqSucc, hsSucc, haSucc, hvSucc, htSucc,
-      hySucc, hzSucc, hrSucc, hRaw, _, _, heHi, hwBudget, hAll⟩ :=
+      hySucc, hzSucc, hrSucc, hRaw, _, _, heHi, _, hAll⟩ :=
     core45_nine_opposite_pair_cofactor_data h hS hm4 he4 hb hCore hCount hNine
       hxB haB hESet hyz hNSet hrs hrt hst hEdges sign hxPair haPair hqx hva
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hmBudget, _⟩ :=
-    core45_nine_four_two_three_binary_children_data h hS hm4 he4 hb hCore hCount hNine
-      hxB haB hESet hyz hNSet hrs hrt hst hEdges
-  change m ≤ 1258 + w r + w s + w t at hmBudget
-  change w r + 385 ≤ m at hwBudget
+  have hrNot : r ∉ ({s,t} : Finset ℕ) := by simp [hrs, hrt]
+  have hNCard : N.card = 3 := by rw [hNSet, Finset.card_insert_of_notMem hrNot, Finset.card_pair hst]
+  have hSplit := core45_exterior_binary_weight_split h hS hm4 he4 hb hCore
+  change m = (∑ p ∈ S, w p) + (G.card - N.card) + (∑ p ∈ N, w p) + 379 at hSplit
+  rw [hNine, hNCard, hNSet, Finset.sum_insert hrNot, Finset.sum_pair hst] at hSplit
   have hBG : B ⊆ G := Finset.filter_subset _ _
   have hGP : G ⊆ P := (Finset.filter_subset _ _).trans Finset.sdiff_subset
   obtain ⟨hPrime, hBalance, _⟩ := balance_of_n_with_core h hS hb hCore
@@ -105,8 +110,18 @@ theorem core45_nine_early_opposite_pair_eleven_data {n b x y z r s t a : ℕ}
     (hLeftG (by simp)) (hLeftG (by simp)) (hLeftG (by simp)) (hxSucc ▸ dvd_mul_left _ _)
   have hwt : w t ≤ (u - 1) / 2 - 36 := hWeight (!sign) haProduct
     (hRightG (by simp)) (hRightG (by simp)) (hRightG (by simp)) (haSucc ▸ dvd_mul_left _ _)
-  have hwLo : 1472 ≤ w r := by omega
+  have hRemainingWeight : 2345 ≤ (∑ p ∈ S, w p) + w r := by omega
+  have hwLo : 1472 ≤ w r := by
+    have hSmall := core45_nine_small_successor_weight_le_873 h hS hm4 he4 hb hCore hCount hNine
+    change (∑ p ∈ S, w p) ≤ 873 at hSmall
+    omega
   have hwHi : w r ≤ 4933 := by omega
+  have hwFar : (∀ c ∈ closePrimes, ¬ c ∣ n) → 1578 ≤ w r := by
+    intro hAbsent
+    have hSmall :=
+      core45_far_nine_small_successor_weight_le_767 h hS hm4 he4 hb hCore hAbsent hCount hNine
+    change (∑ p ∈ S, w p) ≤ 767 at hSmall
+    omega
   have hProduct : (∏ p ∈ B, p) = (2 ^ (2 * u) + 1) / 5 := by
     rw [hmEven]
     exact (core45_nine_large_seed_support_at_twenty h hS hm4 he4 hb hCore hCount hNine).1
@@ -156,8 +171,44 @@ theorem core45_nine_early_opposite_pair_eleven_data {n b x y z r s t a : ℕ}
         Finset.sum_pair hzr, Nat.add_assoc]
     _ ≤ ∑ p ∈ P, j p := Finset.sum_le_sum_of_subset_of_nonneg hJSubset (fun p _ _ => Nat.zero_le _)
     _ = e := hBudget11.symm
-  exact ⟨hwLo, hwHi, hJLe, heHi, hrPos, hRaw, cf y, cf z, cf r,
+  exact ⟨hwLo, hwHi, hwFar, hJLe, heHi, hrPos, hRaw, cf y, cf z, cf r,
     hPositive y hyG, hPositive z hzG, hPositive r hrG, hCap, hySucc, hzSucc, hrSucc⟩
+
+#print axioms core45_nine_early_opposite_pair_eleven_data_with_far_floor
+
+/-- At binary exponent 5314 or 5318, the opposite occupied Sophie pairs bound
+the cofactor product and binary weight on the remaining eleven edge. -/
+theorem core45_nine_early_opposite_pair_eleven_data {n b x y z r s t a : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let B := G.filter (fun p => p ∣ (2 ^ m + 1) / 5)
+    let E := G.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let C (p : ℕ) := G.filter (fun q => q ∣ p + 1)
+    let w (p : ℕ) := padicValNat 2 (p + 1)
+    let j (p : ℕ) := padicValNat 11 (p + 1)
+    T.card ≤ 20 → G.card = 9 → B.card = 4 → (m = 5314 ∨ m = 5318) → x ∈ B → a ∈ B → a ≠ x →
+    E = {y,z} → y ≠ z → N = {r,s,t} → r ≠ s → r ≠ t → s ≠ t →
+    (∀ p ∈ G, C p = (if p = x then {s} else ∅) ∪ (if p = y then {r} else ∅) ∪
+      (if p = a then {t} else ∅)) →
+    1472 ≤ w r ∧ w r ≤ 4933 ∧ j y + j z + j r ≤ e ∧ e ≤ 379078 ∧
+      0 < r ∧ 122 * (y * z) = 1 + 11 ^ e ∧
+      ∃ A D F : ℕ, 0 < A ∧ 0 < D ∧ 0 < F ∧ A * D * F ≤ 2 ^ 1344 ∧
+        y + 1 = 2 * 11 ^ j y * A * r ∧ z + 1 = 2 * 11 ^ j z * D ∧
+        r + 1 = 2 ^ w r * 11 ^ j r * F := by
+  intro P T G m e B E N C w j hCount hNine hFourB hmEarly hxB haB hax
+    hESet hyz hNSet hrs hrt hst hEdges
+  obtain ⟨hwLo, hwHi, _, hRest⟩ :=
+    core45_nine_early_opposite_pair_eleven_data_with_far_floor h hS hm4 he4 hb hCore
+      hCount hNine hFourB hmEarly hxB haB hax hESet hyz hNSet hrs hrt hst hEdges
+  exact ⟨hwLo, hwHi, hRest⟩
 
 #print axioms core45_nine_early_opposite_pair_eleven_data
 
