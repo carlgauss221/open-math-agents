@@ -1,0 +1,19 @@
+The files Erdos1052ElementaryECPPArithmetic.lean and
+Erdos1052ElementaryECPPBase.lean contain adaptations of HexECPP
+and HexECPPTheory.
+
+Copyright (c) 2026 Lean FRO, LLC. All rights reserved.
+Original author: Kim Morrison.
+Licensed under Apache License, Version 2.0 (see LICENSE-hex).
+
+Original sources:
+https://github.com/leanprover/hex-ecpp/tree/b21d200e360d513ce69ec079db79bac2839fe74b
+  HexECPP/Affine.lean, HexECPP/Replay.lean, HexECPP/Cert.lean
+https://github.com/leanprover/hex-ecpp-theory/tree/fabefbf0d215b624bdadb954badd72808424c689
+  HexECPPTheory/Reduction.lean, HexECPPTheory/Soundness.lean, HexECPPTheory/Order.lean
+
+Adaptations: made compatible with Lean 4.33.1, removed Hex library
+dependencies and the Hasse-bound theory, and used a stricter integer
+size bound compatible with an elementary point count. The proof
+of the point bound and the resulting primality step are in
+Erdos1052ElementaryECPP.lean.
