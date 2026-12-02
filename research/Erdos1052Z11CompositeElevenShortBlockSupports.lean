@@ -25,17 +25,22 @@ private theorem short_factor_pair_data {t : ℕ} (ht : t ∈ compositeElevenHalf
     ∃ i j : ℕ, i ∈ compositeElevenShortBlockIndices ∧ j ∈ compositeElevenShortBlockIndices ∧
       Odd i ∧ Odd j ∧ 191 ≤ i ∧ 191 ≤ j ∧ i ≤ 1287 ∧ j ≤ 1287 ∧
       t = i * j ∧ (i ≠ j → (seedAt i).Coprime (seedAt j)) ∧
-      (i = j → t ∈ squareHalfIndices) := by
+      (i = j → t ∈ squareHalfIndices) ∧ (t ∈ squareHalfIndices → i ≤ 457) ∧
+      (t ≤ 83000 → i + j ≤ 625) := by
   rw [← seed_pairs_cover] at ht
   obtain ⟨⟨i,j⟩,hIJ,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp ht)
   have hCheck : seedPairs.all (fun row => decide
-      (row.1 ∈ compositeElevenShortBlockIndices ∧ row.2 ∈ compositeElevenShortBlockIndices)) = true := by
+      (row.1 ∈ compositeElevenShortBlockIndices ∧ row.2 ∈ compositeElevenShortBlockIndices ∧
+        (row.1 * row.2 ∈ squareHalfIndices → row.1 ≤ 457) ∧
+        (row.1 * row.2 ≤ 83000 → row.1 + row.2 ≤ 625))) = true := by
     decide +kernel
-  obtain ⟨hi,hj⟩ : i ∈ compositeElevenShortBlockIndices ∧ j ∈ compositeElevenShortBlockIndices :=
+  obtain ⟨hi,hj,hiSquare,hShort⟩ :
+      i ∈ compositeElevenShortBlockIndices ∧ j ∈ compositeElevenShortBlockIndices ∧
+        (i * j ∈ squareHalfIndices → i ≤ 457) ∧ (i * j ≤ 83000 → i + j ≤ 625) :=
     of_decide_eq_true (List.all_eq_true.mp hCheck (i,j) hIJ)
   obtain ⟨hiOdd,hjOdd,hiLo,hjLo,hiHi,hjHi,hCoprime,hSquare⟩ : validSeedPair (i,j) :=
     of_decide_eq_true (List.all_eq_true.mp seed_pairs_checked (i,j) hIJ)
-  exact ⟨i,j,hi,hj,hiOdd,hjOdd,hiLo,hjLo,hiHi,hjHi,rfl,hCoprime,hSquare⟩
+  exact ⟨i,j,hi,hj,hiOdd,hjOdd,hiLo,hjLo,hiHi,hjHi,rfl,hCoprime,hSquare,hiSquare,hShort⟩
 
 private theorem short_block_dvd {i t : ℕ} (hiOdd : Odd i) (htOdd : Odd t) (hi : i ∣ t) :
     seedAt i ∣ seedAt t := by
@@ -73,15 +78,28 @@ private theorem short_block_union_lt_full_card {E F : Finset ℕ} {q : ℕ}
   have hEq := Finset.eq_of_subset_of_card_le hSub hFew
   exact hShort.ne (hEq.symm ▸ hProduct)
 
-/-- The short blocks contain at least two factors at a square half-index,
-and at least four at a nonsquare half-index. Their product is bounded
-and the normalized seed has another factor. -/
-theorem composite_eleven_short_block_factor_subset {E : Finset ℕ} {t : ℕ}
+/-- The exponent bound supplied by the factorization of the short blocks. -/
+def shortBlockRankExponent (t : ℕ) : ℕ :=
+  if t ∈ squareHalfIndices then 914 else if t ≤ 83000 then 1250 else 2890
+
+private theorem short_block_rank_power_le_3010 (t : ℕ) :
+    (11 : ℕ) ^ shortBlockRankExponent t ≤ (10 : ℕ) ^ 3010 := by
+  have hRank : shortBlockRankExponent t ≤ 2890 := by
+    unfold shortBlockRankExponent
+    split
+    · decide
+    · split <;> decide
+  exact (Nat.pow_le_pow_right (by decide : 0 < (11 : ℕ)) hRank).trans
+    (seed_power_le_3010 (i := 1445) (by decide))
+
+/-- The short blocks give a proper subset of normalized seed factors
+with a product bound from the factor indices. -/
+theorem composite_eleven_short_block_rank_subset {E : Finset ℕ} {t : ℕ}
     (hPrime : ∀ p ∈ E, p.Prime) (hProduct : (∏ p ∈ E, p) = seedAt t)
     (ht : t ∈ compositeElevenHalfIndicesAtTwenty) :
     ∃ F ⊆ E, (if t ∈ squareHalfIndices then 2 else 4) ≤ F.card ∧
-      F.card < E.card ∧ (∏ p ∈ F, p) ≤ (10 : ℕ) ^ 3010 := by
-  obtain ⟨i,j,hiMem,hjMem,hiOdd,hjOdd,hiLo,hjLo,hiHi,_,hEq,hCoprime,hSquare⟩ :=
+      F.card < E.card ∧ (∏ p ∈ F, p) ≤ (11 : ℕ) ^ shortBlockRankExponent t := by
+  obtain ⟨i,j,hiMem,hjMem,hiOdd,hjOdd,hiLo,hjLo,_,_,hEq,hCoprime,hSquare,hiSquare,hShort⟩ :=
     short_factor_pair_data ht
   have htOdd : Odd t := hEq.symm ▸ hiOdd.mul hjOdd
   have hiDvd : i ∣ t := ⟨j,hEq⟩
@@ -95,11 +113,15 @@ theorem composite_eleven_short_block_factor_subset {E : Finset ℕ} {t : ℕ}
   have hLowerSeed : (10 : ℕ) ^ 3010 < seedAt t :=
     (by decide +kernel : (10 : ℕ) ^ 3010 < seedAt 3000).trans_le (seed_at_mono (by omega))
   by_cases htSquare : t ∈ squareHalfIndices
-  · have hBound : (∏ p ∈ A, p) ≤ (10 : ℕ) ^ 3010 :=
-      hProdA.trans_le ((seed_at_le_pow i).trans (seed_power_le_3010 (by omega)))
+  · have hExp : 2 * i ≤ shortBlockRankExponent t := by
+      rw [shortBlockRankExponent, if_pos htSquare]
+      exact Nat.mul_le_mul_left 2 (hiSquare htSquare)
+    have hBound : (∏ p ∈ A, p) ≤ (11 : ℕ) ^ shortBlockRankExponent t :=
+      hProdA.trans_le ((seed_at_le_pow i).trans (Nat.pow_le_pow_right (by decide) hExp))
     have hSubset : A ⊆ E := Finset.filter_subset _ _
+    have hProper := (hBound.trans (short_block_rank_power_le_3010 t)).trans_lt hLowerSeed
     exact ⟨A,hSubset,(if_pos htSquare).symm ▸ hTwoA,
-      short_block_union_lt_full_card hSubset hProduct (hBound.trans_lt hLowerSeed), hBound⟩
+      short_block_union_lt_full_card hSubset hProduct hProper, hBound⟩
   have hDistinct : i ≠ j := fun heq => htSquare (hSquare heq)
   have hjDvd : j ∣ t := ⟨i,hEq.trans (Nat.mul_comm i j)⟩
   have hB : seedAt j ∣ ∏ p ∈ E, p := hProduct.symm ▸ short_block_dvd hjOdd htOdd hjDvd
@@ -115,14 +137,33 @@ theorem composite_eleven_short_block_factor_subset {E : Finset ℕ} {t : ℕ}
   have hCard : (A ∪ B).card = A.card + B.card := Finset.card_union_of_disjoint hDisjoint
   have hSubset : A ∪ B ⊆ E := Finset.union_subset (Finset.filter_subset _ _) (Finset.filter_subset _ _)
   have hSum := seed_pair_index_sum_le hiLo hjLo (hEq ▸ htHi)
-  have hBlockProduct : (∏ p ∈ A ∪ B, p) ≤ (10 : ℕ) ^ 3010 := calc
+  have hExp : 2 * (i + j) ≤ shortBlockRankExponent t := by
+    rw [shortBlockRankExponent, if_neg htSquare]
+    by_cases htSmall : t ≤ 83000
+    · rw [if_pos htSmall]
+      exact Nat.mul_le_mul_left 2 (hShort htSmall)
+    · rw [if_neg htSmall]
+      exact Nat.mul_le_mul_left 2 hSum
+  have hBlockProduct : (∏ p ∈ A ∪ B, p) ≤ (11 : ℕ) ^ shortBlockRankExponent t := calc
     _ = seedAt i * seedAt j := by rw [Finset.prod_union hDisjoint,hProdA,hProdB]
     _ ≤ (11 : ℕ) ^ (2 * i) * 11 ^ (2 * j) :=
       Nat.mul_le_mul (seed_at_le_pow i) (seed_at_le_pow j)
     _ = 11 ^ (2 * (i + j)) := by rw [Nat.mul_add,pow_add]
-    _ ≤ _ := seed_power_le_3010 hSum
+    _ ≤ _ := Nat.pow_le_pow_right (by decide) hExp
+  have hProper := (hBlockProduct.trans (short_block_rank_power_le_3010 t)).trans_lt hLowerSeed
   exact ⟨A ∪ B,hSubset,(if_neg htSquare).symm ▸ (show 4 ≤ (A ∪ B).card by omega),
-    short_block_union_lt_full_card hSubset hProduct (hBlockProduct.trans_lt hLowerSeed), hBlockProduct⟩
+    short_block_union_lt_full_card hSubset hProduct hProper, hBlockProduct⟩
+
+/-- The short blocks contain at least two factors at a square half-index,
+and at least four at a nonsquare half-index. Their product is bounded
+and the normalized seed has another factor. -/
+theorem composite_eleven_short_block_factor_subset {E : Finset ℕ} {t : ℕ}
+    (hPrime : ∀ p ∈ E, p.Prime) (hProduct : (∏ p ∈ E, p) = seedAt t)
+    (ht : t ∈ compositeElevenHalfIndicesAtTwenty) :
+    ∃ F ⊆ E, (if t ∈ squareHalfIndices then 2 else 4) ≤ F.card ∧
+      F.card < E.card ∧ (∏ p ∈ F, p) ≤ (10 : ℕ) ^ 3010 := by
+  obtain ⟨F,hSub,hLo,hHi,hProd⟩ := composite_eleven_short_block_rank_subset hPrime hProduct ht
+  exact ⟨F,hSub,hLo,hHi,hProd.trans (short_block_rank_power_le_3010 t)⟩
 
 /-- A nonsquare composite half-index whose normalized seed is a product of
 distinct primes requires at least five such primes. -/
@@ -134,6 +175,7 @@ theorem five_prime_factors_of_nonsquare_composite_eleven_seed {E : Finset ℕ} {
   rw [if_neg htNonSquare] at hLo
   omega
 
+#print axioms composite_eleven_short_block_rank_subset
 #print axioms composite_eleven_short_block_factor_subset
 #print axioms five_prime_factors_of_nonsquare_composite_eleven_seed
 

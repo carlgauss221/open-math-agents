@@ -60,9 +60,8 @@ theorem core45_far_eleven_small_product {n b : ℕ}
     _ ≤ 10 ^ 34 * (10 ^ 30 * 10 ^ 220) := Nat.mul_le_mul hRem (Nat.mul_le_mul hxShort hUProd)
     _ = _ := by rw [← pow_add, ← pow_add]
 
-/-- The core and small exteriors form a rational prefix. The large exteriors
-and both seed powers give distinct denominators. -/
-theorem core45_denominator_model_of_small_product {n b M : ℕ}
+/-- Any exterior prefix with bounded product gives a mixed denominator model. -/
+theorem core45_denominator_model_of_exterior_prefix {n b M : ℕ} {U : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -70,23 +69,22 @@ theorem core45_denominator_model_of_small_product {n b M : ℕ}
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let C := coreWith2179742219647188991 b
     let T := P \ C
-    let S := T.filter (fun p => p ≤ 10 ^ 45)
-    let G := T.filter (fun p => 10 ^ 45 < p)
+    let G := T \ U
     let m := padicValNat 2 n
     let e := n.factorization 11
-    let R := ∏ p ∈ C ∪ S, W p
+    let R := ∏ p ∈ C ∪ U, W p
     let D := insert (2 ^ m) (insert (11 ^ e) G)
-    (∏ p ∈ S, p) ≤ M → D.card = G.card + 2 ∧ (∀ p ∈ D, 0 < p) ∧ 0 ≤ R ∧
+    U ⊆ T → (∏ p ∈ U, p) ≤ M → D.card = G.card + 2 ∧ (∀ p ∈ D, 0 < p) ∧ 0 ≤ R ∧
       R.den ≤ 10 ^ 194 * M ∧ R * (∏ p ∈ D, W p) = 2 := by
-  intro P C T S G m e R D hSProd
+  intro P C T G m e R D hUT hUProd
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
   change C ⊆ P at hCP
-  have hSP : S ⊆ P := fun p hp => (Finset.mem_sdiff.mp (Finset.mem_filter.mp hp).1).1
-  have hGP : G ⊆ P := fun p hp => (Finset.mem_sdiff.mp (Finset.mem_filter.mp hp).1).1
-  have hNoCore : Disjoint C S := Finset.disjoint_left.mpr fun p hpC hpS =>
-    (Finset.mem_sdiff.mp (Finset.mem_filter.mp hpS).1).2 hpC
+  have hUP : U ⊆ P := hUT.trans Finset.sdiff_subset
+  have hGP : G ⊆ P := fun p hp => (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp hp).1).1
+  have hNoCore : Disjoint C U := Finset.disjoint_left.mpr fun p hpC hpU =>
+    (Finset.mem_sdiff.mp (hUT hpU)).2 hpC
   have h2G : (2 : ℕ) ^ m ∉ G := by
     intro hp
     have hpPrime := (hP _ (hGP hp)).1
@@ -114,23 +112,55 @@ theorem core45_denominator_model_of_small_product {n b M : ℕ}
     rcases Finset.mem_insert.mp hp with rfl | hp
     · exact pow_pos (by decide) _
     exact (hP p (hGP hp)).1.pos
-  have hSplit : P \ (C ∪ S) = G := by
+  have hSplit : P \ (C ∪ U) = G := by
     ext p
-    simp only [G, S, T, Finset.mem_filter, Finset.mem_union, Finset.mem_sdiff, ← not_le]
-    tauto
+    simp only [G, T, Finset.mem_union, Finset.mem_sdiff, not_or, and_assoc]
   have hSeed : W (2 ^ m) * W (11 ^ e) = seedRatio m e := by
     simp only [W, seedRatio, Nat.cast_pow, Nat.cast_ofNat]
   have hR : 0 ≤ R := Finset.prod_nonneg fun p _ => zero_le_one.trans (weight_one p)
   have hDen : R.den ≤ 10 ^ 194 * M :=
-    core45_prefix_reduced_den_le_of_product hb hNoCore (fun p hp => (hP p (hSP hp)).1.pos) hSProd
+    core45_prefix_reduced_den_le_of_product hb hNoCore (fun p hp => (hP p (hUP hp)).1.pos) hUProd
   refine ⟨hDCard, hPos, hR, hDen, ?_⟩
   change R * (∏ p ∈ insert (2 ^ m) (insert (11 ^ e) G), W p) = 2
   rw [Finset.prod_insert h2D, Finset.prod_insert h11G, ← mul_assoc (W (2 ^ m)), hSeed]
   calc
-    _ = seedRatio m e * ((∏ p ∈ G, W p) * ∏ p ∈ C ∪ S, W p) := by dsimp only [R]; ring
+    _ = seedRatio m e * ((∏ p ∈ G, W p) * ∏ p ∈ C ∪ U, W p) := by dsimp only [R]; ring
     _ = 2 := by
-      rw [← hSplit, Finset.prod_sdiff (Finset.union_subset hCP hSP)]
+      rw [← hSplit, Finset.prod_sdiff (Finset.union_subset hCP hUP)]
       exact abundance_eq_of_balance hP E
+
+/-- The core and small exteriors form a rational prefix. The large exteriors
+and both seed powers give distinct denominators. -/
+theorem core45_denominator_model_of_small_product {n b M : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let R := ∏ p ∈ C ∪ S, W p
+    let D := insert (2 ^ m) (insert (11 ^ e) G)
+    (∏ p ∈ S, p) ≤ M → D.card = G.card + 2 ∧ (∀ p ∈ D, 0 < p) ∧ 0 ≤ R ∧
+      R.den ≤ 10 ^ 194 * M ∧ R * (∏ p ∈ D, W p) = 2 := by
+  intro P C T S G m e R D hSProd
+  have hST : S ⊆ T := Finset.filter_subset _ _
+  have hG : T \ S = G := by
+    ext p
+    simp only [S, G, Finset.mem_sdiff, Finset.mem_filter]
+    constructor
+    · rintro ⟨hpT, hpOut⟩
+      exact ⟨hpT, lt_of_not_ge (fun hpSmall => hpOut ⟨hpT, hpSmall⟩)⟩
+    · rintro ⟨hpT, hpLarge⟩
+      exact ⟨hpT, fun hp => hpLarge.not_ge hp.2⟩
+  dsimp only [D]
+  rw [← hG]
+  exact core45_denominator_model_of_exterior_prefix (U := S) (M := M)
+    h hS hm4 he4 hb hCore hST hSProd
 
 /-- The core and small exteriors form a rational prefix. Seven large
 exteriors and the two seed powers provide nine distinct denominators. -/
@@ -209,6 +239,7 @@ theorem core45_far_eighteen_eleven_exponent_lt_118488 {n b : ℕ}
     (Nat.pow_le_pow_right (by decide) hBig))
 
 #print axioms core45_far_eleven_small_product
+#print axioms core45_denominator_model_of_exterior_prefix
 #print axioms core45_denominator_model_of_small_product
 #print axioms core45_eighteen_denominator_model_of_small_product
 #print axioms core45_far_eighteen_denominator_model
