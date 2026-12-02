@@ -25,9 +25,9 @@ set_option maxRecDepth 18000
 set_option maxHeartbeats 8500000
 set_option exponentiation.threshold 1024
 
-/-- With six large exteriors and at most twenty exteriors in total, the
-normalized eleven seed has a large prime divisor. -/
-theorem core45_six_large_eleven_support_at_twenty {n b : ℕ}
+/-- At most fourteen small exteriors force a large prime divisor of the
+normalized eleven seed. -/
+theorem core45_eleven_support_of_small_card_le_fourteen {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -37,16 +37,13 @@ theorem core45_six_large_eleven_support_at_twenty {n b : ℕ}
     let G := T.filter (fun p => 10 ^ 45 < p)
     let Y := (1 + 11 ^ n.factorization 11) / 122
     let E := G.filter (fun p => p ∣ Y)
-    T.card ≤ 20 → G.card = 6 → 1 ≤ E.card := by
-  intro P T G Y E hCount hG
+    (T.filter (fun p => p ≤ 10 ^ 45)).card ≤ 14 → 1 ≤ E.card := by
+  intro P T G Y E hSCard
   by_contra hE
   have hECard : E.card = 0 := by omega
   have hEEmpty := Finset.card_eq_zero.mp hECard
   let S := T.filter (fun p => p ≤ 10 ^ 45)
-  have hPartition : S.card + G.card = T.card := by
-    simpa only [S, G, not_le] using
-      Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
-  have hSCard : S.card ≤ 14 := by omega
+  change S.card ≤ 14 at hSCard
   have hFactorCard : 9 ≤ (S.filter (fun p => p ∣ Y)).card :=
     (core45_small_binary_budget_without_large_eleven h hS hm4 he4 hb hCore hECard).1
   obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
@@ -128,6 +125,27 @@ theorem core45_six_large_eleven_support_at_twenty {n b : ℕ}
     exact far_nine_prime_eleven_not_dvd p hpCat (e / 2) htPrime htLo (htHi.trans_lt (by decide))
       hpOrder (by simpa only [Nat.add_comm] using hpRaw)
 
+/-- With six large exteriors and at most twenty exteriors in total, the
+normalized eleven seed has a large prime divisor. -/
+theorem core45_six_large_eleven_support_at_twenty {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let Y := (1 + 11 ^ n.factorization 11) / 122
+    let E := G.filter (fun p => p ∣ Y)
+    T.card ≤ 20 → G.card = 6 → 1 ≤ E.card := by
+  intro P T G Y E hCount hG
+  have hPartition : (T.filter (fun p => p ≤ 10 ^ 45)).card + G.card = T.card := by
+    simpa only [G, not_le] using
+      Finset.card_filter_add_card_filter_not (s := T) (fun p => p ≤ (10 : ℕ) ^ 45)
+  have hSmall : (T.filter (fun p => p ≤ 10 ^ 45)).card ≤ 14 := by omega
+  exact core45_eleven_support_of_small_card_le_fourteen h hS hm4 he4 hb hCore hSmall
+
+#print axioms core45_eleven_support_of_small_card_le_fourteen
 #print axioms core45_six_large_eleven_support_at_twenty
 
 end OMA.Erdos1052Z11SixLargeElevenSupportAtTwenty
