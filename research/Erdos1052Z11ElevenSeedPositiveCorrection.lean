@@ -42,23 +42,32 @@ theorem eleven_seed_positive_correction {e y r U A j M D w : ℕ}
     _ = _ := by ac_rfl
 
 /-- Use power-of-ten bounds for the small seed and the joint cofactor product. -/
-theorem eleven_seed_positive_correction_at_scale {e y r U A j k l w : ℕ}
-    (hy : 2 ≤ y) (hU : 0 < U) (hUM : U ≤ 10 ^ (45 * k)) (hUD : U * A ≤ 10 ^ l)
+theorem eleven_seed_positive_correction_at_power_scale {e y r U A j k l w : ℕ}
+    (hy : 2 ≤ y) (hU : 0 < U) (hUM : U ≤ 10 ^ k) (hUD : U * A ≤ 10 ^ l)
     (hSeed : 122 * (U * y) = 1 + 11 ^ e)
     (hSucc : y + 1 = 2 * 11 ^ j * r * A) (hWeight : 2 ^ w ∣ r + 1) :
-    ∃ c : ℕ, 0 < c ∧ c ≤ 10 ^ (l + 5 + 45 * k) ∧ 2 ^ w ∣ 11 ^ e + c := by
-  let M : ℕ := 10 ^ (45 * k)
+    ∃ c : ℕ, 0 < c ∧ c ≤ 10 ^ (l + 5 + k) ∧ 2 ^ w ∣ 11 ^ e + c := by
+  let M : ℕ := 10 ^ k
   let D : ℕ := 10 ^ l
   obtain ⟨c, hc, hCap, hDvd⟩ := eleven_seed_positive_correction hy hU hUM hUD hSeed hSucc hWeight
   have hM : 1 ≤ M := Nat.succ_le_of_lt (Nat.pow_pos (by decide))
   have hD : 1 ≤ D := Nat.succ_le_of_lt (Nat.pow_pos (by decide))
-  have hBound : 1 + 122 * M + 244 * (1 + 122 * M) * D ≤ 10 ^ (l + 5 + 45 * k) := calc
+  have hBound : 1 + 122 * M + 244 * (1 + 122 * M) * D ≤ 10 ^ (l + 5 + k) := calc
     _ = (1 + 122 * M) * (1 + 244 * D) := by ring
     _ ≤ (123 * M) * (245 * D) := Nat.mul_le_mul (by omega) (by omega)
     _ = (123 * 245) * (D * M) := by ac_rfl
     _ ≤ (10 : ℕ) ^ 5 * (D * M) := Nat.mul_le_mul_right _ (by decide)
     _ = _ := by dsimp only [D, M]; rw [← Nat.mul_assoc, ← pow_add, ← pow_add, Nat.add_comm 5 l]
   exact ⟨c, hc, hCap.trans hBound, hDvd⟩
+
+/-- Use the individual small-prime cutoff to bound the small seed product. -/
+theorem eleven_seed_positive_correction_at_scale {e y r U A j k l w : ℕ}
+    (hy : 2 ≤ y) (hU : 0 < U) (hUM : U ≤ 10 ^ (45 * k)) (hUD : U * A ≤ 10 ^ l)
+    (hSeed : 122 * (U * y) = 1 + 11 ^ e)
+    (hSucc : y + 1 = 2 * 11 ^ j * r * A) (hWeight : 2 ^ w ∣ r + 1) :
+    ∃ c : ℕ, 0 < c ∧ c ≤ 10 ^ (l + 5 + 45 * k) ∧ 2 ^ w ∣ 11 ^ e + c :=
+  eleven_seed_positive_correction_at_power_scale (k := 45 * k)
+    hy hU hUM hUD hSeed hSucc hWeight
 
 /-- A bounded positive correction cannot make an integer a multiple of a
 modulus when its residue and the bound fit below that modulus. -/
@@ -73,6 +82,7 @@ theorem positive_correction_not_dvd {a c M D : ℕ} (hc : 0 < c)
   exact (Nat.add_pos_right _ hc).ne' hZero
 
 #print axioms eleven_seed_positive_correction
+#print axioms eleven_seed_positive_correction_at_power_scale
 #print axioms eleven_seed_positive_correction_at_scale
 #print axioms positive_correction_not_dvd
 

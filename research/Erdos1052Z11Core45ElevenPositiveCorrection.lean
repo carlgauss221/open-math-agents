@@ -9,7 +9,7 @@ open scoped BigOperators
 open OMA.Erdos1052Z11DivisorsAfterSmallestPairsCore41 (partners)
 open OMA.Erdos1052Z11DivisorsAfter2179742219647188991 (coreWith2179742219647188991)
 open OMA.Erdos1052Z11Core45ElevenSuccessorShapeAtTwenty (core45_eleven_successor_shape_of_unique_large_divisor)
-open OMA.Erdos1052Z11ElevenSeedPositiveCorrection (eleven_seed_positive_correction_at_scale)
+open OMA.Erdos1052Z11ElevenSeedPositiveCorrection (eleven_seed_positive_correction_at_power_scale)
 open OMA.Erdos1052Z11FiveLargeBinarySupport (prime_divisor_filter_product_eq)
 open OMA.Erdos1052Z11ExteriorSeedFactors (core45_seed_quotients_dvd_exterior)
 open OMA.Erdos1052OddIndexPowerDivisibility (pow_add_one_dvd_of_odd_index)
@@ -98,9 +98,7 @@ theorem core45_eleven_seed_and_successor_cofactors {n b r y : ℕ}
     exact hNoEleven q (hP q hqP).1 (hP q hqP).2 (Finset.mem_filter.mp hqP).2 hqSeed y hyP hqSource
   exact ⟨j, D, hDF, hUD, hSeed, hSucc⟩
 
-/-- If the single large eleven factor supplies exactly one large exterior,
-the eleven power must have a bounded positive correction. -/
-theorem core45_eleven_positive_correction_of_supplier {n b r y : ℕ}
+private theorem positive_correction_with_joint_and_card_bounds {n b r y k : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -114,8 +112,8 @@ theorem core45_eleven_positive_correction_of_supplier {n b r y : ℕ}
     let E := G.filter (fun p => p ∣ Y)
     let U := S.filter (fun p => p ∣ Y)
     r ∈ G → y ∈ E → E.card = 1 → r ∣ y + 1 → (∀ q ∈ G, q ∣ y + 1 → q = r) →
-      (∏ q ∈ S, q) ≤ 10 ^ 548 →
-        ∃ c : ℕ, 0 < c ∧ c ≤ 10 ^ (747 + 45 * U.card) ∧
+      (∏ q ∈ S, q) ≤ 10 ^ k →
+        ∃ c : ℕ, 0 < c ∧ c ≤ 10 ^ (199 + k + min k (45 * U.card)) ∧
           2 ^ padicValNat 2 (r + 1) ∣ 11 ^ e + c := by
   intro P T S G e Y E U hrG hyE hE hrDvd hOnly hProd
   let F := free b ∪ S
@@ -136,23 +134,86 @@ theorem core45_eleven_positive_correction_of_supplier {n b r y : ℕ}
     (Finset.mem_sdiff.mp (Finset.mem_filter.mp hqS).1).2 (hFree hqFree)
   have hFreeCap : (∏ p ∈ free b, p) ≤ 10 ^ 194 :=
     (by decide +kernel : ∀ b ∈ partners, (∏ p ∈ free b, p) ≤ 10 ^ 194) b hb
-  have hUDCap : (∏ q ∈ U, q) * (∏ q ∈ D, q) ≤ 10 ^ 742 := by
+  have hUDCap : (∏ q ∈ U, q) * (∏ q ∈ D, q) ≤ 10 ^ (194 + k) := by
     rw [← Finset.prod_union hUD]
     calc
       _ ≤ ∏ q ∈ F, q := Finset.prod_le_prod_of_subset_of_one_le' (Finset.union_subset hUF hDF)
         (fun p hp _ => (hP p (hFP hp)).1.pos)
       _ = (∏ p ∈ free b, p) * (∏ p ∈ S, p) := Finset.prod_union hFDisjoint
-      _ ≤ 10 ^ 194 * 10 ^ 548 := Nat.mul_le_mul hFreeCap hProd
-      _ = _ := (pow_add (10 : ℕ) 194 548).symm
-  let M : ℕ := 10 ^ (45 * U.card)
-  have hUM : (∏ q ∈ U, q) ≤ M := calc
+      _ ≤ 10 ^ 194 * 10 ^ k := Nat.mul_le_mul hFreeCap hProd
+      _ = _ := (pow_add (10 : ℕ) 194 k).symm
+  have hUProd : (∏ q ∈ U, q) ≤ 10 ^ k :=
+    (Finset.prod_le_prod_of_subset_of_one_le' hUS
+      (fun p hp _ => (hP p (hSP hp)).1.pos)).trans hProd
+  have hUCard : (∏ q ∈ U, q) ≤ 10 ^ (45 * U.card) := calc
     _ ≤ ∏ _q ∈ U, (10 : ℕ) ^ 45 :=
       Finset.prod_le_prod' fun q hq => (Finset.mem_filter.mp (hUS hq)).2
-    _ = M := by rw [Finset.prod_const, ← pow_mul]
-  exact eleven_seed_positive_correction_at_scale (k := U.card) (l := 742)
-    (hP y hyP).1.two_le hUPos hUM hUDCap hSeed hSucc pow_padicValNat_dvd
+    _ = _ := by rw [Finset.prod_const, ← pow_mul]
+  have hUBound : (∏ q ∈ U, q) ≤ 10 ^ min k (45 * U.card) := by
+    by_cases hSmall : k ≤ 45 * U.card
+    · simpa only [min_eq_left hSmall] using hUProd
+    · simpa only [min_eq_right (le_of_not_ge hSmall)] using hUCard
+  obtain ⟨c, hc, hCap, hDvd⟩ := eleven_seed_positive_correction_at_power_scale
+    (k := min k (45 * U.card)) (l := 194 + k)
+    (hP y hyP).1.two_le hUPos hUBound hUDCap hSeed hSucc pow_padicValNat_dvd
+  exact ⟨c, hc, by simpa only [show 194 + k + 5 = 199 + k by omega] using hCap, hDvd⟩
+
+/-- If the single large eleven factor supplies exactly one large exterior,
+the eleven power must have a bounded positive correction. -/
+theorem core45_eleven_positive_correction_of_supplier {n b r y : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let e := n.factorization 11
+    let Y := (1 + 11 ^ e) / 122
+    let E := G.filter (fun p => p ∣ Y)
+    let U := S.filter (fun p => p ∣ Y)
+    r ∈ G → y ∈ E → E.card = 1 → r ∣ y + 1 → (∀ q ∈ G, q ∣ y + 1 → q = r) →
+      (∏ q ∈ S, q) ≤ 10 ^ 548 →
+        ∃ c : ℕ, 0 < c ∧ c ≤ 10 ^ (747 + 45 * U.card) ∧
+          2 ^ padicValNat 2 (r + 1) ∣ 11 ^ e + c := by
+  intro P T S G e Y E U hrG hyE hE hrDvd hOnly hProd
+  obtain ⟨c, hc, hCap, hDvd⟩ := positive_correction_with_joint_and_card_bounds
+    h hS hm4 he4 hb hCore hrG hyE hE hrDvd hOnly hProd
+  have hExp : 199 + 548 + min 548 (45 * U.card) ≤ 747 + 45 * U.card := by
+    have hMin := min_le_right 548 (45 * U.card)
+    omega
+  exact ⟨c, hc, hCap.trans (Nat.pow_le_pow_right (by decide) hExp), hDvd⟩
+
+/-- A bound on the entire small product controls both factors in the
+positive correction. -/
+theorem core45_eleven_positive_correction_of_supplier_of_small_product {n b r y k : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let e := n.factorization 11
+    let Y := (1 + 11 ^ e) / 122
+    let E := G.filter (fun p => p ∣ Y)
+    r ∈ G → y ∈ E → E.card = 1 → r ∣ y + 1 → (∀ q ∈ G, q ∣ y + 1 → q = r) →
+      (∏ q ∈ S, q) ≤ 10 ^ k →
+        ∃ c : ℕ, 0 < c ∧ c ≤ 10 ^ (199 + 2 * k) ∧
+          2 ^ padicValNat 2 (r + 1) ∣ 11 ^ e + c := by
+  intro P T S G e Y E hrG hyE hE hrDvd hOnly hProd
+  let U := S.filter (fun p => p ∣ Y)
+  obtain ⟨c, hc, hCap, hDvd⟩ := positive_correction_with_joint_and_card_bounds
+    h hS hm4 he4 hb hCore hrG hyE hE hrDvd hOnly hProd
+  have hExp : 199 + k + min k (45 * U.card) ≤ 199 + 2 * k := by
+    have hMin := min_le_left k (45 * U.card)
+    omega
+  exact ⟨c, hc, hCap.trans (Nat.pow_le_pow_right (by decide) hExp), hDvd⟩
 
 #print axioms core45_eleven_seed_and_successor_cofactors
 #print axioms core45_eleven_positive_correction_of_supplier
+#print axioms core45_eleven_positive_correction_of_supplier_of_small_product
 
 end OMA.Erdos1052Z11Core45ElevenPositiveCorrection
