@@ -21,8 +21,6 @@ def occupiedSophieRaw (u : ℕ) (sign : Bool) : ℕ :=
 def occupiedSophieNormalizer (u : ℕ) (sign : Bool) : ℕ :=
   if occupiedSophieRaw u sign % 5 = 0 then 5 else 1
 
-private def budget : ℕ := 2 ^ 172
-
 private def signedQuadratic (sign : Bool) (R t : ℕ) : Prop :=
   if sign then R = 2 * t ^ 2 + 2 * t + 1 else R + 2 * t = 2 * t ^ 2 + 1
 
@@ -186,7 +184,8 @@ private theorem no_positive_correction {R k C : ℕ}
   rw [Nat.mod_eq_of_lt hGap] at hRem
   omega
 
-private structure PairMargins (h R c L D K V : ℕ) (sign : Bool) : Prop where
+/-- Residue and size bounds certifying a cofactor cost for an occupied pair. -/
+structure PairMargins (budget h R c L D K V : ℕ) (sign : Bool) : Prop where
   normalizedPositive : 0 < c
   quadratic : signedQuadratic sign R (2 ^ h)
   smallL : 4 ≤ L
@@ -204,9 +203,9 @@ private structure PairMargins (h R c L D K V : ℕ) (sign : Bool) : Prop where
 
 /-- Either the idle factor and the supplier have bounded eleven weights, or a
 low-weight supplier and child force an impossible companion residue. -/
-private theorem occupied_sophie_pair_cost_of_margins
-    {h R c L D K V x q s A B F a b d v : ℕ} (sign : Bool)
-    (hMargins : PairMargins h R c L D K V sign)
+theorem occupied_sophie_pair_cost_of_margins
+    {budget h R c L D K V x q s A B F a b d v : ℕ} (sign : Bool)
+    (hMargins : PairMargins budget h R c L D K V sign)
     (hSeed : c * (x * q) = R) (hA : 0 < A) (hB : 0 < B) (hF : 0 < F)
     (hX : x + 1 = 2 * 11 ^ a * A * s) (hQ : q + 1 = 2 * 11 ^ b * B)
     (hS : s + 1 = 2 ^ v * 11 ^ d * F) (hv : v ≤ h + 5) (hLow : a ≤ 3 ∨ b ≤ 3) :
@@ -349,32 +348,32 @@ private theorem occupied_sophie_pair_cost_of_margins
     exact hNoSmallPair (Or.inr ⟨hAL, hb⟩)
 
 private theorem margins2657Minus :
-    PairMargins 1328 (occupiedSophieRaw 2657 false) (occupiedSophieNormalizer 2657 false)
+    PairMargins (2 ^ 172) 1328 (occupiedSophieRaw 2657 false) (occupiedSophieNormalizer 2657 false)
       54 107 389 947 false := by
   constructor <;> (try unfold signedQuadratic) <;> decide +kernel
 
 private theorem margins2657Plus :
-    PairMargins 1328 (occupiedSophieRaw 2657 true) (occupiedSophieNormalizer 2657 true)
+    PairMargins (2 ^ 172) 1328 (occupiedSophieRaw 2657 true) (occupiedSophieNormalizer 2657 true)
       55 109 387 947 true := by
   constructor <;> (try unfold signedQuadratic) <;> decide +kernel
 
 private theorem margins2659Minus :
-    PairMargins 1329 (occupiedSophieRaw 2659 false) (occupiedSophieNormalizer 2659 false)
+    PairMargins (2 ^ 172) 1329 (occupiedSophieRaw 2659 false) (occupiedSophieNormalizer 2659 false)
       55 111 387 948 false := by
   constructor <;> (try unfold signedQuadratic) <;> decide +kernel
 
 private theorem margins2659Plus :
-    PairMargins 1329 (occupiedSophieRaw 2659 true) (occupiedSophieNormalizer 2659 true)
+    PairMargins (2 ^ 172) 1329 (occupiedSophieRaw 2659 true) (occupiedSophieNormalizer 2659 true)
       54 107 389 948 true := by
   constructor <;> (try unfold signedQuadratic) <;> decide +kernel
 
 private theorem margins2699Minus :
-    PairMargins 1349 (occupiedSophieRaw 2699 false) (occupiedSophieNormalizer 2699 false)
+    PairMargins (2 ^ 172) 1349 (occupiedSophieRaw 2699 false) (occupiedSophieNormalizer 2699 false)
       55 109 395 961 false := by
   constructor <;> (try unfold signedQuadratic) <;> decide +kernel
 
 private theorem margins2699Plus :
-    PairMargins 1349 (occupiedSophieRaw 2699 true) (occupiedSophieNormalizer 2699 true)
+    PairMargins (2 ^ 172) 1349 (occupiedSophieRaw 2699 true) (occupiedSophieNormalizer 2699 true)
       54 107 397 961 true := by
   constructor <;> (try unfold signedQuadratic) <;> decide +kernel
 
@@ -396,6 +395,7 @@ theorem occupied_sophie_pair_cost {u x q s A B F a b d v : ℕ} (sign : Bool)
   · exact occupied_sophie_pair_cost_of_margins false margins2699Minus hSeed hA hB hF hX hQ hS hv hLow
   · exact occupied_sophie_pair_cost_of_margins true margins2699Plus hSeed hA hB hF hX hQ hS hv hLow
 
+#print axioms occupied_sophie_pair_cost_of_margins
 #print axioms occupied_sophie_pair_cost
 
 end OMA.Erdos1052Z11NineTwoElevenOccupiedPairCost
