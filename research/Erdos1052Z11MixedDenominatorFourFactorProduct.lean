@@ -46,14 +46,14 @@ private theorem prod_le_of_dense_prefixes {D E : Finset ℕ} {L : ℕ}
         Nat.mul_le_mul hpBound hRest
       _ = _ := by rw [mul_comm, ← pow_add, hExponent]
 
-/-- A denominator beyond the eighth prefix leaves at most the four ranks
-with exponents 16, 32, 64 and 128 for a four-element product. -/
-theorem mixed_denominator_four_factor_product_le {D E : Finset ℕ}
+/-- A denominator beyond the eighth prefix leaves eight ranked positions
+for a factor product. The exponent sums the largest available ranks. -/
+theorem mixed_denominator_factor_product_le {D E : Finset ℕ}
     {R : ℚ} {Q L : ℕ} (hCard : D.card = 9) (hQ : Q ∈ D)
-    (hLarge : L ^ 128 ≤ Q) (hE : E ⊆ D.erase Q) (hECard : E.card ≤ 4)
+    (hLarge : L ^ 128 ≤ Q) (hE : E ⊆ D.erase Q)
     (hPos : ∀ p ∈ D, 0 < p) (hR : 0 ≤ R)
     (hScale : 1022 * R.den < L) (hBalance : R * (∏ p ∈ D, W p) = 2) :
-    (∏ p ∈ E, p) ≤ L ^ 240 := by
+    (∏ p ∈ E, p) ≤ L ^ (2 ^ 8 - 2 ^ (8 - E.card)) := by
   have hL : 0 < L := (Nat.zero_le _).trans_lt hScale
   have hEraseCard : (D.erase Q).card = 8 := by
     rw [Finset.card_erase_of_mem hQ, hCard]
@@ -69,13 +69,25 @@ theorem mixed_denominator_four_factor_product_le {D E : Finset ℕ}
     intro p hp
     exact Finset.mem_erase.mpr ⟨fun hpQ =>
       ((hSmall p hp).trans_le hCut).not_ge (hpQ.symm ▸ hLarge), hUD hp⟩
+  exact prod_le_of_dense_prefixes hEraseCard hE hPrefixes
+
+/-- A denominator beyond the eighth prefix leaves at most the four ranks
+with exponents 16, 32, 64 and 128 for a four-element product. -/
+theorem mixed_denominator_four_factor_product_le {D E : Finset ℕ}
+    {R : ℚ} {Q L : ℕ} (hCard : D.card = 9) (hQ : Q ∈ D)
+    (hLarge : L ^ 128 ≤ Q) (hE : E ⊆ D.erase Q) (hECard : E.card ≤ 4)
+    (hPos : ∀ p ∈ D, 0 < p) (hR : 0 ≤ R)
+    (hScale : 1022 * R.den < L) (hBalance : R * (∏ p ∈ D, W p) = 2) :
+    (∏ p ∈ E, p) ≤ L ^ 240 := by
+  have hL : 0 < L := (Nat.zero_le _).trans_lt hScale
   have hExp : (2 : ℕ) ^ 8 - 2 ^ (8 - E.card) ≤ 240 := by
     have hLo : (2 : ℕ) ^ 4 ≤ 2 ^ (8 - E.card) :=
       Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
     omega
-  exact (prod_le_of_dense_prefixes hEraseCard hE hPrefixes).trans
+  exact (mixed_denominator_factor_product_le hCard hQ hLarge hE hPos hR hScale hBalance).trans
     (Nat.pow_le_pow_right hL hExp)
 
+#print axioms mixed_denominator_factor_product_le
 #print axioms mixed_denominator_four_factor_product_le
 
 end OMA.Erdos1052Z11MixedDenominatorFourFactorProduct
