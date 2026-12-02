@@ -56,7 +56,7 @@ private theorem eleven_seed_positive {e : ℕ} (he4 : e % 4 = 2) : 0 < (1 + (11 
 /-- The largest of the two large nonseeds has a supplier in one of the seeds.
 A binary supplier bounds the total binary exponent through the Sophie blocks.
 An eleven supplier bounds both nonseed successors by a single eleven factor. -/
-theorem core45_seven_large_two_nonseeds_terminal_supplier_with_pair_at_twenty {n b : ℕ}
+theorem core45_two_nonseeds_terminal_supplier_with_pair_at_twenty {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -70,17 +70,17 @@ theorem core45_seven_large_two_nonseeds_terminal_supplier_with_pair_at_twenty {n
     let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
     let E := G.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
     let w (p : ℕ) := padicValNat 2 (p + 1)
-    G.card = 7 → N.card = 2 →
-      m = 384 + (∑ p ∈ S, w p) + (∑ p ∈ N, w p) ∧
-      (m ≤ 4 * (384 + ∑ p ∈ S, w p) + 18 ∨
+    N.card = 2 →
+      m = 379 + (G.card - 2) + (∑ p ∈ S, w p) + (∑ p ∈ N, w p) ∧
+      (m ≤ 4 * (379 + (G.card - 2) + ∑ p ∈ S, w p) + 18 ∨
         ∃ r ∈ N, ∃ q ∈ E, r + 1 ≤ q ∧ r ∣ q + 1 ∧ ∀ p ∈ N, p ≤ r) := by
-  intro P T S G m e N E w hG hTwo
+  intro P T S G m e N E w hTwo
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
   have hWeight := core45_exterior_binary_weight_split h hS hm4 he4 hb hCore
   change m = (∑ p ∈ S, w p) + (G.card - N.card) + (∑ p ∈ N, w p) + 379 at hWeight
-  rw [hG, hTwo] at hWeight
-  have hSplit : m = 384 + (∑ p ∈ S, w p) + (∑ p ∈ N, w p) := by omega
+  rw [hTwo] at hWeight
+  have hSplit : m = 379 + (G.card - 2) + (∑ p ∈ S, w p) + (∑ p ∈ N, w p) := by omega
   refine ⟨hSplit, ?_⟩
   have hNonempty : N.Nonempty := Finset.card_pos.mp (by omega)
   let r := N.max' hNonempty
@@ -121,6 +121,33 @@ theorem core45_seven_large_two_nonseeds_terminal_supplier_with_pair_at_twenty {n
       (by decide : (122 : ℕ) ≤ 10 ^ 45).trans_lt (Finset.mem_filter.mp hqG).2
     have hqE : q ∈ E := Finset.mem_filter.mpr ⟨hqG, (eleven_normalized_dvd_iff he4 hqPrime hqFloor).mpr hqRaw⟩
     exact ⟨r, hrN, q, hqE, hAfter, hDvd, hMax⟩
+
+/-- For seven large exteriors the nonseed weight offset is 384. -/
+theorem core45_seven_large_two_nonseeds_terminal_supplier_with_pair_at_twenty {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let E := G.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
+    let w (p : ℕ) := padicValNat 2 (p + 1)
+    G.card = 7 → N.card = 2 →
+      m = 384 + (∑ p ∈ S, w p) + (∑ p ∈ N, w p) ∧
+      (m ≤ 4 * (384 + ∑ p ∈ S, w p) + 18 ∨
+        ∃ r ∈ N, ∃ q ∈ E, r + 1 ≤ q ∧ r ∣ q + 1 ∧ ∀ p ∈ N, p ≤ r) := by
+  intro P T S G m e N E w hG hTwo
+  have hGeneral := core45_two_nonseeds_terminal_supplier_with_pair_at_twenty h hS hm4 he4 hb hCore hTwo
+  change (m = 379 + (G.card - 2) + (∑ p ∈ S, w p) + (∑ p ∈ N, w p) ∧
+    (m ≤ 4 * (379 + (G.card - 2) + ∑ p ∈ S, w p) + 18 ∨
+      ∃ r ∈ N, ∃ q ∈ E, r + 1 ≤ q ∧ r ∣ q + 1 ∧ ∀ p ∈ N, p ≤ r)) at hGeneral
+  rw [hG] at hGeneral
+  exact hGeneral
 
 /-- The terminal supplier bounds the successors of both large nonseeds. -/
 theorem core45_seven_large_two_nonseeds_terminal_supplier_at_twenty {n b : ℕ}
@@ -417,6 +444,7 @@ theorem core45_two_nonseed_suffix_weight_le_of_eleven_seed_bound {n b ell : ℕ}
     change (∑ p ∈ F, w p) ≤ ell + (m / 4 + 5) ∨ (∑ p ∈ F, w p) ≤ ell + 3 at hWeights
     exact (show (∑ p ∈ F, w p) ≤ m / 4 + 5 + ell by omega).trans (le_max_right _ _)
 
+#print axioms core45_two_nonseeds_terminal_supplier_with_pair_at_twenty
 #print axioms core45_seven_large_two_nonseeds_terminal_supplier_with_pair_at_twenty
 #print axioms core45_seven_large_two_nonseeds_terminal_supplier_at_twenty
 #print axioms core45_seven_large_two_nonseeds_refined_binary_caps_at_low_eleven
