@@ -10,8 +10,11 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 10000000
 
 /-- Check the arithmetic and its declared index interval. -/
+private def rowInIntervalCheckWith (check : ℕ × ℕ → Bool) (lo hi : ℕ) (row : ℕ × ℕ) : Bool :=
+  decide (lo ≤ row.1 ∧ row.1 < hi) && check row
+
 def rowInIntervalCheck (lo hi : ℕ) (row : ℕ × ℕ) : Bool :=
-  decide (lo ≤ row.1 ∧ row.1 < hi) && elevenSmallDivisorRowCheck row
+  rowInIntervalCheckWith elevenSmallDivisorRowCheck lo hi row
 
 /-- Compare adjacent indices, starting after the supplied lower value. -/
 def rowIndicesIncreasingFrom : ℕ → List (ℕ × ℕ) → Bool
@@ -36,17 +39,18 @@ private theorem increasing_from_sound {prev : ℕ} {rows : List (ℕ × ℕ)}
     · exact hPrev.trans (hLater r hr)
 
 /-- A certified table of distinct half-indices, with one small divisor in each row. -/
-structure DivisorBlock (lo hi count : ℕ) where
+structure DivisorBlock (lo hi count : ℕ)
+    (check : ℕ × ℕ → Bool := elevenSmallDivisorRowCheck) where
   rows : List (ℕ × ℕ)
-  checked : ∀ row ∈ rows, lo ≤ row.1 ∧ row.1 < hi ∧ elevenSmallDivisorRowCheck row = true
+  checked : ∀ row ∈ rows, lo ≤ row.1 ∧ row.1 < hi ∧ check row = true
   ordered : rows.Pairwise (fun a b => a.1 < b.1)
   length_eq : rows.length = count
 
 /-- Turn exact Boolean checks into a certified divisor table. -/
-def DivisorBlock.ofChecks {lo hi count : ℕ} (rows : List (ℕ × ℕ))
-    (hCheck : rows.all (rowInIntervalCheck lo hi) = true)
+def DivisorBlock.ofChecks {lo hi count : ℕ} {check : ℕ × ℕ → Bool} (rows : List (ℕ × ℕ))
+    (hCheck : rows.all (rowInIntervalCheckWith check lo hi) = true)
     (hOrdered : rowIndicesIncreasingFrom 0 rows = true)
-    (hLength : rows.length = count) : DivisorBlock lo hi count where
+    (hLength : rows.length = count) : DivisorBlock lo hi count check where
   rows := rows
   checked := by
     intro row hRow
@@ -57,9 +61,9 @@ def DivisorBlock.ofChecks {lo hi count : ℕ} (rows : List (ℕ × ℕ))
   length_eq := hLength
 
 /-- Join adjacent intervals without evaluating the previously checked rows. -/
-def DivisorBlock.append {lo mid hi m n : ℕ}
-    (left : DivisorBlock lo mid m) (right : DivisorBlock mid hi n)
-    (hLeft : lo ≤ mid) (hRight : mid ≤ hi) : DivisorBlock lo hi (m + n) where
+def DivisorBlock.append {lo mid hi m n : ℕ} {check : ℕ × ℕ → Bool}
+    (left : DivisorBlock lo mid m check) (right : DivisorBlock mid hi n check)
+    (hLeft : lo ≤ mid) (hRight : mid ≤ hi) : DivisorBlock lo hi (m + n) check where
   rows := left.rows ++ right.rows
   checked := by
     intro row hRow
@@ -73,14 +77,17 @@ def DivisorBlock.append {lo mid hi m n : ℕ}
   length_eq := by rw [List.length_append,left.length_eq,right.length_eq]
 
 /-- The half-indices with checked witnesses in this block. -/
-def DivisorBlock.indices {lo hi count : ℕ} (block : DivisorBlock lo hi count) : List ℕ :=
+def DivisorBlock.indices {lo hi count : ℕ} {check : ℕ × ℕ → Bool}
+    (block : DivisorBlock lo hi count check) : List ℕ :=
   block.rows.map Prod.fst
 
-theorem DivisorBlock.indices_length {lo hi count : ℕ} (block : DivisorBlock lo hi count) :
+theorem DivisorBlock.indices_length {lo hi count : ℕ} {check : ℕ × ℕ → Bool}
+    (block : DivisorBlock lo hi count check) :
     block.indices.length = count := by
   simpa only [DivisorBlock.indices, List.length_map] using block.length_eq
 
-theorem DivisorBlock.indices_nodup {lo hi count : ℕ} (block : DivisorBlock lo hi count) :
+theorem DivisorBlock.indices_nodup {lo hi count : ℕ} {check : ℕ × ℕ → Bool}
+    (block : DivisorBlock lo hi count check) :
     block.indices.Nodup :=
   List.pairwise_map.mpr (block.ordered.imp ne_of_lt)
 
