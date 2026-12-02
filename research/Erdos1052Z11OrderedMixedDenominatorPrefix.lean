@@ -33,13 +33,14 @@ private theorem exists_least_subset_of_card_le {D : Finset ℕ} {k : ℕ} (hk : 
       · exact hVOrder p hpV q (Finset.mem_sdiff.mpr
           ⟨Finset.mem_erase.mpr ⟨hqa, hqD⟩, fun hqV => hqOut (Finset.mem_insert_of_mem hqV)⟩)
 
-/-- The smallest denominators inherit all the prefix bounds, so every
-subcollection uses at most the largest available rank exponents. -/
-theorem exists_mixed_denominator_prefix_with_subset_product {D : Finset ℕ}
+/-- The least prefix retains its strict order against the complement
+and supplies the ranked product bound for each subcollection. -/
+theorem exists_ordered_mixed_denominator_prefix_with_subset_product {D : Finset ℕ}
     {R : ℚ} {k L : ℕ}
     (hDCard : D.card ≤ 9) (hK : k ≤ D.card) (hPos : ∀ p ∈ D, 0 < p)
     (hR : 0 ≤ R) (hScale : 1022 * R.den < L) (hBalance : R * (∏ p ∈ D, W p) = 2) :
     ∃ U ⊆ D, U.card = k ∧ (∀ p ∈ U, p < L ^ (2 ^ (k - 1))) ∧
+      (∀ p ∈ U, ∀ q ∈ D \ U, p < q) ∧
       ∀ H ⊆ U, (∏ p ∈ H, p) ≤ L ^ (2 ^ k - 2 ^ (k - H.card)) := by
   obtain ⟨U, hUD, hUCard, hOrder⟩ := exists_least_subset_of_card_le hK
   have hPrefixes (j : ℕ) (hj : j ≤ k) :
@@ -56,10 +57,23 @@ theorem exists_mixed_denominator_prefix_with_subset_product {D : Finset ℕ}
         (hOrder p (hTU hp) q (Finset.mem_sdiff.mpr ⟨hVD hqV, hqU⟩)).trans (hVSmall q hqV)⟩
   obtain ⟨V, hVU, hVCard, hVSmall⟩ := hPrefixes k le_rfl
   have hEq : V = U := Finset.eq_of_subset_of_card_le hVU (by rw [hUCard, hVCard])
-  refine ⟨U, hUD, hUCard, hEq ▸ hVSmall, ?_⟩
+  refine ⟨U, hUD, hUCard, hEq ▸ hVSmall, hOrder, ?_⟩
   intro H hHU
   exact prod_le_of_dense_prefixes hUCard hHU hPrefixes
 
+/-- The smallest denominators inherit all the prefix bounds, so every
+subcollection uses at most the largest available rank exponents. -/
+theorem exists_mixed_denominator_prefix_with_subset_product {D : Finset ℕ}
+    {R : ℚ} {k L : ℕ}
+    (hDCard : D.card ≤ 9) (hK : k ≤ D.card) (hPos : ∀ p ∈ D, 0 < p)
+    (hR : 0 ≤ R) (hScale : 1022 * R.den < L) (hBalance : R * (∏ p ∈ D, W p) = 2) :
+    ∃ U ⊆ D, U.card = k ∧ (∀ p ∈ U, p < L ^ (2 ^ (k - 1))) ∧
+      ∀ H ⊆ U, (∏ p ∈ H, p) ≤ L ^ (2 ^ k - 2 ^ (k - H.card)) := by
+  obtain ⟨U, hUD, hUCard, hUSmall, _, hProducts⟩ :=
+    exists_ordered_mixed_denominator_prefix_with_subset_product hDCard hK hPos hR hScale hBalance
+  exact ⟨U, hUD, hUCard, hUSmall, hProducts⟩
+
+#print axioms exists_ordered_mixed_denominator_prefix_with_subset_product
 #print axioms exists_mixed_denominator_prefix_with_subset_product
 
 end OMA.Erdos1052Z11OrderedMixedDenominatorPrefix
