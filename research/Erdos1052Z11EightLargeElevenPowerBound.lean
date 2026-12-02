@@ -18,7 +18,7 @@ set_option maxHeartbeats 5500000
 
 /-- The support of the normalized eleven seed and the ranks of its large
 factors bound the eleven power. -/
-theorem core45_eight_large_eleven_power_bound_of_card {n b M L : ℕ}
+theorem core45_eleven_power_bound_of_large_count {n b M L r : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -29,8 +29,9 @@ theorem core45_eight_large_eleven_power_bound_of_card {n b M L : ℕ}
     let G := T.filter (fun p => 10 ^ 45 < p)
     let Q := (11 : ℕ) ^ n.factorization 11
     let E := G.filter (fun p => p ∣ (1 + Q) / 122)
-    G.card = 8 → 1 ≤ E.card → (∏ p ∈ S, p) ≤ M →
-    2046 * (10 ^ 194 * M) < L → Q ≤ 122 * M * L ^ (2 ^ 9 - 2 ^ (9 - E.card)) := by
+    G.card + 1 = r → 1 ≤ E.card → (∏ p ∈ S, p) ≤ M →
+    2 * (2 ^ (r + 1) - 1) * (10 ^ 194 * M) < L →
+    Q ≤ 122 * M * L ^ (2 ^ r - 2 ^ (r - E.card)) := by
   intro P T S G Q E hG hE hSProd hScale
   let m := padicValNat 2 n
   let e := n.factorization 11
@@ -69,7 +70,7 @@ theorem core45_eight_large_eleven_power_bound_of_card {n b M L : ℕ}
     _ = 122 * (∏ p ∈ S₁, p) * (∏ p ∈ E, p) := by rw [← hYProd, mul_assoc]
     _ ≤ _ := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hSmallY)
   have hL : 0 < L := (Nat.zero_le _).trans_lt hScale
-  by_cases hQ : L ^ 256 ≤ Q
+  by_cases hQ : L ^ (2 ^ (r - 1)) ≤ Q
   · have hQMem : Q ∈ D := Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
     have hQNot : Q ∉ G := by
       intro hQG
@@ -85,17 +86,40 @@ theorem core45_eight_large_eleven_power_bound_of_card {n b M L : ℕ}
     obtain ⟨hDCard, hDPos, hR, hDen, hBalance⟩ :=
       core45_denominator_model_of_small_product h hS hm4 he4 hb hCore hSProd
     change D.card = G.card + 2 at hDCard
-    have hTen : D.card = 10 := by omega
-    have hProd := mixed_denominator_factor_product_le_of_large_of_card (r := 9)
-      hTen hQMem hQ hESub hDPos hR ((Nat.mul_le_mul_left 2046 hDen).trans_lt hScale) hBalance
+    have hCard : D.card = r + 1 := by omega
+    have hProd := mixed_denominator_factor_product_le_of_large_of_card (r := r)
+      hCard hQMem hQ hESub hDPos hR ((Nat.mul_le_mul_left _ hDen).trans_lt hScale) hBalance
     exact hSupport.trans (Nat.mul_le_mul_left _ hProd)
-  · have hSmallPow : (2 : ℕ) ^ (9 - E.card) ≤ 2 ^ 8 :=
-      Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
-    have hExponent : 256 ≤ (2 : ℕ) ^ 9 - 2 ^ (9 - E.card) := by omega
+  · have hr : 1 ≤ r := by omega
+    have hSmallPow : (2 : ℕ) ^ (r - E.card) ≤ 2 ^ (r - 1) :=
+      Nat.pow_le_pow_right Nat.zero_lt_two (Nat.sub_le_sub_left hE r)
+    have hPowSucc : (2 : ℕ) ^ (r - 1) * 2 = 2 ^ r := by
+      rw [← pow_succ, Nat.sub_add_cancel hr]
+    have hExponent : (2 : ℕ) ^ (r - 1) ≤ 2 ^ r - 2 ^ (r - E.card) := by omega
     exact (lt_of_not_ge hQ).le.trans
       ((Nat.pow_le_pow_right hL hExponent).trans
         (Nat.le_mul_of_pos_left _ (Nat.mul_pos (by decide) hMPos)))
 
+/-- The rank bound specialized to eight large exteriors. -/
+theorem core45_eight_large_eleven_power_bound_of_card {n b M L : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let Q := (11 : ℕ) ^ n.factorization 11
+    let E := G.filter (fun p => p ∣ (1 + Q) / 122)
+    G.card = 8 → 1 ≤ E.card → (∏ p ∈ S, p) ≤ M →
+    2046 * (10 ^ 194 * M) < L → Q ≤ 122 * M * L ^ (2 ^ 9 - 2 ^ (9 - E.card)) := by
+  intro P T S G Q E hG hE hSProd hScale
+  have hRanks : G.card + 1 = 9 := by rw [hG]
+  exact core45_eleven_power_bound_of_large_count (r := 9)
+    h hS hm4 he4 hb hCore hRanks hE hSProd hScale
+
+#print axioms core45_eleven_power_bound_of_large_count
 #print axioms core45_eight_large_eleven_power_bound_of_card
 
 end OMA.Erdos1052Z11EightLargeElevenPowerBound
