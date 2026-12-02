@@ -38,9 +38,33 @@ private theorem seed_at_bounds {i : ℕ} (hLo : 191 ≤ i) (hHi : i ≤ 1287) :
   ⟨(by decide +kernel : (10 : ℕ) ^ 361 < seedAt 191).trans_le (seed_at_mono hLo),
     (seed_at_mono hHi).trans (by decide +kernel)⟩
 
-/-- In the eight- and nine-large profiles, a composite eleven half-index
-requires two large eleven-seed factors, and a nonsquare requires three. -/
-theorem core45_composite_eleven_large_support_at_twenty {n b : ℕ}
+/-- Eight or more large exteriors bound the product of the remaining small ones. -/
+theorem core45_small_exterior_product_le_at_twenty_of_eight_large {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 20 → 8 ≤ G.card → (∏ p ∈ S, p) ≤ (10 : ℕ) ^ 361 := by
+  intro P T S G hCount hEightLo
+  by_cases hEight : G.card = 8
+  · obtain ⟨_,_,_,_,_,_,_,_,hNear,_⟩ :=
+      core45_eight_large_profiles_at_twenty h hS hm4 he4 hb hCore hCount hEight
+    exact hNear
+  have hGHi : G.card ≤ 9 := core45_at_most_nine_large_at_twenty h hS hm4 he4 hb hCore hCount
+  have hNine : G.card = 9 := by omega
+  obtain ⟨_,_,_,hNear,_⟩ :=
+    core45_nine_or_ten_large_profiles_at_twenty h hS hm4 he4 hb hCore hCount hNine.ge
+  change (∏ p ∈ S, p) ≤ 10 ^ (45 * (10 - G.card) + 271) at hNear
+  rw [hNine] at hNear
+  exact hNear.trans (Nat.pow_le_pow_right (by decide) (by decide))
+
+/-- The short seed blocks supply one bounded large factor in a square case
+and two distinct bounded large factors in a nonsquare case. -/
+theorem core45_composite_eleven_small_factor_subset_at_twenty {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -52,10 +76,10 @@ theorem core45_composite_eleven_large_support_at_twenty {n b : ℕ}
     let Y := (1 + 11 ^ n.factorization 11) / 122
     let E := G.filter (fun p => p ∣ Y)
     T.card ≤ 20 → 8 ≤ G.card → ¬ t.Prime →
-      2 ≤ E.card ∧ (t ∉ squareHalfIndices → 3 ≤ E.card) := by
+      ∃ F ⊆ E, F.card = (if t ∈ squareHalfIndices then 1 else 2) ∧
+        (∏ p ∈ F, p) ≤ (10 : ℕ) ^ 5400 := by
   intro P T G t Y E hCount hEightLo hComp
   let S := T.filter (fun p => p ≤ 10 ^ 45)
-  let Z := S.filter (fun p => p ∣ Y)
   let e := n.factorization 11
   have ht : t ∈ compositeElevenHalfIndicesAtTwenty :=
     (core45_eleven_half_cases_at_twenty h hS hm4 he4 hb hCore hCount).resolve_left hComp
@@ -64,18 +88,8 @@ theorem core45_composite_eleven_large_support_at_twenty {n b : ℕ}
     composite_eleven_seed_pair_of_mem ht
   have hiDvd : i ∣ t := ⟨j,hPair⟩
   have hjDvd : j ∣ t := ⟨i,hPair.trans (Nat.mul_comm i j)⟩
-  have hSmallProd : (∏ p ∈ S, p) ≤ (10 : ℕ) ^ 361 := by
-    by_cases hEight : G.card = 8
-    · obtain ⟨_,_,_,_,_,_,_,_,hNear,_⟩ :=
-        core45_eight_large_profiles_at_twenty h hS hm4 he4 hb hCore hCount hEight
-      exact hNear
-    have hGHi : G.card ≤ 9 := core45_at_most_nine_large_at_twenty h hS hm4 he4 hb hCore hCount
-    have hNine : G.card = 9 := by omega
-    obtain ⟨_,_,_,hNear,_⟩ :=
-      core45_nine_or_ten_large_profiles_at_twenty h hS hm4 he4 hb hCore hCount hNine.ge
-    change (∏ p ∈ S, p) ≤ 10 ^ (45 * (10 - G.card) + 271) at hNear
-    rw [hNine] at hNear
-    exact hNear.trans (Nat.pow_le_pow_right (by decide) (by decide))
+  have hSmallProd : (∏ p ∈ S, p) ≤ (10 : ℕ) ^ 361 :=
+    core45_small_exterior_product_le_at_twenty_of_eight_large h hS hm4 he4 hb hCore hCount hEightLo
   obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
   have hPrime (p : ℕ) (hp : p ∈ T) : p.Prime := (hP p (Finset.mem_sdiff.mp hp).1).1
   have hYDiv : Y ∣ ∏ p ∈ T, p :=
@@ -111,6 +125,55 @@ theorem core45_composite_eleven_large_support_at_twenty {n b : ℕ}
       (Finset.prod_le_prod_of_subset_of_one_le' hUS
         (fun a ha _ => (hPrime a (Finset.mem_filter.mp ha).1).pos)).trans hSmallProd
     exact hSeedLo.not_ge (hBlockProd ▸ hBound)
+  obtain ⟨a,haE,haDiv,haCap⟩ := supplier hiOdd hiDvd hiLo hiHi
+  by_cases hSquareIndex : t ∈ squareHalfIndices
+  · refine ⟨{a},Finset.singleton_subset_iff.mpr haE,?_,?_⟩
+    · simp only [hSquareIndex,if_true,Finset.card_singleton]
+    · rw [Finset.prod_singleton]
+      exact haCap.trans (Nat.pow_le_pow_right (by decide) (by decide))
+  have hij : i ≠ j := fun hEq => hSquareIndex (hSquare hEq)
+  obtain ⟨b',hbE,hbDiv,hbCap⟩ := supplier hjOdd hjDvd hjLo hjHi
+  have hNe : a ≠ b' := by
+    intro hEq
+    have haOne := Nat.dvd_gcd haDiv (hEq.symm ▸ hbDiv)
+    rw [(hCoprime hij).gcd_eq_one] at haOne
+    have haHi : 10 ^ 45 < a := (Finset.mem_filter.mp (Finset.mem_filter.mp haE).1).2
+    have haIsOne := Nat.dvd_one.mp haOne
+    omega
+  refine ⟨{a,b'},Finset.insert_subset haE (Finset.singleton_subset_iff.mpr hbE),?_,?_⟩
+  · simp [hSquareIndex,hNe]
+  · rw [Finset.prod_insert (by simpa using hNe),Finset.prod_singleton]
+    exact (Nat.mul_le_mul haCap hbCap).trans_eq (pow_add (10 : ℕ) 2700 2700).symm
+
+/-- In the eight- and nine-large profiles, a composite eleven half-index
+requires two large eleven-seed factors, and a nonsquare requires three. -/
+theorem core45_composite_eleven_large_support_at_twenty {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let t := n.factorization 11 / 2
+    let Y := (1 + 11 ^ n.factorization 11) / 122
+    let E := G.filter (fun p => p ∣ Y)
+    T.card ≤ 20 → 8 ≤ G.card → ¬ t.Prime →
+      2 ≤ E.card ∧ (t ∉ squareHalfIndices → 3 ≤ E.card) := by
+  intro P T G t Y E hCount hEightLo hComp
+  let S := T.filter (fun p => p ≤ 10 ^ 45)
+  let Z := S.filter (fun p => p ∣ Y)
+  let e := n.factorization 11
+  have ht : t ∈ compositeElevenHalfIndicesAtTwenty :=
+    (core45_eleven_half_cases_at_twenty h hS hm4 he4 hb hCore hCount).resolve_left hComp
+  have heDouble : 2 * t = e := by dsimp only [t, e]; omega
+  have hSmallProd : (∏ p ∈ S, p) ≤ (10 : ℕ) ^ 361 :=
+    core45_small_exterior_product_le_at_twenty_of_eight_large h hS hm4 he4 hb hCore hCount hEightLo
+  obtain ⟨hP, _, _⟩ := balance_of_n_with_core h hS hb hCore
+  have hPrime (p : ℕ) (hp : p ∈ T) : p.Prime := (hP p (Finset.mem_sdiff.mp hp).1).1
+  have hYDiv : Y ∣ ∏ p ∈ T, p :=
+    (dvd_mul_left Y ((2 ^ padicValNat 2 n + 1) / 5)).trans
+      (core45_seed_quotients_dvd_exterior h hS hm4 he4 hb hCore).1
   have hZProd : (∏ p ∈ Z, p) ≤ 10 ^ 361 :=
     (Finset.prod_le_prod_of_subset_of_one_le' (Finset.filter_subset _ _)
       (fun a ha _ => (hPrime a (Finset.mem_filter.mp ha).1).pos)).trans hSmallProd
@@ -134,45 +197,21 @@ theorem core45_composite_eleven_large_support_at_twenty {n b : ℕ}
     have hY : Y = seedAt t := by change (1 + 11 ^ e) / 122 = seedAt t; rw [seedAt, heDouble]
     rw [hY]
     exact (by decide +kernel : (10 : ℕ) ^ 5761 < seedAt 3000).trans_le (seed_at_mono (by omega))
-  have reject_small_support (hE : E.card ≤ 2) (hCap : ∀ a ∈ E, a ≤ 10 ^ 2700) : False := by
-    have hEProd : (∏ a ∈ E, a) ≤ (10 : ℕ) ^ 5400 := calc
-      _ ≤ ∏ _a ∈ E, (10 : ℕ) ^ 2700 := Finset.prod_le_prod' hCap
-      _ = ((10 : ℕ) ^ 2700) ^ E.card := Finset.prod_const _
-      _ ≤ ((10 : ℕ) ^ 2700) ^ 2 := Nat.pow_le_pow_right (by decide) hE
-      _ = _ := (pow_mul (10 : ℕ) 2700 2).symm
+  obtain ⟨F,hFE,hFCard,hFProd⟩ :=
+    core45_composite_eleven_small_factor_subset_at_twenty h hS hm4 he4 hb hCore hCount hEightLo hComp
+  have reject_small_support (hE : E.card ≤ F.card) : False := by
+    have hEq : F = E := Finset.eq_of_subset_of_card_le hFE hE
+    rw [hEq] at hFProd
     have hBound : Y ≤ (10 : ℕ) ^ 5761 :=
-      hYProd ▸ (Nat.mul_le_mul hZProd hEProd).trans_eq (pow_add (10 : ℕ) 361 5400).symm
+      hYProd ▸ (Nat.mul_le_mul hZProd hFProd).trans_eq (pow_add (10 : ℕ) 361 5400).symm
     exact hYLarge.not_ge hBound
-  obtain ⟨a,haE,haDiv,haCap⟩ := supplier hiOdd hiDvd hiLo hiHi
+  have hFPos : 1 ≤ F.card := by split at hFCard <;> omega
   refine ⟨?_,fun hNotSquare => ?_⟩
   · by_contra! hFew
-    have hOnly : E = {a} := (Finset.eq_of_subset_of_card_le (Finset.singleton_subset_iff.mpr haE)
-      (show E.card ≤ ({a} : Finset ℕ).card by simp; omega)).symm
-    apply reject_small_support (by omega)
-    intro d hd
-    rw [hOnly] at hd
-    exact Finset.mem_singleton.mp hd ▸ haCap
-  have hij : i ≠ j := fun hEq => hNotSquare (hSquare hEq)
-  obtain ⟨b',hbE,hbDiv,hbCap⟩ := supplier hjOdd hjDvd hjLo hjHi
-  have hNe : a ≠ b' := by
-    intro hEq
-    have haOne := Nat.dvd_gcd haDiv (hEq.symm ▸ hbDiv)
-    rw [(hCoprime hij).gcd_eq_one] at haOne
-    have haHi : 10 ^ 45 < a := (Finset.mem_filter.mp (Finset.mem_filter.mp haE).1).2
-    have haIsOne := Nat.dvd_one.mp haOne
-    omega
-  by_contra! hFew
-  have hPairSub : ({a,b'} : Finset ℕ) ⊆ E :=
-    Finset.insert_subset haE (Finset.singleton_subset_iff.mpr hbE)
-  have hPairCard : ({a,b'} : Finset ℕ).card = 2 := by simp [hNe]
-  have hOnly : E = {a,b'} :=
-    (Finset.eq_of_subset_of_card_le hPairSub (by rw [hPairCard]; omega)).symm
-  apply reject_small_support (by omega)
-  intro d hd
-  rw [hOnly] at hd
-  rcases Finset.mem_insert.mp hd with rfl | hd
-  · exact haCap
-  · exact Finset.mem_singleton.mp hd ▸ hbCap
+    exact reject_small_support (by omega)
+  · rw [if_neg hNotSquare] at hFCard
+    by_contra! hFew
+    exact reject_small_support (by omega)
 
 /-- With eight large exteriors, the composite cases require three
 large eleven-seed factors and lie in the seven-value sublist. -/
@@ -246,6 +285,8 @@ theorem core45_nine_large_two_eleven_composite_cases_at_twenty {n b : ℕ}
   change e ≤ 379078 at heBound
   exact square_half_index_cases_under_379078 hSquare (heDouble.symm ▸ heBound)
 
+#print axioms core45_small_exterior_product_le_at_twenty_of_eight_large
+#print axioms core45_composite_eleven_small_factor_subset_at_twenty
 #print axioms core45_composite_eleven_large_support_at_twenty
 #print axioms core45_eight_large_composite_eleven_cases_at_twenty
 #print axioms core45_nine_large_two_eleven_composite_cases_at_twenty
