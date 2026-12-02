@@ -25,9 +25,9 @@ set_option maxRecDepth 18000
 set_option maxHeartbeats 14000000
 set_option exponentiation.threshold 80000
 
-/-- Two nonbinary exteriors outside the four bounded ranks leave
-at most one large binary factor outside those ranks. -/
-theorem core45_binary_lt_of_ranked_prefix {n b M L k cut : ℕ}
+/-- Six places occupied by the prefix or by nonbinary primes outside it
+leave at most one large binary factor outside the prefix. -/
+theorem core45_binary_lt_with_nonbinary_outside_prefix {n b L k cut : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -41,51 +41,21 @@ theorem core45_binary_lt_of_ranked_prefix {n b M L k cut : ℕ}
     let X := (2 ^ m + 1) / 5
     let B := G.filter (fun p => p ∣ X)
     let K := S.filter (fun p => p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e)
-    G.card = 7 → B.card ≤ k + 1 → (∏ p ∈ S, p) ≤ M → (∏ p ∈ K, p) ≤ 10 ^ 180 →
-    1022 * (10 ^ 194 * M) < L → L ^ 8 ≤ 11 ^ e → L ^ 8 ≤ (2 : ℕ) ^ cut → 5006 ≤ cut →
+    G.card = 7 → B.card ≤ k + 1 → (∏ p ∈ K, p) ≤ 10 ^ 180 → 0 < L → 5006 ≤ cut →
     5 * (10 ^ 180 * L ^ (16 - 2 ^ (4 - k))) < 2 ^ (2 * (cut / 4)) →
-    (∀ U : Finset ℕ, (∀ p ∈ U, p < L ^ 8) → (∀ p ∈ U, ∀ q ∈ G \ U, p < q) →
-      (∀ V ⊆ U, (∏ p ∈ V, p) ≤ L ^ (16 - 2 ^ (4 - V.card))) →
-      cut ≤ m → ∃ Z ⊆ G \ U, Z.card = 2 ∧ ∀ p ∈ Z, p ∉ B) →
-    m < cut := by
-  intro P T S G m e X B K hG hBCount hSProd hKProd hScale hQCut hTwoCut hCutLo hBlockCut hOutside
+    ∀ U ⊆ G, (∀ V ⊆ U, (∏ p ∈ V, p) ≤ L ^ (16 - 2 ^ (4 - V.card))) →
+      ∀ Z ⊆ G \ U, 6 ≤ U.card + Z.card → (∀ p ∈ Z, p ∉ B) → m < cut := by
+  intro P T S G m e X B K hG hBCount hKProd hL hCutLo hBlockCut U hUG hUProducts Z hZ hCount hZNotB
   by_contra! hm
-  let C := coreWith2179742219647188991 b
-  let R := ∏ p ∈ C ∪ S, W p
-  let Q := (11 : ℕ) ^ e
-  let D := insert (2 ^ m) (insert Q G)
-  let Y := (1 + Q) / 122
+  let Y := (1 + (11 : ℕ) ^ e) / 122
   have hPrime (p : ℕ) (hp : p ∈ T) : p.Prime :=
     Nat.prime_of_mem_primeFactors
       (Finset.mem_of_mem_erase (Finset.mem_of_mem_filter _ (Finset.mem_sdiff.mp hp).1))
-  obtain ⟨hDSize, hDPos, hRPos, hDen, hBal⟩ :=
-    core45_denominator_model_of_small_product h hS hm4 he4 hb hCore hSProd
-  change D.card = G.card + 2 at hDSize
-  change R.den ≤ 10 ^ 194 * M at hDen
-  have hD9 : D.card = 9 := by rw [hDSize, hG]
-  have hL : 0 < L := (Nat.zero_le _).trans_lt hScale
-  have hLocalScale : 1022 * R.den < L := (Nat.mul_le_mul_left 1022 hDen).trans_lt hScale
-  obtain ⟨U, hUD, hUCard, hUSmall, hUOrder, hUProducts⟩ :=
-    exists_ordered_mixed_denominator_prefix_with_subset_product (k := 4) hD9.le (by rw [hD9]; decide)
-      hDPos hRPos hLocalScale hBal
-  change (∀ p ∈ U, p < L ^ 8) at hUSmall
-  have hBigBinary := hTwoCut.trans (Nat.pow_le_pow_right Nat.zero_lt_two hm)
-  have hUG : U ⊆ G := by
-    intro p hp
-    rcases Finset.mem_insert.mp (hUD hp) with hTwo | hRest
-    · exact ((hUSmall p hp).not_ge (hTwo.symm ▸ hBigBinary)).elim
-    · rcases Finset.mem_insert.mp hRest with hQ | hpG
-      · exact ((hUSmall p hp).not_ge (hQ.symm ▸ hQCut)).elim
-      · exact hpG
-  have hOrder (p : ℕ) (hp : p ∈ U) (q : ℕ) (hq : q ∈ G \ U) : p < q := by
-    obtain ⟨hqG, hqU⟩ := Finset.mem_sdiff.mp hq
-    exact hUOrder p hp q (Finset.mem_sdiff.mpr
-      ⟨Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hqG), hqU⟩)
-  obtain ⟨Z, hZ, hZCard, hZNotB⟩ := hOutside U hUSmall hOrder hUProducts hm
-  have hOne : ((G \ U) \ Z).card = 1 := by
-    rw [Finset.card_sdiff_of_subset hZ, Finset.card_sdiff_of_subset hUG, hG, hUCard, hZCard]
+  have hOne : ((G \ U) \ Z).card ≤ 1 := by
+    rw [Finset.card_sdiff_of_subset hZ, Finset.card_sdiff_of_subset hUG, hG]
+    omega
   have hBOut : (B \ U).card ≤ 1 := by
-    refine (Finset.card_le_card ?_).trans hOne.le
+    refine (Finset.card_le_card ?_).trans hOne
     intro p hp
     obtain ⟨hpB, hpU⟩ := Finset.mem_sdiff.mp hp
     exact Finset.mem_sdiff.mpr ⟨Finset.mem_sdiff.mpr ⟨(Finset.mem_filter.mp hpB).1, hpU⟩,
@@ -134,6 +104,63 @@ theorem core45_binary_lt_of_ranked_prefix {n b M L k cut : ℕ}
     hBCount hBOut hSmall hPrefix with hA | hB
   · exact (hAbove hA₁).not_ge hA
   · exact (hAbove hA₂).not_ge hB
+
+/-- Two nonbinary exteriors outside the four bounded ranks leave
+at most one large binary factor outside those ranks. -/
+theorem core45_binary_lt_of_ranked_prefix {n b M L k cut : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let X := (2 ^ m + 1) / 5
+    let B := G.filter (fun p => p ∣ X)
+    let K := S.filter (fun p => p ∣ 2 ^ m + 1 ∨ p ∣ 1 + 11 ^ e)
+    G.card = 7 → B.card ≤ k + 1 → (∏ p ∈ S, p) ≤ M → (∏ p ∈ K, p) ≤ 10 ^ 180 →
+    1022 * (10 ^ 194 * M) < L → L ^ 8 ≤ 11 ^ e → L ^ 8 ≤ (2 : ℕ) ^ cut → 5006 ≤ cut →
+    5 * (10 ^ 180 * L ^ (16 - 2 ^ (4 - k))) < 2 ^ (2 * (cut / 4)) →
+    (∀ U : Finset ℕ, (∀ p ∈ U, p < L ^ 8) → (∀ p ∈ U, ∀ q ∈ G \ U, p < q) →
+      (∀ V ⊆ U, (∏ p ∈ V, p) ≤ L ^ (16 - 2 ^ (4 - V.card))) →
+      cut ≤ m → ∃ Z ⊆ G \ U, Z.card = 2 ∧ ∀ p ∈ Z, p ∉ B) →
+    m < cut := by
+  intro P T S G m e X B K hG hBCount hSProd hKProd hScale hQCut hTwoCut hCutLo hBlockCut hOutside
+  by_contra! hm
+  let C := coreWith2179742219647188991 b
+  let R := ∏ p ∈ C ∪ S, W p
+  let Q := (11 : ℕ) ^ e
+  let D := insert (2 ^ m) (insert Q G)
+  obtain ⟨hDSize, hDPos, hRPos, hDen, hBal⟩ :=
+    core45_denominator_model_of_small_product h hS hm4 he4 hb hCore hSProd
+  change D.card = G.card + 2 at hDSize
+  change R.den ≤ 10 ^ 194 * M at hDen
+  have hD9 : D.card = 9 := by rw [hDSize, hG]
+  have hL : 0 < L := (Nat.zero_le _).trans_lt hScale
+  have hLocalScale : 1022 * R.den < L := (Nat.mul_le_mul_left 1022 hDen).trans_lt hScale
+  obtain ⟨U, hUD, hUCard, hUSmall, hUOrder, hUProducts⟩ :=
+    exists_ordered_mixed_denominator_prefix_with_subset_product (k := 4) hD9.le (by rw [hD9]; decide)
+      hDPos hRPos hLocalScale hBal
+  change (∀ p ∈ U, p < L ^ 8) at hUSmall
+  have hBigBinary := hTwoCut.trans (Nat.pow_le_pow_right Nat.zero_lt_two hm)
+  have hUG : U ⊆ G := by
+    intro p hp
+    rcases Finset.mem_insert.mp (hUD hp) with hTwo | hRest
+    · exact ((hUSmall p hp).not_ge (hTwo.symm ▸ hBigBinary)).elim
+    · rcases Finset.mem_insert.mp hRest with hQ | hpG
+      · exact ((hUSmall p hp).not_ge (hQ.symm ▸ hQCut)).elim
+      · exact hpG
+  have hOrder (p : ℕ) (hp : p ∈ U) (q : ℕ) (hq : q ∈ G \ U) : p < q := by
+    obtain ⟨hqG, hqU⟩ := Finset.mem_sdiff.mp hq
+    exact hUOrder p hp q (Finset.mem_sdiff.mpr
+      ⟨Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hqG), hqU⟩)
+  obtain ⟨Z, hZ, hZCard, hZNotB⟩ := hOutside U hUSmall hOrder hUProducts hm
+  exact (core45_binary_lt_with_nonbinary_outside_prefix h hS hm4 he4 hb hCore
+    hG hBCount hKProd hL hCutLo hBlockCut U hUG hUProducts Z hZ
+    (by omega) hZNotB).not_ge hm
 
 /-- The unique nonseed and its eleven supplier occupy two of the three large
 exterior places outside the first four mixed denominator ranks. -/
@@ -204,6 +231,7 @@ theorem core45_single_nonseed_binary_lt_of_ranked_prefix {n b M L smallWeight k 
   · exact hrNotB
   · exact (Finset.mem_singleton.mp hp).symm ▸ hqNotB
 
+#print axioms core45_binary_lt_with_nonbinary_outside_prefix
 #print axioms core45_binary_lt_of_ranked_prefix
 #print axioms core45_single_nonseed_binary_lt_of_ranked_prefix
 

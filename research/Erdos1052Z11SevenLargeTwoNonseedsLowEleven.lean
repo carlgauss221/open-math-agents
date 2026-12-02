@@ -25,6 +25,34 @@ set_option maxRecDepth 18000
 set_option maxHeartbeats 14000000
 set_option exponentiation.threshold 20000
 
+private theorem successor_weight_le_of_binary_supplier {m p q : ℕ}
+    (hm4 : m % 4 = 2) (hmLo : 5006 ≤ m) (hpPos : 0 < p) (hqPrime : q.Prime)
+    (hLink : p ∣ q + 1) (hqBinary : q ∣ 2 ^ m + 1) : padicValNat 2 (p + 1) ≤ m / 4 + 5 := by
+  by_contra! hHeavy
+  exact (high_weight_nonseed_supplier_not_binary hm4 hmLo hpPos hqPrime hLink (by omega)) hqBinary
+
+private theorem binary_seed_prime_lt_sophie_bound {m q : ℕ}
+    (hm4 : m % 4 = 2) (hmLo : 6 ≤ m) (hqPrime : q.Prime) (hqBinary : q ∣ 2 ^ m + 1) :
+    q < (2 : ℕ) ^ (m / 2 + 1) := by
+  obtain ⟨A, B, hFact, hALo, hBLo, hAHi, hBHi, _, _⟩ := binary_seed_two_factor_bounds_with_mod hm4 hmLo
+  rw [hFact] at hqBinary
+  have hqCap : q ≤ (2 : ℕ) ^ (m / 2 + 1) := by
+    rcases hqPrime.dvd_mul.mp hqBinary with hA | hB
+    · exact (Nat.le_of_dvd (lt_of_lt_of_le (Nat.pow_pos Nat.zero_lt_two) hALo) hA).trans hAHi
+    · exact (Nat.le_of_dvd (lt_of_lt_of_le (Nat.pow_pos Nat.zero_lt_two) hBLo) hB).trans hBHi
+  apply hqCap.lt_of_ne
+  intro hEq
+  have hPowPrime : ((2 : ℕ) ^ (m / 2 + 1)).Prime := hEq ▸ hqPrime
+  have hExp := ((Nat.Prime.pow_eq_iff (a := 2) (k := m / 2 + 1) hPowPrime).mp rfl).2
+  omega
+
+private theorem eleven_seed_positive {e : ℕ} (he4 : e % 4 = 2) : 0 < (1 + (11 : ℕ) ^ e) / 122 := by
+  have h122 : 122 ∣ 1 + (11 : ℕ) ^ e := by
+    rw [Nat.add_comm 1]
+    exact (by decide : 122 ∣ (11 : ℕ) ^ (2 * 1) + 1).trans
+      (pow_add_one_dvd_of_odd_index he4 (by decide : Odd 1) (one_dvd _))
+  exact Nat.div_pos (Nat.le_of_dvd (Nat.add_pos_left Nat.zero_lt_one _) h122) (by decide)
+
 /-- The largest of the two large nonseeds has a supplier in one of the seeds.
 A binary supplier bounds the total binary exponent through the Sophie blocks.
 An eleven supplier bounds both nonseed successors by a single eleven factor. -/
@@ -72,22 +100,9 @@ theorem core45_seven_large_two_nonseeds_terminal_supplier_with_pair_at_twenty {n
       have hHalf : 2657 ≤ m / 2 := core45_binary_half_ge_2657 h hS hm4 he4 hb hCore
       omega
     have hrPos := (hPrime r (Finset.mem_filter.mp hrN).1).pos
-    have hrWeight : w r ≤ m / 4 + 5 := by
-      by_contra! hrHeavy
-      exact high_weight_nonseed_supplier_not_binary hm4 (by omega) hrPos hqPrime hDvd
-        (show m / 4 + 6 ≤ padicValNat 2 (r + 1) by change m / 4 + 6 ≤ w r; omega) hBinary
-    obtain ⟨A, B, hFact, hALo, hBLo, hAHi, hBHi, _, _⟩ :=
-      binary_seed_two_factor_bounds_with_mod hm4 (by omega)
-    rw [hFact] at hBinary
-    have hqCap : q ≤ (2 : ℕ) ^ (m / 2 + 1) := by
-      rcases hqPrime.dvd_mul.mp hBinary with hA | hB
-      · exact (Nat.le_of_dvd (lt_of_lt_of_le (Nat.pow_pos Nat.zero_lt_two) hALo) hA).trans hAHi
-      · exact (Nat.le_of_dvd (lt_of_lt_of_le (Nat.pow_pos Nat.zero_lt_two) hBLo) hB).trans hBHi
-    have hqLt : q < (2 : ℕ) ^ (m / 2 + 1) := hqCap.lt_of_ne (by
-      intro hEq
-      have hPowPrime : ((2 : ℕ) ^ (m / 2 + 1)).Prime := hEq ▸ hqPrime
-      have hExp := ((Nat.Prime.pow_eq_iff (a := 2) (k := m / 2 + 1) hPowPrime).mp rfl).2
-      omega)
+    have hrWeight : w r ≤ m / 4 + 5 :=
+      successor_weight_le_of_binary_supplier hm4 (by omega) hrPos hqPrime hDvd hBinary
+    have hqLt := binary_seed_prime_lt_sophie_bound hm4 (by omega) hqPrime hBinary
     have hSmallWeight (p : ℕ) (hp : p ∈ N) : w p ≤ m / 2 := by
       have hpPow : (2 : ℕ) ^ w p ≤ p + 1 := Nat.le_of_dvd (Nat.succ_pos p) pow_padicValNat_dvd
       have hpLt := (hpPow.trans (hBelow p hp)).trans_lt hqLt
@@ -132,7 +147,7 @@ theorem core45_seven_large_two_nonseeds_terminal_supplier_at_twenty {n b : ℕ}
   rintro ⟨r, _, q, hqE, hAfter, _, hMax⟩
   exact ⟨q, hqE, fun p hp => (Nat.succ_le_succ (hMax p hp)).trans hAfter⟩
 
-private theorem two_nonseed_weight_le_of_eleven_terminal {n b r q logCap : ℕ}
+private theorem two_nonseed_weight_le_of_eleven_terminal {n b r q logCap : ℕ} {F : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -146,17 +161,14 @@ private theorem two_nonseed_weight_le_of_eleven_terminal {n b r q logCap : ℕ}
     let Y := (1 + 11 ^ e) / 122
     let E := G.filter (fun p => p ∣ Y)
     let w (p : ℕ) := padicValNat 2 (p + 1)
-    N.card = 2 → r ∈ N → q ∈ E → r + 1 ≤ q → r ∣ q + 1 → Y < 2 ^ (logCap + 1) →
-      (∑ p ∈ N, w p) ≤ logCap + (m / 4 + 5) ∨ (∑ p ∈ N, w p) ≤ logCap + 3 := by
-  intro P T G m e N Y E w hTwo hrN hqE hAfter hLink hYCap
+    F ⊆ N → F.card = 2 → (∀ p ∈ F, ∀ z ∈ N, p < z → z ∈ F) →
+      r ∈ F → q ∈ E → r + 1 ≤ q → r ∣ q + 1 → Y < 2 ^ (logCap + 1) →
+      (∑ p ∈ F, w p) ≤ logCap + (m / 4 + 5) ∨ (∑ p ∈ F, w p) ≤ logCap + 3 := by
+  intro P T G m e N Y E w hFN hTwo hUp hrF hqE hAfter hLink hYCap
+  have hrN := hFN hrF
   change m % 4 = 2 at hm4
   change e % 4 = 2 at he4
-  have h122 : 122 ∣ 1 + (11 : ℕ) ^ e := by
-    rw [Nat.add_comm 1]
-    exact (by decide : 122 ∣ (11 : ℕ) ^ (2 * 1) + 1).trans
-      (pow_add_one_dvd_of_odd_index he4 (by decide : Odd 1) (one_dvd _))
-  have hRawPos : 0 < 1 + (11 : ℕ) ^ e := Nat.add_pos_left Nat.zero_lt_one _
-  have hYPos : 0 < Y := Nat.div_pos (Nat.le_of_dvd hRawPos h122) (by decide)
+  have hYPos : 0 < Y := eleven_seed_positive he4
   obtain ⟨hqG, hqDvd⟩ := Finset.mem_filter.mp hqE
   have hqCap := Nat.le_of_dvd hYPos hqDvd
   have hqLt := hqCap.trans_lt hYCap
@@ -164,13 +176,14 @@ private theorem two_nonseed_weight_le_of_eleven_terminal {n b r q logCap : ℕ}
   have hrW : w r ≤ logCap := by
     by_contra! hLarge
     exact hqLt.not_ge ((Nat.pow_le_pow_right Nat.zero_lt_two (by omega)).trans ((hPow r).trans hAfter))
-  have hOtherCard : (N.erase r).card = 1 := by rw [Finset.card_erase_of_mem hrN, hTwo]
+  have hOtherCard : (F.erase r).card = 1 := by rw [Finset.card_erase_of_mem hrF, hTwo]
   obtain ⟨p, hOther⟩ := Finset.card_eq_one.mp hOtherCard
-  have hpErase : p ∈ N.erase r := hOther.symm ▸ Finset.mem_singleton_self p
-  have hpN := Finset.mem_of_mem_erase hpErase
+  have hpErase : p ∈ F.erase r := hOther.symm ▸ Finset.mem_singleton_self p
+  have hpF := Finset.mem_of_mem_erase hpErase
+  have hpN := hFN hpF
   have hrp := (Finset.ne_of_mem_erase hpErase).symm
-  have hSum : (∑ z ∈ N, w z) = w r + w p := by
-    rw [← Finset.sum_erase_add N w hrN, hOther, Finset.sum_singleton, Nat.add_comm]
+  have hSum : (∑ z ∈ F, w z) = w r + w p := by
+    rw [← Finset.sum_erase_add F w hrF, hOther, Finset.sum_singleton, Nat.add_comm]
   rw [hSum]
   obtain ⟨a, haG, haAfter, haLink⟩ := core45_large_nonseed_has_successor_supplier h hS hb hCore hpN
   change a ∈ G at haG
@@ -187,10 +200,8 @@ private theorem two_nonseed_weight_le_of_eleven_terminal {n b r q logCap : ℕ}
     have hmLo : 5006 ≤ m := by
       have hmHalf : 2657 ≤ m / 2 := core45_binary_half_ge_2657 h hS hm4 he4 hb hCore
       omega
-    have hpW : w p ≤ m / 4 + 5 := by
-      by_contra! hpHeavy
-      exact (high_weight_nonseed_supplier_not_binary hm4 hmLo (hPrime p hpG).pos haPrime haLink
-        (show m / 4 + 6 ≤ padicValNat 2 (p + 1) by change m / 4 + 6 ≤ w p; omega)) haBinary
+    have hpW : w p ≤ m / 4 + 5 :=
+      successor_weight_le_of_binary_supplier hm4 hmLo (hPrime p hpG).pos haPrime haLink haBinary
     omega
   · right
     by_cases haSame : a = r ∨ a = q
@@ -205,7 +216,8 @@ private theorem two_nonseed_weight_le_of_eleven_terminal {n b r q logCap : ℕ}
         (show logCap + 1 + 2 < w r + w p by omega))
     · have haNotN : a ∉ N := by
         intro haN
-        have haErase : a ∈ N.erase r := Finset.mem_erase.mpr ⟨fun haR => haSame (Or.inl haR), haN⟩
+        have haF := hUp p hpF a haN (by omega)
+        have haErase : a ∈ F.erase r := Finset.mem_erase.mpr ⟨fun haR => haSame (Or.inl haR), haF⟩
         have haEq := Finset.mem_singleton.mp (hOther ▸ haErase)
         omega
       have haRaw : a ∣ 1 + 11 ^ e := by
@@ -256,8 +268,8 @@ theorem core45_seven_large_two_nonseeds_refined_binary_caps_at_low_eleven {n b :
     · exact Or.inl hBinary
     have hYCap : Y < 2 ^ (logCap + 1) :=
       (Nat.div_le_div_right (Nat.add_le_add_left (Nat.pow_le_pow_right (by decide) heHi) 1)).trans_lt hCut
-    have hWeights := two_nonseed_weight_le_of_eleven_terminal h hS hm4 he4 hb hCore
-      hTwo hrN hqE hAfter hLink hYCap
+    have hWeights := two_nonseed_weight_le_of_eleven_terminal (F := N) h hS hm4 he4 hb hCore
+      (fun _ hp => hp) hTwo (fun _ _ _ hz _ => hz) hrN hqE hAfter hLink hYCap
     change (∑ p ∈ N, padicValNat 2 (p + 1)) ≤ logCap + (m / 4 + 5) ∨
       (∑ p ∈ N, padicValNat 2 (p + 1)) ≤ logCap + 3 at hWeights
     omega
@@ -299,9 +311,116 @@ theorem core45_seven_large_two_nonseeds_binary_caps_at_low_eleven {n b : ℕ}
     h hS hm4 he4 hb hCore hCount hG hTwo
   exact ⟨fun he => (hNear he).trans (by decide), fun hAbsent he => (hFar hAbsent he).trans (by decide)⟩
 
+/-- The two largest nonseeds obey the two-prime weight bound even when other
+nonseeds are present below them. -/
+theorem core45_two_nonseed_suffix_weight_le_of_eleven_seed_bound {n b ell : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
+    let Y := (1 + 11 ^ e) / 122
+    let w (p : ℕ) := padicValNat 2 (p + 1)
+    ∀ F : Finset ℕ, F ⊆ N → F.card = 2 → (∀ p ∈ F, ∀ q ∈ N, p < q → q ∈ F) →
+      Y < 2 ^ (ell + 1) → (∑ p ∈ F, w p) ≤ max (m / 2 + 9) (m / 4 + 5 + ell) := by
+  intro P T G m e N Y w F hFN hFCard hUp hYCap
+  change m % 4 = 2 at hm4
+  change e % 4 = 2 at he4
+  have hNonempty : F.Nonempty := Finset.card_pos.mp (by omega)
+  let r := F.max' hNonempty
+  have hrF : r ∈ F := Finset.max'_mem _ _
+  have hrN := hFN hrF
+  obtain ⟨q, hqG, hAfter, hLink⟩ := core45_large_nonseed_has_successor_supplier h hS hb hCore hrN
+  change q ∈ G at hqG
+  have hqNotN : q ∉ N := by
+    intro hqN
+    have hqF := hUp r hrF q hqN (by omega)
+    have hqLe : q ≤ r := Finset.le_max' _ _ hqF
+    omega
+  have hPrime (p : ℕ) (hp : p ∈ G) : p.Prime := Nat.prime_of_mem_primeFactors
+    (Finset.mem_of_mem_erase (Finset.mem_of_mem_filter _
+      (Finset.mem_sdiff.mp (Finset.mem_filter.mp hp).1).1))
+  have hBig (p : ℕ) (hp : p ∈ G) : 122 < p :=
+    (by decide : (122 : ℕ) ≤ 10 ^ 45).trans_lt (Finset.mem_filter.mp hp).2
+  have hqPrime := hPrime q hqG
+  let E := G.filter (fun p => p ∣ Y)
+  by_cases hqBinary : q ∣ 2 ^ m + 1
+  · have hmLo : 5006 ≤ m := by
+      have hHalf : 2657 ≤ m / 2 := core45_binary_half_ge_2657 h hS hm4 he4 hb hCore
+      omega
+    have hrPos := (hPrime r (Finset.mem_filter.mp hrN).1).pos
+    have hrWeight : w r ≤ m / 4 + 5 :=
+      successor_weight_le_of_binary_supplier hm4 hmLo hrPos hqPrime hLink hqBinary
+    have hOtherCard : (F.erase r).card = 1 := by rw [Finset.card_erase_of_mem hrF, hFCard]
+    obtain ⟨p, hOther⟩ := Finset.card_eq_one.mp hOtherCard
+    have hpErase : p ∈ F.erase r := hOther.symm ▸ Finset.mem_singleton_self p
+    have hpF := Finset.mem_of_mem_erase hpErase
+    have hpN := hFN hpF
+    have hpG := (Finset.mem_filter.mp hpN).1
+    have hpPrime := hPrime p hpG
+    have hSum : (∑ z ∈ F, w z) = w r + w p := by
+      rw [← Finset.sum_erase_add F w hrF, hOther, Finset.sum_singleton, Nat.add_comm]
+    rw [hSum]
+    obtain ⟨a, haG, haAfter, haLink⟩ := core45_large_nonseed_has_successor_supplier h hS hb hCore hpN
+    change a ∈ G at haG
+    have haPrime := hPrime a haG
+    by_cases haBinary : a ∣ 2 ^ m + 1
+    · have hpWeight : w p ≤ m / 4 + 5 :=
+        successor_weight_le_of_binary_supplier hm4 hmLo hpPrime.pos haPrime haLink haBinary
+      exact (show w r + w p ≤ m / 2 + 9 by omega).trans (le_max_left _ _)
+    by_cases haN : a ∈ N
+    · have haF := hUp p hpF a haN (by omega)
+      have haEq : a = r := by
+        by_contra haDifferent
+        have haErase := Finset.mem_erase.mpr ⟨haDifferent, haF⟩
+        have haP := Finset.mem_singleton.mp (hOther ▸ haErase)
+        omega
+      have hPowerCoprime : Nat.Coprime ((2 : ℕ) ^ w r) p := by
+        have hpNeTwo : p ≠ 2 := by have hFloor := hBig p hpG; omega
+        exact Nat.Coprime.pow_left _ ((Nat.coprime_primes (by decide) hpPrime).mpr hpNeTwo.symm)
+      have hDvd : (2 : ℕ) ^ w r * p ∣ r + 1 :=
+        hPowerCoprime.mul_dvd_of_dvd_of_dvd pow_padicValNat_dvd (haEq ▸ haLink)
+      have hrCap : r + 1 ≤ (2 : ℕ) ^ (m / 2 + 1) :=
+        hAfter.trans (binary_seed_prime_lt_sophie_bound hm4 (by omega) hqPrime hqBinary).le
+      have hpPower : (2 : ℕ) ^ w p ≤ 2 * p :=
+        (Nat.le_of_dvd (Nat.succ_pos _) pow_padicValNat_dvd).trans (by have hPos := hpPrime.pos; omega)
+      have hCombined : (2 : ℕ) ^ (w r + w p) ≤ 2 ^ (m / 2 + 2) := calc
+        _ = (2 : ℕ) ^ w r * 2 ^ w p := pow_add _ _ _
+        _ ≤ (2 : ℕ) ^ w r * (2 * p) := Nat.mul_le_mul_left _ hpPower
+        _ = ((2 : ℕ) ^ w r * p) * 2 := by ac_rfl
+        _ ≤ (r + 1) * 2 := Nat.mul_le_mul_right _ (Nat.le_of_dvd (Nat.succ_pos r) hDvd)
+        _ ≤ 2 ^ (m / 2 + 1) * 2 := Nat.mul_le_mul_right _ hrCap
+        _ = _ := (pow_succ (2 : ℕ) (m / 2 + 1)).symm
+      have hCombinedWeight := (Nat.pow_le_pow_iff_right (by decide : 1 < (2 : ℕ))).mp hCombined
+      exact (show w r + w p ≤ m / 2 + 9 by omega).trans (le_max_left _ _)
+    · have haRaw : a ∣ 1 + 11 ^ e := by
+        by_contra haNoEleven
+        exact haN (Finset.mem_filter.mpr ⟨haG, haBinary, haNoEleven⟩)
+      have haY : a ∣ Y := (eleven_normalized_dvd_iff he4 haPrime (hBig a haG)).mpr haRaw
+      have hpPow : (2 : ℕ) ^ w p ≤ p + 1 := Nat.le_of_dvd (Nat.succ_pos _) pow_padicValNat_dvd
+      have hpLt := hpPow.trans_lt (haAfter.trans_lt ((Nat.le_of_dvd (eleven_seed_positive he4) haY).trans_lt hYCap))
+      have hpWeight : w p ≤ ell := by
+        by_contra! hpHeavy
+        exact hpLt.not_ge (Nat.pow_le_pow_right Nat.zero_lt_two (by omega))
+      exact (show w r + w p ≤ m / 4 + 5 + ell by omega).trans (le_max_right _ _)
+  · have hqRaw : q ∣ 1 + 11 ^ e := by
+      by_contra hqNoEleven
+      exact hqNotN (Finset.mem_filter.mpr ⟨hqG, hqBinary, hqNoEleven⟩)
+    have hqE : q ∈ E := Finset.mem_filter.mpr ⟨hqG, (eleven_normalized_dvd_iff he4 hqPrime (hBig q hqG)).mpr hqRaw⟩
+    have hWeights := two_nonseed_weight_le_of_eleven_terminal h hS hm4 he4 hb hCore
+      hFN hFCard hUp hrF hqE hAfter hLink hYCap
+    change (∑ p ∈ F, w p) ≤ ell + (m / 4 + 5) ∨ (∑ p ∈ F, w p) ≤ ell + 3 at hWeights
+    exact (show (∑ p ∈ F, w p) ≤ m / 4 + 5 + ell by omega).trans (le_max_right _ _)
+
 #print axioms core45_seven_large_two_nonseeds_terminal_supplier_with_pair_at_twenty
 #print axioms core45_seven_large_two_nonseeds_terminal_supplier_at_twenty
 #print axioms core45_seven_large_two_nonseeds_refined_binary_caps_at_low_eleven
 #print axioms core45_seven_large_two_nonseeds_binary_caps_at_low_eleven
+#print axioms core45_two_nonseed_suffix_weight_le_of_eleven_seed_bound
 
 end OMA.Erdos1052Z11SevenLargeTwoNonseedsLowEleven
