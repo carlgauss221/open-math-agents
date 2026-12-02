@@ -31,7 +31,7 @@ open OMA.Erdos1052Z11NearSixteenEighthThreshold (near_sixteen_eighth_threshold)
 open OMA.Erdos1052Z11NearOrderedSmallMinimaAtTwenty (lt_of_gate_and_threshold threshold_lt_of_gate)
 open OMA.Erdos1052Z11Core45EighteenExteriorPrimes (core45_requires_eighteen_exteriors)
 open OMA.Erdos1052Z11FarPrefixAbundanceGate361 (farPrefixGate361)
-open OMA.Erdos1052Z11PrefixAbundanceGateOfBounds (core45_prefix_gate361_of_count_budget)
+open OMA.Erdos1052Z11PrefixAbundanceGateOfBounds (core45_prefix_gate361_of_exterior_minimum)
 open OMA.Erdos1052Z11NearThresholdAfterEight488 (near_eight_threshold_at_twenty)
 open private close_mem_exterior near_five_mem_base_tail from Erdos1052Z11NearSevenSmallExteriorProduct
 open private balance_of_n_with_core from Erdos1052Z11WeightedExteriorAfterCore45
@@ -49,9 +49,9 @@ private theorem union_prefix_append (D : Finset ℕ) (ys : List ℕ) (x : ℕ) :
   ext p
   simp [List.toFinset_append]
 
-/-- The ten small minima in a close profile bound the remaining small
-exterior product when seven or eight exteriors exceed the cutoff. -/
-theorem core45_near_small_product_at_twenty_of_large_count {n b c : ℕ}
+/-- At most twenty exteriors and at least seven above the cutoff allow the
+first ten close-profile exteriors to be bounded by the same count budget. -/
+theorem core45_near_ten_small_prefix_of_seven_large_at_twenty {n b c : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -61,9 +61,8 @@ theorem core45_near_small_product_at_twenty_of_large_count {n b c : ℕ}
     let T := P \ coreWith2179742219647188991 b
     let S := T.filter (fun p => p ≤ 10 ^ 45)
     let G := T.filter (fun p => 10 ^ 45 < p)
-    T.card ≤ 20 → 7 ≤ G.card → G.card ≤ 8 →
-      (∏ x ∈ S, x) ≤ 10 ^ (45 * (20 - G.card - 10) + 271) := by
-  intro P T S G hCount hGLo hGHi
+    T.card ≤ 20 → 7 ≤ G.card → ∃ U ⊆ S, U.card = 10 ∧ (∏ x ∈ U, x) ≤ 10 ^ 271 := by
+  intro P T S G hCount hGLo
   let C := coreWith2179742219647188991 b
   let D := insert c C
   obtain ⟨hP, E, hCP⟩ := balance_of_n_with_core h hS hb hCore
@@ -82,23 +81,23 @@ theorem core45_near_small_product_at_twenty_of_large_count {n b c : ℕ}
     ext p
     simp only [T, C, D, List.toFinset_cons, Finset.mem_sdiff, Finset.mem_insert,
       Finset.mem_union, not_or, and_assoc, and_left_comm]
-  have hMinSmall (ys : List ℕ) (hSub : (c :: ys).toFinset ⊆ S) (hLen : (c :: ys).length ≤ 9) :
-      ∃ x ∈ S \ (c :: ys).toFinset, x ∈ P \ (D ∪ ys.toFinset) ∧
+  have hMinExterior (ys : List ℕ) (hSub : (c :: ys).toFinset ⊆ S)
+      (hLen : (c :: ys).length ≤ 9) :
+      ∃ x ∈ T \ (c :: ys).toFinset, x ∈ P \ (D ∪ ys.toFinset) ∧
         ∀ p ∈ P \ (D ∪ ys.toFinset), x ≤ p := by
-    let Q := S \ (c :: ys).toFinset
-    have hSize := Finset.card_sdiff_add_card_eq_card hSub
+    let Q := T \ (c :: ys).toFinset
+    have hSize := Finset.card_sdiff_add_card_eq_card (hSub.trans (Finset.filter_subset _ _))
     have hYS := (List.toFinset_card_le (c :: ys)).trans hLen
-    have hQ : Q.Nonempty := Finset.card_pos.mp (by change 0 < (S \ (c :: ys).toFinset).card; omega)
+    have hQ : Q.Nonempty := Finset.card_pos.mp (by change 0 < (T \ (c :: ys).toFinset).card; omega)
     let x := Q.min' hQ
     have hx : x ∈ Q := Q.min'_mem hQ
-    have hxT : x ∈ T \ (c :: ys).toFinset :=
-      Finset.mem_sdiff.mpr ⟨(Finset.mem_filter.mp (Finset.mem_sdiff.mp hx).1).1, (Finset.mem_sdiff.mp hx).2⟩
-    refine ⟨x, hx, hTailRel ys ▸ hxT, ?_⟩
-    intro p hp
-    have hpT := Finset.mem_sdiff.mp ((hTailRel ys).symm ▸ hp)
-    by_cases hpSmall : p ≤ (10 : ℕ) ^ 45
-    · exact Q.min'_le p (Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨hpT.1, hpSmall⟩, hpT.2⟩)
-    · exact (Finset.mem_filter.mp (Finset.mem_sdiff.mp hx).1).2.trans (Nat.le_of_lt (Nat.lt_of_not_ge hpSmall))
+    refine ⟨x, hx, hTailRel ys ▸ hx, fun p hp => Q.min'_le p ?_⟩
+    change p ∈ T \ (c :: ys).toFinset
+    exact (hTailRel ys).symm ▸ hp
+  have hSmallOfBound {ys : List ℕ} {x : ℕ} (hx : x ∈ T \ (c :: ys).toFinset)
+      (hHi : x ≤ 10 ^ 45) : x ∈ S \ (c :: ys).toFinset := by
+    obtain ⟨hxT, hxOut⟩ := Finset.mem_sdiff.mp hx
+    exact Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨hxT, hHi⟩, hxOut⟩
   have hAppendS {ys : List ℕ} {x : ℕ} (hSub : (c :: ys).toFinset ⊆ S)
       (hx : x ∈ S \ (c :: ys).toFinset) : (c :: (ys ++ [x])).toFinset ⊆ S := by
     intro p hp
@@ -107,13 +106,12 @@ theorem core45_near_small_product_at_twenty_of_large_count {n b c : ℕ}
     · obtain rfl := List.mem_singleton.mp hNew
       exact (Finset.mem_sdiff.mp hx).1
   have hGate {ys : List ℕ} {x : ℕ} (hDistinct : (c :: ys).Nodup)
-      (hSub : (c :: ys).toFinset ⊆ S) (hx : x ∈ S \ (c :: ys).toFinset)
+      (hSub : (c :: ys).toFinset ⊆ S) (hx : x ∈ T \ (c :: ys).toFinset)
       (hxMin : ∀ p ∈ P \ (D ∪ ys.toFinset), x ≤ p) :
       farPrefixGate361 (nearPrefixProducts b c ys) (12 - ys.length) x := by
-    have hGate := core45_prefix_gate361_of_count_budget (smallCap := 13)
+    have hGate := core45_prefix_gate361_of_exterior_minimum (smallCap := 13)
       h hS hm4 he4 hb hCore hBudget hDistinct hSub hx
-      (fun p hp => hxMin p (hTailRel ys ▸ (Finset.mem_sdiff.mpr
-        ⟨(Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).1, (Finset.mem_sdiff.mp hp).2⟩)))
+      (fun p hp => hxMin p (hTailRel ys ▸ hp))
     have hRest : 13 - (c :: ys).length = 12 - ys.length := by
       simp only [List.length_cons]
       omega
@@ -146,9 +144,10 @@ theorem core45_near_small_product_at_twenty_of_large_count {n b c : ℕ}
   have hThreshold₅ : lowerThreshold (nearPrefixProducts b c xs₅) ≤ 8 * 10 ^ 27 :=
     near_exact_twelve_fifth_threshold hb hc hpList hqList hrList hsList htList
 
-  obtain ⟨u, huS, hu, huMin⟩ := hMinSmall xs₅ hSmall₅ (by change 6 ≤ 9; decide)
-  have hUGate : farPrefixGate361 (nearPrefixProducts b c xs₅) 7 u := hGate hDist₅ hSmall₅ huS huMin
+  obtain ⟨u, huT, hu, huMin⟩ := hMinExterior xs₅ hSmall₅ (by change 6 ≤ 9; decide)
+  have hUGate : farPrefixGate361 (nearPrefixProducts b c xs₅) 7 u := hGate hDist₅ hSmall₅ huT huMin
   have huHi : u < 57 * 10 ^ 27 := lt_of_gate_and_threshold hUGate hThreshold₅ (by decide +kernel)
+  have huS := hSmallOfBound huT (huHi.le.trans (by decide +kernel))
   have hA₅Insert : D ∪ xs₅.toFinset = insert t (insert s (insert r (insert q (insert p D)))) := by
     ext x
     simp [xs₅, or_left_comm]
@@ -161,9 +160,10 @@ theorem core45_near_small_product_at_twenty_of_large_count {n b c : ℕ}
   have hU₆ : xs₆.toFinset ⊆ P \ D := fun x hx => hOuter₆ x (List.mem_toFinset.mp hx)
   have hSmall₆ : (c :: xs₆).toFinset ⊆ S := hAppendS hSmall₅ huS
   have hDist₆ : (c :: xs₆).Nodup := (show (c :: xs₆).Pairwise (· < ·) by simp [xs₆, xs₅]; omega).imp ne_of_lt
-  obtain ⟨v, hvS, hv, hvMin⟩ := hMinSmall xs₆ hSmall₆ (by change 7 ≤ 9; decide)
-  have hVGate : farPrefixGate361 (nearPrefixProducts b c xs₆) 6 v := hGate hDist₆ hSmall₆ hvS hvMin
+  obtain ⟨v, hvT, hv, hvMin⟩ := hMinExterior xs₆ hSmall₆ (by change 7 ≤ 9; decide)
+  have hVGate : farPrefixGate361 (nearPrefixProducts b c xs₆) 6 v := hGate hDist₆ hSmall₆ hvT hvMin
   have hvHi : v < 1021 * 10 ^ 27 := lt_of_gate_and_threshold hVGate hThreshold₆ (by decide +kernel)
+  have hvS := hSmallOfBound hvT (hvHi.le.trans (by decide +kernel))
   have huv := lt_next huMin (union_prefix_append D xs₅ u ▸ hv)
   have hvAbove := threshold_lt_of_gate hVGate
   have hvFloor := hFloor v (mem_base_tail Finset.subset_union_left hv)
@@ -185,23 +185,21 @@ theorem core45_near_small_product_at_twenty_of_large_count {n b c : ℕ}
   have hSmall₇ : (c :: xs₇).toFinset ⊆ S := hAppendS hSmall₆ hvS
   have hDist₇ : (c :: xs₇).Nodup :=
     (show (c :: xs₇).Pairwise (· < ·) by simp [xs₇, xs₆, xs₅]; omega).imp ne_of_lt
-  obtain ⟨w, hwS, hw, hwMin⟩ := hMinSmall xs₇ hSmall₇ (by change 8 ≤ 9; decide)
-  have hWGate : farPrefixGate361 (nearPrefixProducts b c xs₇) 5 w := hGate hDist₇ hSmall₇ hwS hwMin
+  obtain ⟨w, hwT, hw, hwMin⟩ := hMinExterior xs₇ hSmall₇ (by change 8 ≤ 9; decide)
+  have hWGate : farPrefixGate361 (nearPrefixProducts b c xs₇) 5 w := hGate hDist₇ hSmall₇ hwT hwMin
   have hwHi : w < 251 * 10 ^ 29 := lt_of_gate_and_threshold hWGate hThreshold₇ (by decide +kernel)
+  have hwS := hSmallOfBound hwT (hwHi.le.trans (by decide +kernel))
   have hvw := lt_next hvMin (union_prefix_append D xs₆ v ▸ hw)
   let xs₈ := xs₇ ++ [w]
   have hSmall₈ : (c :: xs₈).toFinset ⊆ S := hAppendS hSmall₇ hwS
   have hLen₈ : (c :: xs₈).length ≤ 9 := by change 9 ≤ 9; decide
-  obtain ⟨z, hzS, hz, hzMin⟩ := hMinSmall xs₈ hSmall₈ hLen₈
+  obtain ⟨z, hzT, hz, hzMin⟩ := hMinExterior xs₈ hSmall₈ hLen₈
   have hzAfter : z ∈ P \ insert w (D ∪ xs₇.toFinset) := by
     rw [← union_prefix_append D xs₇ w]
     exact hz
   have hwz : w < z := lt_next hwMin hzAfter
   let xs : List ℕ := [c, p, q, r, s, t, u, v, w, z]
   have hAll : xs = c :: (xs₈ ++ [z]) := rfl
-  have hSmall : xs.toFinset ⊆ S := by
-    rw [hAll]
-    exact hAppendS (ys := xs₈) hSmall₈ hzS
   have hOrder : xs.Pairwise (· < ·) := by simp [xs]; omega
 
   have hOrder₈ : xs₈.Pairwise (· < ·) := by
@@ -215,8 +213,13 @@ theorem core45_near_small_product_at_twenty_of_large_count {n b c : ℕ}
     (hEarlyFloor hOuter₇) hw hwMin hpList hqList hrList hsList htList htu huv hvw
     huAbove hvAbove hwAbove hThreshold₆ hThreshold₇ huOld hvOld hOrder₈
     ((by decide : 41000000000000000000 < 58922351164924629223).trans_le hwFloor)
-  have hZGate : farPrefixGate361 (nearPrefixProducts b c xs₈) 4 z := hGate hDist₈ hSmall₈ hzS hzMin
+  have hZGate : farPrefixGate361 (nearPrefixProducts b c xs₈) 4 z := hGate hDist₈ hSmall₈ hzT hzMin
   have hzHi : z < 4000001 * 10 ^ 31 := lt_of_gate_and_threshold hZGate hThreshold₈ (by decide +kernel)
+  have hzS := hSmallOfBound hzT (hzHi.le.trans (by decide +kernel))
+  have hSmall : xs.toFinset ⊆ S := by
+    rw [hAll]
+    exact hAppendS (ys := xs₈) hSmall₈ hzS
+
 
   have hcCap : c ≤ 41 * 10 ^ 18 := hcHi.trans (by decide +kernel)
   have hpHi : p ≤ 3011361496229313396223 :=
@@ -254,6 +257,29 @@ theorem core45_near_small_product_at_twenty_of_large_count {n b c : ℕ}
       simp only [List.prod_cons, List.prod_nil, mul_one]
       exact Nat.mul_le_mul huHi.le (Nat.mul_le_mul hvHi.le (Nat.mul_le_mul hwHi.le hzHi.le))
     exact (Nat.mul_le_mul hSix hFour).trans (by decide +kernel)
+  exact ⟨U, hUS, hUCard, hUProd⟩
+
+/-- The ten bounded minima give the small-product bound in the seven- and
+eight-large profiles. -/
+theorem core45_near_small_product_at_twenty_of_large_count {n b c : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hc : c ∈ closePrimes) (hcD : c ∣ n) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let S := T.filter (fun p => p ≤ 10 ^ 45)
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 20 → 7 ≤ G.card → G.card ≤ 8 →
+      (∏ x ∈ S, x) ≤ 10 ^ (45 * (20 - G.card - 10) + 271) := by
+  intro P T S G hCount hGLo _
+  obtain ⟨U, hUS, hUCard, hUProd⟩ :=
+    core45_near_ten_small_prefix_of_seven_large_at_twenty h hS hm4 he4 hb hCore hc hcD hCount hGLo
+  have hPartition : S.card + G.card = T.card := by
+    simpa only [S, G, not_le] using
+      Finset.card_filter_add_card_filter_not (s := T) (fun x => x ≤ (10 : ℕ) ^ 45)
+  change U ⊆ S at hUS
   have hRemainCard : (S \ U).card ≤ 20 - G.card - 10 := by
     rw [Finset.card_sdiff_of_subset hUS, hUCard]
     omega
@@ -286,6 +312,7 @@ theorem core45_near_small_product_of_seven_large_at_twenty {n b c : ℕ}
   change (∏ x ∈ S, x) ≤ 10 ^ (45 * (20 - G.card - 10) + 271) at hBound
   simpa only [hG] using hBound
 
+#print axioms core45_near_ten_small_prefix_of_seven_large_at_twenty
 #print axioms core45_near_small_product_at_twenty_of_large_count
 #print axioms core45_near_small_product_of_seven_large_at_twenty
 
