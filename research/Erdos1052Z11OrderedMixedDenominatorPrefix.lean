@@ -4,7 +4,7 @@ import Batteries.Tactic.OpenPrivate
 namespace OMA.Erdos1052Z11OrderedMixedDenominatorPrefix
 
 open scoped BigOperators
-open OMA.Erdos1052Z11MixedDenominatorGap (exists_mixed_denominator_prefix_of_scale)
+open OMA.Erdos1052Z11MixedDenominatorGap (exists_mixed_denominator_prefix_of_scale_of_card)
 open private W from Erdos1052Z11Without240283
 open private prod_le_of_dense_prefixes from Erdos1052Z11MixedDenominatorFourFactorProduct
 
@@ -33,12 +33,12 @@ private theorem exists_least_subset_of_card_le {D : Finset ℕ} {k : ℕ} (hk : 
       · exact hVOrder p hpV q (Finset.mem_sdiff.mpr
           ⟨Finset.mem_erase.mpr ⟨hqa, hqD⟩, fun hqV => hqOut (Finset.mem_insert_of_mem hqV)⟩)
 
-/-- The least prefix retains its strict order against the complement
-and supplies the ranked product bound for each subcollection. -/
-theorem exists_ordered_mixed_denominator_prefix_with_subset_product {D : Finset ℕ}
-    {R : ℚ} {k L : ℕ}
-    (hDCard : D.card ≤ 9) (hK : k ≤ D.card) (hPos : ∀ p ∈ D, 0 < p)
-    (hR : 0 ≤ R) (hScale : 1022 * R.den < L) (hBalance : R * (∏ p ∈ D, W p) = 2) :
+/-- The least prefix and its subset product bounds with an arbitrary
+cardinality bound for the tail. -/
+theorem exists_ordered_mixed_denominator_prefix_with_subset_product_of_card {D : Finset ℕ}
+    {R : ℚ} {d k L : ℕ}
+    (hDCard : D.card ≤ d) (hK : k ≤ D.card) (hPos : ∀ p ∈ D, 0 < p)
+    (hR : 0 ≤ R) (hScale : 2 * (2 ^ d - 1) * R.den < L) (hBalance : R * (∏ p ∈ D, W p) = 2) :
     ∃ U ⊆ D, U.card = k ∧ (∀ p ∈ U, p < L ^ (2 ^ (k - 1))) ∧
       (∀ p ∈ U, ∀ q ∈ D \ U, p < q) ∧
       ∀ H ⊆ U, (∏ p ∈ H, p) ≤ L ^ (2 ^ k - 2 ^ (k - H.card)) := by
@@ -46,7 +46,7 @@ theorem exists_ordered_mixed_denominator_prefix_with_subset_product {D : Finset 
   have hPrefixes (j : ℕ) (hj : j ≤ k) :
       ∃ V ⊆ U, V.card = j ∧ ∀ p ∈ V, p < L ^ (2 ^ (j - 1)) := by
     obtain ⟨V, hVD, hVCard, hVSmall, _⟩ :=
-      exists_mixed_denominator_prefix_of_scale (k := j)
+      exists_mixed_denominator_prefix_of_scale_of_card (k := j)
         hDCard (hj.trans hK) hPos hR hScale hBalance
     by_cases hVU : V ⊆ U
     · exact ⟨V, hVU, hVCard, hVSmall⟩
@@ -61,6 +61,18 @@ theorem exists_ordered_mixed_denominator_prefix_with_subset_product {D : Finset 
   intro H hHU
   exact prod_le_of_dense_prefixes hUCard hHU hPrefixes
 
+/-- The least prefix retains its strict order against the complement
+and supplies the ranked product bound for each subcollection. -/
+theorem exists_ordered_mixed_denominator_prefix_with_subset_product {D : Finset ℕ}
+    {R : ℚ} {k L : ℕ}
+    (hDCard : D.card ≤ 9) (hK : k ≤ D.card) (hPos : ∀ p ∈ D, 0 < p)
+    (hR : 0 ≤ R) (hScale : 1022 * R.den < L) (hBalance : R * (∏ p ∈ D, W p) = 2) :
+    ∃ U ⊆ D, U.card = k ∧ (∀ p ∈ U, p < L ^ (2 ^ (k - 1))) ∧
+      (∀ p ∈ U, ∀ q ∈ D \ U, p < q) ∧
+      ∀ H ⊆ U, (∏ p ∈ H, p) ≤ L ^ (2 ^ k - 2 ^ (k - H.card)) := by
+  exact exists_ordered_mixed_denominator_prefix_with_subset_product_of_card (d := 9)
+    hDCard hK hPos hR hScale hBalance
+
 /-- The smallest denominators inherit all the prefix bounds, so every
 subcollection uses at most the largest available rank exponents. -/
 theorem exists_mixed_denominator_prefix_with_subset_product {D : Finset ℕ}
@@ -73,6 +85,7 @@ theorem exists_mixed_denominator_prefix_with_subset_product {D : Finset ℕ}
     exists_ordered_mixed_denominator_prefix_with_subset_product hDCard hK hPos hR hScale hBalance
   exact ⟨U, hUD, hUCard, hUSmall, hProducts⟩
 
+#print axioms exists_ordered_mixed_denominator_prefix_with_subset_product_of_card
 #print axioms exists_ordered_mixed_denominator_prefix_with_subset_product
 #print axioms exists_mixed_denominator_prefix_with_subset_product
 
