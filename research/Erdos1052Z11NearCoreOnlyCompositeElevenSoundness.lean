@@ -31,6 +31,21 @@ private theorem composite_index_product_odd : Odd compositeElevenIndexProduct :=
 private theorem composite_indices_odd : ∀ t ∈ compositeElevenHalfIndicesAtTwenty, Odd t := by
   decide +kernel
 
+/-- The modular check excludes the eleven seed at every composite index
+in the catalog for a prime candidate in the checked interval. -/
+theorem not_dvd_composite_eleven_of_checked_candidate {x t : ℕ}
+    (hx : x.Prime) (hxLo : 25364273089539473407 ≤ x) (hxHi : x ≤ 10 ^ 45 - 36)
+    (ht : t ∈ compositeElevenHalfIndicesAtTwenty) (hCell : coreOnlyCompositeElevenCheck x = true) :
+    ¬ x ∣ 1 + 11 ^ (2 * t) := by
+  have hWheel := coprime_core_only_wheel hx hxLo
+  rw [coreOnlyCompositeElevenCheck,
+    if_neg (fun h => h.elim hxLo.not_gt hxHi.not_gt), if_pos hWheel] at hCell
+  have htDvd : t ∣ compositeElevenIndexProduct :=
+    Finset.dvd_prod_of_mem (fun i : ℕ => i) ht
+  have h122 : 122 < x := (by decide : (122 : ℕ) < 25364273089539473407).trans_le hxLo
+  exact eleven_seed_not_dvd_of_gcd_residue_check hx h122 composite_index_product_odd
+    (composite_indices_odd t ht) htDvd hCell
+
 /-- The checked core-only multipliers exclude every composite eleven half-index
 in the twenty-exterior catalog. -/
 theorem near_core_only_last_small_not_dvd_composite_eleven {b c j x t : ℕ}
@@ -44,15 +59,9 @@ theorem near_core_only_last_small_not_dvd_composite_eleven {b c j x t : ℕ}
   have hCell := List.all_eq_true.mp hRow (x + 1) hMul
   change coreOnlyCompositeElevenCheck (x + 1 - 1) = true at hCell
   rw [show x + 1 - 1 = x by omega] at hCell
-  have hWheel := coprime_core_only_wheel hx hxLo
-  rw [coreOnlyCompositeElevenCheck,
-    if_neg (fun h => h.elim hxLo.not_gt hxHi.not_gt), if_pos hWheel] at hCell
-  have htDvd : t ∣ compositeElevenIndexProduct :=
-    Finset.dvd_prod_of_mem (fun i : ℕ => i) ht
-  have h122 : 122 < x := (by decide : (122 : ℕ) < 25364273089539473407).trans_le hxLo
-  exact eleven_seed_not_dvd_of_gcd_residue_check hx h122 composite_index_product_odd
-    (composite_indices_odd t ht) htDvd hCell
+  exact not_dvd_composite_eleven_of_checked_candidate hx hxLo hxHi ht hCell
 
+#print axioms not_dvd_composite_eleven_of_checked_candidate
 #print axioms near_core_only_last_small_not_dvd_composite_eleven
 
 end OMA.Erdos1052Z11NearCoreOnlyCompositeElevenSoundness
