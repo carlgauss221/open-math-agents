@@ -44,7 +44,7 @@ private theorem short_eleven_seed_bounds {i : ℕ} (hi : i = 191 ∨ i = 193) :
 
 /-- Each short eleven seed whose index divides the half-exponent has a large
 prime divisor among the exterior factors of the full eleven seed. -/
-theorem core45_short_eleven_seed_has_large_support_at_six_large {n b i : ℕ}
+theorem core45_short_eleven_seed_has_large_support_of_small_card_le_fourteen {n b i : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -54,9 +54,9 @@ theorem core45_short_eleven_seed_has_large_support_at_six_large {n b i : ℕ}
     let G := T.filter (fun p => 10 ^ 45 < p)
     let Y := (1 + 11 ^ n.factorization 11) / 122
     let E := G.filter (fun p => p ∣ Y)
-    T.card ≤ 20 → G.card = 6 → i = 191 ∨ i = 193 → i ∣ n.factorization 11 / 2 →
+    (T.filter (fun p => p ≤ 10 ^ 45)).card ≤ 14 → i = 191 ∨ i = 193 → i ∣ n.factorization 11 / 2 →
       ∃ p ∈ E, p ∣ (1 + 11 ^ (2 * i)) / 122 := by
-  intro P T G Y E hCount hG hi hiDvd
+  intro P T G Y E hSmallCard hi hiDvd
   let S := T.filter (fun p => p ≤ 10 ^ 45)
   let Y₀ := (1 + (11 : ℕ) ^ (2 * i)) / 122
   let e := n.factorization 11
@@ -94,7 +94,7 @@ theorem core45_short_eleven_seed_has_large_support_at_six_large {n b i : ℕ}
     · intro hp
       obtain ⟨hpS, hpY₀⟩ := Finset.mem_filter.mp hp
       exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hpS).1, hpY₀⟩
-  have hSmallCard : S.card ≤ 14 := small_card_le_fourteen hCount hG
+  change S.card ≤ 14 at hSmallCard
   have hSmall (p : ℕ) (hp : p ∈ S) : p ≤ 10 ^ 45 := (Finset.mem_filter.mp hp).2
   have avoidSeed {p : ℕ} (hpS : p ∈ S) (hpBig : 122 < p)
       (hCheck : 4 * i ∣ p - 1 → ¬ p ∣ 1 + 11 ^ (2 * i)) : ¬ p ∣ Y₀ := by
@@ -127,6 +127,22 @@ theorem core45_short_eleven_seed_has_large_support_at_six_large {n b i : ℕ}
     exact far_nine_prime_eleven_not_dvd p hpCat i hiPrime hiLo (hiHi.trans_lt (by decide))
       hpOrder (by simpa only [Nat.add_comm] using hpRaw)
 
+theorem core45_short_eleven_seed_has_large_support_at_six_large {n b i : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let Y := (1 + 11 ^ n.factorization 11) / 122
+    let E := G.filter (fun p => p ∣ Y)
+    T.card ≤ 20 → G.card = 6 → i = 191 ∨ i = 193 → i ∣ n.factorization 11 / 2 →
+      ∃ p ∈ E, p ∣ (1 + 11 ^ (2 * i)) / 122 := by
+  intro P T G Y E hCount hG hi hiDvd
+  exact core45_short_eleven_seed_has_large_support_of_small_card_le_fourteen h hS hm4 he4 hb hCore
+    (small_card_le_fourteen hCount hG) hi hiDvd
+
 private theorem product_le_power_of_card {F : Finset ℕ} {B k : ℕ}
     (hB : 0 < B) (hSize : F.card ≤ k) (hCap : ∀ p ∈ F, p ≤ B) :
     (∏ p ∈ F, p) ≤ B ^ k := calc
@@ -136,7 +152,7 @@ private theorem product_le_power_of_card {F : Finset ℕ} {B k : ℕ}
 
 /-- The mixed composite index needs more than two large eleven factors, and
 any composite index needs more than one. -/
-theorem core45_six_large_eleven_composite_cases {n b : ℕ}
+theorem core45_eleven_composite_cases_of_small_card_le_fourteen {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -147,12 +163,13 @@ theorem core45_six_large_eleven_composite_cases {n b : ℕ}
     let e := n.factorization 11
     let Y := (1 + 11 ^ e) / 122
     let E := G.filter (fun p => p ∣ Y)
-    T.card ≤ 20 → G.card = 6 → E.card ≤ 2 →
-      e / 2 ≠ 191 * 193 ∧ (E.card = 1 → (e / 2).Prime) := by
-  intro P T G e Y E hCount hG hE
+    (T.filter (fun p => p ≤ 10 ^ 45)).card ≤ 14 →
+    ((e / 2).Prime ∨ e / 2 = 191 ^ 2 ∨ e / 2 = 191 * 193 ∨ e / 2 = 193 ^ 2) →
+      (e / 2 = 191 * 193 → 3 ≤ E.card) ∧ (E.card = 1 → (e / 2).Prime) := by
+  intro P T G e Y E hSize htCases
   let S := T.filter (fun p => p ≤ 10 ^ 45)
   let Z := S.filter (fun p => p ∣ Y)
-  have hZCard : Z.card ≤ 14 := (Finset.card_filter_le _ _).trans (small_card_le_fourteen hCount hG)
+  have hZCard : Z.card ≤ 14 := (Finset.card_filter_le _ _).trans hSize
   have hZCap (p : ℕ) (hp : p ∈ Z) : p ≤ 10 ^ 45 :=
     (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).2
   have hZProd : (∏ p ∈ Z, p) ≤ 10 ^ 630 := calc
@@ -176,7 +193,7 @@ theorem core45_six_large_eleven_composite_cases {n b : ℕ}
   have hYProd : (∏ p ∈ Z, p) * (∏ p ∈ E, p) = Y := by
     rw [← Finset.prod_union hDisj, hUnion]
     exact prime_divisor_filter_product_eq (fun p hp => (hP p (Finset.mem_sdiff.mp hp).1).1) hYDiv
-  have rejectCap (heLarge : 2000 ≤ e) (hECap : ∀ p ∈ E, p ≤ 10 ^ 405) : False := by
+  have rejectCap (hE : E.card ≤ 2) (heLarge : 2000 ≤ e) (hECap : ∀ p ∈ E, p ≤ 10 ^ 405) : False := by
     have hEProd : (∏ p ∈ E, p) ≤ 10 ^ 810 := calc
       _ ≤ ((10 : ℕ) ^ 405) ^ 2 := product_le_power_of_card (by decide) hE hECap
       _ = _ := (pow_mul (10 : ℕ) 405 2).symm
@@ -190,11 +207,13 @@ theorem core45_six_large_eleven_composite_cases {n b : ℕ}
   have hSupplier {i : ℕ} (hi : i = 191 ∨ i = 193) (hiDiv : i ∣ e / 2) :
       ∃ p ∈ E, p ∣ (1 + 11 ^ (2 * i)) / 122 ∧ p ≤ 10 ^ 405 := by
     obtain ⟨p, hpE, hpDiv⟩ :=
-      core45_short_eleven_seed_has_large_support_at_six_large h hS hm4 he4 hb hCore hCount hG hi hiDiv
+      core45_short_eleven_seed_has_large_support_of_small_card_le_fourteen h hS hm4 he4 hb hCore hSize hi hiDiv
     have hpCap := Nat.le_of_dvd (Nat.zero_lt_of_lt (short_eleven_seed_bounds hi).1) hpDiv
     exact ⟨p, hpE, hpDiv, hpCap.trans (short_eleven_seed_bounds hi).2.le⟩
-  have hNotMixed : e / 2 ≠ 191 * 193 := by
+  have hMixedCount : e / 2 = 191 * 193 → 3 ≤ E.card := by
     intro ht
+    by_contra! hFew
+    have hE : E.card ≤ 2 := by omega
     obtain ⟨p, hpE, hpDiv, hpCap⟩ := hSupplier (Or.inl rfl : 191 = 191 ∨ 191 = 193) (by rw [ht]; decide)
     obtain ⟨q, hqE, hqDiv, hqCap⟩ := hSupplier (Or.inr rfl : 193 = 191 ∨ 193 = 193) (by rw [ht]; decide)
     have hNe : p ≠ q := by
@@ -212,18 +231,15 @@ theorem core45_six_large_eleven_composite_cases {n b : ℕ}
     have hPairCard : ({p, q} : Finset ℕ).card = 2 := by simp [hNe]
     have hPair : E = {p, q} := (Finset.eq_of_subset_of_card_le hPairSubset (hE.trans hPairCard.ge)).symm
     have heLarge : 2000 ≤ e := by omega
-    apply rejectCap heLarge
+    apply rejectCap hE heLarge
     intro z hz
     rw [hPair] at hz
     simp only [Finset.mem_insert, Finset.mem_singleton] at hz
     rcases hz with rfl | rfl
     · exact hpCap
     · exact hqCap
-  refine ⟨hNotMixed, ?_⟩
+  refine ⟨hMixedCount, ?_⟩
   intro hOne
-  have heHi := (core45_six_large_at_twenty_bounds h hS hm4 he4 hb hCore hCount hG).2.2
-  obtain ⟨_, htCases⟩ := core45_eleven_half_cases_of_lt_122779 h hS hm4 he4 hb hCore (by omega)
-  change (e / 2).Prime ∨ e / 2 = 191 ^ 2 ∨ e / 2 = 191 * 193 ∨ e / 2 = 193 ^ 2 at htCases
   have rejectSquare {i : ℕ} (hi : i = 191 ∨ i = 193) (ht : e / 2 = i ^ 2) : False := by
     have heLarge : 2000 ≤ e := by
       rcases hi with rfl | rfl <;> omega
@@ -231,16 +247,43 @@ theorem core45_six_large_eleven_composite_cases {n b : ℕ}
     obtain ⟨p, hpE, _, hpCap⟩ := hSupplier hi hiDiv
     have hSingleton : E = {p} := (Finset.eq_of_subset_of_card_le (Finset.singleton_subset_iff.mpr hpE)
       (by simp [hOne])).symm
-    apply rejectCap heLarge
+    apply rejectCap (by omega) heLarge
     intro q hq
     rw [hSingleton, Finset.mem_singleton] at hq
     exact hq ▸ hpCap
   rcases htCases with ht | ht | ht | ht
   · exact ht
   · exact (rejectSquare (Or.inl rfl) ht).elim
-  · exact (hNotMixed ht).elim
+  · have hThree := hMixedCount ht
+    omega
   · exact (rejectSquare (Or.inr rfl) ht).elim
 
+theorem core45_six_large_eleven_composite_cases {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let e := n.factorization 11
+    let Y := (1 + 11 ^ e) / 122
+    let E := G.filter (fun p => p ∣ Y)
+    T.card ≤ 20 → G.card = 6 → E.card ≤ 2 →
+      e / 2 ≠ 191 * 193 ∧ (E.card = 1 → (e / 2).Prime) := by
+  intro P T G e Y E hCount hG hE
+  have heHi := (core45_six_large_at_twenty_bounds h hS hm4 he4 hb hCore hCount hG).2.2
+  change e ≤ 86038 at heHi
+  have heCut : e < 122779 := by omega
+  obtain ⟨_, htCases⟩ := core45_eleven_half_cases_of_lt_122779 h hS hm4 he4 hb hCore heCut
+  obtain ⟨hMixed, hPrime⟩ := core45_eleven_composite_cases_of_small_card_le_fourteen h hS hm4 he4 hb hCore
+    (small_card_le_fourteen hCount hG) htCases
+  refine ⟨fun ht => ?_, hPrime⟩
+  have hThree : 3 ≤ E.card := hMixed ht
+  omega
+
+#print axioms core45_short_eleven_seed_has_large_support_of_small_card_le_fourteen
+#print axioms core45_eleven_composite_cases_of_small_card_le_fourteen
 #print axioms core45_short_eleven_seed_has_large_support_at_six_large
 #print axioms core45_six_large_eleven_composite_cases
 
