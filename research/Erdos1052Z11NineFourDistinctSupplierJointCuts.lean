@@ -38,8 +38,8 @@ set_option maxHeartbeats 18000000
 set_option exponentiation.threshold 3000
 
 /-- The joint ordinary cofactor budget of the eleven leaves and the opposite
-Sophie pairs sharpens both valuation bounds for distinct binary suppliers. -/
-theorem core45_nine_four_distinct_supplier_joint_cuts {n b : ℕ}
+Sophie pairs controls the eleven power for distinct binary suppliers. -/
+theorem core45_nine_four_distinct_supplier_joint_power {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ a, a.Prime ∧ a ≠ 2 ∧ a ^ 2 ∣ n ↔ a = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -57,7 +57,7 @@ theorem core45_nine_four_distinct_supplier_joint_cuts {n b : ℕ}
     let C (a : ℕ) := G.filter (fun q => q ∣ a + 1)
     T.card ≤ 20 → G.card = 9 → E.card = 1 → N.card = 4 →
       (∀ a ∈ B, (C a).card ≤ 1) →
-      23870 ≤ m ∧ e ≤ 95390 ∧ ((∀ c ∈ closePrimes, ¬ c ∣ n) → e ≤ 91578) := by
+      (11 : ℕ) ^ e < (244 * 320 * 10 ^ 508) ^ 2 * 2 ^ (3 * (m / 2) - 771) * 11 ^ 1982 := by
   intro P T G m e X Y B E N C hCount hNine hOne hFourN hSingle
   let w (a : ℕ) := padicValNat 2 (a + 1)
   obtain ⟨hmLo,hFourB,r,s,t,v,p,q,hN,hrs,hrt,hrv,hst,hsv,htv,hrY,hsY,hYG,hpB,hqB,
@@ -264,14 +264,43 @@ theorem core45_nine_four_distinct_supplier_joint_cuts {n b : ℕ}
   rw [hNine, hFourN, hN, Finset.sum_insert hrNot, Finset.sum_insert hsNot, Finset.sum_pair htv]
     at hSplit
   have hmEq : m = 2 * u := by dsimp only [u]; omega
-  have heLo : 13094 ≤ e :=
-    core45_nine_single_eleven_exp_ge_13094 h hS hm4 he4 hb hCore hCount hNine hOne
   have hBudgetT : w r + w s + w t ≤ m - 385 := by omega
   have hBudgetV : w r + w s + w v ≤ m - 385 := by omega
   have hePower : (11 : ℕ) ^ e < (244 * 320 * 10 ^ 508) ^ 2 * 2 ^ (3 * u - 771) * 11 ^ 1982 := by
     rcases hLarge with hT | hV
     · exact nine_four_distinct_joint_eleven_power_lt hmEq huOdd huLo hBudgetT hPCap rfl hHPos hT hPower
     · exact nine_four_distinct_joint_eleven_power_lt hmEq huOdd huLo hBudgetV hQCap rfl hHPos hV hPower
+  exact hePower
+
+/-- The joint power inequality gives the common and far valuation bounds. -/
+theorem core45_nine_four_distinct_supplier_joint_cuts {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ a, a.Prime ∧ a ≠ 2 ∧ a ^ 2 ∣ n ↔ a = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun a => ¬ a ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun a => 10 ^ 45 < a)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let X := (2 ^ m + 1) / 5
+    let Y := (1 + 11 ^ e) / 122
+    let B := G.filter (fun a => a ∣ X)
+    let E := G.filter (fun a => a ∣ Y)
+    let N := G.filter (fun a => ¬ a ∣ 2 ^ m + 1 ∧ ¬ a ∣ 1 + 11 ^ e)
+    let C (a : ℕ) := G.filter (fun q => q ∣ a + 1)
+    T.card ≤ 20 → G.card = 9 → E.card = 1 → N.card = 4 →
+      (∀ a ∈ B, (C a).card ≤ 1) →
+      23870 ≤ m ∧ e ≤ 95390 ∧ ((∀ c ∈ closePrimes, ¬ c ∣ n) → e ≤ 91578) := by
+  intro P T G m e X Y B E N C hCount hNine hOne hFourN hSingle
+  let u := m / 2
+  change m % 4 = 2 at hm4
+  have hmEq : m = 2 * u := by dsimp only [u]; omega
+  have huOdd : Odd u := Nat.odd_iff.mpr (by dsimp only [u]; omega)
+  have heLo : 13094 ≤ e :=
+    core45_nine_single_eleven_exp_ge_13094 h hS hm4 he4 hb hCore hCount hNine hOne
+  have hePower := core45_nine_four_distinct_supplier_joint_power h hS hm4 he4 hb hCore
+    hCount hNine hOne hFourN hSingle
   obtain ⟨hmFloor,heCommon,heFar⟩ := nine_four_distinct_joint_valuation_cuts hmEq huOdd he4 heLo hePower
   have hmCaps := core45_nine_ten_large_binary_le_at_twenty h hS hm4 he4 hb hCore hCount hNine.ge
   change m ≤ (if G.card = 9 then 213670 else 394346) ∧
@@ -279,6 +308,7 @@ theorem core45_nine_four_distinct_supplier_joint_cuts {n b : ℕ}
   rw [if_pos hNine, if_pos hNine] at hmCaps
   exact ⟨hmFloor,heCommon hmCaps.1,fun hFar => heFar (hmCaps.2 hFar)⟩
 
+#print axioms core45_nine_four_distinct_supplier_joint_power
 #print axioms core45_nine_four_distinct_supplier_joint_cuts
 
 end OMA.Erdos1052Z11NineFourDistinctSupplierJointCuts
