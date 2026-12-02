@@ -83,9 +83,9 @@ private theorem successor_size_bounds {j d r : ℕ} (hParity : j % 2 = 0)
       exact (by decide +kernel : ¬ 2 * 11 ^ 5 * (58922351164924629223 : ℕ) ^ 2 * 907039141 ^ 0 ≤
         10 ^ 45 + 1) (lower h hTwo.ge (Nat.zero_le _))
 
-/-- The least exterior beyond the prefix, when it divides the eleven seed,
-has a successor using only unused factors of the core and prefix. -/
-theorem far_last_small_eleven_successor {n b q : ℕ} {V : Finset ℕ}
+/-- The last small exterior with binary successor weight one can only use
+unused prime factors from its core and earlier exteriors. -/
+theorem far_last_small_successor_of_weight_one {n b q : ℕ} {V : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -94,14 +94,14 @@ theorem far_last_small_eleven_successor {n b q : ℕ} {V : Finset ℕ}
     let C := coreWith2179742219647188991 b
     let T := P \ C
     V ⊆ T → (∀ d ∈ V, 58922351164924629223 ≤ d) → q ∈ T \ V →
-    (∀ d ∈ T \ V, q ≤ d) → q ≤ 10 ^ 45 → q ∣ 1 + 11 ^ n.factorization 11 →
+    (∀ d ∈ T \ V, q ≤ d) → q ≤ 10 ^ 45 → padicValNat 2 (q + 1) = 1 →
       ∃ (j : ℕ) (D R : Finset ℕ), j ≤ 42 ∧ j % 2 = 0 ∧ D ⊆ V ∧ R ⊆ free b ∧
         D.card ≤ 2 ∧
         (D.card = 1 → R.card ≤ 2 ∧ j ≤ 22 ∧ (0 < R.card → j ≤ 14) ∧ (R.card = 2 → j ≤ 6)) ∧
         (D.card = 2 → R = ∅ ∧ j ≤ 4) ∧
         (∀ d ∈ D ∪ R, ∀ r ∈ C ∪ V, ¬ d ∣ r + 1) ∧
         q + 1 = 2 * 11 ^ j * (∏ d ∈ D, d) * (∏ d ∈ R, d) := by
-  intro P C T hVT hFloorV hqT hqMin hqHi hqSeed
+  intro P C T hVT hFloorV hqT hqMin hqHi hWeight
   classical
   obtain ⟨hP,hBalance,hCP⟩ := balance_of_n_with_core h hS hb hCore
   change C ⊆ P at hCP
@@ -143,8 +143,6 @@ theorem far_last_small_eleven_successor {n b q : ℕ} {V : Finset ℕ}
     hqP (by have := hqPrime.two_le; omega : q + 1 < 2 * q)
   obtain ⟨a,j,ha,F,hF,hEq⟩ :=
     successor_shape_for_core hP hBalance hm4 he4 hCV hAFree hNo11A hCoverAll hqP hqOut hFactors
-  have hWeight := binary_weight_of_even_seed hqPrime (hP q hqP).2
-    (by omega : n.factorization 11 % 2 = 0) (by simpa only [Nat.add_comm] using hqSeed)
   have hDv : (2 : ℕ) ^ a ∣ q + 1 := by
     rw [hEq]
     exact (dvd_mul_right (2 ^ a) (11 ^ j)).trans (dvd_mul_right _ _)
@@ -188,6 +186,33 @@ theorem far_last_small_eleven_successor {n b q : ℕ} {V : Finset ℕ}
   exact ⟨j,D,R,hj,hjEven,hDV,hRF,hD,hK1,
     fun hd => ⟨Finset.card_eq_zero.mp (hK2 hd).1,(hK2 hd).2⟩,hUnused,hEq⟩
 
+/-- The least exterior beyond the prefix, when it divides the eleven seed,
+has a successor using only unused factors of the core and prefix. -/
+theorem far_last_small_eleven_successor {n b q : ℕ} {V : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    V ⊆ T → (∀ d ∈ V, 58922351164924629223 ≤ d) → q ∈ T \ V →
+    (∀ d ∈ T \ V, q ≤ d) → q ≤ 10 ^ 45 → q ∣ 1 + 11 ^ n.factorization 11 →
+      ∃ (j : ℕ) (D R : Finset ℕ), j ≤ 42 ∧ j % 2 = 0 ∧ D ⊆ V ∧ R ⊆ free b ∧
+        D.card ≤ 2 ∧
+        (D.card = 1 → R.card ≤ 2 ∧ j ≤ 22 ∧ (0 < R.card → j ≤ 14) ∧ (R.card = 2 → j ≤ 6)) ∧
+        (D.card = 2 → R = ∅ ∧ j ≤ 4) ∧
+        (∀ d ∈ D ∪ R, ∀ r ∈ C ∪ V, ¬ d ∣ r + 1) ∧
+        q + 1 = 2 * 11 ^ j * (∏ d ∈ D, d) * (∏ d ∈ R, d) := by
+  intro P C T hVT hFloorV hqT hqMin hqHi hqSeed
+  have hqP : q ∈ P := (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp hqT).1).1
+  have hqErase := Finset.mem_of_mem_filter _ hqP
+  have hqFacts := Finset.mem_erase.mp hqErase
+  have hWeight := binary_weight_of_even_seed (Nat.prime_of_mem_primeFactors hqFacts.2) hqFacts.1
+    (by omega : n.factorization 11 % 2 = 0) (by simpa only [Nat.add_comm] using hqSeed)
+  exact far_last_small_successor_of_weight_one h hS hm4 he4 hb hCore hVT hFloorV hqT hqMin hqHi hWeight
+
+#print axioms far_last_small_successor_of_weight_one
 #print axioms far_last_small_eleven_successor
 
 end OMA.Erdos1052Z11FarLastSmallElevenSuccessor
