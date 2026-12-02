@@ -1,0 +1,1280 @@
+import Erdos1052Z11PackedProductTerminalPages
+
+namespace OMA.Erdos1052Z11ProductTerminalRows6122
+
+open OMA.Erdos1052Z11ProductTerminalChecks (ProductTerminalWeightRow checkProductTerminalRow)
+
+open OMA.Erdos1052Z11PackedProductTerminalPages
+
+set_option maxRecDepth 12000
+set_option maxHeartbeats 12000000
+set_option exponentiation.threshold 12000
+
+def packedK1J0W4067 : PackedProductTerminalPage :=
+  ⟨4067, 36, 3, 0xea50c7b04fb00030ea500f70ea50c7a04fa00030ea500f70ea60c7a04fa00030ea600f70ea60c7b04f900030ea600f60ea70c7b04f900030ea700f60ea80c7a04f800030ea800f60ea80c7b04f900030ea800f50ea90c7b04f900030ea900f50ea90c7a04f800030ea900f50eaa0c7904f600030eaa00f50eaa0c7a04f700030eaa00f40eab0c7a04f700030eab00f40eac0c7a04f700030eac00f40eac0c7c04f800030eac00f30ead0c7b04f700030ead00f30ead0c7b04f600030ead00f30eae0c7904f400030eae00f30eaf0c7b04f500030eaf00f20eaf0c7b04f500030eaf00f20eaf0c7b04f500030eaf00f20eb00c7b04f500030eb000f10eb10c7b04f500030eb100f10eb20c7a04f300030eb200f10eb20c7a04f300030eb200f10eb30c7a04f300030eb300f00eb40c7a04f300030eb400f00eb40c7a04f300030eb400f00eb40c7b04f300030eb400ef0eb50c7b04f300030eb500ef0eb50c7b04f200030eb500ef0eb60c7a04f100030eb600ef0eb70c7b04f100030eb700ee0eb70c7b04f100030eb700ee0eb80c7b04f100030eb800ee0eb80c7c04f200030eb800ed0eb90c7b04f100030eb900ed⟩
+
+theorem packedK1J0W4067_checked : checkPackedProductPage 6122 1 0 packedK1J0W4067 = true := by
+  decide +kernel
+
+private theorem packedK1J0W4067_covered {w : ℕ} (hwLo : 4067 ≤ w) (hwHi : w < 4103) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 1 0 row = true := by
+  exact packed_product_page_covers_weight packedK1J0W4067_checked hwLo hwHi
+
+def packedK1J0W4103 : PackedProductTerminalPage :=
+  ⟨4103, 36, 3, 0xe900c7a050500030e9001020e900c7b050400030e9001010e910c7b050400030e9101010e910c7a050300030e9101010e920c7b050400030e9201000e930c7b050300030e9301000e940c7b050300030e9401000e940c7b050300030e9401000e940c7b050300030e9400ff0e950c7b050300030e9500ff0e960c7a050100030e9600ff0e960c7b050200030e9600fe0e970c7b050200030e9700fe0e970c7b050100030e9700fe0e980c7a050000030e9800fe0e980c7b050100030e9800fd0e990c7b050100030e9900fd0e990c7a050000030e9900fd0e9a0c7c050100030e9a00fc0e9b0c7b050000030e9b00fc0e9b0c7a04ff00030e9b00fc0e9c0c7a04fe00030e9c00fc0e9d0c7b04ff00030e9d00fb0e9d0c7b04fe00030e9d00fb0e9d0c7a04fe00030e9d00fb0e9e0c7b04ff00030e9e00fa0e9f0c7b04fe00030e9f00fa0ea00c7a04fd00030ea000fa0ea00c7a04fc00030ea000fa0ea10c7b04fc00030ea100f90ea10c7b04fc00030ea100f90ea20c7a04fc00030ea200f90ea20c7b04fc00030ea200f80ea30c7b04fc00030ea300f80ea30c7b04fb00030ea300f80ea40c7b04fb00030ea400f7⟩
+
+theorem packedK1J0W4103_checked : checkPackedProductPage 6122 1 0 packedK1J0W4103 = true := by
+  decide +kernel
+
+private theorem packedK1J0W4103_covered {w : ℕ} (hwLo : 4103 ≤ w) (hwHi : w < 4139) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 1 0 row = true := by
+  exact packed_product_page_covers_weight packedK1J0W4103_checked hwLo hwHi
+
+def packedK1J0W4139 : PackedProductTerminalPage :=
+  ⟨4139, 36, 3, 0xe7b0c7b050f00030e7b010c0e7b0c7a050e00030e7b010c0e7d0c7b050f00030e7d010b0e7d0c7b050f00030e7d010b0e7d0c7b050e00030e7d010b0e7e0c7a050d00030e7e010b0e7f0c7b050e00030e7f010a0e7f0c7b050e00030e7f010a0e7f0c79050b00030e7f010a0e800c7b050c00030e8001090e810c7b050c00030e8101090e810c7a050c00030e8101090e820c7a050c00030e8201090e820c7b050b00030e8201080e840c7a050a00030e8401080e840c7a050a00030e8401080e840c7b050b00030e8401070e860c7b050a00030e8601070e860c7a050a00030e8601070e870c7a050900030e8701070e870c7b050a00030e8701060e870c7b050a00030e8701060e870c7a050900030e8701060e880c7b050900030e8801050e890c7b050800030e8901050e890c7b050800030e8901050e8a0c79050500030e8a01050e8a0c7a050600030e8a01040e8b0c7a050600030e8b01040e8c0c7a050600030e8c01040e8c0c7b050700030e8c01030e8d0c7b050600030e8d01030e8d0c7a050600030e8d01030e8e0c7b050600030e8e01020e8f0c7b050600030e8f01020e900c7a050500030e900102⟩
+
+theorem packedK1J0W4139_checked : checkPackedProductPage 6122 1 0 packedK1J0W4139 = true := by
+  decide +kernel
+
+private theorem packedK1J0W4139_covered {w : ℕ} (hwLo : 4139 ≤ w) (hwHi : w < 4175) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 1 0 row = true := by
+  exact packed_product_page_covers_weight packedK1J0W4139_checked hwLo hwHi
+
+def packedK1J0W4175 : PackedProductTerminalPage :=
+  ⟨4175, 21, 3, 0xe6f0c7b051600030e6f01120e6f0c7a051500030e6f01120e700c7a051500030e7001120e700c7b051500030e7001110e710c7a051400030e7101110e720c7a051400030e7201110e720c7b051400030e7201100e730c7b051400030e7301100e740c7b051300030e7401100e740c7c051400030e74010f0e750c7b051300030e75010f0e760c7b051200030e76010f0e760c7a051100030e76010f0e770c7b051200030e77010e0e770c7b051100030e77010e0e780c7a051000030e78010e0e780c7b051100030e78010d0e780c7b051100030e78010d0e790c7b051100030e79010d0e7a0c7b051000030e7a010d0e7b0c7b051000030e7b010c⟩
+
+theorem packedK1J0W4175_checked : checkPackedProductPage 6122 1 0 packedK1J0W4175 = true := by
+  decide +kernel
+
+private theorem packedK1J0W4175_covered {w : ℕ} (hwLo : 4175 ≤ w) (hwHi : w < 4196) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 1 0 row = true := by
+  exact packed_product_page_covers_weight packedK1J0W4175_checked hwLo hwHi
+
+theorem product_rows_k1_j0_covered6122 {w : ℕ} (hwLo : 4067 ≤ w) (hwHi : w < 4196) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 1 0 row = true := by
+  by_cases hBefore4103 : w < 4103
+  · exact packedK1J0W4067_covered hwLo hBefore4103
+  by_cases hBefore4139 : w < 4139
+  · exact packedK1J0W4103_covered (Nat.le_of_not_gt hBefore4103) hBefore4139
+  by_cases hBefore4175 : w < 4175
+  · exact packedK1J0W4139_covered (Nat.le_of_not_gt hBefore4139) hBefore4175
+  exact packedK1J0W4175_covered (Nat.le_of_not_gt hBefore4175) hwHi
+
+def packedK2J0W4196 : PackedProductTerminalPage :=
+  ⟨4196, 36, 3, 0xe5b0bf704c800030e5b011c0e5b0bf704c800030e5b011c0e5b0bf704c700030e5b011c0e5c0bf704c700030e5c011c0e5c0bf704c700030e5c011b0e5e0bf704c600030e5e011b0e5e0bf604c500030e5e011b0e5e0bf704c600030e5e011a0e5f0bf704c600030e5f011a0e5f0bf604c500030e5f011a0e600bf604c500030e60011a0e600bf704c500030e6001190e610bf704c400030e6101190e620bf604c400030e6201190e620bf804c500030e6201180e620bf704c400030e6201180e630bf704c300030e6301180e640bf604c300030e6401180e640bf704c300030e6401170e650bf704c200030e6501170e650bf604c200030e6501170e660bf704c200030e6601160e670bf704c200030e6701160e670bf604c000030e6701160e690bf604c000030e6901160e690bf704c000030e6901150e690bf604c000030e6901150e6a0bf604c000030e6a01150e6a0bf704c000030e6a01140e6b0bf704bf00030e6b01140e6c0bf704bf00030e6c01140e6c0bf604be00030e6c01140e6c0bf704bf00030e6c01130e6d0bf604be00030e6d01130e6d0bf604be00030e6d01130e6e0bf804bf00030e6e0112⟩
+
+theorem packedK2J0W4196_checked : checkPackedProductPage 6122 2 0 packedK2J0W4196 = true := by
+  decide +kernel
+
+private theorem packedK2J0W4196_covered {w : ℕ} (hwLo : 4196 ≤ w) (hwHi : w < 4232) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 2 0 row = true := by
+  exact packed_product_page_covers_weight packedK2J0W4196_checked hwLo hwHi
+
+def packedK2J0W4232 : PackedProductTerminalPage :=
+  ⟨4232, 36, 3, 0xe460bf704d200030e4601270e460bf704d200030e4601270e460bf704d200030e4601260e470bf704d200030e4701260e470bf604d100030e4701260e480bf704d100030e4801250e490bf704d100030e4901250e490bf604cf00030e4901250e4a0bf604cf00030e4a01250e4a0bf704d000030e4a01240e4b0bf704d000030e4b01240e4b0bf604cf00030e4b01240e4c0bf704cf00030e4c01230e4d0bf704cf00030e4d01230e4d0bf604ce00030e4d01230e4f0bf604cd00030e4f01230e4f0bf704ce00030e4f01220e4f0bf604cd00030e4f01220e500bf604cd00030e5001220e500bf704cd00030e5001210e510bf704cd00030e5101210e520bf504ca00030e5201210e530bf504ca00030e5301210e530bf704cb00030e5301200e530bf704cb00030e5301200e530bf704cb00030e5301200e540bf804cc00030e54011f0e550bf704ca00030e55011f0e550bf704ca00030e55011f0e560bf604c900030e56011f0e570bf704c900030e57011e0e570bf704c900030e57011e0e580bf604c900030e58011e0e580bf704c900030e58011d0e590bf704c900030e59011d0e5a0bf604c700030e5a011d⟩
+
+theorem packedK2J0W4232_checked : checkPackedProductPage 6122 2 0 packedK2J0W4232 = true := by
+  decide +kernel
+
+private theorem packedK2J0W4232_covered {w : ℕ} (hwLo : 4232 ≤ w) (hwHi : w < 4268) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 2 0 row = true := by
+  exact packed_product_page_covers_weight packedK2J0W4232_checked hwLo hwHi
+
+def packedK2J0W4268 : PackedProductTerminalPage :=
+  ⟨4268, 36, 3, 0xe300bf704dd00030e3001310e310bf704dc00030e3101310e310bf604dc00030e3101310e320bf704dc00030e3201300e320bf704dc00030e3201300e330bf704db00030e3301300e340bf604da00030e3401300e340bf704db00030e34012f0e350bf704da00030e35012f0e350bf604d900030e35012f0e360bf704da00030e36012e0e380bf704d900030e38012e0e380bf604d800030e38012e0e380bf604d800030e38012e0e390bf704d900030e39012d0e390bf704d900030e39012d0e3a0bf604d800030e3a012d0e3a0bf704d800030e3a012c0e3b0bf704d800030e3b012c0e3b0bf704d700030e3b012c0e3c0bf604d700030e3c012c0e3c0bf704d700030e3c012b0e3d0bf704d700030e3d012b0e3e0bf604d600030e3e012b0e3e0bf704d600030e3e012a0e3f0bf704d600030e3f012a0e3f0bf604d500030e3f012a0e400bf604d500030e40012a0e410bf704d400030e4101290e410bf704d400030e4101290e420bf704d400030e4201290e420bf704d400030e4201280e430bf704d400030e4301280e430bf704d300030e4301280e450bf704d300030e4501270e450bf704d200030e450127⟩
+
+theorem packedK2J0W4268_checked : checkPackedProductPage 6122 2 0 packedK2J0W4268 = true := by
+  decide +kernel
+
+private theorem packedK2J0W4268_covered {w : ℕ} (hwLo : 4268 ≤ w) (hwHi : w < 4304) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 2 0 row = true := by
+  exact packed_product_page_covers_weight packedK2J0W4268_checked hwLo hwHi
+
+def packedK2J0W4304 : PackedProductTerminalPage :=
+  ⟨4304, 17, 3, 0xe260bf704e200030e2601360e270bf704e100030e2701360e280bf604e100030e2801360e2a0bf604de00030e2a01350e2b0bf604de00030e2b01350e2b0bf504de00030e2b01350e2b0bf704df00030e2b01340e2c0bf604de00030e2c01340e2c0bf604de00030e2c01340e2c0bf604de00030e2c01340e2c0bf704df00030e2c01330e2d0bf704df00030e2d01330e2e0bf604dd00030e2e01330e2e0bf704de00030e2e01320e2f0bf704de00030e2f01320e2f0bf704dd00030e2f01320e300bf704dd00030e300132⟩
+
+theorem packedK2J0W4304_checked : checkPackedProductPage 6122 2 0 packedK2J0W4304 = true := by
+  decide +kernel
+
+private theorem packedK2J0W4304_covered {w : ℕ} (hwLo : 4304 ≤ w) (hwHi : w < 4321) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 2 0 row = true := by
+  exact packed_product_page_covers_weight packedK2J0W4304_checked hwLo hwHi
+
+theorem product_rows_k2_j0_covered6122 {w : ℕ} (hwLo : 4196 ≤ w) (hwHi : w < 4321) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 2 0 row = true := by
+  by_cases hBefore4232 : w < 4232
+  · exact packedK2J0W4196_covered hwLo hBefore4232
+  by_cases hBefore4268 : w < 4268
+  · exact packedK2J0W4232_covered (Nat.le_of_not_gt hBefore4232) hBefore4268
+  by_cases hBefore4304 : w < 4304
+  · exact packedK2J0W4268_covered (Nat.le_of_not_gt hBefore4268) hBefore4304
+  exact packedK2J0W4304_covered (Nat.le_of_not_gt hBefore4304) hwHi
+
+def packedK2J1W4196 : PackedProductTerminalPage :=
+  ⟨4196, 36, 3, 0xe5b0c3b04f500030e5b011c0e5b0c3b04f500030e5b011c0e5b0c3a04f400030e5b011c0e5c0c3a04f400030e5c011c0e5c0c3b04f400030e5c011b0e5e0c3a04f300030e5e011b0e5e0c3a04f200030e5e011b0e5e0c3b04f300030e5e011a0e5f0c3b04f300030e5f011a0e5f0c3a04f200030e5f011a0e600c3a04f200030e60011a0e600c3b04f200030e6001190e610c3a04f100030e6101190e620c3a04f100030e6201190e620c3b04f200030e6201180e620c3a04f100030e6201180e630c3a04f000030e6301180e640c3a04f000030e6401180e640c3b04f000030e6401170e650c3a04ef00030e6501170e650c3a04ef00030e6501170e660c3a04ef00030e6601160e670c3a04ef00030e6701160e670c3a04ed00030e6701160e690c3904ed00030e6901160e690c3a04ed00030e6901150e690c3a04ed00030e6901150e6a0c3a04ed00030e6a01150e6a0c3b04ed00030e6a01140e6b0c3a04ec00030e6b01140e6c0c3a04ec00030e6c01140e6c0c3904eb00030e6c01140e6c0c3b04ec00030e6c01130e6d0c3a04eb00030e6d01130e6d0c3a04eb00030e6d01130e6e0c3b04ec00030e6e0112⟩
+
+theorem packedK2J1W4196_checked : checkPackedProductPage 6122 2 1 packedK2J1W4196 = true := by
+  decide +kernel
+
+private theorem packedK2J1W4196_covered {w : ℕ} (hwLo : 4196 ≤ w) (hwHi : w < 4232) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 2 1 row = true := by
+  exact packed_product_page_covers_weight packedK2J1W4196_checked hwLo hwHi
+
+def packedK2J1W4232 : PackedProductTerminalPage :=
+  ⟨4232, 36, 3, 0xe460c3a04ff00030e4601270e460c3a04ff00030e4601270e460c3b04ff00030e4601260e470c3b04ff00030e4701260e470c3a04fe00030e4701260e480c3a04fe00030e4801250e490c3a04fe00030e4901250e490c3a04fc00030e4901250e4a0c3904fc00030e4a01250e4a0c3b04fd00030e4a01240e4b0c3b04fd00030e4b01240e4b0c3a04fc00030e4b01240e4c0c3b04fc00030e4c01230e4d0c3b04fc00030e4d01230e4d0c3a04fb00030e4d01230e4f0c3904fa00030e4f01230e4f0c3b04fb00030e4f01220e4f0c3a04fa00030e4f01220e500c3a04fa00030e5001220e500c3b04fa00030e5001210e510c3b04fa00030e5101210e520c3904f700030e5201210e530c3904f700030e5301210e530c3a04f800030e5301200e530c3a04f800030e5301200e530c3a04f800030e5301200e540c3b04f900030e54011f0e550c3a04f700030e55011f0e550c3a04f700030e55011f0e560c3904f600030e56011f0e570c3a04f600030e57011e0e570c3a04f600030e57011e0e580c3a04f600030e58011e0e580c3b04f600030e58011d0e590c3b04f600030e59011d0e5a0c3904f400030e5a011d⟩
+
+theorem packedK2J1W4232_checked : checkPackedProductPage 6122 2 1 packedK2J1W4232 = true := by
+  decide +kernel
+
+private theorem packedK2J1W4232_covered {w : ℕ} (hwLo : 4232 ≤ w) (hwHi : w < 4268) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 2 1 row = true := by
+  exact packed_product_page_covers_weight packedK2J1W4232_checked hwLo hwHi
+
+def packedK2J1W4268 : PackedProductTerminalPage :=
+  ⟨4268, 36, 3, 0xe300c3a050a00030e3001310e310c39050900030e3101310e310c39050900030e3101310e320c3a050900030e3201300e320c3a050900030e3201300e330c3a050800030e3301300e340c39050700030e3401300e340c3b050800030e34012f0e350c3a050700030e35012f0e350c3a050600030e35012f0e360c3b050700030e36012e0e380c3a050600030e38012e0e380c3a050500030e38012e0e380c39050500030e38012e0e390c3b050600030e39012d0e390c3b050600030e39012d0e3a0c3a050500030e3a012d0e3a0c3b050500030e3a012c0e3b0c3b050500030e3b012c0e3b0c3a050400030e3b012c0e3c0c3a050400030e3c012c0e3c0c3b050400030e3c012b0e3d0c3a050400030e3d012b0e3e0c3a050300030e3e012b0e3e0c3b050300030e3e012a0e3f0c3b050300030e3f012a0e3f0c3a050200030e3f012a0e400c3a050200030e40012a0e410c3a050100030e4101290e410c3a050100030e4101290e420c3a050100030e4201290e420c3b050100030e4201280e430c3b050100030e4301280e430c3a050000030e4301280e450c3b050000030e4501270e450c3a04ff00030e450127⟩
+
+theorem packedK2J1W4268_checked : checkPackedProductPage 6122 2 1 packedK2J1W4268 = true := by
+  decide +kernel
+
+private theorem packedK2J1W4268_covered {w : ℕ} (hwLo : 4268 ≤ w) (hwHi : w < 4304) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 2 1 row = true := by
+  exact packed_product_page_covers_weight packedK2J1W4268_checked hwLo hwHi
+
+def packedK2J1W4304 : PackedProductTerminalPage :=
+  ⟨4304, 17, 3, 0xe260c3b050f00030e2601360e270c3a050e00030e2701360e280c3a050e00030e2801360e2a0c39050b00030e2a01350e2b0c39050b00030e2b01350e2b0c39050b00030e2b01350e2b0c3a050c00030e2b01340e2c0c3a050b00030e2c01340e2c0c3a050b00030e2c01340e2c0c3a050b00030e2c01340e2c0c3b050c00030e2c01330e2d0c3b050c00030e2d01330e2e0c38050a00030e2e01330e2e0c3a050b00030e2e01320e2f0c3a050b00030e2f01320e2f0c39050a00030e2f01320e300c39050a00030e300132⟩
+
+theorem packedK2J1W4304_checked : checkPackedProductPage 6122 2 1 packedK2J1W4304 = true := by
+  decide +kernel
+
+private theorem packedK2J1W4304_covered {w : ℕ} (hwLo : 4304 ≤ w) (hwHi : w < 4321) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 2 1 row = true := by
+  exact packed_product_page_covers_weight packedK2J1W4304_checked hwLo hwHi
+
+theorem product_rows_k2_j1_covered6122 {w : ℕ} (hwLo : 4196 ≤ w) (hwHi : w < 4321) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 2 1 row = true := by
+  by_cases hBefore4232 : w < 4232
+  · exact packedK2J1W4196_covered hwLo hBefore4232
+  by_cases hBefore4268 : w < 4268
+  · exact packedK2J1W4232_covered (Nat.le_of_not_gt hBefore4232) hBefore4268
+  by_cases hBefore4304 : w < 4304
+  · exact packedK2J1W4268_covered (Nat.le_of_not_gt hBefore4268) hBefore4304
+  exact packedK2J1W4304_covered (Nat.le_of_not_gt hBefore4304) hwHi
+
+def packedK3J0W4321 : PackedProductTerminalPage :=
+  ⟨4321, 36, 3, 0xe120bb704c000030e1201410e130bb704c100030e1301400e130bb704c100030e1301400e140bb704c100030e1401400e140bb804c100030e14013f0e160bb804c000030e16013f0e160bb704bf00030e16013f0e160bb704bf00030e16013f0e160bb804c000030e16013e0e170bb804bf00030e17013e0e170bb804bf00030e17013e0e190bb804bf00030e19013d0e190bb804bf00030e19013d0e190bb804be00030e19013d0e1a0bb704bd00030e1a013d0e1a0bb804be00030e1a013c0e1b0bb804be00030e1b013c0e1b0bb804bd00030e1b013c0e1c0bb904be00030e1c013b0e1d0bb804bd00030e1d013b0e1e0bb704bc00030e1e013b0e1e0bb604ba00030e1e013b0e1f0bb804bb00030e1f013a0e1f0bb604bb00030e1f013a0e200bb604bb00030e20013a0e200bb704bb00030e2001390e210bb704bb00030e2101390e210bb704ba00030e2101390e220bb704ba00030e2201390e220bb804ba00030e2201380e230bb804ba00030e2301380e240bb804b900030e2401380e240bb804b900030e2401370e250bb804b900030e2501370e250bb804b800030e2501370e260bb704b700030e260137⟩
+
+theorem packedK3J0W4321_checked : checkPackedProductPage 6122 3 0 packedK3J0W4321 = true := by
+  decide +kernel
+
+private theorem packedK3J0W4321_covered {w : ℕ} (hwLo : 4321 ≤ w) (hwHi : w < 4357) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 0 row = true := by
+  exact packed_product_page_covers_weight packedK3J0W4321_checked hwLo hwHi
+
+def packedK3J0W4357 : PackedProductTerminalPage :=
+  ⟨4357, 36, 3, 0xdfd0bb804cc00030dfd014b0dff0bb704cb00030dff014b0dff0bb804cb00030dff014a0e000bb704cb00030e00014a0e000bb704ca00030e00014a0e000bb704ca00030e00014a0e010bb804cb00030e0101490e010bb804cb00030e0101490e020bb704ca00030e0201490e020bb804ca00030e0201480e020bb804ca00030e0201480e030bb704c900030e0301480e040bb704c800030e0401480e040bb804c900030e0401470e050bb804c900030e0501470e050bb804c800030e0501470e060bb804c800030e0601460e070bb804c700030e0701460e080bb604c500030e0801460e090bb604c500030e0901460e090bb804c600030e0901450e090bb804c600030e0901450e0a0bb704c600030e0a01450e0b0bb804c600030e0b01440e0b0bb804c600030e0b01440e0b0bb704c500030e0b01440e0c0bb704c500030e0c01440e0c0bb704c200030e0c01430e0d0bb704c200030e0d01430e100bb604c100030e1001430e100bb704c200030e1001420e110bb704c200030e1101420e110bb704c100030e1101420e110bb804c200030e1101410e120bb804c200030e1201410e120bb804c200030e120141⟩
+
+theorem packedK3J0W4357_checked : checkPackedProductPage 6122 3 0 packedK3J0W4357 = true := by
+  decide +kernel
+
+private theorem packedK3J0W4357_covered {w : ℕ} (hwLo : 4357 ≤ w) (hwHi : w < 4393) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 0 row = true := by
+  exact packed_product_page_covers_weight packedK3J0W4357_checked hwLo hwHi
+
+def packedK3J0W4393 : PackedProductTerminalPage :=
+  ⟨4393, 36, 3, 0xde80bb904d800030de801550de90bb804d700030de901550dea0bb804d600030dea01550dea0bb604d400030dea01550dea0bb804d500030dea01540deb0bb804d500030deb01540dec0bb804d500030dec01540ded0bb804d500030ded01530ded0bb804d500030ded01530ded0bb804d400030ded01530dee0bb704d400030dee01530def0bb704d300030def01520def0bb704d300030def01520def0bb704d300030def01520df00bb804d300030df001510df10bb804d300030df101510df10bb804d200030df101510df20bb804d200030df201510df20bb804d200030df201500df30bb804d100030df301500df30bb804d100030df301500df40bb904d200030df4014f0df50bb804d100030df5014f0df70bb704cf00030df7014f0df70bb704ce00030df7014f0df70bb804cf00030df7014e0df80bb804cf00030df8014e0df80bb704cf00030df8014e0df80bb804cf00030df8014d0df90bb704cd00030df9014d0df90bb704cd00030df9014d0dfa0bb804ce00030dfa014c0dfb0bb804cd00030dfb014c0dfb0bb804cd00030dfb014c0dfc0bb804cd00030dfc014c0dfd0bb804cc00030dfd014b⟩
+
+theorem packedK3J0W4393_checked : checkPackedProductPage 6122 3 0 packedK3J0W4393 = true := by
+  decide +kernel
+
+private theorem packedK3J0W4393_covered {w : ℕ} (hwLo : 4393 ≤ w) (hwHi : w < 4429) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 0 row = true := by
+  exact packed_product_page_covers_weight packedK3J0W4393_checked hwLo hwHi
+
+def packedK3J0W4429 : PackedProductTerminalPage :=
+  ⟨4429, 21, 3, 0xdde0bb604db00030dde015c0dde0bb804dc00030dde015b0dde0bb804dc00030dde015b0ddf0bb704db00030ddf015b0ddf0bb804dc00030ddf015a0ddf0bb804dc00030ddf015a0ddf0bb704db00030ddf015a0de00bb804db00030de001590de00bb804db00030de001590de10bb704da00030de101590de10bb704da00030de101590de20bb804d900030de201580de30bb804d900030de301580de30bb804d900030de301580de40bb904da00030de401570de40bb804d900030de401570de50bb704d800030de501570de60bb704d800030de601570de70bb804d800030de701560de70bb804d800030de701560de80bb804d700030de80156⟩
+
+theorem packedK3J0W4429_checked : checkPackedProductPage 6122 3 0 packedK3J0W4429 = true := by
+  decide +kernel
+
+private theorem packedK3J0W4429_covered {w : ℕ} (hwLo : 4429 ≤ w) (hwHi : w < 4450) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 0 row = true := by
+  exact packed_product_page_covers_weight packedK3J0W4429_checked hwLo hwHi
+
+theorem product_rows_k3_j0_covered6122 {w : ℕ} (hwLo : 4321 ≤ w) (hwHi : w < 4450) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 0 row = true := by
+  by_cases hBefore4357 : w < 4357
+  · exact packedK3J0W4321_covered hwLo hBefore4357
+  by_cases hBefore4393 : w < 4393
+  · exact packedK3J0W4357_covered (Nat.le_of_not_gt hBefore4357) hBefore4393
+  by_cases hBefore4429 : w < 4429
+  · exact packedK3J0W4393_covered (Nat.le_of_not_gt hBefore4393) hBefore4429
+  exact packedK3J0W4429_covered (Nat.le_of_not_gt hBefore4429) hwHi
+
+def packedK3J1W4321 : PackedProductTerminalPage :=
+  ⟨4321, 36, 3, 0xe120bb504bf00030e1201410e130bb604c000030e1301400e130bb604c000030e1301400e140bb604c000030e1401400e140bb704c000030e14013f0e160bb604bf00030e16013f0e160bb504be00030e16013f0e160bb504be00030e16013f0e160bb704bf00030e16013e0e170bb604be00030e17013e0e170bb604be00030e17013e0e190bb704be00030e19013d0e190bb704be00030e19013d0e190bb604bd00030e19013d0e1a0bb504bc00030e1a013d0e1a0bb704bd00030e1a013c0e1b0bb704bd00030e1b013c0e1b0bb604bc00030e1b013c0e1c0bb704bd00030e1c013b0e1d0bb604bc00030e1d013b0e1e0bb604bb00030e1e013b0e1e0bb504b900030e1e013b0e1f0bb604ba00030e1f013a0e1f0bb504ba00030e1f013a0e200bb504ba00030e20013a0e200bb604ba00030e2001390e210bb604ba00030e2101390e210bb604b900030e2101390e220bb604b900030e2201390e220bb704b900030e2201380e230bb704b900030e2301380e240bb604b800030e2401380e240bb704b800030e2401370e250bb704b800030e2501370e250bb604b700030e2501370e260bb504b600030e260137⟩
+
+theorem packedK3J1W4321_checked : checkPackedProductPage 6122 3 1 packedK3J1W4321 = true := by
+  decide +kernel
+
+private theorem packedK3J1W4321_covered {w : ℕ} (hwLo : 4321 ≤ w) (hwHi : w < 4357) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 1 row = true := by
+  exact packed_product_page_covers_weight packedK3J1W4321_checked hwLo hwHi
+
+def packedK3J1W4357 : PackedProductTerminalPage :=
+  ⟨4357, 36, 3, 0xdfd0bb604cb00030dfd014b0dff0bb604ca00030dff014b0dff0bb604ca00030dff014a0e000bb604ca00030e00014a0e000bb604c900030e00014a0e000bb504c900030e00014a0e010bb604ca00030e0101490e010bb604ca00030e0101490e020bb504c900030e0201490e020bb604c900030e0201480e020bb604c900030e0201480e030bb604c800030e0301480e040bb504c700030e0401480e040bb704c800030e0401470e050bb704c800030e0501470e050bb604c700030e0501470e060bb704c700030e0601460e070bb604c600030e0701460e080bb504c400030e0801460e090bb504c400030e0901460e090bb604c500030e0901450e090bb604c500030e0901450e0a0bb604c500030e0a01450e0b0bb704c500030e0b01440e0b0bb604c500030e0b01440e0b0bb604c400030e0b01440e0c0bb604c400030e0c01440e0c0bb504c100030e0c01430e0d0bb504c100030e0d01430e100bb504c000030e1001430e100bb604c100030e1001420e110bb604c100030e1101420e110bb504c000030e1101420e110bb604c100030e1101410e120bb604c100030e1201410e120bb604c100030e120141⟩
+
+theorem packedK3J1W4357_checked : checkPackedProductPage 6122 3 1 packedK3J1W4357 = true := by
+  decide +kernel
+
+private theorem packedK3J1W4357_covered {w : ℕ} (hwLo : 4357 ≤ w) (hwHi : w < 4393) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 1 row = true := by
+  exact packed_product_page_covers_weight packedK3J1W4357_checked hwLo hwHi
+
+def packedK3J1W4393 : PackedProductTerminalPage :=
+  ⟨4393, 36, 3, 0xde80bb704d700030de801550de90bb704d600030de901550dea0bb604d500030dea01550dea0bb504d300030dea01550dea0bb604d400030dea01540deb0bb604d400030deb01540dec0bb604d400030dec01540ded0bb704d400030ded01530ded0bb704d400030ded01530ded0bb604d300030ded01530dee0bb504d300030dee01530def0bb604d200030def01520def0bb604d200030def01520def0bb604d200030def01520df00bb704d200030df001510df10bb704d200030df101510df10bb604d100030df101510df20bb604d100030df201510df20bb704d100030df201500df30bb604d000030df301500df30bb604d000030df301500df40bb704d100030df4014f0df50bb704d000030df5014f0df70bb604ce00030df7014f0df70bb504cd00030df7014f0df70bb604ce00030df7014e0df80bb604ce00030df8014e0df80bb604ce00030df8014e0df80bb704ce00030df8014d0df90bb604cc00030df9014d0df90bb604cc00030df9014d0dfa0bb704cd00030dfa014c0dfb0bb604cc00030dfb014c0dfb0bb604cc00030dfb014c0dfc0bb604cc00030dfc014c0dfd0bb604cb00030dfd014b⟩
+
+theorem packedK3J1W4393_checked : checkPackedProductPage 6122 3 1 packedK3J1W4393 = true := by
+  decide +kernel
+
+private theorem packedK3J1W4393_covered {w : ℕ} (hwLo : 4393 ≤ w) (hwHi : w < 4429) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 1 row = true := by
+  exact packed_product_page_covers_weight packedK3J1W4393_checked hwLo hwHi
+
+def packedK3J1W4429 : PackedProductTerminalPage :=
+  ⟨4429, 21, 3, 0xdde0bb504da00030dde015c0dde0bb604db00030dde015b0dde0bb604db00030dde015b0ddf0bb504da00030ddf015b0ddf0bb704db00030ddf015a0ddf0bb704db00030ddf015a0ddf0bb604da00030ddf015a0de00bb704da00030de001590de00bb704da00030de001590de10bb604d900030de101590de10bb604d900030de101590de20bb604d800030de201580de30bb604d800030de301580de30bb604d800030de301580de40bb704d900030de401570de40bb704d800030de401570de50bb604d700030de501570de60bb604d700030de601570de70bb704d700030de701560de70bb704d700030de701560de80bb604d600030de80156⟩
+
+theorem packedK3J1W4429_checked : checkPackedProductPage 6122 3 1 packedK3J1W4429 = true := by
+  decide +kernel
+
+private theorem packedK3J1W4429_covered {w : ℕ} (hwLo : 4429 ≤ w) (hwHi : w < 4450) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 1 row = true := by
+  exact packed_product_page_covers_weight packedK3J1W4429_checked hwLo hwHi
+
+theorem product_rows_k3_j1_covered6122 {w : ℕ} (hwLo : 4321 ≤ w) (hwHi : w < 4450) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 1 row = true := by
+  by_cases hBefore4357 : w < 4357
+  · exact packedK3J1W4321_covered hwLo hBefore4357
+  by_cases hBefore4393 : w < 4393
+  · exact packedK3J1W4357_covered (Nat.le_of_not_gt hBefore4357) hBefore4393
+  by_cases hBefore4429 : w < 4429
+  · exact packedK3J1W4393_covered (Nat.le_of_not_gt hBefore4393) hBefore4429
+  exact packedK3J1W4429_covered (Nat.le_of_not_gt hBefore4429) hwHi
+
+def packedK3J2W4321 : PackedProductTerminalPage :=
+  ⟨4321, 36, 3, 0xe120bf804ec00030e1201410e130bfa04ed00030e1301400e130bfa04ed00030e1301400e140bf904ed00030e1401400e140bfa04ed00030e14013f0e160bfa04ec00030e16013f0e160bf904eb00030e16013f0e160bf904eb00030e16013f0e160bfa04ec00030e16013e0e170bfa04eb00030e17013e0e170bfa04eb00030e17013e0e190bfa04eb00030e19013d0e190bfa04eb00030e19013d0e190bfa04ea00030e19013d0e1a0bf904e900030e1a013d0e1a0bfa04ea00030e1a013c0e1b0bfa04ea00030e1b013c0e1b0bfa04e900030e1b013c0e1c0bfb04ea00030e1c013b0e1d0bfa04e900030e1d013b0e1e0bfa04e800030e1e013b0e1e0bf804e600030e1e013b0e1f0bfa04e700030e1f013a0e1f0bfa04e700030e1f013a0e200bfa04e700030e20013a0e200bfa04e700030e2001390e210bfa04e700030e2101390e210bf904e600030e2101390e220bf904e600030e2201390e220bfa04e600030e2201380e230bfa04e600030e2301380e240bfa04e500030e2401380e240bfa04e500030e2401370e250bfa04e500030e2501370e250bfa04e400030e2501370e260bf904e300030e260137⟩
+
+theorem packedK3J2W4321_checked : checkPackedProductPage 6122 3 2 packedK3J2W4321 = true := by
+  decide +kernel
+
+private theorem packedK3J2W4321_covered {w : ℕ} (hwLo : 4321 ≤ w) (hwHi : w < 4357) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 2 row = true := by
+  exact packed_product_page_covers_weight packedK3J2W4321_checked hwLo hwHi
+
+def packedK3J2W4357 : PackedProductTerminalPage :=
+  ⟨4357, 36, 3, 0xdfd0bf904f800030dfd014b0dff0bf804f700030dff014b0dff0bf904f700030dff014a0e000bf904f700030e00014a0e000bf804f600030e00014a0e000bf804f600030e00014a0e010bfa04f700030e0101490e010bfa04f700030e0101490e020bf904f600030e0201490e020bfa04f600030e0201480e020bfa04f600030e0201480e030bfa04f500030e0301480e040bf904f400030e0401480e040bfa04f500030e0401470e050bfa04f500030e0501470e050bf904f400030e0501470e060bfa04f400030e0601460e070bfa04f300030e0701460e080bf904f100030e0801460e090bf904f100030e0901460e090bfa04f200030e0901450e090bfa04f200030e0901450e0a0bf904f200030e0a01450e0b0bfa04f200030e0b01440e0b0bfa04f200030e0b01440e0b0bf904f100030e0b01440e0c0bf904f100030e0c01440e0c0bf904ee00030e0c01430e0d0bf904ee00030e0d01430e100bf804ed00030e1001430e100bf904ee00030e1001420e110bf904ee00030e1101420e110bf904ed00030e1101420e110bfa04ee00030e1101410e120bfa04ee00030e1201410e120bfa04ee00030e120141⟩
+
+theorem packedK3J2W4357_checked : checkPackedProductPage 6122 3 2 packedK3J2W4357 = true := by
+  decide +kernel
+
+private theorem packedK3J2W4357_covered {w : ℕ} (hwLo : 4357 ≤ w) (hwHi : w < 4393) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 2 row = true := by
+  exact packed_product_page_covers_weight packedK3J2W4357_checked hwLo hwHi
+
+def packedK3J2W4393 : PackedProductTerminalPage :=
+  ⟨4393, 36, 3, 0xde80bfb050400030de801550de90bfa050300030de901550dea0bf9050200030dea01550dea0bf8050000030dea01550dea0bfa050100030dea01540deb0bfa050100030deb01540dec0bfa050100030dec01540ded0bfa050100030ded01530ded0bfa050100030ded01530ded0bf9050000030ded01530dee0bf9050000030dee01530def0bfa04ff00030def01520def0bfa04ff00030def01520def0bfa04ff00030def01520df00bfa04ff00030df001510df10bfa04ff00030df101510df10bfa04fe00030df101510df20bfa04fe00030df201510df20bfa04fe00030df201500df30bfa04fd00030df301500df30bf904fd00030df301500df40bfb04fe00030df4014f0df50bfa04fd00030df5014f0df70bf904fb00030df7014f0df70bf804fa00030df7014f0df70bfa04fb00030df7014e0df80bf904fb00030df8014e0df80bf904fb00030df8014e0df80bfa04fb00030df8014d0df90bf904f900030df9014d0df90bf804f900030df9014d0dfa0bfa04fa00030dfa014c0dfb0bf904f900030dfb014c0dfb0bf904f900030dfb014c0dfc0bf904f900030dfc014c0dfd0bf904f800030dfd014b⟩
+
+theorem packedK3J2W4393_checked : checkPackedProductPage 6122 3 2 packedK3J2W4393 = true := by
+  decide +kernel
+
+private theorem packedK3J2W4393_covered {w : ℕ} (hwLo : 4393 ≤ w) (hwHi : w < 4429) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 2 row = true := by
+  exact packed_product_page_covers_weight packedK3J2W4393_checked hwLo hwHi
+
+def packedK3J2W4429 : PackedProductTerminalPage :=
+  ⟨4429, 21, 3, 0xdde0bf8050700030dde015c0dde0bfa050800030dde015b0dde0bfa050800030dde015b0ddf0bf9050700030ddf015b0ddf0bfa050800030ddf015a0ddf0bfa050800030ddf015a0ddf0bf9050700030ddf015a0de00bfa050700030de001590de00bfa050700030de001590de10bf8050600030de101590de10bf8050600030de101590de20bf9050500030de201580de30bf9050500030de301580de30bf9050500030de301580de40bfa050600030de401570de40bfa050500030de401570de50bfa050400030de501570de60bf9050400030de601570de70bfa050400030de701560de70bfa050400030de701560de80bfa050300030de80156⟩
+
+theorem packedK3J2W4429_checked : checkPackedProductPage 6122 3 2 packedK3J2W4429 = true := by
+  decide +kernel
+
+private theorem packedK3J2W4429_covered {w : ℕ} (hwLo : 4429 ≤ w) (hwHi : w < 4450) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 2 row = true := by
+  exact packed_product_page_covers_weight packedK3J2W4429_checked hwLo hwHi
+
+theorem product_rows_k3_j2_covered6122 {w : ℕ} (hwLo : 4321 ≤ w) (hwHi : w < 4450) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 3 2 row = true := by
+  by_cases hBefore4357 : w < 4357
+  · exact packedK3J2W4321_covered hwLo hBefore4357
+  by_cases hBefore4393 : w < 4393
+  · exact packedK3J2W4357_covered (Nat.le_of_not_gt hBefore4357) hBefore4393
+  by_cases hBefore4429 : w < 4429
+  · exact packedK3J2W4393_covered (Nat.le_of_not_gt hBefore4393) hBefore4429
+  exact packedK3J2W4429_covered (Nat.le_of_not_gt hBefore4429) hwHi
+
+def packedK4J0W4450 : PackedProductTerminalPage :=
+  ⟨4450, 36, 3, 0xdc70b7704bc00030dc701660dc80b7604bb00030dc801660dc80b7704bc00030dc801650dc90b7704bc00030dc901650dc90b7704bb00030dc901650dca0b7804bb00030dca01640dcb0b7704ba00030dcb01640dcc0b7704ba00030dcc01640dcc0b7604ba00030dcc01640dcc0b7704ba00030dcc01630dce0b7604b800030dce01630dce0b7604b800030dce01630dce0b7704b900030dce01620dcf0b7704b900030dcf01620dcf0b7604b700030dcf01620dd00b7604b700030dd001620dd00b7804b800030dd001610dd10b7704b700030dd101610dd10b7704b700030dd101610dd20b7804b700030dd201600dd30b7704b600030dd301600dd30b7704b600030dd301600dd40b7704b600030dd401600dd40b7804b600030dd4015f0dd60b7704b500030dd6015f0dd60b7604b400030dd6015f0dd60b7804b500030dd6015e0dd70b7704b400030dd7015e0dd70b7704b400030dd7015e0dd80b7604b300030dd8015e0dd80b7804b400030dd8015d0dd90b7604b200030dd9015d0dda0b7604b200030dda015d0ddd0b7704b100030ddd015c0ddd0b7704b100030ddd015c0ddd0b7704b100030ddd015c⟩
+
+theorem packedK4J0W4450_checked : checkPackedProductPage 6122 4 0 packedK4J0W4450 = true := by
+  decide +kernel
+
+private theorem packedK4J0W4450_covered {w : ℕ} (hwLo : 4450 ≤ w) (hwHi : w < 4486) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 0 row = true := by
+  exact packed_product_page_covers_weight packedK4J0W4450_checked hwLo hwHi
+
+def packedK4J0W4486 : PackedProductTerminalPage :=
+  ⟨4486, 36, 3, 0xdb20b7804c700030db201700db30b7804c700030db301700db30b7704c600030db301700db40b7804c600030db4016f0db40b7704c500030db4016f0db50b7704c500030db5016f0db60b7704c500030db6016f0db60b7804c500030db6016e0db70b7704c400030db7016e0db80b7704c400030db8016e0db80b7804c400030db8016d0db80b7804c400030db8016d0db90b7704c300030db9016d0dba0b7604c200030dba016d0dba0b7804c300030dba016c0dbb0b7704c200030dbb016c0dbb0b7704c200030dbb016c0dbc0b7804c200030dbc016b0dbd0b7704c100030dbd016b0dbd0b7704c100030dbd016b0dbe0b7604c000030dbe016b0dbf0b7704c000030dbf016a0dbf0b7604c000030dbf016a0dc00b7504bf00030dc0016a0dc10b7704c000030dc101690dc10b7604bf00030dc101690dc10b7604bf00030dc101690dc30b7604bd00030dc301690dc30b7704be00030dc301680dc30b7704be00030dc301680dc40b7704be00030dc401680dc40b7804be00030dc401670dc50b7704be00030dc501670dc50b7704bd00030dc501670dc60b7804be00030dc601660dc60b7804bd00030dc60166⟩
+
+theorem packedK4J0W4486_checked : checkPackedProductPage 6122 4 0 packedK4J0W4486 = true := by
+  decide +kernel
+
+private theorem packedK4J0W4486_covered {w : ℕ} (hwLo : 4486 ≤ w) (hwHi : w < 4522) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 0 row = true := by
+  exact packed_product_page_covers_weight packedK4J0W4486_checked hwLo hwHi
+
+def packedK4J0W4522 : PackedProductTerminalPage :=
+  ⟨4522, 36, 3, 0xd9e0b7704d100030d9e017b0d9e0b7704d100030d9e017a0d9f0b7704d100030d9f017a0d9f0b7704d000030d9f017a0da00b7604cf00030da0017a0da10b7804d000030da101790da10b7704cf00030da101790da20b7704cf00030da201790da20b7804cf00030da201780da30b7804cf00030da301780da30b7704ce00030da301780da40b7604cd00030da401780da50b7804ce00030da501770da50b7804ce00030da501770da60b7704cd00030da601770da60b7804cd00030da601760da70b7804cd00030da701760da70b7704cc00030da701760da80b7704cc00030da801760da80b7804cc00030da801750da90b7704cb00030da901750daa0b7704cb00030daa01750daa0b7804cb00030daa01740dab0b7704ca00030dab01740dab0b7704ca00030dab01740dac0b7704ca00030dac01740dac0b7804ca00030dac01730dad0b7704c900030dad01730dae0b7704c800030dae01730dae0b7804c900030dae01720daf0b7804c900030daf01720db00b7604c700030db001720db00b7804c800030db001710db00b7704c800030db001710db10b7704c700030db101710db10b7704c600030db10171⟩
+
+theorem packedK4J0W4522_checked : checkPackedProductPage 6122 4 0 packedK4J0W4522 = true := by
+  decide +kernel
+
+private theorem packedK4J0W4522_covered {w : ℕ} (hwLo : 4522 ≤ w) (hwHi : w < 4558) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 0 row = true := by
+  exact packed_product_page_covers_weight packedK4J0W4522_checked hwLo hwHi
+
+def packedK4J0W4558 : PackedProductTerminalPage :=
+  ⟨4558, 36, 3, 0xd890b7804dc00030d8901850d8a0b7604d900030d8a01850d8a0b7604d900030d8a01850d8a0b7704da00030d8a01840d8c0b7604d700030d8c01840d8c0b7504d700030d8c01840d8d0b7704d800030d8d01830d8d0b7704d800030d8d01830d8d0b7704d800030d8d01830d8e0b7704d800030d8e01830d8e0b7804d900030d8e01820d8f0b7804d900030d8f01820d900b7704d700030d9001820d900b7804d800030d9001810d910b7804d800030d9101810d910b7704d700030d9101810d920b7704d700030d9201810d930b7804d700030d9301800d930b7804d700030d9301800d940b7704d500030d9401800d940b7804d600030d94017f0d950b7704d500030d95017f0d950b7704d500030d95017f0d960b7804d600030d96017e0d970b7704d400030d97017e0d970b7704d400030d97017e0d980b7704d400030d98017e0d980b7704d400030d98017d0d990b7704d400030d99017d0d9b0b7704d200030d9b017d0d9b0b7704d200030d9b017c0d9b0b7704d200030d9b017c0d9b0b7704d200030d9b017c0d9c0b7704d200030d9c017c0d9d0b7804d200030d9d017b0d9d0b7704d100030d9d017b⟩
+
+theorem packedK4J0W4558_checked : checkPackedProductPage 6122 4 0 packedK4J0W4558 = true := by
+  decide +kernel
+
+private theorem packedK4J0W4558_covered {w : ℕ} (hwLo : 4558 ≤ w) (hwHi : w < 4594) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 0 row = true := by
+  exact packed_product_page_covers_weight packedK4J0W4558_checked hwLo hwHi
+
+def packedK4J0W4594 : PackedProductTerminalPage :=
+  ⟨4594, 4, 3, 0xd860b7804dd00030d8601860d870b7704dc00030d8701860d870b7704dc00030d8701860d880b7804dc00030d880185⟩
+
+theorem packedK4J0W4594_checked : checkPackedProductPage 6122 4 0 packedK4J0W4594 = true := by
+  decide +kernel
+
+private theorem packedK4J0W4594_covered {w : ℕ} (hwLo : 4594 ≤ w) (hwHi : w < 4598) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 0 row = true := by
+  exact packed_product_page_covers_weight packedK4J0W4594_checked hwLo hwHi
+
+theorem product_rows_k4_j0_covered6122 {w : ℕ} (hwLo : 4450 ≤ w) (hwHi : w < 4598) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 0 row = true := by
+  by_cases hBefore4486 : w < 4486
+  · exact packedK4J0W4450_covered hwLo hBefore4486
+  by_cases hBefore4522 : w < 4522
+  · exact packedK4J0W4486_covered (Nat.le_of_not_gt hBefore4486) hBefore4522
+  by_cases hBefore4558 : w < 4558
+  · exact packedK4J0W4522_covered (Nat.le_of_not_gt hBefore4522) hBefore4558
+  by_cases hBefore4594 : w < 4594
+  · exact packedK4J0W4558_covered (Nat.le_of_not_gt hBefore4558) hBefore4594
+  exact packedK4J0W4594_covered (Nat.le_of_not_gt hBefore4594) hwHi
+
+def packedK4J1W4450 : PackedProductTerminalPage :=
+  ⟨4450, 36, 3, 0xdc70b7704bc00030dc701660dc80b7604bb00030dc801660dc80b7704bc00030dc801650dc90b7704bc00030dc901650dc90b7704bb00030dc901650dca0b7804bb00030dca01640dcb0b7704ba00030dcb01640dcc0b7704ba00030dcc01640dcc0b7604ba00030dcc01640dcc0b7704ba00030dcc01630dce0b7604b800030dce01630dce0b7604b800030dce01630dce0b7704b900030dce01620dcf0b7704b900030dcf01620dcf0b7604b700030dcf01620dd00b7604b700030dd001620dd00b7804b800030dd001610dd10b7704b700030dd101610dd10b7704b700030dd101610dd20b7804b700030dd201600dd30b7704b600030dd301600dd30b7704b600030dd301600dd40b7704b600030dd401600dd40b7804b600030dd4015f0dd60b7704b500030dd6015f0dd60b7604b400030dd6015f0dd60b7804b500030dd6015e0dd70b7704b400030dd7015e0dd70b7704b400030dd7015e0dd80b7604b300030dd8015e0dd80b7804b400030dd8015d0dd90b7604b200030dd9015d0dda0b7604b200030dda015d0ddd0b7704b100030ddd015c0ddd0b7704b100030ddd015c0ddd0b7704b100030ddd015c⟩
+
+theorem packedK4J1W4450_checked : checkPackedProductPage 6122 4 1 packedK4J1W4450 = true := by
+  decide +kernel
+
+private theorem packedK4J1W4450_covered {w : ℕ} (hwLo : 4450 ≤ w) (hwHi : w < 4486) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 1 row = true := by
+  exact packed_product_page_covers_weight packedK4J1W4450_checked hwLo hwHi
+
+def packedK4J1W4486 : PackedProductTerminalPage :=
+  ⟨4486, 36, 3, 0xdb20b7804c700030db201700db30b7804c700030db301700db30b7704c600030db301700db40b7804c600030db4016f0db40b7704c500030db4016f0db50b7704c500030db5016f0db60b7704c500030db6016f0db60b7804c500030db6016e0db70b7704c400030db7016e0db80b7704c400030db8016e0db80b7804c400030db8016d0db80b7804c400030db8016d0db90b7704c300030db9016d0dba0b7604c200030dba016d0dba0b7804c300030dba016c0dbb0b7704c200030dbb016c0dbb0b7704c200030dbb016c0dbc0b7804c200030dbc016b0dbd0b7704c100030dbd016b0dbd0b7704c100030dbd016b0dbe0b7604c000030dbe016b0dbf0b7704c000030dbf016a0dbf0b7604c000030dbf016a0dc00b7504bf00030dc0016a0dc10b7704c000030dc101690dc10b7604bf00030dc101690dc10b7604bf00030dc101690dc30b7604bd00030dc301690dc30b7704be00030dc301680dc30b7704be00030dc301680dc40b7704be00030dc401680dc40b7804be00030dc401670dc50b7704be00030dc501670dc50b7704bd00030dc501670dc60b7804be00030dc601660dc60b7804bd00030dc60166⟩
+
+theorem packedK4J1W4486_checked : checkPackedProductPage 6122 4 1 packedK4J1W4486 = true := by
+  decide +kernel
+
+private theorem packedK4J1W4486_covered {w : ℕ} (hwLo : 4486 ≤ w) (hwHi : w < 4522) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 1 row = true := by
+  exact packed_product_page_covers_weight packedK4J1W4486_checked hwLo hwHi
+
+def packedK4J1W4522 : PackedProductTerminalPage :=
+  ⟨4522, 36, 3, 0xd9e0b7704d100030d9e017b0d9e0b7704d100030d9e017a0d9f0b7704d100030d9f017a0d9f0b7704d000030d9f017a0da00b7604cf00030da0017a0da10b7804d000030da101790da10b7704cf00030da101790da20b7704cf00030da201790da20b7804cf00030da201780da30b7804cf00030da301780da30b7704ce00030da301780da40b7604cd00030da401780da50b7804ce00030da501770da50b7804ce00030da501770da60b7704cd00030da601770da60b7804cd00030da601760da70b7804cd00030da701760da70b7704cc00030da701760da80b7704cc00030da801760da80b7804cc00030da801750da90b7704cb00030da901750daa0b7704cb00030daa01750daa0b7804cb00030daa01740dab0b7704ca00030dab01740dab0b7704ca00030dab01740dac0b7704ca00030dac01740dac0b7804ca00030dac01730dad0b7704c900030dad01730dae0b7704c800030dae01730dae0b7804c900030dae01720daf0b7804c900030daf01720db00b7604c700030db001720db00b7804c800030db001710db00b7704c800030db001710db10b7704c700030db101710db10b7704c600030db10171⟩
+
+theorem packedK4J1W4522_checked : checkPackedProductPage 6122 4 1 packedK4J1W4522 = true := by
+  decide +kernel
+
+private theorem packedK4J1W4522_covered {w : ℕ} (hwLo : 4522 ≤ w) (hwHi : w < 4558) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 1 row = true := by
+  exact packed_product_page_covers_weight packedK4J1W4522_checked hwLo hwHi
+
+def packedK4J1W4558 : PackedProductTerminalPage :=
+  ⟨4558, 36, 3, 0xd890b7804dc00030d8901850d8a0b7604d900030d8a01850d8a0b7604d900030d8a01850d8a0b7704da00030d8a01840d8c0b7604d700030d8c01840d8c0b7504d700030d8c01840d8d0b7704d800030d8d01830d8d0b7704d800030d8d01830d8d0b7704d800030d8d01830d8e0b7704d800030d8e01830d8e0b7804d900030d8e01820d8f0b7804d900030d8f01820d900b7704d700030d9001820d900b7804d800030d9001810d910b7804d800030d9101810d910b7704d700030d9101810d920b7704d700030d9201810d930b7804d700030d9301800d930b7804d700030d9301800d940b7704d500030d9401800d940b7804d600030d94017f0d950b7704d500030d95017f0d950b7704d500030d95017f0d960b7804d600030d96017e0d970b7704d400030d97017e0d970b7704d400030d97017e0d980b7704d400030d98017e0d980b7704d400030d98017d0d990b7704d400030d99017d0d9b0b7704d200030d9b017d0d9b0b7704d200030d9b017c0d9b0b7704d200030d9b017c0d9b0b7704d200030d9b017c0d9c0b7704d200030d9c017c0d9d0b7804d200030d9d017b0d9d0b7704d100030d9d017b⟩
+
+theorem packedK4J1W4558_checked : checkPackedProductPage 6122 4 1 packedK4J1W4558 = true := by
+  decide +kernel
+
+private theorem packedK4J1W4558_covered {w : ℕ} (hwLo : 4558 ≤ w) (hwHi : w < 4594) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 1 row = true := by
+  exact packed_product_page_covers_weight packedK4J1W4558_checked hwLo hwHi
+
+def packedK4J1W4594 : PackedProductTerminalPage :=
+  ⟨4594, 4, 3, 0xd860b7804dd00030d8601860d870b7704dc00030d8701860d870b7704dc00030d8701860d880b7804dc00030d880185⟩
+
+theorem packedK4J1W4594_checked : checkPackedProductPage 6122 4 1 packedK4J1W4594 = true := by
+  decide +kernel
+
+private theorem packedK4J1W4594_covered {w : ℕ} (hwLo : 4594 ≤ w) (hwHi : w < 4598) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 1 row = true := by
+  exact packed_product_page_covers_weight packedK4J1W4594_checked hwLo hwHi
+
+theorem product_rows_k4_j1_covered6122 {w : ℕ} (hwLo : 4450 ≤ w) (hwHi : w < 4598) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 1 row = true := by
+  by_cases hBefore4486 : w < 4486
+  · exact packedK4J1W4450_covered hwLo hBefore4486
+  by_cases hBefore4522 : w < 4522
+  · exact packedK4J1W4486_covered (Nat.le_of_not_gt hBefore4486) hBefore4522
+  by_cases hBefore4558 : w < 4558
+  · exact packedK4J1W4522_covered (Nat.le_of_not_gt hBefore4522) hBefore4558
+  by_cases hBefore4594 : w < 4594
+  · exact packedK4J1W4558_covered (Nat.le_of_not_gt hBefore4558) hBefore4594
+  exact packedK4J1W4594_covered (Nat.le_of_not_gt hBefore4594) hwHi
+
+def packedK4J2W4450 : PackedProductTerminalPage :=
+  ⟨4450, 36, 3, 0xdc70b7604bb00030dc701660dc80b7504ba00030dc801660dc80b7604bb00030dc801650dc90b7604bb00030dc901650dc90b7604ba00030dc901650dca0b7604ba00030dca01640dcb0b7604b900030dcb01640dcc0b7604b900030dcc01640dcc0b7404b900030dcc01640dcc0b7504b900030dcc01630dce0b7504b700030dce01630dce0b7504b700030dce01630dce0b7604b800030dce01620dcf0b7604b800030dcf01620dcf0b7504b600030dcf01620dd00b7504b600030dd001620dd00b7604b700030dd001610dd10b7504b600030dd101610dd10b7504b600030dd101610dd20b7604b600030dd201600dd30b7504b500030dd301600dd30b7504b500030dd301600dd40b7504b500030dd401600dd40b7604b500030dd4015f0dd60b7604b400030dd6015f0dd60b7404b300030dd6015f0dd60b7604b400030dd6015e0dd70b7504b300030dd7015e0dd70b7504b300030dd7015e0dd80b7504b200030dd8015e0dd80b7604b300030dd8015d0dd90b7504b100030dd9015d0dda0b7504b100030dda015d0ddd0b7504b000030ddd015c0ddd0b7504b000030ddd015c0ddd0b7504b000030ddd015c⟩
+
+theorem packedK4J2W4450_checked : checkPackedProductPage 6122 4 2 packedK4J2W4450 = true := by
+  decide +kernel
+
+private theorem packedK4J2W4450_covered {w : ℕ} (hwLo : 4450 ≤ w) (hwHi : w < 4486) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 2 row = true := by
+  exact packed_product_page_covers_weight packedK4J2W4450_checked hwLo hwHi
+
+def packedK4J2W4486 : PackedProductTerminalPage :=
+  ⟨4486, 36, 3, 0xdb20b7604c600030db201700db30b7604c600030db301700db30b7604c500030db301700db40b7604c500030db4016f0db40b7604c400030db4016f0db50b7604c400030db5016f0db60b7604c400030db6016f0db60b7604c400030db6016e0db70b7604c300030db7016e0db80b7604c300030db8016e0db80b7604c300030db8016d0db80b7604c300030db8016d0db90b7504c200030db9016d0dba0b7504c100030dba016d0dba0b7604c200030dba016c0dbb0b7604c100030dbb016c0dbb0b7504c100030dbb016c0dbc0b7604c100030dbc016b0dbd0b7604c000030dbd016b0dbd0b7604c000030dbd016b0dbe0b7504bf00030dbe016b0dbf0b7604bf00030dbf016a0dbf0b7404bf00030dbf016a0dc00b7404be00030dc0016a0dc10b7504bf00030dc101690dc10b7504be00030dc101690dc10b7504be00030dc101690dc30b7504bc00030dc301690dc30b7604bd00030dc301680dc30b7604bd00030dc301680dc40b7604bd00030dc401680dc40b7604bd00030dc401670dc50b7604bd00030dc501670dc50b7504bc00030dc501670dc60b7704bd00030dc601660dc60b7604bc00030dc60166⟩
+
+theorem packedK4J2W4486_checked : checkPackedProductPage 6122 4 2 packedK4J2W4486 = true := by
+  decide +kernel
+
+private theorem packedK4J2W4486_covered {w : ℕ} (hwLo : 4486 ≤ w) (hwHi : w < 4522) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 2 row = true := by
+  exact packed_product_page_covers_weight packedK4J2W4486_checked hwLo hwHi
+
+def packedK4J2W4522 : PackedProductTerminalPage :=
+  ⟨4522, 36, 3, 0xd9e0b7604d000030d9e017b0d9e0b7604d000030d9e017a0d9f0b7604d000030d9f017a0d9f0b7504cf00030d9f017a0da00b7404ce00030da0017a0da10b7604cf00030da101790da10b7504ce00030da101790da20b7504ce00030da201790da20b7604ce00030da201780da30b7604ce00030da301780da30b7504cd00030da301780da40b7504cc00030da401780da50b7604cd00030da501770da50b7604cd00030da501770da60b7604cc00030da601770da60b7604cc00030da601760da70b7604cc00030da701760da70b7604cb00030da701760da80b7504cb00030da801760da80b7604cb00030da801750da90b7504ca00030da901750daa0b7504ca00030daa01750daa0b7604ca00030daa01740dab0b7604c900030dab01740dab0b7504c900030dab01740dac0b7504c900030dac01740dac0b7604c900030dac01730dad0b7604c800030dad01730dae0b7504c700030dae01730dae0b7604c800030dae01720daf0b7604c800030daf01720db00b7504c600030db001720db00b7604c700030db001710db00b7604c700030db001710db10b7604c600030db101710db10b7504c500030db10171⟩
+
+theorem packedK4J2W4522_checked : checkPackedProductPage 6122 4 2 packedK4J2W4522 = true := by
+  decide +kernel
+
+private theorem packedK4J2W4522_covered {w : ℕ} (hwLo : 4522 ≤ w) (hwHi : w < 4558) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 2 row = true := by
+  exact packed_product_page_covers_weight packedK4J2W4522_checked hwLo hwHi
+
+def packedK4J2W4558 : PackedProductTerminalPage :=
+  ⟨4558, 36, 3, 0xd890b7604db00030d8901850d8a0b7404d800030d8a01850d8a0b7404d800030d8a01850d8a0b7604d900030d8a01840d8c0b7404d600030d8c01840d8c0b7404d600030d8c01840d8d0b7504d700030d8d01830d8d0b7504d700030d8d01830d8d0b7504d700030d8d01830d8e0b7504d700030d8e01830d8e0b7604d800030d8e01820d8f0b7604d800030d8f01820d900b7504d600030d9001820d900b7604d700030d9001810d910b7604d700030d9101810d910b7604d600030d9101810d920b7504d600030d9201810d930b7604d600030d9301800d930b7604d600030d9301800d940b7504d400030d9401800d940b7604d500030d94017f0d950b7604d400030d95017f0d950b7504d400030d95017f0d960b7704d500030d96017e0d970b7604d300030d97017e0d970b7504d300030d97017e0d980b7504d300030d98017e0d980b7604d300030d98017d0d990b7604d300030d99017d0d9b0b7504d100030d9b017d0d9b0b7604d100030d9b017c0d9b0b7604d100030d9b017c0d9b0b7504d100030d9b017c0d9c0b7504d100030d9c017c0d9d0b7604d100030d9d017b0d9d0b7604d000030d9d017b⟩
+
+theorem packedK4J2W4558_checked : checkPackedProductPage 6122 4 2 packedK4J2W4558 = true := by
+  decide +kernel
+
+private theorem packedK4J2W4558_covered {w : ℕ} (hwLo : 4558 ≤ w) (hwHi : w < 4594) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 2 row = true := by
+  exact packed_product_page_covers_weight packedK4J2W4558_checked hwLo hwHi
+
+def packedK4J2W4594 : PackedProductTerminalPage :=
+  ⟨4594, 4, 3, 0xd860b7604dc00030d8601860d870b7604db00030d8701860d870b7604db00030d8701860d880b7604db00030d880185⟩
+
+theorem packedK4J2W4594_checked : checkPackedProductPage 6122 4 2 packedK4J2W4594 = true := by
+  decide +kernel
+
+private theorem packedK4J2W4594_covered {w : ℕ} (hwLo : 4594 ≤ w) (hwHi : w < 4598) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 2 row = true := by
+  exact packed_product_page_covers_weight packedK4J2W4594_checked hwLo hwHi
+
+theorem product_rows_k4_j2_covered6122 {w : ℕ} (hwLo : 4450 ≤ w) (hwHi : w < 4598) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 2 row = true := by
+  by_cases hBefore4486 : w < 4486
+  · exact packedK4J2W4450_covered hwLo hBefore4486
+  by_cases hBefore4522 : w < 4522
+  · exact packedK4J2W4486_covered (Nat.le_of_not_gt hBefore4486) hBefore4522
+  by_cases hBefore4558 : w < 4558
+  · exact packedK4J2W4522_covered (Nat.le_of_not_gt hBefore4522) hBefore4558
+  by_cases hBefore4594 : w < 4594
+  · exact packedK4J2W4558_covered (Nat.le_of_not_gt hBefore4558) hBefore4594
+  exact packedK4J2W4594_covered (Nat.le_of_not_gt hBefore4594) hwHi
+
+def packedK4J3W4450 : PackedProductTerminalPage :=
+  ⟨4450, 36, 3, 0xdc70bb904e800030dc701660dc80bb804e700030dc801660dc80bba04e800030dc801650dc90bba04e800030dc901650dc90bb904e700030dc901650dca0bba04e700030dca01640dcb0bb904e600030dcb01640dcc0bb904e600030dcc01640dcc0bb904e600030dcc01640dcc0bb904e600030dcc01630dce0bb804e400030dce01630dce0bb804e400030dce01630dce0bba04e500030dce01620dcf0bba04e500030dcf01620dcf0bb804e300030dcf01620dd00bb804e300030dd001620dd00bba04e400030dd001610dd10bb904e300030dd101610dd10bb904e300030dd101610dd20bba04e300030dd201600dd30bb904e200030dd301600dd30bb904e200030dd301600dd40bb904e200030dd401600dd40bba04e200030dd4015f0dd60bb904e100030dd6015f0dd60bb804e000030dd6015f0dd60bba04e100030dd6015e0dd70bb904e000030dd7015e0dd70bb904e000030dd7015e0dd80bb904df00030dd8015e0dd80bba04e000030dd8015d0dd90bb904de00030dd9015d0dda0bb804de00030dda015d0ddd0bb804dd00030ddd015c0ddd0bb804dd00030ddd015c0ddd0bb804dd00030ddd015c⟩
+
+theorem packedK4J3W4450_checked : checkPackedProductPage 6122 4 3 packedK4J3W4450 = true := by
+  decide +kernel
+
+private theorem packedK4J3W4450_covered {w : ℕ} (hwLo : 4450 ≤ w) (hwHi : w < 4486) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 3 row = true := by
+  exact packed_product_page_covers_weight packedK4J3W4450_checked hwLo hwHi
+
+def packedK4J3W4486 : PackedProductTerminalPage :=
+  ⟨4486, 36, 3, 0xdb20bba04f300030db201700db30bba04f300030db301700db30bb904f200030db301700db40bba04f200030db4016f0db40bb904f100030db4016f0db50bb904f100030db5016f0db60bb904f100030db6016f0db60bba04f100030db6016e0db70bb904f000030db7016e0db80bb904f000030db8016e0db80bba04f000030db8016d0db80bba04f000030db8016d0db90bb904ef00030db9016d0dba0bb904ee00030dba016d0dba0bba04ef00030dba016c0dbb0bb904ee00030dbb016c0dbb0bb904ee00030dbb016c0dbc0bba04ee00030dbc016b0dbd0bb904ed00030dbd016b0dbd0bb904ed00030dbd016b0dbe0bb804ec00030dbe016b0dbf0bb804ec00030dbf016a0dbf0bb804ec00030dbf016a0dc00bb804eb00030dc0016a0dc10bb904ec00030dc101690dc10bb904eb00030dc101690dc10bb904eb00030dc101690dc30bb804e900030dc301690dc30bb904ea00030dc301680dc30bb904ea00030dc301680dc40bb904ea00030dc401680dc40bba04ea00030dc401670dc50bba04ea00030dc501670dc50bb904e900030dc501670dc60bba04ea00030dc601660dc60bb904e900030dc60166⟩
+
+theorem packedK4J3W4486_checked : checkPackedProductPage 6122 4 3 packedK4J3W4486 = true := by
+  decide +kernel
+
+private theorem packedK4J3W4486_covered {w : ℕ} (hwLo : 4486 ≤ w) (hwHi : w < 4522) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 3 row = true := by
+  exact packed_product_page_covers_weight packedK4J3W4486_checked hwLo hwHi
+
+def packedK4J3W4522 : PackedProductTerminalPage :=
+  ⟨4522, 36, 3, 0xd9e0bb904fd00030d9e017b0d9e0bba04fd00030d9e017a0d9f0bb904fd00030d9f017a0d9f0bb904fc00030d9f017a0da00bb904fb00030da0017a0da10bb904fc00030da101790da10bb904fb00030da101790da20bb904fb00030da201790da20bba04fb00030da201780da30bb904fb00030da301780da30bb904fa00030da301780da40bb804f900030da401780da50bba04fa00030da501770da50bba04fa00030da501770da60bb904f900030da601770da60bba04f900030da601760da70bba04f900030da701760da70bb904f800030da701760da80bb904f800030da801760da80bba04f800030da801750da90bb904f700030da901750daa0bb804f700030daa01750daa0bb904f700030daa01740dab0bb904f600030dab01740dab0bb904f600030dab01740dac0bb904f600030dac01740dac0bb904f600030dac01730dad0bb904f500030dad01730dae0bb804f400030dae01730dae0bba04f500030dae01720daf0bba04f500030daf01720db00bb804f300030db001720db00bba04f400030db001710db00bba04f400030db001710db10bb904f300030db101710db10bb804f200030db10171⟩
+
+theorem packedK4J3W4522_checked : checkPackedProductPage 6122 4 3 packedK4J3W4522 = true := by
+  decide +kernel
+
+private theorem packedK4J3W4522_covered {w : ℕ} (hwLo : 4522 ≤ w) (hwHi : w < 4558) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 3 row = true := by
+  exact packed_product_page_covers_weight packedK4J3W4522_checked hwLo hwHi
+
+def packedK4J3W4558 : PackedProductTerminalPage :=
+  ⟨4558, 36, 3, 0xd890bba050800030d8901850d8a0bb8050500030d8a01850d8a0bb8050500030d8a01850d8a0bb9050600030d8a01840d8c0bb8050300030d8c01840d8c0bb8050300030d8c01840d8d0bb9050400030d8d01830d8d0bb9050400030d8d01830d8d0bb8050400030d8d01830d8e0bb8050400030d8e01830d8e0bb9050500030d8e01820d8f0bb9050500030d8f01820d900bb9050300030d9001820d900bba050400030d9001810d910bba050400030d9101810d910bb9050300030d9101810d920bb9050300030d9201810d930bba050300030d9301800d930bba050300030d9301800d940bb8050100030d9401800d940bb9050200030d94017f0d950bb8050100030d95017f0d950bb8050100030d95017f0d960bba050200030d96017e0d970bb9050000030d97017e0d970bb9050000030d97017e0d980bb9050000030d98017e0d980bba050000030d98017d0d990bba050000030d99017d0d9b0bb904fe00030d9b017d0d9b0bb904fe00030d9b017c0d9b0bb904fe00030d9b017c0d9b0bb904fe00030d9b017c0d9c0bb904fe00030d9c017c0d9d0bba04fe00030d9d017b0d9d0bb904fd00030d9d017b⟩
+
+theorem packedK4J3W4558_checked : checkPackedProductPage 6122 4 3 packedK4J3W4558 = true := by
+  decide +kernel
+
+private theorem packedK4J3W4558_covered {w : ℕ} (hwLo : 4558 ≤ w) (hwHi : w < 4594) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 3 row = true := by
+  exact packed_product_page_covers_weight packedK4J3W4558_checked hwLo hwHi
+
+def packedK4J3W4594 : PackedProductTerminalPage :=
+  ⟨4594, 4, 3, 0xd860bba050900030d8601860d870bb9050800030d8701860d870bb9050800030d8701860d880bba050800030d880185⟩
+
+theorem packedK4J3W4594_checked : checkPackedProductPage 6122 4 3 packedK4J3W4594 = true := by
+  decide +kernel
+
+private theorem packedK4J3W4594_covered {w : ℕ} (hwLo : 4594 ≤ w) (hwHi : w < 4598) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 3 row = true := by
+  exact packed_product_page_covers_weight packedK4J3W4594_checked hwLo hwHi
+
+theorem product_rows_k4_j3_covered6122 {w : ℕ} (hwLo : 4450 ≤ w) (hwHi : w < 4598) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 4 3 row = true := by
+  by_cases hBefore4486 : w < 4486
+  · exact packedK4J3W4450_covered hwLo hBefore4486
+  by_cases hBefore4522 : w < 4522
+  · exact packedK4J3W4486_covered (Nat.le_of_not_gt hBefore4486) hBefore4522
+  by_cases hBefore4558 : w < 4558
+  · exact packedK4J3W4522_covered (Nat.le_of_not_gt hBefore4522) hBefore4558
+  by_cases hBefore4594 : w < 4594
+  · exact packedK4J3W4558_covered (Nat.le_of_not_gt hBefore4558) hBefore4594
+  exact packedK4J3W4594_covered (Nat.le_of_not_gt hBefore4594) hwHi
+
+def packedK5J0W4598 : PackedProductTerminalPage :=
+  ⟨4598, 36, 3, 0xd710b3404ba00030d7101910d720b3604bb00030d7201900d730b3604bb00030d7301900d730b3504ba00030d7301900d740b3404b900030d7401900d750b3604ba00030d75018f0d750b3504ba00030d75018f0d750b3504b900030d75018f0d760b3604b900030d76018e0d770b3604b900030d77018e0d770b3504b800030d77018e0d780b3504b800030d78018e0d780b3604b800030d78018d0d790b3504b700030d79018d0d7a0b3504b700030d7a018d0d7b0b3504b600030d7b018c0d7b0b3504b600030d7b018c0d7c0b3504b500030d7c018c0d7c0b3604b600030d7c018b0d7d0b3504b500030d7d018b0d7e0b3504b500030d7e018b0d7e0b3504b500030d7e018b0d7e0b3604b500030d7e018a0d7f0b3604b500030d7f018a0d7f0b3404b300030d7f018a0d800b3604b400030d8001890d810b3604b400030d8101890d810b3404b200030d8101890d820b3404b200030d8201890d830b3504b200030d8301880d830b3504b200030d8301880d840b3504b200030d8401880d840b3604b200030d8401870d850b3504b100030d8501870d850b3504b100030d8501870d860b3404b000030d860187⟩
+
+theorem packedK5J0W4598_checked : checkPackedProductPage 6122 5 0 packedK5J0W4598 = true := by
+  decide +kernel
+
+private theorem packedK5J0W4598_covered {w : ℕ} (hwLo : 4598 ≤ w) (hwHi : w < 4634) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 0 row = true := by
+  exact packed_product_page_covers_weight packedK5J0W4598_checked hwLo hwHi
+
+def packedK5J0W4634 : PackedProductTerminalPage :=
+  ⟨4634, 36, 3, 0xd5d0b3604c600030d5d019b0d5d0b3504c500030d5d019b0d5e0b3504c500030d5e019b0d5f0b3604c500030d5f019a0d5f0b3504c400030d5f019a0d610b3404c200030d61019a0d620b3504c300030d6201990d620b3504c300030d6201990d620b3504c300030d6201990d630b3404c200030d6301990d630b3604c300030d6301980d630b3504c200030d6301980d650b3504c100030d6501980d650b3604c200030d6501970d650b3504c200030d6501970d650b3404c100030d6501970d660b3504c100030d6601960d670b3504c100030d6701960d670b3504c100030d6701960d680b3504c000030d6801960d680b3504c000030d6801950d690b3504bf00030d6901950d6a0b3504bf00030d6a01950d6a0b3604bf00030d6a01940d6a0b3604bf00030d6a01940d6b0b3504bd00030d6b01940d6c0b3504bd00030d6c01940d6c0b3604be00030d6c01930d6d0b3504bd00030d6d01930d6d0b3504bd00030d6d01930d6e0b3604bd00030d6e01920d6f0b3504bc00030d6f01920d6f0b3504bc00030d6f01920d700b3404bb00030d7001920d700b3604bc00030d7001910d710b3504bc00030d710191⟩
+
+theorem packedK5J0W4634_checked : checkPackedProductPage 6122 5 0 packedK5J0W4634 = true := by
+  decide +kernel
+
+private theorem packedK5J0W4634_covered {w : ℕ} (hwLo : 4634 ≤ w) (hwHi : w < 4670) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 0 row = true := by
+  exact packed_product_page_covers_weight packedK5J0W4634_checked hwLo hwHi
+
+def packedK5J0W4670 : PackedProductTerminalPage :=
+  ⟨4670, 36, 3, 0xd490b3404cf00030d4901a60d490b3604d000030d4901a50d490b3504cf00030d4901a50d4a0b3504cf00030d4a01a50d4a0b3604cf00030d4a01a40d4b0b3504ce00030d4b01a40d4b0b3504ce00030d4b01a40d4c0b3504ce00030d4c01a30d4d0b3504ce00030d4d01a30d4d0b3404cc00030d4d01a30d4e0b3404cc00030d4e01a30d4e0b3604cd00030d4e01a20d4f0b3604cd00030d4f01a20d4f0b3504cc00030d4f01a20d500b3604cc00030d5001a10d510b3604cc00030d5101a10d510b3504cb00030d5101a10d520b3504cb00030d5201a10d520b3604cb00030d5201a00d530b3604cb00030d5301a00d530b3504ca00030d5301a00d540b3604ca00030d54019f0d550b3504c900030d55019f0d550b3504c900030d55019f0d560b3504c900030d56019f0d570b3604c900030d57019e0d570b3504c900030d57019e0d580b3504c800030d58019e0d590b3604c800030d59019d0d590b3604c800030d59019d0d590b3504c700030d59019d0d5a0b3404c500030d5a019d0d5b0b3504c600030d5b019c0d5b0b3504c600030d5b019c0d5c0b3504c500030d5c019c0d5d0b3604c600030d5d019b⟩
+
+theorem packedK5J0W4670_checked : checkPackedProductPage 6122 5 0 packedK5J0W4670 = true := by
+  decide +kernel
+
+private theorem packedK5J0W4670_covered {w : ℕ} (hwLo : 4670 ≤ w) (hwHi : w < 4706) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 0 row = true := by
+  exact packed_product_page_covers_weight packedK5J0W4670_checked hwLo hwHi
+
+def packedK5J0W4706 : PackedProductTerminalPage :=
+  ⟨4706, 36, 3, 0xd330b3504da00030d3301b00d340b3504da00030d3401b00d350b3604da00030d3501af0d350b3504d900030d3501af0d360b3504d900030d3601af0d360b3604d900030d3601ae0d370b3504d800030d3701ae0d390b3404d700030d3901ae0d390b3404d700030d3901ae0d390b3604d800030d3901ad0d3a0b3504d600030d3a01ad0d3a0b3504d600030d3a01ad0d3a0b3604d700030d3a01ac0d3a0b3604d700030d3a01ac0d3b0b3604d700030d3b01ac0d3c0b3504d500030d3c01ac0d3c0b3604d600030d3c01ab0d3d0b3504d500030d3d01ab0d3d0b3504d500030d3d01ab0d3e0b3604d500030d3e01aa0d400b3504d400030d4001aa0d400b3504d400030d4001aa0d400b3504d400030d4001aa0d400b3604d400030d4001a90d420b3504d300030d4201a90d420b3404d200030d4201a90d420b3604d300030d4201a80d430b3604d300030d4301a80d430b3504d100030d4301a80d440b3504d100030d4401a80d450b3604d200030d4501a70d450b3604d200030d4501a70d460b3504d100030d4601a70d460b3604d100030d4601a60d470b3504d100030d4701a60d470b3504d000030d4701a6⟩
+
+theorem packedK5J0W4706_checked : checkPackedProductPage 6122 5 0 packedK5J0W4706 = true := by
+  decide +kernel
+
+private theorem packedK5J0W4706_covered {w : ℕ} (hwLo : 4706 ≤ w) (hwHi : w < 4742) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 0 row = true := by
+  exact packed_product_page_covers_weight packedK5J0W4706_checked hwLo hwHi
+
+def packedK5J0W4742 : PackedProductTerminalPage :=
+  ⟨4742, 36, 3, 0xd1e0b3604e500030d1e01ba0d1f0b3504e400030d1f01ba0d1f0b3504e400030d1f01ba0d200b3504e300030d2001b90d210b3504e300030d2101b90d220b3504e200030d2201b90d220b3504e200030d2201b90d220b3604e300030d2201b80d230b3504e200030d2301b80d240b3504e200030d2401b80d240b3604e200030d2401b70d240b3504e100030d2401b70d250b3504e100030d2501b70d260b3504e100030d2601b70d270b3604e100030d2701b60d270b3604e100030d2701b60d280b3504e000030d2801b60d280b3604e100030d2801b50d290b3504df00030d2901b50d2a0b3504df00030d2a01b50d2a0b3504df00030d2a01b50d2a0b3604df00030d2a01b40d2b0b3504de00030d2b01b40d2c0b3504de00030d2c01b40d2c0b3604de00030d2c01b30d2d0b3604de00030d2d01b30d2d0b3504dc00030d2d01b30d2e0b3404dc00030d2e01b30d2f0b3604dd00030d2f01b20d2f0b3504dc00030d2f01b20d2f0b3504dc00030d2f01b20d300b3604dc00030d3001b10d310b3504db00030d3101b10d310b3504db00030d3101b10d320b3604db00030d3201b00d320b3604db00030d3201b0⟩
+
+theorem packedK5J0W4742_checked : checkPackedProductPage 6122 5 0 packedK5J0W4742 = true := by
+  decide +kernel
+
+private theorem packedK5J0W4742_covered {w : ℕ} (hwLo : 4742 ≤ w) (hwHi : w < 4778) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 0 row = true := by
+  exact packed_product_page_covers_weight packedK5J0W4742_checked hwLo hwHi
+
+def packedK5J0W4778 : PackedProductTerminalPage :=
+  ⟨4778, 36, 3, 0xd0a0b3504ef00030d0a01c50d0a0b3604ef00030d0a01c40d0b0b3604ef00030d0b01c40d0c0b3404ed00030d0c01c40d0c0b3404ed00030d0c01c40d0d0b3604ee00030d0d01c30d0d0b3504ed00030d0d01c30d0d0b3504ed00030d0d01c30d0e0b3604ee00030d0e01c20d0f0b3604ed00030d0f01c20d0f0b3504ec00030d0f01c20d100b3404eb00030d1001c20d110b3604ec00030d1101c10d110b3504eb00030d1101c10d120b3504eb00030d1201c10d130b3504ea00030d1301c00d130b3504ea00030d1301c00d140b3504ea00030d1401c00d140b3404ea00030d1401c00d150b3504ea00030d1501bf0d150b3504e900030d1501bf0d160b3504e900030d1601bf0d160b3604e900030d1601be0d170b3604e900030d1701be0d180b3504e800030d1801be0d180b3404e700030d1801be0d190b3604e800030d1901bd0d190b3604e800030d1901bd0d1a0b3504e700030d1a01bd0d1a0b3604e700030d1a01bc0d1b0b3604e700030d1b01bc0d1b0b3504e600030d1b01bc0d1c0b3504e600030d1c01bb0d1d0b3504e600030d1d01bb0d1d0b3504e500030d1d01bb0d1e0b3504e400030d1e01bb⟩
+
+theorem packedK5J0W4778_checked : checkPackedProductPage 6122 5 0 packedK5J0W4778 = true := by
+  decide +kernel
+
+private theorem packedK5J0W4778_covered {w : ℕ} (hwLo : 4778 ≤ w) (hwHi : w < 4814) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 0 row = true := by
+  exact packed_product_page_covers_weight packedK5J0W4778_checked hwLo hwHi
+
+def packedK5J0W4814 : PackedProductTerminalPage :=
+  ⟨4814, 36, 3, 0xcf50b3604fa00030cf501cf0cf60b3504f800030cf601cf0cf60b3404f800030cf601cf0cf60b3604f900030cf601ce0cf80b3504f800030cf801ce0cf80b3504f800030cf801ce0cf80b3404f800030cf801cd0cf90b3404f800030cf901cd0cf90b3404f700030cf901cd0cfb0b3404f600030cfb01cd0cfb0b3504f700030cfb01cc0cfb0b3504f700030cfb01cc0cfc0b3504f600030cfc01cc0cfc0b3504f500030cfc01cb0cfd0b3504f500030cfd01cb0cfe0b3504f500030cfe01cb0cfe0b3504f500030cfe01cb0cff0b3604f500030cff01ca0cff0b3504f400030cff01ca0cff0b3504f400030cff01ca0d000b3504f400030d0001c90d010b3504f400030d0101c90d030b3404f100030d0301c90d030b3504f200030d0301c80d030b3504f200030d0301c80d040b3504f200030d0401c80d040b3504f100030d0401c80d040b3604f200030d0401c70d060b3504f100030d0601c70d060b3504f100030d0601c70d060b3604f200030d0601c60d060b3604f100030d0601c60d070b3504f000030d0701c60d080b3504f000030d0801c60d080b3604f000030d0801c50d090b3604f000030d0901c5⟩
+
+theorem packedK5J0W4814_checked : checkPackedProductPage 6122 5 0 packedK5J0W4814 = true := by
+  decide +kernel
+
+private theorem packedK5J0W4814_covered {w : ℕ} (hwLo : 4814 ≤ w) (hwHi : w < 4850) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 0 row = true := by
+  exact packed_product_page_covers_weight packedK5J0W4814_checked hwLo hwHi
+
+def packedK5J0W4850 : PackedProductTerminalPage :=
+  ⟨4850, 36, 3, 0xce10b34050300030ce101da0ce10b36050400030ce101d90ce10b35050300030ce101d90ce20b35050300030ce201d90ce20b35050200030ce201d80ce30b35050200030ce301d80ce30b35050200030ce301d80ce50b3304ff00030ce501d80ce50b35050000030ce501d70ce50b34050000030ce501d70ce70b34050000030ce701d70ce70b36050100030ce701d60ce70b35050000030ce701d60ce70b35050000030ce701d60ce90b36050000030ce901d50ce90b35050000030ce901d50ce90b3404ff00030ce901d50ce90b3404ff00030ce901d50cea0b3504ff00030cea01d40ceb0b3504ff00030ceb01d40cec0b3504fe00030cec01d40cec0b3604ff00030cec01d30cec0b3604fe00030cec01d30ced0b3504fd00030ced01d30cee0b3504fd00030cee01d30cee0b3604fd00030cee01d20cef0b3504fc00030cef01d20cf00b3504fc00030cf001d20cf00b3604fc00030cf001d10cf00b3604fc00030cf001d10cf10b3504fb00030cf101d10cf20b3404fa00030cf201d10cf30b3604fb00030cf301d00cf30b3604fb00030cf301d00cf30b3504fa00030cf301d00cf40b3604fa00030cf401cf⟩
+
+theorem packedK5J0W4850_checked : checkPackedProductPage 6122 5 0 packedK5J0W4850 = true := by
+  decide +kernel
+
+private theorem packedK5J0W4850_covered {w : ℕ} (hwLo : 4850 ≤ w) (hwHi : w < 4886) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 0 row = true := by
+  exact packed_product_page_covers_weight packedK5J0W4850_checked hwLo hwHi
+
+def packedK5J0W4886 : PackedProductTerminalPage :=
+  ⟨4886, 36, 3, 0xccc0b35050e00030ccc01e40ccc0b35050e00030ccc01e40ccc0b36050e00030ccc01e30ccd0b34050b00030ccd01e30ccd0b34050b00030ccd01e30cce0b34050b00030cce01e30cce0b35050c00030cce01e20ccf0b35050b00030ccf01e20cd00b35050b00030cd001e20cd00b36050c00030cd001e10cd10b36050c00030cd101e10cd20b35050b00030cd201e10cd20b36050c00030cd201e00cd30b36050b00030cd301e00cd30b35050a00030cd301e00cd40b34050900030cd401e00cd40b36050a00030cd401df0cd50b35050900030cd501df0cd50b35050900030cd501df0cd60b35050800030cd601de0cd70b35050800030cd701de0cd80b35050800030cd801de0cd80b35050800030cd801de0cd80b36050800030cd801dd0cd90b36050800030cd901dd0cd90b35050700030cd901dd0cda0b36050800030cda01dc0cdb0b36050700030cdb01dc0cdb0b35050600030cdb01dc0cdc0b35050600030cdc01dc0cdc0b35050600030cdc01db0cde0b35050500030cde01db0cde0b35050500030cde01db0cde0b36050500030cde01da0cdf0b36050500030cdf01da0cdf0b35050400030cdf01da⟩
+
+theorem packedK5J0W4886_checked : checkPackedProductPage 6122 5 0 packedK5J0W4886 = true := by
+  decide +kernel
+
+private theorem packedK5J0W4886_covered {w : ℕ} (hwLo : 4886 ≤ w) (hwHi : w < 4922) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 0 row = true := by
+  exact packed_product_page_covers_weight packedK5J0W4886_checked hwLo hwHi
+
+def packedK5J0W4922 : PackedProductTerminalPage :=
+  ⟨4922, 13, 3, 0xcc30b37051300030cc301e70cc40b36051300030cc401e70cc50b36051200030cc501e70cc50b35051100030cc501e70cc60b35051100030cc601e70cc60b36051100030cc601e60cc80b35051000030cc801e60cc80b35051000030cc801e60cc80b36051000030cc801e50cca0b35050f00030cca01e50ccb0b34050e00030ccb01e50ccb0b34050d00030ccb01e50ccb0b35050e00030ccb01e4⟩
+
+theorem packedK5J0W4922_checked : checkPackedProductPage 6122 5 0 packedK5J0W4922 = true := by
+  decide +kernel
+
+private theorem packedK5J0W4922_covered {w : ℕ} (hwLo : 4922 ≤ w) (hwHi : w < 4935) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 0 row = true := by
+  exact packed_product_page_covers_weight packedK5J0W4922_checked hwLo hwHi
+
+theorem product_rows_k5_j0_covered6122 {w : ℕ} (hwLo : 4598 ≤ w) (hwHi : w < 4935) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 0 row = true := by
+  by_cases hBefore4634 : w < 4634
+  · exact packedK5J0W4598_covered hwLo hBefore4634
+  by_cases hBefore4670 : w < 4670
+  · exact packedK5J0W4634_covered (Nat.le_of_not_gt hBefore4634) hBefore4670
+  by_cases hBefore4706 : w < 4706
+  · exact packedK5J0W4670_covered (Nat.le_of_not_gt hBefore4670) hBefore4706
+  by_cases hBefore4742 : w < 4742
+  · exact packedK5J0W4706_covered (Nat.le_of_not_gt hBefore4706) hBefore4742
+  by_cases hBefore4778 : w < 4778
+  · exact packedK5J0W4742_covered (Nat.le_of_not_gt hBefore4742) hBefore4778
+  by_cases hBefore4814 : w < 4814
+  · exact packedK5J0W4778_covered (Nat.le_of_not_gt hBefore4778) hBefore4814
+  by_cases hBefore4850 : w < 4850
+  · exact packedK5J0W4814_covered (Nat.le_of_not_gt hBefore4814) hBefore4850
+  by_cases hBefore4886 : w < 4886
+  · exact packedK5J0W4850_covered (Nat.le_of_not_gt hBefore4850) hBefore4886
+  by_cases hBefore4922 : w < 4922
+  · exact packedK5J0W4886_covered (Nat.le_of_not_gt hBefore4886) hBefore4922
+  exact packedK5J0W4922_covered (Nat.le_of_not_gt hBefore4922) hwHi
+
+def packedK5J1W4598 : PackedProductTerminalPage :=
+  ⟨4598, 36, 3, 0xd710b3604bb00030d7101910d720b3704bc00030d7201900d730b3704bc00030d7301900d730b3704bb00030d7301900d740b3604ba00030d7401900d750b3704bb00030d75018f0d750b3704bb00030d75018f0d750b3604ba00030d75018f0d760b3704ba00030d76018e0d770b3704ba00030d77018e0d770b3704b900030d77018e0d780b3604b900030d78018e0d780b3704b900030d78018d0d790b3704b800030d79018d0d7a0b3704b800030d7a018d0d7b0b3704b700030d7b018c0d7b0b3704b700030d7b018c0d7c0b3604b600030d7c018c0d7c0b3704b700030d7c018b0d7d0b3604b600030d7d018b0d7e0b3604b600030d7e018b0d7e0b3604b600030d7e018b0d7e0b3704b600030d7e018a0d7f0b3704b600030d7f018a0d7f0b3604b400030d7f018a0d800b3704b500030d8001890d810b3704b500030d8101890d810b3604b300030d8101890d820b3604b300030d8201890d830b3704b300030d8301880d830b3704b300030d8301880d840b3704b300030d8401880d840b3704b300030d8401870d850b3704b200030d8501870d850b3704b200030d8501870d860b3604b100030d860187⟩
+
+theorem packedK5J1W4598_checked : checkPackedProductPage 6122 5 1 packedK5J1W4598 = true := by
+  decide +kernel
+
+private theorem packedK5J1W4598_covered {w : ℕ} (hwLo : 4598 ≤ w) (hwHi : w < 4634) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 1 row = true := by
+  exact packed_product_page_covers_weight packedK5J1W4598_checked hwLo hwHi
+
+def packedK5J1W4634 : PackedProductTerminalPage :=
+  ⟨4634, 36, 3, 0xd5d0b3704c700030d5d019b0d5d0b3604c600030d5d019b0d5e0b3604c600030d5e019b0d5f0b3704c600030d5f019a0d5f0b3604c500030d5f019a0d610b3504c300030d61019a0d620b3704c400030d6201990d620b3704c400030d6201990d620b3704c400030d6201990d630b3604c300030d6301990d630b3704c400030d6301980d630b3704c300030d6301980d650b3604c200030d6501980d650b3704c300030d6501970d650b3704c300030d6501970d650b3604c200030d6501970d660b3704c200030d6601960d670b3704c200030d6701960d670b3704c200030d6701960d680b3604c100030d6801960d680b3704c100030d6801950d690b3604c000030d6901950d6a0b3604c000030d6a01950d6a0b3704c000030d6a01940d6a0b3704c000030d6a01940d6b0b3604be00030d6b01940d6c0b3604be00030d6c01940d6c0b3704bf00030d6c01930d6d0b3704be00030d6d01930d6d0b3604be00030d6d01930d6e0b3704be00030d6e01920d6f0b3704bd00030d6f01920d6f0b3704bd00030d6f01920d700b3604bc00030d7001920d700b3704bd00030d7001910d710b3704bd00030d710191⟩
+
+theorem packedK5J1W4634_checked : checkPackedProductPage 6122 5 1 packedK5J1W4634 = true := by
+  decide +kernel
+
+private theorem packedK5J1W4634_covered {w : ℕ} (hwLo : 4634 ≤ w) (hwHi : w < 4670) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 1 row = true := by
+  exact packed_product_page_covers_weight packedK5J1W4634_checked hwLo hwHi
+
+def packedK5J1W4670 : PackedProductTerminalPage :=
+  ⟨4670, 36, 3, 0xd490b3604d000030d4901a60d490b3704d100030d4901a50d490b3704d000030d4901a50d4a0b3604d000030d4a01a50d4a0b3704d000030d4a01a40d4b0b3704cf00030d4b01a40d4b0b3704cf00030d4b01a40d4c0b3704cf00030d4c01a30d4d0b3704cf00030d4d01a30d4d0b3604cd00030d4d01a30d4e0b3604cd00030d4e01a30d4e0b3704ce00030d4e01a20d4f0b3704ce00030d4f01a20d4f0b3604cd00030d4f01a20d500b3704cd00030d5001a10d510b3704cd00030d5101a10d510b3704cc00030d5101a10d520b3604cc00030d5201a10d520b3704cc00030d5201a00d530b3704cc00030d5301a00d530b3604cb00030d5301a00d540b3704cb00030d54019f0d550b3704ca00030d55019f0d550b3704ca00030d55019f0d560b3704ca00030d56019f0d570b3704ca00030d57019e0d570b3704ca00030d57019e0d580b3604c900030d58019e0d590b3704c900030d59019d0d590b3704c900030d59019d0d590b3604c800030d59019d0d5a0b3504c600030d5a019d0d5b0b3604c700030d5b019c0d5b0b3604c700030d5b019c0d5c0b3604c600030d5c019c0d5d0b3704c700030d5d019b⟩
+
+theorem packedK5J1W4670_checked : checkPackedProductPage 6122 5 1 packedK5J1W4670 = true := by
+  decide +kernel
+
+private theorem packedK5J1W4670_covered {w : ℕ} (hwLo : 4670 ≤ w) (hwHi : w < 4706) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 1 row = true := by
+  exact packed_product_page_covers_weight packedK5J1W4670_checked hwLo hwHi
+
+def packedK5J1W4706 : PackedProductTerminalPage :=
+  ⟨4706, 36, 3, 0xd330b3704db00030d3301b00d340b3604db00030d3401b00d350b3704db00030d3501af0d350b3704da00030d3501af0d360b3604da00030d3601af0d360b3704da00030d3601ae0d370b3704d900030d3701ae0d390b3604d800030d3901ae0d390b3604d800030d3901ae0d390b3704d900030d3901ad0d3a0b3604d700030d3a01ad0d3a0b3604d700030d3a01ad0d3a0b3704d800030d3a01ac0d3a0b3704d800030d3a01ac0d3b0b3704d800030d3b01ac0d3c0b3604d600030d3c01ac0d3c0b3704d700030d3c01ab0d3d0b3704d600030d3d01ab0d3d0b3604d600030d3d01ab0d3e0b3704d600030d3e01aa0d400b3704d500030d4001aa0d400b3704d500030d4001aa0d400b3604d500030d4001aa0d400b3704d500030d4001a90d420b3704d400030d4201a90d420b3604d300030d4201a90d420b3704d400030d4201a80d430b3704d400030d4301a80d430b3604d200030d4301a80d440b3604d200030d4401a80d450b3704d300030d4501a70d450b3704d300030d4501a70d460b3604d200030d4601a70d460b3704d200030d4601a60d470b3704d200030d4701a60d470b3604d100030d4701a6⟩
+
+theorem packedK5J1W4706_checked : checkPackedProductPage 6122 5 1 packedK5J1W4706 = true := by
+  decide +kernel
+
+private theorem packedK5J1W4706_covered {w : ℕ} (hwLo : 4706 ≤ w) (hwHi : w < 4742) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 1 row = true := by
+  exact packed_product_page_covers_weight packedK5J1W4706_checked hwLo hwHi
+
+def packedK5J1W4742 : PackedProductTerminalPage :=
+  ⟨4742, 36, 3, 0xd1e0b3704e600030d1e01ba0d1f0b3704e500030d1f01ba0d1f0b3604e500030d1f01ba0d200b3704e400030d2001b90d210b3704e400030d2101b90d220b3604e300030d2201b90d220b3604e300030d2201b90d220b3704e400030d2201b80d230b3704e300030d2301b80d240b3704e300030d2401b80d240b3704e300030d2401b70d240b3704e200030d2401b70d250b3704e200030d2501b70d260b3604e200030d2601b70d270b3704e200030d2701b60d270b3704e200030d2701b60d280b3704e100030d2801b60d280b3804e200030d2801b50d290b3704e000030d2901b50d2a0b3604e000030d2a01b50d2a0b3604e000030d2a01b50d2a0b3704e000030d2a01b40d2b0b3604df00030d2b01b40d2c0b3604df00030d2c01b40d2c0b3704df00030d2c01b30d2d0b3704df00030d2d01b30d2d0b3604dd00030d2d01b30d2e0b3604dd00030d2e01b30d2f0b3704de00030d2f01b20d2f0b3704dd00030d2f01b20d2f0b3704dd00030d2f01b20d300b3704dd00030d3001b10d310b3704dc00030d3101b10d310b3704dc00030d3101b10d320b3804dc00030d3201b00d320b3704dc00030d3201b0⟩
+
+theorem packedK5J1W4742_checked : checkPackedProductPage 6122 5 1 packedK5J1W4742 = true := by
+  decide +kernel
+
+private theorem packedK5J1W4742_covered {w : ℕ} (hwLo : 4742 ≤ w) (hwHi : w < 4778) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 1 row = true := by
+  exact packed_product_page_covers_weight packedK5J1W4742_checked hwLo hwHi
+
+def packedK5J1W4778 : PackedProductTerminalPage :=
+  ⟨4778, 36, 3, 0xd0a0b3704f000030d0a01c50d0a0b3704f000030d0a01c40d0b0b3704f000030d0b01c40d0c0b3604ee00030d0c01c40d0c0b3604ee00030d0c01c40d0d0b3704ef00030d0d01c30d0d0b3704ee00030d0d01c30d0d0b3604ee00030d0d01c30d0e0b3804ef00030d0e01c20d0f0b3704ee00030d0f01c20d0f0b3704ed00030d0f01c20d100b3604ec00030d1001c20d110b3704ed00030d1101c10d110b3704ec00030d1101c10d120b3704ec00030d1201c10d130b3704eb00030d1301c00d130b3704eb00030d1301c00d140b3704eb00030d1401c00d140b3604eb00030d1401c00d150b3704eb00030d1501bf0d150b3604ea00030d1501bf0d160b3604ea00030d1601bf0d160b3704ea00030d1601be0d170b3704ea00030d1701be0d180b3704e900030d1801be0d180b3604e800030d1801be0d190b3704e900030d1901bd0d190b3704e900030d1901bd0d1a0b3704e800030d1a01bd0d1a0b3704e800030d1a01bc0d1b0b3704e800030d1b01bc0d1b0b3704e700030d1b01bc0d1c0b3704e700030d1c01bb0d1d0b3704e700030d1d01bb0d1d0b3604e600030d1d01bb0d1e0b3604e500030d1e01bb⟩
+
+theorem packedK5J1W4778_checked : checkPackedProductPage 6122 5 1 packedK5J1W4778 = true := by
+  decide +kernel
+
+private theorem packedK5J1W4778_covered {w : ℕ} (hwLo : 4778 ≤ w) (hwHi : w < 4814) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 1 row = true := by
+  exact packed_product_page_covers_weight packedK5J1W4778_checked hwLo hwHi
+
+def packedK5J1W4814 : PackedProductTerminalPage :=
+  ⟨4814, 36, 3, 0xcf50b3704fb00030cf501cf0cf60b3604f900030cf601cf0cf60b3604f900030cf601cf0cf60b3704fa00030cf601ce0cf80b3604f900030cf801ce0cf80b3604f900030cf801ce0cf80b3604f900030cf801cd0cf90b3604f900030cf901cd0cf90b3504f800030cf901cd0cfb0b3504f700030cfb01cd0cfb0b3604f800030cfb01cc0cfb0b3604f800030cfb01cc0cfc0b3604f700030cfc01cc0cfc0b3704f600030cfc01cb0cfd0b3704f600030cfd01cb0cfe0b3704f600030cfe01cb0cfe0b3604f600030cfe01cb0cff0b3704f600030cff01ca0cff0b3604f500030cff01ca0cff0b3604f500030cff01ca0d000b3704f500030d0001c90d010b3704f500030d0101c90d030b3504f200030d0301c90d030b3604f300030d0301c80d030b3604f300030d0301c80d040b3604f300030d0401c80d040b3604f200030d0401c80d040b3704f300030d0401c70d060b3704f200030d0601c70d060b3604f200030d0601c70d060b3804f300030d0601c60d060b3704f200030d0601c60d070b3704f100030d0701c60d080b3604f100030d0801c60d080b3704f100030d0801c50d090b3704f100030d0901c5⟩
+
+theorem packedK5J1W4814_checked : checkPackedProductPage 6122 5 1 packedK5J1W4814 = true := by
+  decide +kernel
+
+private theorem packedK5J1W4814_covered {w : ℕ} (hwLo : 4814 ≤ w) (hwHi : w < 4850) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 1 row = true := by
+  exact packed_product_page_covers_weight packedK5J1W4814_checked hwLo hwHi
+
+def packedK5J1W4850 : PackedProductTerminalPage :=
+  ⟨4850, 36, 3, 0xce10b36050400030ce101da0ce10b37050500030ce101d90ce10b37050400030ce101d90ce20b37050400030ce201d90ce20b37050300030ce201d80ce30b37050300030ce301d80ce30b37050300030ce301d80ce50b35050000030ce501d80ce50b36050100030ce501d70ce50b36050100030ce501d70ce70b36050100030ce701d70ce70b37050200030ce701d60ce70b37050100030ce701d60ce70b37050100030ce701d60ce90b37050100030ce901d50ce90b37050100030ce901d50ce90b36050000030ce901d50ce90b36050000030ce901d50cea0b37050000030cea01d40ceb0b37050000030ceb01d40cec0b3604ff00030cec01d40cec0b38050000030cec01d30cec0b3704ff00030cec01d30ced0b3604fe00030ced01d30cee0b3604fe00030cee01d30cee0b3704fe00030cee01d20cef0b3604fd00030cef01d20cf00b3604fd00030cf001d20cf00b3704fd00030cf001d10cf00b3704fd00030cf001d10cf10b3604fc00030cf101d10cf20b3604fb00030cf201d10cf30b3704fc00030cf301d00cf30b3704fc00030cf301d00cf30b3704fb00030cf301d00cf40b3704fb00030cf401cf⟩
+
+theorem packedK5J1W4850_checked : checkPackedProductPage 6122 5 1 packedK5J1W4850 = true := by
+  decide +kernel
+
+private theorem packedK5J1W4850_covered {w : ℕ} (hwLo : 4850 ≤ w) (hwHi : w < 4886) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 1 row = true := by
+  exact packed_product_page_covers_weight packedK5J1W4850_checked hwLo hwHi
+
+def packedK5J1W4886 : PackedProductTerminalPage :=
+  ⟨4886, 36, 3, 0xccc0b36050f00030ccc01e40ccc0b36050f00030ccc01e40ccc0b37050f00030ccc01e30ccd0b36050c00030ccd01e30ccd0b36050c00030ccd01e30cce0b35050c00030cce01e30cce0b37050d00030cce01e20ccf0b36050c00030ccf01e20cd00b36050c00030cd001e20cd00b37050d00030cd001e10cd10b37050d00030cd101e10cd20b36050c00030cd201e10cd20b38050d00030cd201e00cd30b37050c00030cd301e00cd30b37050b00030cd301e00cd40b36050a00030cd401e00cd40b37050b00030cd401df0cd50b37050a00030cd501df0cd50b37050a00030cd501df0cd60b37050900030cd601de0cd70b37050900030cd701de0cd80b37050900030cd801de0cd80b36050900030cd801de0cd80b37050900030cd801dd0cd90b37050900030cd901dd0cd90b37050800030cd901dd0cda0b38050900030cda01dc0cdb0b37050800030cdb01dc0cdb0b36050700030cdb01dc0cdc0b36050700030cdc01dc0cdc0b37050700030cdc01db0cde0b36050600030cde01db0cde0b36050600030cde01db0cde0b37050600030cde01da0cdf0b37050600030cdf01da0cdf0b36050500030cdf01da⟩
+
+theorem packedK5J1W4886_checked : checkPackedProductPage 6122 5 1 packedK5J1W4886 = true := by
+  decide +kernel
+
+private theorem packedK5J1W4886_covered {w : ℕ} (hwLo : 4886 ≤ w) (hwHi : w < 4922) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 1 row = true := by
+  exact packed_product_page_covers_weight packedK5J1W4886_checked hwLo hwHi
+
+def packedK5J1W4922 : PackedProductTerminalPage :=
+  ⟨4922, 13, 3, 0xcc30b38051400030cc301e70cc40b38051400030cc401e70cc50b37051300030cc501e70cc50b37051200030cc501e70cc60b36051200030cc601e70cc60b37051200030cc601e60cc80b37051100030cc801e60cc80b36051100030cc801e60cc80b37051100030cc801e50cca0b37051000030cca01e50ccb0b36050f00030ccb01e50ccb0b35050e00030ccb01e50ccb0b36050f00030ccb01e4⟩
+
+theorem packedK5J1W4922_checked : checkPackedProductPage 6122 5 1 packedK5J1W4922 = true := by
+  decide +kernel
+
+private theorem packedK5J1W4922_covered {w : ℕ} (hwLo : 4922 ≤ w) (hwHi : w < 4935) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 1 row = true := by
+  exact packed_product_page_covers_weight packedK5J1W4922_checked hwLo hwHi
+
+theorem product_rows_k5_j1_covered6122 {w : ℕ} (hwLo : 4598 ≤ w) (hwHi : w < 4935) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 1 row = true := by
+  by_cases hBefore4634 : w < 4634
+  · exact packedK5J1W4598_covered hwLo hBefore4634
+  by_cases hBefore4670 : w < 4670
+  · exact packedK5J1W4634_covered (Nat.le_of_not_gt hBefore4634) hBefore4670
+  by_cases hBefore4706 : w < 4706
+  · exact packedK5J1W4670_covered (Nat.le_of_not_gt hBefore4670) hBefore4706
+  by_cases hBefore4742 : w < 4742
+  · exact packedK5J1W4706_covered (Nat.le_of_not_gt hBefore4706) hBefore4742
+  by_cases hBefore4778 : w < 4778
+  · exact packedK5J1W4742_covered (Nat.le_of_not_gt hBefore4742) hBefore4778
+  by_cases hBefore4814 : w < 4814
+  · exact packedK5J1W4778_covered (Nat.le_of_not_gt hBefore4778) hBefore4814
+  by_cases hBefore4850 : w < 4850
+  · exact packedK5J1W4814_covered (Nat.le_of_not_gt hBefore4814) hBefore4850
+  by_cases hBefore4886 : w < 4886
+  · exact packedK5J1W4850_covered (Nat.le_of_not_gt hBefore4850) hBefore4886
+  by_cases hBefore4922 : w < 4922
+  · exact packedK5J1W4886_covered (Nat.le_of_not_gt hBefore4886) hBefore4922
+  exact packedK5J1W4922_covered (Nat.le_of_not_gt hBefore4922) hwHi
+
+def packedK5J2W4598 : PackedProductTerminalPage :=
+  ⟨4598, 36, 3, 0xd710b3604bb00030d7101910d720b3704bc00030d7201900d730b3704bc00030d7301900d730b3704bb00030d7301900d740b3604ba00030d7401900d750b3704bb00030d75018f0d750b3704bb00030d75018f0d750b3604ba00030d75018f0d760b3704ba00030d76018e0d770b3704ba00030d77018e0d770b3704b900030d77018e0d780b3604b900030d78018e0d780b3704b900030d78018d0d790b3704b800030d79018d0d7a0b3704b800030d7a018d0d7b0b3704b700030d7b018c0d7b0b3704b700030d7b018c0d7c0b3604b600030d7c018c0d7c0b3704b700030d7c018b0d7d0b3604b600030d7d018b0d7e0b3604b600030d7e018b0d7e0b3604b600030d7e018b0d7e0b3704b600030d7e018a0d7f0b3704b600030d7f018a0d7f0b3604b400030d7f018a0d800b3704b500030d8001890d810b3704b500030d8101890d810b3604b300030d8101890d820b3604b300030d8201890d830b3704b300030d8301880d830b3704b300030d8301880d840b3704b300030d8401880d840b3704b300030d8401870d850b3704b200030d8501870d850b3704b200030d8501870d860b3604b100030d860187⟩
+
+theorem packedK5J2W4598_checked : checkPackedProductPage 6122 5 2 packedK5J2W4598 = true := by
+  decide +kernel
+
+private theorem packedK5J2W4598_covered {w : ℕ} (hwLo : 4598 ≤ w) (hwHi : w < 4634) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 2 row = true := by
+  exact packed_product_page_covers_weight packedK5J2W4598_checked hwLo hwHi
+
+def packedK5J2W4634 : PackedProductTerminalPage :=
+  ⟨4634, 36, 3, 0xd5d0b3704c700030d5d019b0d5d0b3604c600030d5d019b0d5e0b3604c600030d5e019b0d5f0b3704c600030d5f019a0d5f0b3604c500030d5f019a0d610b3504c300030d61019a0d620b3704c400030d6201990d620b3704c400030d6201990d620b3704c400030d6201990d630b3604c300030d6301990d630b3704c400030d6301980d630b3704c300030d6301980d650b3604c200030d6501980d650b3704c300030d6501970d650b3704c300030d6501970d650b3604c200030d6501970d660b3704c200030d6601960d670b3704c200030d6701960d670b3704c200030d6701960d680b3604c100030d6801960d680b3704c100030d6801950d690b3604c000030d6901950d6a0b3604c000030d6a01950d6a0b3704c000030d6a01940d6a0b3704c000030d6a01940d6b0b3604be00030d6b01940d6c0b3604be00030d6c01940d6c0b3704bf00030d6c01930d6d0b3704be00030d6d01930d6d0b3604be00030d6d01930d6e0b3704be00030d6e01920d6f0b3704bd00030d6f01920d6f0b3704bd00030d6f01920d700b3604bc00030d7001920d700b3704bd00030d7001910d710b3704bd00030d710191⟩
+
+theorem packedK5J2W4634_checked : checkPackedProductPage 6122 5 2 packedK5J2W4634 = true := by
+  decide +kernel
+
+private theorem packedK5J2W4634_covered {w : ℕ} (hwLo : 4634 ≤ w) (hwHi : w < 4670) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 2 row = true := by
+  exact packed_product_page_covers_weight packedK5J2W4634_checked hwLo hwHi
+
+def packedK5J2W4670 : PackedProductTerminalPage :=
+  ⟨4670, 36, 3, 0xd490b3604d000030d4901a60d490b3704d100030d4901a50d490b3704d000030d4901a50d4a0b3604d000030d4a01a50d4a0b3704d000030d4a01a40d4b0b3704cf00030d4b01a40d4b0b3704cf00030d4b01a40d4c0b3704cf00030d4c01a30d4d0b3704cf00030d4d01a30d4d0b3604cd00030d4d01a30d4e0b3604cd00030d4e01a30d4e0b3704ce00030d4e01a20d4f0b3704ce00030d4f01a20d4f0b3604cd00030d4f01a20d500b3704cd00030d5001a10d510b3704cd00030d5101a10d510b3704cc00030d5101a10d520b3604cc00030d5201a10d520b3704cc00030d5201a00d530b3704cc00030d5301a00d530b3604cb00030d5301a00d540b3704cb00030d54019f0d550b3704ca00030d55019f0d550b3704ca00030d55019f0d560b3704ca00030d56019f0d570b3704ca00030d57019e0d570b3704ca00030d57019e0d580b3604c900030d58019e0d590b3704c900030d59019d0d590b3704c900030d59019d0d590b3604c800030d59019d0d5a0b3504c600030d5a019d0d5b0b3604c700030d5b019c0d5b0b3604c700030d5b019c0d5c0b3604c600030d5c019c0d5d0b3704c700030d5d019b⟩
+
+theorem packedK5J2W4670_checked : checkPackedProductPage 6122 5 2 packedK5J2W4670 = true := by
+  decide +kernel
+
+private theorem packedK5J2W4670_covered {w : ℕ} (hwLo : 4670 ≤ w) (hwHi : w < 4706) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 2 row = true := by
+  exact packed_product_page_covers_weight packedK5J2W4670_checked hwLo hwHi
+
+def packedK5J2W4706 : PackedProductTerminalPage :=
+  ⟨4706, 36, 3, 0xd330b3704db00030d3301b00d340b3604db00030d3401b00d350b3704db00030d3501af0d350b3704da00030d3501af0d360b3604da00030d3601af0d360b3704da00030d3601ae0d370b3704d900030d3701ae0d390b3604d800030d3901ae0d390b3604d800030d3901ae0d390b3704d900030d3901ad0d3a0b3604d700030d3a01ad0d3a0b3604d700030d3a01ad0d3a0b3704d800030d3a01ac0d3a0b3704d800030d3a01ac0d3b0b3704d800030d3b01ac0d3c0b3604d600030d3c01ac0d3c0b3704d700030d3c01ab0d3d0b3704d600030d3d01ab0d3d0b3604d600030d3d01ab0d3e0b3704d600030d3e01aa0d400b3704d500030d4001aa0d400b3704d500030d4001aa0d400b3604d500030d4001aa0d400b3704d500030d4001a90d420b3704d400030d4201a90d420b3604d300030d4201a90d420b3704d400030d4201a80d430b3704d400030d4301a80d430b3604d200030d4301a80d440b3604d200030d4401a80d450b3704d300030d4501a70d450b3704d300030d4501a70d460b3604d200030d4601a70d460b3704d200030d4601a60d470b3704d200030d4701a60d470b3604d100030d4701a6⟩
+
+theorem packedK5J2W4706_checked : checkPackedProductPage 6122 5 2 packedK5J2W4706 = true := by
+  decide +kernel
+
+private theorem packedK5J2W4706_covered {w : ℕ} (hwLo : 4706 ≤ w) (hwHi : w < 4742) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 2 row = true := by
+  exact packed_product_page_covers_weight packedK5J2W4706_checked hwLo hwHi
+
+def packedK5J2W4742 : PackedProductTerminalPage :=
+  ⟨4742, 36, 3, 0xd1e0b3704e600030d1e01ba0d1f0b3704e500030d1f01ba0d1f0b3604e500030d1f01ba0d200b3704e400030d2001b90d210b3704e400030d2101b90d220b3604e300030d2201b90d220b3604e300030d2201b90d220b3704e400030d2201b80d230b3704e300030d2301b80d240b3704e300030d2401b80d240b3704e300030d2401b70d240b3704e200030d2401b70d250b3704e200030d2501b70d260b3604e200030d2601b70d270b3704e200030d2701b60d270b3704e200030d2701b60d280b3704e100030d2801b60d280b3804e200030d2801b50d290b3704e000030d2901b50d2a0b3604e000030d2a01b50d2a0b3604e000030d2a01b50d2a0b3704e000030d2a01b40d2b0b3604df00030d2b01b40d2c0b3604df00030d2c01b40d2c0b3704df00030d2c01b30d2d0b3704df00030d2d01b30d2d0b3604dd00030d2d01b30d2e0b3604dd00030d2e01b30d2f0b3704de00030d2f01b20d2f0b3704dd00030d2f01b20d2f0b3704dd00030d2f01b20d300b3704dd00030d3001b10d310b3704dc00030d3101b10d310b3704dc00030d3101b10d320b3804dc00030d3201b00d320b3704dc00030d3201b0⟩
+
+theorem packedK5J2W4742_checked : checkPackedProductPage 6122 5 2 packedK5J2W4742 = true := by
+  decide +kernel
+
+private theorem packedK5J2W4742_covered {w : ℕ} (hwLo : 4742 ≤ w) (hwHi : w < 4778) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 2 row = true := by
+  exact packed_product_page_covers_weight packedK5J2W4742_checked hwLo hwHi
+
+def packedK5J2W4778 : PackedProductTerminalPage :=
+  ⟨4778, 36, 3, 0xd0a0b3704f000030d0a01c50d0a0b3704f000030d0a01c40d0b0b3704f000030d0b01c40d0c0b3604ee00030d0c01c40d0c0b3604ee00030d0c01c40d0d0b3704ef00030d0d01c30d0d0b3704ee00030d0d01c30d0d0b3604ee00030d0d01c30d0e0b3804ef00030d0e01c20d0f0b3704ee00030d0f01c20d0f0b3704ed00030d0f01c20d100b3604ec00030d1001c20d110b3704ed00030d1101c10d110b3704ec00030d1101c10d120b3704ec00030d1201c10d130b3704eb00030d1301c00d130b3704eb00030d1301c00d140b3704eb00030d1401c00d140b3604eb00030d1401c00d150b3704eb00030d1501bf0d150b3604ea00030d1501bf0d160b3604ea00030d1601bf0d160b3704ea00030d1601be0d170b3704ea00030d1701be0d180b3704e900030d1801be0d180b3604e800030d1801be0d190b3704e900030d1901bd0d190b3704e900030d1901bd0d1a0b3704e800030d1a01bd0d1a0b3704e800030d1a01bc0d1b0b3704e800030d1b01bc0d1b0b3704e700030d1b01bc0d1c0b3704e700030d1c01bb0d1d0b3704e700030d1d01bb0d1d0b3604e600030d1d01bb0d1e0b3604e500030d1e01bb⟩
+
+theorem packedK5J2W4778_checked : checkPackedProductPage 6122 5 2 packedK5J2W4778 = true := by
+  decide +kernel
+
+private theorem packedK5J2W4778_covered {w : ℕ} (hwLo : 4778 ≤ w) (hwHi : w < 4814) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 2 row = true := by
+  exact packed_product_page_covers_weight packedK5J2W4778_checked hwLo hwHi
+
+def packedK5J2W4814 : PackedProductTerminalPage :=
+  ⟨4814, 36, 3, 0xcf50b3704fb00030cf501cf0cf60b3604f900030cf601cf0cf60b3604f900030cf601cf0cf60b3704fa00030cf601ce0cf80b3604f900030cf801ce0cf80b3604f900030cf801ce0cf80b3604f900030cf801cd0cf90b3604f900030cf901cd0cf90b3504f800030cf901cd0cfb0b3504f700030cfb01cd0cfb0b3604f800030cfb01cc0cfb0b3604f800030cfb01cc0cfc0b3604f700030cfc01cc0cfc0b3704f600030cfc01cb0cfd0b3704f600030cfd01cb0cfe0b3704f600030cfe01cb0cfe0b3604f600030cfe01cb0cff0b3704f600030cff01ca0cff0b3604f500030cff01ca0cff0b3604f500030cff01ca0d000b3704f500030d0001c90d010b3704f500030d0101c90d030b3504f200030d0301c90d030b3604f300030d0301c80d030b3604f300030d0301c80d040b3604f300030d0401c80d040b3604f200030d0401c80d040b3704f300030d0401c70d060b3704f200030d0601c70d060b3604f200030d0601c70d060b3804f300030d0601c60d060b3704f200030d0601c60d070b3704f100030d0701c60d080b3604f100030d0801c60d080b3704f100030d0801c50d090b3704f100030d0901c5⟩
+
+theorem packedK5J2W4814_checked : checkPackedProductPage 6122 5 2 packedK5J2W4814 = true := by
+  decide +kernel
+
+private theorem packedK5J2W4814_covered {w : ℕ} (hwLo : 4814 ≤ w) (hwHi : w < 4850) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 2 row = true := by
+  exact packed_product_page_covers_weight packedK5J2W4814_checked hwLo hwHi
+
+def packedK5J2W4850 : PackedProductTerminalPage :=
+  ⟨4850, 36, 3, 0xce10b36050400030ce101da0ce10b37050500030ce101d90ce10b37050400030ce101d90ce20b37050400030ce201d90ce20b37050300030ce201d80ce30b37050300030ce301d80ce30b37050300030ce301d80ce50b35050000030ce501d80ce50b36050100030ce501d70ce50b36050100030ce501d70ce70b36050100030ce701d70ce70b37050200030ce701d60ce70b37050100030ce701d60ce70b37050100030ce701d60ce90b37050100030ce901d50ce90b37050100030ce901d50ce90b36050000030ce901d50ce90b36050000030ce901d50cea0b37050000030cea01d40ceb0b37050000030ceb01d40cec0b3604ff00030cec01d40cec0b38050000030cec01d30cec0b3704ff00030cec01d30ced0b3604fe00030ced01d30cee0b3604fe00030cee01d30cee0b3704fe00030cee01d20cef0b3604fd00030cef01d20cf00b3604fd00030cf001d20cf00b3704fd00030cf001d10cf00b3704fd00030cf001d10cf10b3604fc00030cf101d10cf20b3604fb00030cf201d10cf30b3704fc00030cf301d00cf30b3704fc00030cf301d00cf30b3704fb00030cf301d00cf40b3704fb00030cf401cf⟩
+
+theorem packedK5J2W4850_checked : checkPackedProductPage 6122 5 2 packedK5J2W4850 = true := by
+  decide +kernel
+
+private theorem packedK5J2W4850_covered {w : ℕ} (hwLo : 4850 ≤ w) (hwHi : w < 4886) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 2 row = true := by
+  exact packed_product_page_covers_weight packedK5J2W4850_checked hwLo hwHi
+
+def packedK5J2W4886 : PackedProductTerminalPage :=
+  ⟨4886, 36, 3, 0xccc0b36050f00030ccc01e40ccc0b36050f00030ccc01e40ccc0b37050f00030ccc01e30ccd0b36050c00030ccd01e30ccd0b36050c00030ccd01e30cce0b35050c00030cce01e30cce0b37050d00030cce01e20ccf0b36050c00030ccf01e20cd00b36050c00030cd001e20cd00b37050d00030cd001e10cd10b37050d00030cd101e10cd20b36050c00030cd201e10cd20b38050d00030cd201e00cd30b37050c00030cd301e00cd30b37050b00030cd301e00cd40b36050a00030cd401e00cd40b37050b00030cd401df0cd50b37050a00030cd501df0cd50b37050a00030cd501df0cd60b37050900030cd601de0cd70b37050900030cd701de0cd80b37050900030cd801de0cd80b36050900030cd801de0cd80b37050900030cd801dd0cd90b37050900030cd901dd0cd90b37050800030cd901dd0cda0b38050900030cda01dc0cdb0b37050800030cdb01dc0cdb0b36050700030cdb01dc0cdc0b36050700030cdc01dc0cdc0b37050700030cdc01db0cde0b36050600030cde01db0cde0b36050600030cde01db0cde0b37050600030cde01da0cdf0b37050600030cdf01da0cdf0b36050500030cdf01da⟩
+
+theorem packedK5J2W4886_checked : checkPackedProductPage 6122 5 2 packedK5J2W4886 = true := by
+  decide +kernel
+
+private theorem packedK5J2W4886_covered {w : ℕ} (hwLo : 4886 ≤ w) (hwHi : w < 4922) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 2 row = true := by
+  exact packed_product_page_covers_weight packedK5J2W4886_checked hwLo hwHi
+
+def packedK5J2W4922 : PackedProductTerminalPage :=
+  ⟨4922, 13, 3, 0xcc30b38051400030cc301e70cc40b38051400030cc401e70cc50b37051300030cc501e70cc50b37051200030cc501e70cc60b36051200030cc601e70cc60b37051200030cc601e60cc80b37051100030cc801e60cc80b36051100030cc801e60cc80b37051100030cc801e50cca0b37051000030cca01e50ccb0b36050f00030ccb01e50ccb0b35050e00030ccb01e50ccb0b36050f00030ccb01e4⟩
+
+theorem packedK5J2W4922_checked : checkPackedProductPage 6122 5 2 packedK5J2W4922 = true := by
+  decide +kernel
+
+private theorem packedK5J2W4922_covered {w : ℕ} (hwLo : 4922 ≤ w) (hwHi : w < 4935) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 2 row = true := by
+  exact packed_product_page_covers_weight packedK5J2W4922_checked hwLo hwHi
+
+theorem product_rows_k5_j2_covered6122 {w : ℕ} (hwLo : 4598 ≤ w) (hwHi : w < 4935) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 2 row = true := by
+  by_cases hBefore4634 : w < 4634
+  · exact packedK5J2W4598_covered hwLo hBefore4634
+  by_cases hBefore4670 : w < 4670
+  · exact packedK5J2W4634_covered (Nat.le_of_not_gt hBefore4634) hBefore4670
+  by_cases hBefore4706 : w < 4706
+  · exact packedK5J2W4670_covered (Nat.le_of_not_gt hBefore4670) hBefore4706
+  by_cases hBefore4742 : w < 4742
+  · exact packedK5J2W4706_covered (Nat.le_of_not_gt hBefore4706) hBefore4742
+  by_cases hBefore4778 : w < 4778
+  · exact packedK5J2W4742_covered (Nat.le_of_not_gt hBefore4742) hBefore4778
+  by_cases hBefore4814 : w < 4814
+  · exact packedK5J2W4778_covered (Nat.le_of_not_gt hBefore4778) hBefore4814
+  by_cases hBefore4850 : w < 4850
+  · exact packedK5J2W4814_covered (Nat.le_of_not_gt hBefore4814) hBefore4850
+  by_cases hBefore4886 : w < 4886
+  · exact packedK5J2W4850_covered (Nat.le_of_not_gt hBefore4850) hBefore4886
+  by_cases hBefore4922 : w < 4922
+  · exact packedK5J2W4886_covered (Nat.le_of_not_gt hBefore4886) hBefore4922
+  exact packedK5J2W4922_covered (Nat.le_of_not_gt hBefore4922) hwHi
+
+def packedK5J3W4598 : PackedProductTerminalPage :=
+  ⟨4598, 36, 3, 0xd710b3404ba00030d7101910d720b3604bb00030d7201900d730b3604bb00030d7301900d730b3504ba00030d7301900d740b3404b900030d7401900d750b3604ba00030d75018f0d750b3504ba00030d75018f0d750b3504b900030d75018f0d760b3604b900030d76018e0d770b3604b900030d77018e0d770b3504b800030d77018e0d780b3504b800030d78018e0d780b3604b800030d78018d0d790b3504b700030d79018d0d7a0b3504b700030d7a018d0d7b0b3504b600030d7b018c0d7b0b3504b600030d7b018c0d7c0b3504b500030d7c018c0d7c0b3604b600030d7c018b0d7d0b3504b500030d7d018b0d7e0b3504b500030d7e018b0d7e0b3504b500030d7e018b0d7e0b3604b500030d7e018a0d7f0b3604b500030d7f018a0d7f0b3404b300030d7f018a0d800b3604b400030d8001890d810b3604b400030d8101890d810b3404b200030d8101890d820b3404b200030d8201890d830b3504b200030d8301880d830b3504b200030d8301880d840b3504b200030d8401880d840b3604b200030d8401870d850b3504b100030d8501870d850b3504b100030d8501870d860b3404b000030d860187⟩
+
+theorem packedK5J3W4598_checked : checkPackedProductPage 6122 5 3 packedK5J3W4598 = true := by
+  decide +kernel
+
+private theorem packedK5J3W4598_covered {w : ℕ} (hwLo : 4598 ≤ w) (hwHi : w < 4634) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 3 row = true := by
+  exact packed_product_page_covers_weight packedK5J3W4598_checked hwLo hwHi
+
+def packedK5J3W4634 : PackedProductTerminalPage :=
+  ⟨4634, 36, 3, 0xd5d0b3604c600030d5d019b0d5d0b3504c500030d5d019b0d5e0b3504c500030d5e019b0d5f0b3604c500030d5f019a0d5f0b3504c400030d5f019a0d610b3404c200030d61019a0d620b3504c300030d6201990d620b3504c300030d6201990d620b3504c300030d6201990d630b3404c200030d6301990d630b3604c300030d6301980d630b3504c200030d6301980d650b3504c100030d6501980d650b3604c200030d6501970d650b3504c200030d6501970d650b3404c100030d6501970d660b3504c100030d6601960d670b3504c100030d6701960d670b3504c100030d6701960d680b3504c000030d6801960d680b3504c000030d6801950d690b3504bf00030d6901950d6a0b3504bf00030d6a01950d6a0b3604bf00030d6a01940d6a0b3604bf00030d6a01940d6b0b3504bd00030d6b01940d6c0b3504bd00030d6c01940d6c0b3604be00030d6c01930d6d0b3504bd00030d6d01930d6d0b3504bd00030d6d01930d6e0b3604bd00030d6e01920d6f0b3504bc00030d6f01920d6f0b3504bc00030d6f01920d700b3404bb00030d7001920d700b3604bc00030d7001910d710b3504bc00030d710191⟩
+
+theorem packedK5J3W4634_checked : checkPackedProductPage 6122 5 3 packedK5J3W4634 = true := by
+  decide +kernel
+
+private theorem packedK5J3W4634_covered {w : ℕ} (hwLo : 4634 ≤ w) (hwHi : w < 4670) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 3 row = true := by
+  exact packed_product_page_covers_weight packedK5J3W4634_checked hwLo hwHi
+
+def packedK5J3W4670 : PackedProductTerminalPage :=
+  ⟨4670, 36, 3, 0xd490b3404cf00030d4901a60d490b3604d000030d4901a50d490b3504cf00030d4901a50d4a0b3504cf00030d4a01a50d4a0b3604cf00030d4a01a40d4b0b3504ce00030d4b01a40d4b0b3504ce00030d4b01a40d4c0b3504ce00030d4c01a30d4d0b3504ce00030d4d01a30d4d0b3404cc00030d4d01a30d4e0b3404cc00030d4e01a30d4e0b3604cd00030d4e01a20d4f0b3604cd00030d4f01a20d4f0b3504cc00030d4f01a20d500b3604cc00030d5001a10d510b3604cc00030d5101a10d510b3504cb00030d5101a10d520b3504cb00030d5201a10d520b3604cb00030d5201a00d530b3604cb00030d5301a00d530b3504ca00030d5301a00d540b3604ca00030d54019f0d550b3504c900030d55019f0d550b3504c900030d55019f0d560b3504c900030d56019f0d570b3604c900030d57019e0d570b3504c900030d57019e0d580b3504c800030d58019e0d590b3604c800030d59019d0d590b3604c800030d59019d0d590b3504c700030d59019d0d5a0b3404c500030d5a019d0d5b0b3504c600030d5b019c0d5b0b3504c600030d5b019c0d5c0b3504c500030d5c019c0d5d0b3604c600030d5d019b⟩
+
+theorem packedK5J3W4670_checked : checkPackedProductPage 6122 5 3 packedK5J3W4670 = true := by
+  decide +kernel
+
+private theorem packedK5J3W4670_covered {w : ℕ} (hwLo : 4670 ≤ w) (hwHi : w < 4706) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 3 row = true := by
+  exact packed_product_page_covers_weight packedK5J3W4670_checked hwLo hwHi
+
+def packedK5J3W4706 : PackedProductTerminalPage :=
+  ⟨4706, 36, 3, 0xd330b3504da00030d3301b00d340b3504da00030d3401b00d350b3604da00030d3501af0d350b3504d900030d3501af0d360b3504d900030d3601af0d360b3604d900030d3601ae0d370b3504d800030d3701ae0d390b3404d700030d3901ae0d390b3404d700030d3901ae0d390b3604d800030d3901ad0d3a0b3504d600030d3a01ad0d3a0b3504d600030d3a01ad0d3a0b3604d700030d3a01ac0d3a0b3604d700030d3a01ac0d3b0b3604d700030d3b01ac0d3c0b3504d500030d3c01ac0d3c0b3604d600030d3c01ab0d3d0b3504d500030d3d01ab0d3d0b3504d500030d3d01ab0d3e0b3604d500030d3e01aa0d400b3504d400030d4001aa0d400b3504d400030d4001aa0d400b3504d400030d4001aa0d400b3604d400030d4001a90d420b3504d300030d4201a90d420b3404d200030d4201a90d420b3604d300030d4201a80d430b3604d300030d4301a80d430b3504d100030d4301a80d440b3504d100030d4401a80d450b3604d200030d4501a70d450b3604d200030d4501a70d460b3504d100030d4601a70d460b3604d100030d4601a60d470b3504d100030d4701a60d470b3504d000030d4701a6⟩
+
+theorem packedK5J3W4706_checked : checkPackedProductPage 6122 5 3 packedK5J3W4706 = true := by
+  decide +kernel
+
+private theorem packedK5J3W4706_covered {w : ℕ} (hwLo : 4706 ≤ w) (hwHi : w < 4742) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 3 row = true := by
+  exact packed_product_page_covers_weight packedK5J3W4706_checked hwLo hwHi
+
+def packedK5J3W4742 : PackedProductTerminalPage :=
+  ⟨4742, 36, 3, 0xd1e0b3604e500030d1e01ba0d1f0b3504e400030d1f01ba0d1f0b3504e400030d1f01ba0d200b3504e300030d2001b90d210b3504e300030d2101b90d220b3504e200030d2201b90d220b3504e200030d2201b90d220b3604e300030d2201b80d230b3504e200030d2301b80d240b3504e200030d2401b80d240b3604e200030d2401b70d240b3504e100030d2401b70d250b3504e100030d2501b70d260b3504e100030d2601b70d270b3604e100030d2701b60d270b3604e100030d2701b60d280b3504e000030d2801b60d280b3604e100030d2801b50d290b3504df00030d2901b50d2a0b3504df00030d2a01b50d2a0b3504df00030d2a01b50d2a0b3604df00030d2a01b40d2b0b3504de00030d2b01b40d2c0b3504de00030d2c01b40d2c0b3604de00030d2c01b30d2d0b3604de00030d2d01b30d2d0b3504dc00030d2d01b30d2e0b3404dc00030d2e01b30d2f0b3604dd00030d2f01b20d2f0b3504dc00030d2f01b20d2f0b3504dc00030d2f01b20d300b3604dc00030d3001b10d310b3504db00030d3101b10d310b3504db00030d3101b10d320b3604db00030d3201b00d320b3604db00030d3201b0⟩
+
+theorem packedK5J3W4742_checked : checkPackedProductPage 6122 5 3 packedK5J3W4742 = true := by
+  decide +kernel
+
+private theorem packedK5J3W4742_covered {w : ℕ} (hwLo : 4742 ≤ w) (hwHi : w < 4778) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 3 row = true := by
+  exact packed_product_page_covers_weight packedK5J3W4742_checked hwLo hwHi
+
+def packedK5J3W4778 : PackedProductTerminalPage :=
+  ⟨4778, 36, 3, 0xd0a0b3504ef00030d0a01c50d0a0b3604ef00030d0a01c40d0b0b3604ef00030d0b01c40d0c0b3404ed00030d0c01c40d0c0b3404ed00030d0c01c40d0d0b3604ee00030d0d01c30d0d0b3504ed00030d0d01c30d0d0b3504ed00030d0d01c30d0e0b3604ee00030d0e01c20d0f0b3604ed00030d0f01c20d0f0b3504ec00030d0f01c20d100b3404eb00030d1001c20d110b3604ec00030d1101c10d110b3504eb00030d1101c10d120b3504eb00030d1201c10d130b3504ea00030d1301c00d130b3504ea00030d1301c00d140b3504ea00030d1401c00d140b3404ea00030d1401c00d150b3504ea00030d1501bf0d150b3504e900030d1501bf0d160b3504e900030d1601bf0d160b3604e900030d1601be0d170b3604e900030d1701be0d180b3504e800030d1801be0d180b3404e700030d1801be0d190b3604e800030d1901bd0d190b3604e800030d1901bd0d1a0b3504e700030d1a01bd0d1a0b3604e700030d1a01bc0d1b0b3604e700030d1b01bc0d1b0b3504e600030d1b01bc0d1c0b3504e600030d1c01bb0d1d0b3504e600030d1d01bb0d1d0b3504e500030d1d01bb0d1e0b3504e400030d1e01bb⟩
+
+theorem packedK5J3W4778_checked : checkPackedProductPage 6122 5 3 packedK5J3W4778 = true := by
+  decide +kernel
+
+private theorem packedK5J3W4778_covered {w : ℕ} (hwLo : 4778 ≤ w) (hwHi : w < 4814) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 3 row = true := by
+  exact packed_product_page_covers_weight packedK5J3W4778_checked hwLo hwHi
+
+def packedK5J3W4814 : PackedProductTerminalPage :=
+  ⟨4814, 36, 3, 0xcf50b3604fa00030cf501cf0cf60b3504f800030cf601cf0cf60b3404f800030cf601cf0cf60b3604f900030cf601ce0cf80b3504f800030cf801ce0cf80b3504f800030cf801ce0cf80b3404f800030cf801cd0cf90b3404f800030cf901cd0cf90b3404f700030cf901cd0cfb0b3404f600030cfb01cd0cfb0b3504f700030cfb01cc0cfb0b3504f700030cfb01cc0cfc0b3504f600030cfc01cc0cfc0b3504f500030cfc01cb0cfd0b3504f500030cfd01cb0cfe0b3504f500030cfe01cb0cfe0b3504f500030cfe01cb0cff0b3604f500030cff01ca0cff0b3504f400030cff01ca0cff0b3504f400030cff01ca0d000b3504f400030d0001c90d010b3504f400030d0101c90d030b3404f100030d0301c90d030b3504f200030d0301c80d030b3504f200030d0301c80d040b3504f200030d0401c80d040b3504f100030d0401c80d040b3604f200030d0401c70d060b3504f100030d0601c70d060b3504f100030d0601c70d060b3604f200030d0601c60d060b3604f100030d0601c60d070b3504f000030d0701c60d080b3504f000030d0801c60d080b3604f000030d0801c50d090b3604f000030d0901c5⟩
+
+theorem packedK5J3W4814_checked : checkPackedProductPage 6122 5 3 packedK5J3W4814 = true := by
+  decide +kernel
+
+private theorem packedK5J3W4814_covered {w : ℕ} (hwLo : 4814 ≤ w) (hwHi : w < 4850) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 3 row = true := by
+  exact packed_product_page_covers_weight packedK5J3W4814_checked hwLo hwHi
+
+def packedK5J3W4850 : PackedProductTerminalPage :=
+  ⟨4850, 36, 3, 0xce10b34050300030ce101da0ce10b36050400030ce101d90ce10b35050300030ce101d90ce20b35050300030ce201d90ce20b35050200030ce201d80ce30b35050200030ce301d80ce30b35050200030ce301d80ce50b3304ff00030ce501d80ce50b35050000030ce501d70ce50b34050000030ce501d70ce70b34050000030ce701d70ce70b36050100030ce701d60ce70b35050000030ce701d60ce70b35050000030ce701d60ce90b36050000030ce901d50ce90b35050000030ce901d50ce90b3404ff00030ce901d50ce90b3404ff00030ce901d50cea0b3504ff00030cea01d40ceb0b3504ff00030ceb01d40cec0b3504fe00030cec01d40cec0b3604ff00030cec01d30cec0b3604fe00030cec01d30ced0b3504fd00030ced01d30cee0b3504fd00030cee01d30cee0b3604fd00030cee01d20cef0b3504fc00030cef01d20cf00b3504fc00030cf001d20cf00b3604fc00030cf001d10cf00b3604fc00030cf001d10cf10b3504fb00030cf101d10cf20b3404fa00030cf201d10cf30b3604fb00030cf301d00cf30b3604fb00030cf301d00cf30b3504fa00030cf301d00cf40b3604fa00030cf401cf⟩
+
+theorem packedK5J3W4850_checked : checkPackedProductPage 6122 5 3 packedK5J3W4850 = true := by
+  decide +kernel
+
+private theorem packedK5J3W4850_covered {w : ℕ} (hwLo : 4850 ≤ w) (hwHi : w < 4886) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 3 row = true := by
+  exact packed_product_page_covers_weight packedK5J3W4850_checked hwLo hwHi
+
+def packedK5J3W4886 : PackedProductTerminalPage :=
+  ⟨4886, 36, 3, 0xccc0b35050e00030ccc01e40ccc0b35050e00030ccc01e40ccc0b36050e00030ccc01e30ccd0b34050b00030ccd01e30ccd0b34050b00030ccd01e30cce0b34050b00030cce01e30cce0b35050c00030cce01e20ccf0b35050b00030ccf01e20cd00b35050b00030cd001e20cd00b36050c00030cd001e10cd10b36050c00030cd101e10cd20b35050b00030cd201e10cd20b36050c00030cd201e00cd30b36050b00030cd301e00cd30b35050a00030cd301e00cd40b34050900030cd401e00cd40b36050a00030cd401df0cd50b35050900030cd501df0cd50b35050900030cd501df0cd60b35050800030cd601de0cd70b35050800030cd701de0cd80b35050800030cd801de0cd80b35050800030cd801de0cd80b36050800030cd801dd0cd90b36050800030cd901dd0cd90b35050700030cd901dd0cda0b36050800030cda01dc0cdb0b36050700030cdb01dc0cdb0b35050600030cdb01dc0cdc0b35050600030cdc01dc0cdc0b35050600030cdc01db0cde0b35050500030cde01db0cde0b35050500030cde01db0cde0b36050500030cde01da0cdf0b36050500030cdf01da0cdf0b35050400030cdf01da⟩
+
+theorem packedK5J3W4886_checked : checkPackedProductPage 6122 5 3 packedK5J3W4886 = true := by
+  decide +kernel
+
+private theorem packedK5J3W4886_covered {w : ℕ} (hwLo : 4886 ≤ w) (hwHi : w < 4922) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 3 row = true := by
+  exact packed_product_page_covers_weight packedK5J3W4886_checked hwLo hwHi
+
+def packedK5J3W4922 : PackedProductTerminalPage :=
+  ⟨4922, 13, 3, 0xcc30b37051300030cc301e70cc40b36051300030cc401e70cc50b36051200030cc501e70cc50b35051100030cc501e70cc60b35051100030cc601e70cc60b36051100030cc601e60cc80b35051000030cc801e60cc80b35051000030cc801e60cc80b36051000030cc801e50cca0b35050f00030cca01e50ccb0b34050e00030ccb01e50ccb0b34050d00030ccb01e50ccb0b35050e00030ccb01e4⟩
+
+theorem packedK5J3W4922_checked : checkPackedProductPage 6122 5 3 packedK5J3W4922 = true := by
+  decide +kernel
+
+private theorem packedK5J3W4922_covered {w : ℕ} (hwLo : 4922 ≤ w) (hwHi : w < 4935) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 3 row = true := by
+  exact packed_product_page_covers_weight packedK5J3W4922_checked hwLo hwHi
+
+theorem product_rows_k5_j3_covered6122 {w : ℕ} (hwLo : 4598 ≤ w) (hwHi : w < 4935) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 3 row = true := by
+  by_cases hBefore4634 : w < 4634
+  · exact packedK5J3W4598_covered hwLo hBefore4634
+  by_cases hBefore4670 : w < 4670
+  · exact packedK5J3W4634_covered (Nat.le_of_not_gt hBefore4634) hBefore4670
+  by_cases hBefore4706 : w < 4706
+  · exact packedK5J3W4670_covered (Nat.le_of_not_gt hBefore4670) hBefore4706
+  by_cases hBefore4742 : w < 4742
+  · exact packedK5J3W4706_covered (Nat.le_of_not_gt hBefore4706) hBefore4742
+  by_cases hBefore4778 : w < 4778
+  · exact packedK5J3W4742_covered (Nat.le_of_not_gt hBefore4742) hBefore4778
+  by_cases hBefore4814 : w < 4814
+  · exact packedK5J3W4778_covered (Nat.le_of_not_gt hBefore4778) hBefore4814
+  by_cases hBefore4850 : w < 4850
+  · exact packedK5J3W4814_covered (Nat.le_of_not_gt hBefore4814) hBefore4850
+  by_cases hBefore4886 : w < 4886
+  · exact packedK5J3W4850_covered (Nat.le_of_not_gt hBefore4850) hBefore4886
+  by_cases hBefore4922 : w < 4922
+  · exact packedK5J3W4886_covered (Nat.le_of_not_gt hBefore4886) hBefore4922
+  exact packedK5J3W4922_covered (Nat.le_of_not_gt hBefore4922) hwHi
+
+def packedK5J4W4598 : PackedProductTerminalPage :=
+  ⟨4598, 36, 3, 0xd710b7804e700030d7101910d720b7904e800030d7201900d730b7904e800030d7301900d730b7904e700030d7301900d740b7804e600030d7401900d750b7904e700030d75018f0d750b7904e700030d75018f0d750b7904e600030d75018f0d760b7904e600030d76018e0d770b7904e600030d77018e0d770b7804e500030d77018e0d780b7804e500030d78018e0d780b7904e500030d78018d0d790b7804e400030d79018d0d7a0b7804e400030d7a018d0d7b0b7904e300030d7b018c0d7b0b7904e300030d7b018c0d7c0b7704e200030d7c018c0d7c0b7904e300030d7c018b0d7d0b7804e200030d7d018b0d7e0b7804e200030d7e018b0d7e0b7804e200030d7e018b0d7e0b7904e200030d7e018a0d7f0b7904e200030d7f018a0d7f0b7804e000030d7f018a0d800b7904e100030d8001890d810b7904e100030d8101890d810b7804df00030d8101890d820b7804df00030d8201890d830b7904df00030d8301880d830b7904df00030d8301880d840b7804df00030d8401880d840b7904df00030d8401870d850b7904de00030d8501870d850b7904de00030d8501870d860b7804dd00030d860187⟩
+
+theorem packedK5J4W4598_checked : checkPackedProductPage 6122 5 4 packedK5J4W4598 = true := by
+  decide +kernel
+
+private theorem packedK5J4W4598_covered {w : ℕ} (hwLo : 4598 ≤ w) (hwHi : w < 4634) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 4 row = true := by
+  exact packed_product_page_covers_weight packedK5J4W4598_checked hwLo hwHi
+
+def packedK5J4W4634 : PackedProductTerminalPage :=
+  ⟨4634, 36, 3, 0xd5d0b7904f300030d5d019b0d5d0b7904f200030d5d019b0d5e0b7904f200030d5e019b0d5f0b7904f200030d5f019a0d5f0b7904f100030d5f019a0d610b7804ef00030d61019a0d620b7904f000030d6201990d620b7904f000030d6201990d620b7804f000030d6201990d630b7804ef00030d6301990d630b7904f000030d6301980d630b7804ef00030d6301980d650b7804ee00030d6501980d650b7904ef00030d6501970d650b7904ef00030d6501970d650b7904ee00030d6501970d660b7904ee00030d6601960d670b7904ee00030d6701960d670b7904ee00030d6701960d680b7804ed00030d6801960d680b7904ed00030d6801950d690b7904ec00030d6901950d6a0b7904ec00030d6a01950d6a0b7904ec00030d6a01940d6a0b7904ec00030d6a01940d6b0b7804ea00030d6b01940d6c0b7804ea00030d6c01940d6c0b7904eb00030d6c01930d6d0b7904ea00030d6d01930d6d0b7904ea00030d6d01930d6e0b7904ea00030d6e01920d6f0b7904e900030d6f01920d6f0b7904e900030d6f01920d700b7804e800030d7001920d700b7904e900030d7001910d710b7904e900030d710191⟩
+
+theorem packedK5J4W4634_checked : checkPackedProductPage 6122 5 4 packedK5J4W4634 = true := by
+  decide +kernel
+
+private theorem packedK5J4W4634_covered {w : ℕ} (hwLo : 4634 ≤ w) (hwHi : w < 4670) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 4 row = true := by
+  exact packed_product_page_covers_weight packedK5J4W4634_checked hwLo hwHi
+
+def packedK5J4W4670 : PackedProductTerminalPage :=
+  ⟨4670, 36, 3, 0xd490b7704fc00030d4901a60d490b7904fd00030d4901a50d490b7804fc00030d4901a50d4a0b7804fc00030d4a01a50d4a0b7904fc00030d4a01a40d4b0b7904fb00030d4b01a40d4b0b7904fb00030d4b01a40d4c0b7904fb00030d4c01a30d4d0b7904fb00030d4d01a30d4d0b7804f900030d4d01a30d4e0b7704f900030d4e01a30d4e0b7904fa00030d4e01a20d4f0b7904fa00030d4f01a20d4f0b7804f900030d4f01a20d500b7904f900030d5001a10d510b7904f900030d5101a10d510b7904f800030d5101a10d520b7904f800030d5201a10d520b7904f800030d5201a00d530b7904f800030d5301a00d530b7804f700030d5301a00d540b7904f700030d54019f0d550b7904f600030d55019f0d550b7904f600030d55019f0d560b7804f600030d56019f0d570b7904f600030d57019e0d570b7904f600030d57019e0d580b7904f500030d58019e0d590b7904f500030d59019d0d590b7904f500030d59019d0d590b7904f400030d59019d0d5a0b7804f200030d5a019d0d5b0b7904f300030d5b019c0d5b0b7904f300030d5b019c0d5c0b7804f200030d5c019c0d5d0b7904f300030d5d019b⟩
+
+theorem packedK5J4W4670_checked : checkPackedProductPage 6122 5 4 packedK5J4W4670 = true := by
+  decide +kernel
+
+private theorem packedK5J4W4670_covered {w : ℕ} (hwLo : 4670 ≤ w) (hwHi : w < 4706) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 4 row = true := by
+  exact packed_product_page_covers_weight packedK5J4W4670_checked hwLo hwHi
+
+def packedK5J4W4706 : PackedProductTerminalPage :=
+  ⟨4706, 36, 3, 0xd330b79050700030d3301b00d340b78050700030d3401b00d350b79050700030d3501af0d350b79050600030d3501af0d360b78050600030d3601af0d360b79050600030d3601ae0d370b79050500030d3701ae0d390b78050400030d3901ae0d390b78050400030d3901ae0d390b79050500030d3901ad0d3a0b78050300030d3a01ad0d3a0b78050300030d3a01ad0d3a0b79050400030d3a01ac0d3a0b79050400030d3a01ac0d3b0b79050400030d3b01ac0d3c0b78050200030d3c01ac0d3c0b79050300030d3c01ab0d3d0b79050200030d3d01ab0d3d0b78050200030d3d01ab0d3e0b79050200030d3e01aa0d400b79050100030d4001aa0d400b78050100030d4001aa0d400b78050100030d4001aa0d400b78050100030d4001a90d420b78050000030d4201a90d420b7804ff00030d4201a90d420b79050000030d4201a80d430b79050000030d4301a80d430b7804fe00030d4301a80d440b7804fe00030d4401a80d450b7904ff00030d4501a70d450b7904ff00030d4501a70d460b7804fe00030d4601a70d460b7904fe00030d4601a60d470b7904fe00030d4701a60d470b7804fd00030d4701a6⟩
+
+theorem packedK5J4W4706_checked : checkPackedProductPage 6122 5 4 packedK5J4W4706 = true := by
+  decide +kernel
+
+private theorem packedK5J4W4706_covered {w : ℕ} (hwLo : 4706 ≤ w) (hwHi : w < 4742) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 4 row = true := by
+  exact packed_product_page_covers_weight packedK5J4W4706_checked hwLo hwHi
+
+def packedK5J4W4742 : PackedProductTerminalPage :=
+  ⟨4742, 36, 3, 0xd1e0b79051200030d1e01ba0d1f0b78051100030d1f01ba0d1f0b78051100030d1f01ba0d200b79051000030d2001b90d210b79051000030d2101b90d220b78050f00030d2201b90d220b78050f00030d2201b90d220b79051000030d2201b80d230b79050f00030d2301b80d240b78050f00030d2401b80d240b79050f00030d2401b70d240b79050e00030d2401b70d250b78050e00030d2501b70d260b78050e00030d2601b70d270b79050e00030d2701b60d270b79050e00030d2701b60d280b79050d00030d2801b60d280b7a050e00030d2801b50d290b79050c00030d2901b50d2a0b78050c00030d2a01b50d2a0b78050c00030d2a01b50d2a0b79050c00030d2a01b40d2b0b79050b00030d2b01b40d2c0b79050b00030d2c01b40d2c0b79050b00030d2c01b30d2d0b79050b00030d2d01b30d2d0b78050900030d2d01b30d2e0b78050900030d2e01b30d2f0b79050a00030d2f01b20d2f0b79050900030d2f01b20d2f0b78050900030d2f01b20d300b79050900030d3001b10d310b79050800030d3101b10d310b78050800030d3101b10d320b79050800030d3201b00d320b79050800030d3201b0⟩
+
+theorem packedK5J4W4742_checked : checkPackedProductPage 6122 5 4 packedK5J4W4742 = true := by
+  decide +kernel
+
+private theorem packedK5J4W4742_covered {w : ℕ} (hwLo : 4742 ≤ w) (hwHi : w < 4778) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 4 row = true := by
+  exact packed_product_page_covers_weight packedK5J4W4742_checked hwLo hwHi
+
+def packedK5J4W4778 : PackedProductTerminalPage :=
+  ⟨4778, 36, 3, 0xd0a0b78051c00030d0a01c50d0a0b79051c00030d0a01c40d0b0b79051c00030d0b01c40d0c0b78051a00030d0c01c40d0c0b78051a00030d0c01c40d0d0b79051b00030d0d01c30d0d0b79051a00030d0d01c30d0d0b79051a00030d0d01c30d0e0b7a051b00030d0e01c20d0f0b79051a00030d0f01c20d0f0b79051900030d0f01c20d100b78051800030d1001c20d110b79051900030d1101c10d110b79051800030d1101c10d120b79051800030d1201c10d130b79051700030d1301c00d130b79051700030d1301c00d140b78051700030d1401c00d140b78051700030d1401c00d150b79051700030d1501bf0d150b79051600030d1501bf0d160b78051600030d1601bf0d160b79051600030d1601be0d170b79051600030d1701be0d180b78051500030d1801be0d180b78051400030d1801be0d190b79051500030d1901bd0d190b79051500030d1901bd0d1a0b79051400030d1a01bd0d1a0b79051400030d1a01bc0d1b0b79051400030d1b01bc0d1b0b79051300030d1b01bc0d1c0b79051300030d1c01bb0d1d0b79051300030d1d01bb0d1d0b79051200030d1d01bb0d1e0b78051100030d1e01bb⟩
+
+theorem packedK5J4W4778_checked : checkPackedProductPage 6122 5 4 packedK5J4W4778 = true := by
+  decide +kernel
+
+private theorem packedK5J4W4778_covered {w : ℕ} (hwLo : 4778 ≤ w) (hwHi : w < 4814) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 4 row = true := by
+  exact packed_product_page_covers_weight packedK5J4W4778_checked hwLo hwHi
+
+def packedK5J4W4814 : PackedProductTerminalPage :=
+  ⟨4814, 36, 3, 0xcf50b79052700030cf501cf0cf60b78052500030cf601cf0cf60b78052500030cf601cf0cf60b79052600030cf601ce0cf80b79052500030cf801ce0cf80b79052500030cf801ce0cf80b79052500030cf801cd0cf90b79052500030cf901cd0cf90b78052400030cf901cd0cfb0b78052300030cfb01cd0cfb0b79052400030cfb01cc0cfb0b79052400030cfb01cc0cfc0b78052300030cfc01cc0cfc0b79052200030cfc01cb0cfd0b78052200030cfd01cb0cfe0b78052200030cfe01cb0cfe0b78052200030cfe01cb0cff0b79052200030cff01ca0cff0b78052100030cff01ca0cff0b78052100030cff01ca0d000b79052100030d0001c90d010b79052100030d0101c90d030b78051e00030d0301c90d030b79051f00030d0301c80d030b79051f00030d0301c80d040b79051f00030d0401c80d040b78051e00030d0401c80d040b79051f00030d0401c70d060b78051e00030d0601c70d060b78051e00030d0601c70d060b7a051f00030d0601c60d060b79051e00030d0601c60d070b78051d00030d0701c60d080b78051d00030d0801c60d080b79051d00030d0801c50d090b79051d00030d0901c5⟩
+
+theorem packedK5J4W4814_checked : checkPackedProductPage 6122 5 4 packedK5J4W4814 = true := by
+  decide +kernel
+
+private theorem packedK5J4W4814_covered {w : ℕ} (hwLo : 4814 ≤ w) (hwHi : w < 4850) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 4 row = true := by
+  exact packed_product_page_covers_weight packedK5J4W4814_checked hwLo hwHi
+
+def packedK5J4W4850 : PackedProductTerminalPage :=
+  ⟨4850, 36, 3, 0xce10b78053000030ce101da0ce10b79053100030ce101d90ce10b79053000030ce101d90ce20b79053000030ce201d90ce20b79052f00030ce201d80ce30b79052f00030ce301d80ce30b79052f00030ce301d80ce50b77052c00030ce501d80ce50b78052d00030ce501d70ce50b78052d00030ce501d70ce70b78052d00030ce701d70ce70b79052e00030ce701d60ce70b79052d00030ce701d60ce70b79052d00030ce701d60ce90b79052d00030ce901d50ce90b79052d00030ce901d50ce90b79052c00030ce901d50ce90b78052c00030ce901d50cea0b79052c00030cea01d40ceb0b79052c00030ceb01d40cec0b79052b00030cec01d40cec0b7a052c00030cec01d30cec0b79052b00030cec01d30ced0b79052a00030ced01d30cee0b78052a00030cee01d30cee0b79052a00030cee01d20cef0b79052900030cef01d20cf00b79052900030cf001d20cf00b79052900030cf001d10cf00b79052900030cf001d10cf10b79052800030cf101d10cf20b78052700030cf201d10cf30b79052800030cf301d00cf30b79052800030cf301d00cf30b79052700030cf301d00cf40b79052700030cf401cf⟩
+
+theorem packedK5J4W4850_checked : checkPackedProductPage 6122 5 4 packedK5J4W4850 = true := by
+  decide +kernel
+
+private theorem packedK5J4W4850_covered {w : ℕ} (hwLo : 4850 ≤ w) (hwHi : w < 4886) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 4 row = true := by
+  exact packed_product_page_covers_weight packedK5J4W4850_checked hwLo hwHi
+
+def packedK5J4W4886 : PackedProductTerminalPage :=
+  ⟨4886, 36, 3, 0xccc0b79053b00030ccc01e40ccc0b78053b00030ccc01e40ccc0b79053b00030ccc01e30ccd0b77053800030ccd01e30ccd0b77053800030ccd01e30cce0b77053800030cce01e30cce0b79053900030cce01e20ccf0b78053800030ccf01e20cd00b78053800030cd001e20cd00b79053900030cd001e10cd10b79053900030cd101e10cd20b78053800030cd201e10cd20b7a053900030cd201e00cd30b79053800030cd301e00cd30b79053700030cd301e00cd40b78053600030cd401e00cd40b79053700030cd401df0cd50b79053600030cd501df0cd50b79053600030cd501df0cd60b79053500030cd601de0cd70b79053500030cd701de0cd80b79053500030cd801de0cd80b78053500030cd801de0cd80b79053500030cd801dd0cd90b79053500030cd901dd0cd90b78053400030cd901dd0cda0b7a053500030cda01dc0cdb0b79053400030cdb01dc0cdb0b78053300030cdb01dc0cdc0b78053300030cdc01dc0cdc0b79053300030cdc01db0cde0b79053200030cde01db0cde0b79053200030cde01db0cde0b79053200030cde01da0cdf0b78053200030cdf01da0cdf0b78053100030cdf01da⟩
+
+theorem packedK5J4W4886_checked : checkPackedProductPage 6122 5 4 packedK5J4W4886 = true := by
+  decide +kernel
+
+private theorem packedK5J4W4886_covered {w : ℕ} (hwLo : 4886 ≤ w) (hwHi : w < 4922) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 4 row = true := by
+  exact packed_product_page_covers_weight packedK5J4W4886_checked hwLo hwHi
+
+def packedK5J4W4922 : PackedProductTerminalPage :=
+  ⟨4922, 13, 3, 0xcc30b7a054000030cc301e70cc40b7a054000030cc401e70cc50b79053f00030cc501e70cc50b79053e00030cc501e70cc60b79053e00030cc601e70cc60b79053e00030cc601e60cc80b79053d00030cc801e60cc80b79053d00030cc801e60cc80b79053d00030cc801e50cca0b78053c00030cca01e50ccb0b78053b00030ccb01e50ccb0b77053a00030ccb01e50ccb0b79053b00030ccb01e4⟩
+
+theorem packedK5J4W4922_checked : checkPackedProductPage 6122 5 4 packedK5J4W4922 = true := by
+  decide +kernel
+
+private theorem packedK5J4W4922_covered {w : ℕ} (hwLo : 4922 ≤ w) (hwHi : w < 4935) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 4 row = true := by
+  exact packed_product_page_covers_weight packedK5J4W4922_checked hwLo hwHi
+
+theorem product_rows_k5_j4_covered6122 {w : ℕ} (hwLo : 4598 ≤ w) (hwHi : w < 4935) :
+    ∃ row : ProductTerminalWeightRow,
+      row.weight = w ∧ checkProductTerminalRow 6122 5 4 row = true := by
+  by_cases hBefore4634 : w < 4634
+  · exact packedK5J4W4598_covered hwLo hBefore4634
+  by_cases hBefore4670 : w < 4670
+  · exact packedK5J4W4634_covered (Nat.le_of_not_gt hBefore4634) hBefore4670
+  by_cases hBefore4706 : w < 4706
+  · exact packedK5J4W4670_covered (Nat.le_of_not_gt hBefore4670) hBefore4706
+  by_cases hBefore4742 : w < 4742
+  · exact packedK5J4W4706_covered (Nat.le_of_not_gt hBefore4706) hBefore4742
+  by_cases hBefore4778 : w < 4778
+  · exact packedK5J4W4742_covered (Nat.le_of_not_gt hBefore4742) hBefore4778
+  by_cases hBefore4814 : w < 4814
+  · exact packedK5J4W4778_covered (Nat.le_of_not_gt hBefore4778) hBefore4814
+  by_cases hBefore4850 : w < 4850
+  · exact packedK5J4W4814_covered (Nat.le_of_not_gt hBefore4814) hBefore4850
+  by_cases hBefore4886 : w < 4886
+  · exact packedK5J4W4850_covered (Nat.le_of_not_gt hBefore4850) hBefore4886
+  by_cases hBefore4922 : w < 4922
+  · exact packedK5J4W4886_covered (Nat.le_of_not_gt hBefore4886) hBefore4922
+  exact packedK5J4W4922_covered (Nat.le_of_not_gt hBefore4922) hwHi
+
+end OMA.Erdos1052Z11ProductTerminalRows6122
