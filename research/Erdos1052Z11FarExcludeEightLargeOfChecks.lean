@@ -49,8 +49,8 @@ open private abundance_upper_of_tail_bound from Erdos1052Z11FarFourteenComposite
 set_option maxRecDepth 25000
 set_option maxHeartbeats 10000000
 
-/-- A checked catalogue excludes eight large exteriors in the far profiles. -/
-theorem core45_far_seven_above_1e34_of_checked_heads {n b : ℕ}
+/-- The checked tenth-prime rows contradict compatible short tail bounds and a tenth-prime window. -/
+theorem core45_far_contradiction_of_checked_tenth_window {n b : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -60,43 +60,21 @@ theorem core45_far_seven_above_1e34_of_checked_heads {n b : ℕ}
     let C := coreWith2179742219647188991 b
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ C
-    let G := T.filter (fun p => 10 ^ 34 < p)
-    T.card ≤ 18 → G.card = 7 := by
-  intro C P T G hCount
-  let G45 := T.filter (fun p => (10 : ℕ) ^ 45 < p)
-  have hSeven : 7 ≤ G45.card :=
-    core45_at_least_seven_large_at_eighteen h hS hm4 he4 hb hCore hCount
-  have hG45G : G45 ⊆ G := by
-    intro p hp
-    obtain ⟨hpT, hpBig⟩ := Finset.mem_filter.mp hp
-    exact Finset.mem_filter.mpr ⟨hpT, (by decide : (10 : ℕ) ^ 34 ≤ 10 ^ 45).trans_lt hpBig⟩
-  have hSeven34 := hSeven.trans (Finset.card_le_card hG45G)
-  obtain ⟨_, U10, hU10, hU10Card, hU10Short, _⟩ :=
-    core45_far_ten_small_of_seven_large h hS hm4 he4 hb hCore hAbsent hCount hSeven
-  change U10 ⊆ T at hU10
-  have hGSub : G ⊆ T \ U10 := by
-    intro p hp
-    obtain ⟨hpT, hpBig⟩ := Finset.mem_filter.mp hp
-    exact Finset.mem_sdiff.mpr ⟨hpT, fun hpU =>
-      ((hU10Short p hpU).le.trans (by decide : 52 * 10 ^ 28 ≤ (10 : ℕ) ^ 34)).not_gt hpBig⟩
-  have hGUpper : G.card ≤ 8 := by
-    have hCard : (T \ U10).card + U10.card = T.card := Finset.card_sdiff_add_card_eq_card hU10
-    have hSubCard := Finset.card_le_card hGSub
-    omega
-  by_contra hNotSeven
-  have hEight : G.card = 8 := by omega
+    (∀ (D : Finset ℕ) (j L : ℕ), j ≤ 9 → D ⊆ P → D.card = C.card + j →
+      (∀ p ∈ D \ C, p < 10 ^ 39) → 0 < L → L ≤ 10 ^ 30 →
+      (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j)) →
+    (∀ (D : Finset ℕ) (j L : ℕ), j ≤ 9 → D ⊆ P → D.card = C.card + j →
+      (∀ p ∈ D \ C, p ≤ 10 ^ 30) → 0 < L → L ≤ 10 ^ 30 →
+      (∀ p ∈ P \ D, L ≤ p) → (∏ p ∈ P \ D, W p) ≤ W L ^ (11 - j)) →
+    (∀ U ⊆ T, U.card = 9 → (∀ p ∈ U, p ≤ 10 ^ 34) →
+      let D := C ∪ U
+      ∃ x ∈ P \ D, (∀ p ∈ P \ D, x ≤ p) ∧ x < 52 * 10 ^ 28 ∧
+        (∏ p ∈ D, W p) * W x < 2 ∧
+        2 ≤ (W (10 ^ 60) * W (10 ^ 34) ^ 8) * (∏ p ∈ D, W p) * W x) →
+    False := by
+  intro C P T hTail hFeasible hWindow
   obtain ⟨hP, E, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
   change C ⊆ P at hCoreP
-  obtain ⟨H, hHG, hHCard⟩ := Finset.exists_subset_card_eq hSeven
-  have hTail (D : Finset ℕ) (j L : ℕ) (_hj : j ≤ 9) (hDP : D ⊆ P)
-      (hDCard : D.card = C.card + j) (hShort : ∀ p ∈ D \ C, p < 10 ^ 39)
-      (hL : 0 < L) (hLHi : L ≤ 10 ^ 30) (hFloor : ∀ p ∈ P \ D, L ≤ p) :
-      (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j) :=
-    grouped_exterior_tail_cap (k := 7) (B := 10 ^ 45) hCoreP hCount
-      (hHG.trans (Finset.filter_subset _ _)) hHCard (fun _ hp => (Finset.mem_filter.mp (hHG hp)).2)
-      hDP hDCard (fun p hp => (hShort p hp).le.trans (by decide)) (by decide) hL hFloor
-      ((by decide +kernel : W (10 ^ 45) ^ 7 ≤ W (10 ^ 30)).trans
-        (weight_antitone_of_pos hL hLHi))
   obtain ⟨p, hp, q, hq, r, hr, s, hs, t, ht, u, hu, v, hv, w, hw, y, hy,
     hPair, hrList, hsList, htList, huList, hvList, hwList, hsFloor, _, huFloor,
     hpq, hqr, hrs, hst, htu, huv, hvw, hwy, htHi, huHi, hvHi, _, hyHi,
@@ -169,17 +147,13 @@ theorem core45_far_seven_above_1e34_of_checked_heads {n b : ℕ}
   obtain ⟨hm, he⟩ := seed_exponents_ge hP E hm4 he4 hb hCoreP
   have abundance := abundance_eq_of_balance hP E
   have feasible {D : Finset ℕ} {R : ℕ × ℕ} {x j : ℕ}
-      (hPre : PrefixData D R j) (_hj : j ≤ 9) (hx : x ∈ P) (hxy : x ≤ y)
+      (hPre : PrefixData D R j) (hj : j ≤ 9) (hx : x ∈ P) (hxy : x ≤ y)
       (hFloor : ∀ z ∈ P \ D, x ≤ z) : tenPrefixFeasible R x (11 - j) := by
     have hPos := (hP x hx).1.pos
     have hyBound : y ≤ 10 ^ 30 := hyHi.le.trans (by decide)
     have hRaw := core_prod_lt_two hP E hPre.1
-    have hBound := grouped_exterior_tail_cap (H := G) (k := 8) (B := 10 ^ 34)
-      hCoreP hCount (Finset.filter_subset _ _) hEight (fun _ hp => (Finset.mem_filter.mp hp).2)
-      hPre.1 hPre.2.1 (fun p hp => ((hPre.2.2.2 p hp).trans hyBound).trans (by decide))
-      (by decide) hPos hFloor
-      ((by decide +kernel : W (10 ^ 34) ^ 8 ≤ W (10 ^ 30)).trans
-        (weight_antitone_of_pos hPos (hxy.trans hyBound)))
+    have hBound := hFeasible D j x hj hPre.1 hPre.2.1
+      (fun p hp => (hPre.2.2.2 p hp).trans hyBound) hPos (hxy.trans hyBound) hFloor
     have hUpper := abundance_upper_of_tail_bound hm he hPre.1 abundance hBound
     rw [hPre.2.2.1] at hRaw hUpper
     exact ten_prefix_feasible_of_ratios (denominator_pos hPre) hPos hRaw hUpper
@@ -270,9 +244,7 @@ theorem core45_far_seven_above_1e34_of_checked_heads {n b : ℕ}
     hDisjoint hvEligible hwEligible hyEligible hF1 hF2 hF3 hF4 hF5 hF6 hF7 hF8 hF9
   have hCat := refined_far_nine_mem_far_nine_prime_list hb hPair hrList hsList htList huList
     hvList hwList hyList hrs htHi huHi hvHi hyHi
-  obtain ⟨x, hx, hxMin, hxCap, _, hRaw, hUpper⟩ :=
-    core45_far_tenth_weight_window_at_cut (B := 10 ^ 34) h hS hm4 he4 hb hCore hAbsent (by decide)
-      hCount hEight U hUT hUCard hUSmall
+  obtain ⟨x, hx, hxMin, hxCap, hRaw, hUpper⟩ := hWindow U hUT hUCard hUSmall
   have hxD9 : x ∈ P \ D9 := hD9U.symm ▸ hx
   obtain ⟨hxP, hxNotD9⟩ := Finset.mem_sdiff.mp hxD9
   have hxD8 : x ∈ P \ D8 := Finset.mem_sdiff.mpr
@@ -292,6 +264,72 @@ theorem core45_far_seven_above_1e34_of_checked_heads {n b : ℕ}
     far_tenth_mem_rounded_window_at hB hI (denominator_pos hPre9) hyx hxCap hRaw hUpper
   exact far_tenth_shape_window_empty_sound hLeaf hxMem hLower hUpper
 
+/-- A checked catalogue excludes eight large exteriors in the far profiles. -/
+theorem core45_far_seven_above_1e34_of_checked_heads {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors)
+    (hAbsent : ∀ c ∈ closePrimes, ¬ c ∣ n)
+    (hHeads : ∀ i : Fin (twelvePrefixHeads b).length, farEightTightWindowHeadAtB (10 ^ 34) b i.val = true) :
+    let C := coreWith2179742219647188991 b
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ C
+    let G := T.filter (fun p => 10 ^ 34 < p)
+    T.card ≤ 18 → G.card = 7 := by
+  intro C P T G hCount
+  let G45 := T.filter (fun p => (10 : ℕ) ^ 45 < p)
+  have hSeven : 7 ≤ G45.card :=
+    core45_at_least_seven_large_at_eighteen h hS hm4 he4 hb hCore hCount
+  have hG45G : G45 ⊆ G := by
+    intro p hp
+    obtain ⟨hpT, hpBig⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_filter.mpr ⟨hpT, (by decide : (10 : ℕ) ^ 34 ≤ 10 ^ 45).trans_lt hpBig⟩
+  have hSeven34 := hSeven.trans (Finset.card_le_card hG45G)
+  obtain ⟨_, U10, hU10, hU10Card, hU10Short, _⟩ :=
+    core45_far_ten_small_of_seven_large h hS hm4 he4 hb hCore hAbsent hCount hSeven
+  change U10 ⊆ T at hU10
+  have hGSub : G ⊆ T \ U10 := by
+    intro p hp
+    obtain ⟨hpT, hpBig⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_sdiff.mpr ⟨hpT, fun hpU =>
+      ((hU10Short p hpU).le.trans (by decide : 52 * 10 ^ 28 ≤ (10 : ℕ) ^ 34)).not_gt hpBig⟩
+  have hGUpper : G.card ≤ 8 := by
+    have hCard : (T \ U10).card + U10.card = T.card := Finset.card_sdiff_add_card_eq_card hU10
+    have hSubCard := Finset.card_le_card hGSub
+    omega
+  by_contra hNotSeven
+  have hEight : G.card = 8 := by omega
+  obtain ⟨_, _, hCoreP⟩ := balance_of_n_with_core h hS hb hCore
+  change C ⊆ P at hCoreP
+  obtain ⟨H, hHG, hHCard⟩ := Finset.exists_subset_card_eq hSeven
+  have hTail (D : Finset ℕ) (j L : ℕ) (_hj : j ≤ 9) (hDP : D ⊆ P)
+      (hDCard : D.card = C.card + j) (hShort : ∀ p ∈ D \ C, p < 10 ^ 39)
+      (hL : 0 < L) (hLHi : L ≤ 10 ^ 30) (hFloor : ∀ p ∈ P \ D, L ≤ p) :
+      (∏ p ∈ P \ D, W p) ≤ W L ^ (12 - j) :=
+    grouped_exterior_tail_cap (k := 7) (B := 10 ^ 45) hCoreP hCount
+      (hHG.trans (Finset.filter_subset _ _)) hHCard (fun _ hp => (Finset.mem_filter.mp (hHG hp)).2)
+      hDP hDCard (fun p hp => (hShort p hp).le.trans (by decide)) (by decide) hL hFloor
+      ((by decide +kernel : W (10 ^ 45) ^ 7 ≤ W (10 ^ 30)).trans
+        (weight_antitone_of_pos hL hLHi))
+  have hFeasible (D : Finset ℕ) (j L : ℕ) (_hj : j ≤ 9) (hDP : D ⊆ P)
+      (hDCard : D.card = C.card + j) (hShort : ∀ p ∈ D \ C, p ≤ 10 ^ 30)
+      (hL : 0 < L) (hLHi : L ≤ 10 ^ 30) (hFloor : ∀ p ∈ P \ D, L ≤ p) :
+      (∏ p ∈ P \ D, W p) ≤ W L ^ (11 - j) :=
+    grouped_exterior_tail_cap (H := G) (k := 8) (B := 10 ^ 34)
+      hCoreP hCount (Finset.filter_subset _ _) hEight (fun _ hp => (Finset.mem_filter.mp hp).2)
+      hDP hDCard (fun p hp => (hShort p hp).trans (by decide)) (by decide) hL hFloor
+      ((by decide +kernel : W (10 ^ 34) ^ 8 ≤ W (10 ^ 30)).trans
+        (weight_antitone_of_pos hL hLHi))
+  refine core45_far_contradiction_of_checked_tenth_window h hS hm4 he4 hb hCore hAbsent hHeads
+    hTail hFeasible ?_
+  intro U hUT hUCard hUSmall
+  obtain ⟨x, hx, hxMin, hxCap, _, hRaw, hUpper⟩ :=
+    core45_far_tenth_weight_window_at_cut (B := 10 ^ 34) h hS hm4 he4 hb hCore hAbsent (by decide)
+      hCount hEight U hUT hUCard hUSmall
+  exact ⟨x, hx, hxMin, hxCap, hRaw, hUpper⟩
+
+#print axioms core45_far_contradiction_of_checked_tenth_window
 #print axioms core45_far_seven_above_1e34_of_checked_heads
 
 end OMA.Erdos1052Z11FarExcludeEightLargeOfChecks
