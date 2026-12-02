@@ -44,9 +44,8 @@ private theorem two_leaf_binary_budget {T G : Finset ℕ} {w : ℕ → ℕ} {m r
     Finset.sum_le_sum_of_subset_of_nonneg hGT (fun _ _ _ => Nat.zero_le _)
   omega
 
-/-- The two direct eleven leaves supply both low weights, and their low weights
-occur on opposite leaves when the available binary weight is small. -/
-theorem core45_nine_direct_eleven_leaf_weights {n b r s : ℕ}
+/-- Joint ordinary cofactors and exact successor powers for the two terminal eleven leaves. -/
+theorem core45_nine_direct_eleven_leaf_cofactors {n b r s : ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
     (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
@@ -61,13 +60,14 @@ theorem core45_nine_direct_eleven_leaf_weights {n b r s : ℕ}
     let C (x : ℕ) := G.filter (fun q => q ∣ x + 1)
     let w (x : ℕ) := padicValNat 2 (x + 1)
     let j (x : ℕ) := padicValNat 11 (x + 1)
-    let separated := (w r ≤ 1709 ∧ 490 < j r ∧ 1709 < w s ∧ j s ≤ 490) ∨
-      (w s ≤ 1709 ∧ 490 < j s ∧ 1709 < w r ∧ j r ≤ 490)
     T.card ≤ 20 → G.card = 9 → E.card = 1 → Y ∈ G → r ≠ s →
-      C Y = {r, s} → C r = ∅ → C s = ∅ → e ≤ 96366 →
-      (w r ≤ 1709 ∨ w s ≤ 1709) ∧ (j r ≤ 490 ∨ j s ≤ 490) ∧
-        (w r + w s < 36808 → separated) ∧ (m < 37194 → separated) := by
-  intro P T G m e Y E C w j separated hCount hNine hOne hYG hrs hCY hCr hCs heHi
+      C Y = {r, s} → C r = ∅ → C s = ∅ →
+      0 < r ∧ 0 < s ∧
+      ∃ A D F : ℕ, 0 < A ∧ 0 < D ∧ 0 < F ∧ A * D * F ≤ 10 ^ 508 ∧
+        244 * A * r * s = 11 ^ e + 123 ∧
+        r + 1 = 2 ^ w r * 11 ^ j r * D ∧ s + 1 = 2 ^ w s * 11 ^ j s * F ∧
+        w r + w s + 386 ≤ m ∧ 13094 ≤ e := by
+  intro P T G m e Y E C w j hCount hNine hOne hYG hrs hCY hCr hCs
   let S := T.filter (fun p => p ≤ 10 ^ 45)
   change e % 4 = 2 at he4
   have heLo : 13094 ≤ e := core45_nine_single_eleven_exp_ge_13094
@@ -156,9 +156,6 @@ theorem core45_nine_direct_eleven_leaf_weights {n b r s : ℕ}
     (by simpa only [mul_one] using hsShape) (hNoEleven hsI) (by decide)
   rw [← hrJ] at hrShape
   rw [← hsJ] at hsShape
-  obtain ⟨hBinary, hEleven, hSeparate⟩ := two_direct_eleven_split_leaf_weights
-    (hPrime r (hGP hrG)).1.pos (hPrime s (hGP hsG)).1.pos
-    (hPositive hYI) (hPositive hrI) (hPositive hsI) hCap heLo heHi he4 hRaw hrShape hsShape
   have hWeight (x : ℕ) (hx : x ∈ G) : 1 ≤ w x := by
     obtain ⟨hxPrime, hxTwo⟩ := hPrime x (hGP hx)
     have hxOdd := Nat.odd_iff.mp (hxPrime.odd_of_ne_two hxTwo)
@@ -169,8 +166,42 @@ theorem core45_nine_direct_eleven_leaf_weights {n b r s : ℕ}
   have hTotal : m = (∑ x ∈ T, w x) + 379 :=
     exterior_binary_weight hPrime hBalance hm4 he4 hb hCoreP
   have hBudget := two_leaf_binary_budget hGT hNine hrG hsG hrs hWeight hTotal
+  exact ⟨(hPrime r (hGP hrG)).1.pos, (hPrime s (hGP hsG)).1.pos,
+    A, D, F, hPositive hYI, hPositive hrI, hPositive hsI,
+    hCap, hRaw, hrShape, hsShape, hBudget, heLo⟩
+
+/-- The two direct eleven leaves supply both low weights, and their low weights
+occur on opposite leaves when the available binary weight is small. -/
+theorem core45_nine_direct_eleven_leaf_weights {n b r s : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let T := P \ coreWith2179742219647188991 b
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    let m := padicValNat 2 n
+    let e := n.factorization 11
+    let Y := (1 + 11 ^ e) / 122
+    let E := G.filter (fun p => p ∣ Y)
+    let C (x : ℕ) := G.filter (fun q => q ∣ x + 1)
+    let w (x : ℕ) := padicValNat 2 (x + 1)
+    let j (x : ℕ) := padicValNat 11 (x + 1)
+    let separated := (w r ≤ 1709 ∧ 490 < j r ∧ 1709 < w s ∧ j s ≤ 490) ∨
+      (w s ≤ 1709 ∧ 490 < j s ∧ 1709 < w r ∧ j r ≤ 490)
+    T.card ≤ 20 → G.card = 9 → E.card = 1 → Y ∈ G → r ≠ s →
+      C Y = {r, s} → C r = ∅ → C s = ∅ → e ≤ 96366 →
+      (w r ≤ 1709 ∨ w s ≤ 1709) ∧ (j r ≤ 490 ∨ j s ≤ 490) ∧
+        (w r + w s < 36808 → separated) ∧ (m < 37194 → separated) := by
+  intro P T G m e Y E C w j separated hCount hNine hOne hYG hrs hCY hCr hCs heHi
+  obtain ⟨hr, hs, A, D, F, hA, hD, hF, hCap, hRaw, hR, hS', hBudget, heLo⟩ :=
+    core45_nine_direct_eleven_leaf_cofactors h hS hm4 he4 hb hCore
+      hCount hNine hOne hYG hrs hCY hCr hCs
+  obtain ⟨hBinary, hEleven, hSeparate⟩ :=
+    two_direct_eleven_split_leaf_weights hr hs hA hD hF hCap heLo heHi he4 hRaw hR hS'
   exact ⟨hBinary, hEleven, hSeparate, fun hm => hSeparate (by omega)⟩
 
+#print axioms core45_nine_direct_eleven_leaf_cofactors
 #print axioms core45_nine_direct_eleven_leaf_weights
 
 end OMA.Erdos1052Z11NineDirectElevenLeafWeights
