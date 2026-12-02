@@ -52,20 +52,24 @@ private theorem three_factor_telescoping {y z r L : ℕ}
     _ ≤ S + S + S := Nat.add_le_add (Nat.add_le_add h₁ h₂) h₃
     _ = _ := by ring
 
-/-- Three large successors on the eleven side would require a forty-five-bit
-run of ones in the binary expansion of a bounded power of eleven. -/
-theorem nine_three_eleven_successors_large_impossible {y z r e w J P : ℕ}
-    (hy : (2 : ℕ) ^ 1237 ≤ y + 1) (hz : (2 : ℕ) ^ 1237 ≤ z + 1)
-    (hr : (2 : ℕ) ^ 1237 ≤ r + 1)
+/-- The coefficient bound forces a run of forty-five ones in the binary
+expansion of a power of eleven. The exponent bound places it in the scan. -/
+theorem three_eleven_successors_large_impossible {y z r e w J P L cap wMax δMax : ℕ}
+    (hy : (2 : ℕ) ^ (L + 1) ≤ y + 1) (hz : (2 : ℕ) ^ (L + 1) ≤ z + 1)
+    (hr : (2 : ℕ) ^ (L + 1) ≤ r + 1)
     (hSuccProd : (y + 1) * (z + 1) * (r + 1) = r * (4 * 2 ^ w * 11 ^ J * P))
-    (hwLo : 2576 ≤ w) (hwHi : w ≤ 7137) (hjle : J ≤ e) (hCap : P ≤ 2 ^ 1180)
+    (hwLo : 46 ≤ w) (hwHi : w ≤ wMax) (hjle : J ≤ e) (hCap : P ≤ 2 ^ cap)
+    (hCoeffBound : 1464 * (2 : ℕ) ^ (45 + cap) < 2 ^ L)
+    (hExponentBound : 488 * (2 : ℕ) ^ (wMax + cap) < 11 ^ (δMax + 1))
+    (hδCap : δMax ≤ 2410)
     (hRaw : 122 * (y * z) = 1 + 11 ^ e) : False := by
   let N := (11 : ℕ) ^ J
   let T := (2 : ℕ) ^ w
   let Q := 488 * T * N * P
   have hNPos : 0 < N := Nat.pow_pos (by decide)
   have hTPos : 0 < T := Nat.pow_pos Nat.zero_lt_two
-  have hTwo : 2 ≤ (2 : ℕ) ^ 1237 := by decide
+  have hTwo : 2 ≤ (2 : ℕ) ^ (L + 1) :=
+    Nat.pow_le_pow_right Nat.zero_lt_two (show 1 ≤ L + 1 by omega)
   have hrPos : 0 < r := by omega
   obtain ⟨Δ, hTel, hDiff⟩ := three_factor_telescoping hy hz hr
   have hRawProd : r * Q = r * (1 + 11 ^ e) + 122 * Δ := calc
@@ -104,43 +108,46 @@ theorem nine_three_eleven_successors_large_impossible {y z r e w J P : ℕ}
     rw [hD] at hRawProd
     simp only [Nat.mul_add, Nat.mul_one] at hRawProd
     omega
-  have hDLe : (2 : ℕ) ^ 1237 * D ≤ 2 ^ 1237 + 1464 * T * N * P := by
+  have hDLe : (2 : ℕ) ^ (L + 1) * D ≤ 2 ^ (L + 1) + 1464 * T * N * P := by
     apply Nat.le_of_mul_le_mul_left (c := r) _ hrPos
     calc
-      _ = 2 ^ 1237 * (r * D) := Nat.mul_left_comm _ _ _
-      _ = 2 ^ 1237 * r + 122 * (2 ^ 1237 * Δ) := by rw [hDeltaEq]; ring
-      _ ≤ 2 ^ 1237 * r + 122 * (3 * ((y + 1) * (z + 1) * (r + 1))) :=
+      _ = 2 ^ (L + 1) * (r * D) := Nat.mul_left_comm _ _ _
+      _ = 2 ^ (L + 1) * r + 122 * (2 ^ (L + 1) * Δ) := by rw [hDeltaEq]; ring
+      _ ≤ 2 ^ (L + 1) * r + 122 * (3 * ((y + 1) * (z + 1) * (r + 1))) :=
         Nat.add_le_add_left (Nat.mul_le_mul_left _ hDiff) _
       _ = _ := by rw [hSuccProd]; dsimp only [T, N]; ring
-  have hTNLarge : (2 : ℕ) ^ 46 < T * N :=
-    (Nat.pow_lt_pow_right (by decide : 1 < (2 : ℕ)) (show 46 < w by omega)).trans_le
+  have hTNLarge : (2 : ℕ) ^ 46 ≤ T * N :=
+    (Nat.pow_le_pow_right Nat.zero_lt_two hwLo).trans
       (Nat.le_mul_of_pos_right T hNPos)
-  have hConstant : (2 : ℕ) ^ 1282 < 2 ^ 1236 * (T * N) := calc
-    _ = 2 ^ 1236 * 2 ^ 46 := by rw [← pow_add]
-    _ < _ := Nat.mul_lt_mul_of_pos_left hTNLarge (Nat.pow_pos Nat.zero_lt_two)
-  have hCoefficient : 1464 * (2 : ℕ) ^ 45 * P < 2 ^ 1236 :=
-    (Nat.mul_le_mul_left _ hCap).trans_lt (by decide +kernel)
-  have hdScaled : (2 : ℕ) ^ 1237 * (N * (2 ^ 45 * d)) < 2 ^ 1237 * (N * T) := calc
-    _ = 2 ^ 45 * (2 ^ 1237 * D) := by rw [hd]; ac_rfl
-    _ ≤ 2 ^ 45 * (2 ^ 1237 + 1464 * T * N * P) := Nat.mul_le_mul_left _ hDLe
-    _ = 2 ^ 1282 + (1464 * 2 ^ 45 * P) * (T * N) := by
-      rw [show (2 : ℕ) ^ 1282 = 2 ^ 45 * 2 ^ 1237 by rw [← pow_add]]
-      ring
-    _ < 2 ^ 1236 * (T * N) + 2 ^ 1236 * (T * N) :=
-      Nat.add_lt_add hConstant (Nat.mul_lt_mul_of_pos_right hCoefficient (Nat.mul_pos hTPos hNPos))
-    _ = _ := by rw [show (2 : ℕ) ^ 1237 = 2 ^ 1236 + 2 ^ 1236 by decide +kernel]; ring
+  have hConstant : (2 : ℕ) ^ 45 * 2 ^ (L + 1) ≤ 2 ^ L * (T * N) := calc
+    _ = 2 ^ L * 2 ^ 46 := by rw [← pow_add, ← pow_add, show 45 + (L + 1) = L + 46 by omega]
+    _ ≤ _ := Nat.mul_le_mul_left _ hTNLarge
+  have hCoefficient : 1464 * (2 : ℕ) ^ 45 * P < 2 ^ L := calc
+    _ ≤ 1464 * 2 ^ 45 * 2 ^ cap := Nat.mul_le_mul_left _ hCap
+    _ = 1464 * 2 ^ (45 + cap) := by rw [pow_add, Nat.mul_assoc]
+    _ < _ := hCoeffBound
+  have hdScaled : (2 : ℕ) ^ (L + 1) * (N * (2 ^ 45 * d)) < 2 ^ (L + 1) * (N * T) := calc
+    _ = 2 ^ 45 * (2 ^ (L + 1) * D) := by rw [hd]; ac_rfl
+    _ ≤ 2 ^ 45 * (2 ^ (L + 1) + 1464 * T * N * P) := Nat.mul_le_mul_left _ hDLe
+    _ = 2 ^ 45 * 2 ^ (L + 1) + (1464 * 2 ^ 45 * P) * (T * N) := by ring
+    _ < 2 ^ L * (T * N) + 2 ^ L * (T * N) :=
+      Nat.add_lt_add_of_le_of_lt hConstant
+        (Nat.mul_lt_mul_of_pos_right hCoefficient (Nat.mul_pos hTPos hNPos))
+    _ = _ := by rw [pow_succ]; ring
   have hdTight : (2 : ℕ) ^ 45 * d < T :=
     Nat.lt_of_mul_lt_mul_left (Nat.lt_of_mul_lt_mul_left hdScaled)
-  have hδPower : (11 : ℕ) ^ δ < 488 * 2 ^ 8317 := calc
+  have hδPower : (11 : ℕ) ^ δ < 11 ^ (δMax + 1) := calc
     _ < 488 * T * P := hFinal ▸ Nat.lt_add_of_pos_right hdPos
-    _ ≤ 488 * T * 2 ^ 1180 := Nat.mul_le_mul_left _ hCap
-    _ = 488 * 2 ^ (w + 1180) := by dsimp only [T]; rw [pow_add]; ring
-    _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right Nat.zero_lt_two (by omega))
-  have hδ : δ ≤ 2410 := by
+    _ ≤ 488 * T * 2 ^ cap := Nat.mul_le_mul_left _ hCap
+    _ = 488 * 2 ^ (w + cap) := by dsimp only [T]; rw [pow_add, Nat.mul_assoc]
+    _ ≤ 488 * 2 ^ (wMax + cap) := Nat.mul_le_mul_left _
+      (Nat.pow_le_pow_right Nat.zero_lt_two (Nat.add_le_add_right hwHi cap))
+    _ < _ := hExponentBound
+  have hδ : δ ≤ δMax := by
     by_contra! hAbove
-    exact (hδPower.trans (by decide +kernel : 488 * (2 : ℕ) ^ 8317 < 11 ^ 2411)).not_ge
-      (Nat.pow_le_pow_right (by decide) (show 2411 ≤ δ by omega))
-  have hGap := upper_gap_of_ones45_eq_zero (pow_eleven_ones45_eq_zero_extended hδ) (show 45 ≤ w by omega)
+    exact hδPower.not_ge (Nat.pow_le_pow_right (by decide) hAbove)
+  have hGap := upper_gap_of_ones45_eq_zero
+    (pow_eleven_ones45_eq_zero_extended (hδ.trans hδCap)) (show 45 ≤ w by omega)
   have hdWindow : d < (2 : ℕ) ^ (w - 45) := by
     apply Nat.lt_of_mul_lt_mul_left (a := (2 : ℕ) ^ 45)
     rw [← pow_add, Nat.add_sub_of_le (show 45 ≤ w by omega)]
@@ -155,6 +162,32 @@ theorem nine_three_eleven_successors_large_impossible {y z r e w J P : ℕ}
   rw [Nat.add_mod, Nat.mod_eq_of_lt hdLt, Nat.mod_eq_of_lt hResidueLt] at hRem
   omega
 
+/-- Three large eleven-side successors in the binary case at exponent 7522
+are impossible. -/
+theorem nine_three_eleven_successors_large_impossible {y z r e w J P : ℕ}
+    (hy : (2 : ℕ) ^ 1237 ≤ y + 1) (hz : (2 : ℕ) ^ 1237 ≤ z + 1)
+    (hr : (2 : ℕ) ^ 1237 ≤ r + 1)
+    (hSuccProd : (y + 1) * (z + 1) * (r + 1) = r * (4 * 2 ^ w * 11 ^ J * P))
+    (hwLo : 2576 ≤ w) (hwHi : w ≤ 7137) (hjle : J ≤ e) (hCap : P ≤ 2 ^ 1180)
+    (hRaw : 122 * (y * z) = 1 + 11 ^ e) : False :=
+  three_eleven_successors_large_impossible (L := 1236) (cap := 1180) (wMax := 7137)
+    (δMax := 2410) hy hz hr hSuccProd (by omega) hwHi hjle hCap (by decide +kernel)
+    (by decide +kernel) (by decide) hRaw
+
+/-- Three large eleven-side successors in the binary cases at exponents
+5314 and 5318 are impossible. -/
+theorem nine_three_eleven_successors_large_1401_impossible {y z r e w J P : ℕ}
+    (hy : (2 : ℕ) ^ 1401 ≤ y + 1) (hz : (2 : ℕ) ^ 1401 ≤ z + 1)
+    (hr : (2 : ℕ) ^ 1401 ≤ r + 1)
+    (hSuccProd : (y + 1) * (z + 1) * (r + 1) = r * (4 * 2 ^ w * 11 ^ J * P))
+    (hwLo : 1472 ≤ w) (hwHi : w ≤ 4933) (hjle : J ≤ e) (hCap : P ≤ 2 ^ 1344)
+    (hRaw : 122 * (y * z) = 1 + 11 ^ e) : False :=
+  three_eleven_successors_large_impossible (L := 1400) (cap := 1344) (wMax := 4933)
+    (δMax := 1817) hy hz hr hSuccProd (by omega) hwHi hjle hCap (by decide +kernel)
+    (by decide +kernel) (by decide) hRaw
+
+#print axioms three_eleven_successors_large_impossible
 #print axioms nine_three_eleven_successors_large_impossible
+#print axioms nine_three_eleven_successors_large_1401_impossible
 
 end OMA.Erdos1052Z11NineThreeElevenSuccessorsLarge
