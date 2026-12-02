@@ -36,9 +36,9 @@ private theorem two_large_exteriors_ge_1e120 {n b : ℕ}
     let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
     let T := P \ coreWith2179742219647188991 b
     let G := T.filter (fun p => 10 ^ 45 < p)
-    T.card ≤ 20 → G.card = 10 →
+    T.card ≤ 20 → 6 ≤ G.card → G.card ≤ 10 →
       ∃ p ∈ G, ∃ q ∈ G, p < q ∧ 10 ^ 120 ≤ p ∧ 10 ^ 120 ≤ q := by
-  intro P T G hCount hG
+  intro P T G hCount hGLo hGHi
   let S := T.filter (fun p => p ≤ 10 ^ 45)
   let m := padicValNat 2 n
   let e := n.factorization 11
@@ -46,15 +46,12 @@ private theorem two_large_exteriors_ge_1e120 {n b : ℕ}
   let E := G.filter (fun p => p ∣ (1 + 11 ^ e) / 122)
   let N := G.filter (fun p => ¬ p ∣ 2 ^ m + 1 ∧ ¬ p ∣ 1 + 11 ^ e)
   let w (p : ℕ) := padicValNat 2 (p + 1)
-  have hG6 : 6 ≤ G.card := by rw [hG]; decide
   obtain ⟨_, hST, hTotal, hBLo, hELo, _⟩ :=
-    core45_at_twenty_seed_counts_of_six_large h hS hm4 he4 hb hCore hCount hG6
+    core45_at_twenty_seed_counts_of_six_large h hS hm4 he4 hb hCore hCount hGLo
   change S.card + G.card = T.card at hST
   change B.card + E.card + N.card = G.card at hTotal
   change 2 ≤ B.card at hBLo
   change 1 ≤ E.card at hELo
-  have hSCard : S.card ≤ 10 := by omega
-  have hNCard : N.card ≤ 7 := by omega
   have hLight (p : ℕ) (hp : p ∈ S) : w p ≤ 149 := by
     by_contra! hToo
     have hDvd : (2 : ℕ) ^ 150 ∣ p + 1 :=
@@ -62,16 +59,14 @@ private theorem two_large_exteriors_ge_1e120 {n b : ℕ}
     have hHi : p + 1 < (2 : ℕ) ^ 150 :=
       (Nat.add_le_add_right (Finset.mem_filter.mp hp).2 1).trans_lt (by decide +kernel)
     exact hHi.not_ge (Nat.le_of_dvd (Nat.succ_pos p) hDvd)
-  have hSmallBound : (∑ p ∈ S, w p) ≤ 1490 := calc
+  have hSmallBound : (∑ p ∈ S, w p) ≤ S.card * 149 := calc
     _ ≤ ∑ _p ∈ S, 149 := Finset.sum_le_sum hLight
-    _ = S.card * 149 := by simp
-    _ ≤ _ := Nat.mul_le_mul_right _ hSCard
+    _ = _ := by simp
   have hHeavy : ∃ p ∈ N, 400 ≤ w p := by
     by_contra! hAllLight
-    have hNBound : (∑ p ∈ N, w p) ≤ 2793 := calc
+    have hNBound : (∑ p ∈ N, w p) ≤ N.card * 399 := calc
       _ ≤ ∑ _p ∈ N, 399 := Finset.sum_le_sum fun p hp => Nat.le_of_lt_succ (hAllLight p hp)
-      _ = N.card * 399 := by simp
-      _ ≤ _ := Nat.mul_le_mul_right _ hNCard
+      _ = _ := by simp
     have hm : 5006 ≤ m :=
       (core45_binary_5006_and_half_prime_or_ge_12530018 h hS hm4 he4 hb hCore).1
     have hSplit := core45_exterior_binary_weight_split h hS hm4 he4 hb hCore
@@ -86,6 +81,39 @@ private theorem two_large_exteriors_ge_1e120 {n b : ℕ}
   obtain ⟨q, hqG, hpq, _⟩ := core45_large_nonseed_has_successor_supplier h hS hb hCore hpN
   change p < q at hpq
   exact ⟨p, (Finset.mem_filter.mp hpN).1, q, hqG, hpq, hpFloor, hpFloor.trans hpq.le⟩
+
+/-- Two very large exteriors reduce the product bound for the large factors. -/
+theorem core45_large_weight_product_le_at_twenty {n b : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (hm4 : padicValNat 2 n % 4 = 2) (he4 : n.factorization 11 % 4 = 2)
+    (hb : b ∈ partners) (hCore : coreWith2179742219647188991 b ⊆ n.primeFactors) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({11} : Finset ℕ))
+    let C := coreWith2179742219647188991 b
+    let T := P \ C
+    let G := T.filter (fun p => 10 ^ 45 < p)
+    T.card ≤ 20 → 6 ≤ G.card → G.card ≤ 10 →
+    (∏ p ∈ G, W p) ≤ W (10 ^ 45) ^ (G.card - 2) * W (10 ^ 120) ^ 2 := by
+  intro P C T G hCount hGLo hGHi
+  let L : ℕ := 10 ^ 45
+  let J : ℕ := 10 ^ 120
+  obtain ⟨p, hpG, q, hqG, hpq, hpFloor, hqFloor⟩ :=
+    two_large_exteriors_ge_1e120 h hS hm4 he4 hb hCore hCount hGLo hGHi
+  let H : Finset ℕ := {p, q}
+  have hHG : H ⊆ G := Finset.insert_subset hpG (Finset.singleton_subset_iff.mpr hqG)
+  have hHCard : H.card = 2 := by simp [H, hpq.ne]
+  have hGRest : (G \ H).card = G.card - 2 := by rw [Finset.card_sdiff_of_subset hHG, hHCard]
+  have hFloorH (a : ℕ) (ha : a ∈ H) : J ≤ a := by
+    rcases Finset.mem_insert.mp ha with rfl | ha
+    · exact hpFloor
+    · exact (Finset.mem_singleton.mp ha).symm ▸ hqFloor
+  have hHeavyBound := tail_weights_le_pow (show 0 < J by decide) hHCard.le hFloorH
+  have hRestBound := tail_weights_le_pow (show 0 < L by decide) hGRest.le
+    (fun a ha => (Finset.mem_filter.mp (Finset.mem_sdiff.mp ha).1).2.le)
+  have hNonneg (a : ℕ) : 0 ≤ W a := zero_le_one.trans (weight_one a)
+  rw [← Finset.prod_sdiff hHG]
+  exact mul_le_mul hRestBound hHeavyBound
+    (Finset.prod_nonneg fun a _ => hNonneg a) (pow_nonneg (hNonneg _) _)
 
 /-- With ten large exteriors, two much larger factors keep the abundance
 gap within the checked ninth-prime window. -/
@@ -130,24 +158,13 @@ theorem core45_raw_gap_lt_sixteen_of_ten_large {n b : ℕ} {U : Finset ℕ}
     obtain ⟨hpT, hpHi⟩ := Finset.mem_filter.mp hp
     exact Finset.mem_sdiff.mpr ⟨hpT, fun hpU => hpHi.not_ge (hSmall p hpU)⟩
   have hEq : G = P \ D := Finset.eq_of_subset_of_card_le hGSub (hCard.trans hG.ge)
-  obtain ⟨p, hpG, q, hqG, hpq, hpFloor, hqFloor⟩ :=
-    two_large_exteriors_ge_1e120 h hS hm4 he4 hb hCore hCount hG
-  let H : Finset ℕ := {p, q}
-  have hHG : H ⊆ G := Finset.insert_subset hpG (Finset.singleton_subset_iff.mpr hqG)
-  have hHCard : H.card = 2 := by simp [H, hpq.ne]
-  have hGRest : (G \ H).card = 8 := by rw [Finset.card_sdiff_of_subset hHG, hG, hHCard]
-  have hFloorH (a : ℕ) (ha : a ∈ H) : J ≤ a := by
-    rcases Finset.mem_insert.mp ha with rfl | ha
-    · exact hpFloor
-    · exact (Finset.mem_singleton.mp ha).symm ▸ hqFloor
-  have hHeavyBound := tail_weights_le_pow (show 0 < J by decide) hHCard.le hFloorH
-  have hRestBound := tail_weights_le_pow (show 0 < L by decide) hGRest.le
-    (fun a ha => (Finset.mem_filter.mp (Finset.mem_sdiff.mp ha).1).2.le)
+  have hGLo : 6 ≤ G.card := by rw [hG]; decide
+  have hTailBound := core45_large_weight_product_le_at_twenty h hS hm4 he4 hb hCore
+    hCount hGLo hG.le
+  change (∏ a ∈ G, W a) ≤ W L ^ (G.card - 2) * W J ^ 2 at hTailBound
+  rw [hG] at hTailBound
+  rw [hEq] at hTailBound
   have hNonneg (a : ℕ) : 0 ≤ W a := zero_le_one.trans (weight_one a)
-  have hTailBound : (∏ a ∈ P \ D, W a) ≤ W L ^ 8 * W J ^ 2 := by
-    rw [← hEq, ← Finset.prod_sdiff hHG]
-    exact mul_le_mul hRestBound hHeavyBound
-      (Finset.prod_nonneg fun a _ => hNonneg a) (pow_nonneg (hNonneg _) _)
   have hFBound : F ≤ K :=
     mul_le_mul (seedRatio_le hm he) hTailBound
       (Finset.prod_nonneg fun a _ => hNonneg a) (seedRatio_nonneg _ _)
@@ -167,6 +184,7 @@ theorem core45_raw_gap_lt_sixteen_of_ten_large {n b : ℕ} {U : Finset ℕ}
     _ < _ := hNumeric
   exact hStrict.ne hBalance
 
+#print axioms core45_large_weight_product_le_at_twenty
 #print axioms core45_raw_gap_lt_sixteen_of_ten_large
 
 end OMA.Erdos1052Z11NearTenLargeGapAtTwenty
